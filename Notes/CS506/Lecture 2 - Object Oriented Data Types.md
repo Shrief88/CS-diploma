@@ -13,7 +13,7 @@ source: "Lecture 2- Object Oriented Data Types.pdf"
 Previous: [[Lecture 1 - Pointers]] · Next: [[Lecture 3 - Linked List]]
 
 > [!info] About the title
-> The slides are titled *Elementary Data Structures* and cover ADTs, arrays, pointers and dynamic memory. They don't go into classes or inheritance.
+> The slides are titled *Elementary Data Structures* and cover ADTs, arrays, pointers and dynamic memory. The classes and templates material (section 11) comes from the course practice sheet, not the slides.
 
 ---
 
@@ -296,8 +296,119 @@ void extendArray(int*& a, int& size) {
 
 Order matters: copy **before** `delete[]`, or the data is gone.
 
+### Growing from empty, and `size` vs `capacity`
+
+`size` is how many elements are in use. `capacity` is how many fit. A `grow` that also handles an empty array:
+
+```cpp
+void grow(int*& data, int size, int& capacity) {
+    int next = capacity == 0 ? 1 : capacity * 2;
+    int* larger = new int[next];
+    for (int i = 0; i < size; ++i)      // copy only the used elements
+        larger[i] = data[i];
+    delete[] data;                      // deleting nullptr is safe
+    data = larger;
+    capacity = next;
+}
+```
+
+Full array `{8, 1, 6}` (size 3, capacity 3) grows to capacity 6. Appending 4 gives size 4, capacity 6, elements `{8, 1, 6, 4}`.
+
+### Stale aliases after a resize
+
+```cpp
+int* a = new int[4]{2, 4, 6, 8};
+int* middle = a + 2;       // alias into the OLD block
+shrink(a);                 // old block is deleted, a now points to a new one
+// *middle  -> dangling: undefined behaviour
+middle = a + 2;            // refresh the alias from the new block
+std::cout << *middle;      // 6
+delete[] a;
+```
+
+A corrected `shrink` copies only the first three values (`i < 3`, not `i <= 3`) and releases with `delete[]`, not `delete`:
+
+```cpp
+void shrink(int*& a) {
+    int* smaller = new int[3];
+    for (int i = 0; i < 3; ++i)
+        smaller[i] = a[i];
+    delete[] a;
+    a = smaller;
+}
+```
+
+> [!danger] Any pointer into the old block dies with it
+> `delete[]` invalidates every pointer into the old array, not just `a`. Recompute aliases like `middle` from the new block, or use indices, which survive a resize.
+
 > [!info] In practice
 > `std::vector<int>` does all of this (growth, copying, cleanup) for you, so prefer it unless you are practicing the mechanics.
+
+---
+
+## 11. Classes and templates (practice sheet)
+
+A class bundles data with the operations that keep it valid. The data is `private`, and the public functions are the interface (the ADT idea from section 1).
+
+```cpp
+class ScoreLog {
+    int scores[4];      // private: callers can't touch these
+    int count = 0;
+public:
+    bool add(int score) {
+        if (count == 4) return false;      // full: nothing changes
+        scores[count++] = score;
+        return true;
+    }
+    bool removeLast(int& removed) {
+        if (count == 0) return false;      // empty: `removed` untouched
+        removed = scores[--count];
+        return true;
+    }
+};
+```
+
+- A failed operation returns `false` and leaves the object **and any output argument** unchanged.
+- `removed` is a reference so the function can hand a value back.
+
+Trace: adds of 6, 3, 8, 5, 9 return `true, true, true, true, false` and leave `[6, 3, 8, 5]`. Two removals return `true` and give `5`, then `8`. Adding 7 returns `true` and leaves `[6, 3, 7]`.
+
+### Class templates
+
+```cpp
+template <typename T>
+class Pair {
+    T first, second;
+public:
+    Pair(T a, T b) : first(a), second(b) {}
+    T larger() const { return first < second ? second : first; }
+    void swapValues() {
+        T saved = first;
+        first = second;
+        second = saved;
+    }
+};
+```
+
+- `larger() const` doesn't modify the object, so it is marked `const`.
+- Using `first < second ? second : first` returns the **first** value when they are equal.
+- `Pair<int>(8, 3)` becomes `(3, 8)` after `swapValues()`; `larger()` is `8` both times. `Pair<double>(2.5, 4.75)` becomes `(4.75, 2.5)`; `larger()` is `4.75` both times.
+
+### Row sums with a 2D array parameter
+
+```cpp
+int bestRow(const int a[][3], int rows) {
+    int best = -1;
+    long long bestSum = 0;
+    for (int i = 0; i < rows; ++i) {
+        long long sum = static_cast<long long>(a[i][0]) + a[i][1] + a[i][2];
+        if (best == -1 || sum > bestSum) { best = i; bestSum = sum; }
+    }
+    return best;
+}
+```
+
+The strict `>` keeps the first row on ties, and `-1` means no rows. For `{{-2,4,1},{5,-4,2},{0,1,1}}` the sums are `3, 3, 2`, so it returns `0`.
 
 ---
 
@@ -331,3 +442,6 @@ Order matters: copy **before** `delete[]`, or the data is gone.
 - `new` / `delete` for one object, `new[]` / `delete[]` for arrays.
 - Never use memory after `delete`, never `delete` twice; set to `nullptr` after.
 - Resize = allocate bigger, copy, delete old, repoint (`int*&` to update the caller).
+- A resize invalidates every pointer into the old block: refresh aliases or use indices.
+- Class: private data, public operations; failed operations leave state unchanged.
+- Template: `template <typename T>` makes one class per type; mark non-mutating members `const`.

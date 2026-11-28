@@ -1,0 +1,4 @@
+.DS_Store
+
+# Obsidian UI state (changes on every open)
+**/.obsidian/workspace*.json

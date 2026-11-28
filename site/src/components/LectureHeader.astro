@@ -1,0 +1,40 @@
+---
+import { pdfUrl } from '../lib/lectures';
+interface Props {
+  lecture: { n: number; title: string; pdf: string; note?: unknown; quiz?: { data: { questions: unknown[] } }; faq?: { data: { items: unknown[] } } };
+  active: 'notes' | 'quiz' | 'faq';
+}
+const { lecture: l, active } = Astro.props;
+const base = `/lectures/${l.n}/`;
+const tabs = [
+  { key: 'notes', label: 'Notes', href: base, show: true },
+  { key: 'faq', label: 'Common questions', href: `${base}faq/`, show: !!l.faq },
+  { key: 'quiz', label: `Quiz${l.quiz ? ` · ${l.quiz.data.questions.length}` : ''}`, href: `${base}quiz/`, show: !!l.quiz },
+];
+---
+<div class="lec-head">
+  <div class="wrap">
+    <p class="kicker">Lecture {l.n}</p>
+    <div class="row">
+      <nav class="tabs" aria-label="Lecture sections">
+        {tabs.filter((t) => t.show).map((t) => (
+          <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>
+        ))}
+      </nav>
+      <a class="slides" href={pdfUrl(l.pdf)} target="_blank" rel="noopener">Lecture slides (PDF) ↗</a>
+    </div>
+  </div>
+</div>
+<style>
+  .lec-head { border-bottom: 1px solid var(--border); background: var(--surface); }
+  .kicker { margin: 0; padding-top: 18px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; margin-top: 6px; }
+  .tab {
+    padding: 10px 14px; text-decoration: none; color: var(--muted); white-space: nowrap;
+    border-bottom: 2px solid transparent; font-weight: 550;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
+  .slides { font-size: 0.9rem; padding-bottom: 10px; white-space: nowrap; }
+</style>

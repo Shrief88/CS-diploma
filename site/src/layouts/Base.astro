@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description?: string }
+const { title, description = 'CS506 notes, quizzes and common questions.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('theme'); } catch {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href="/" class="brand"><span class="logo">C++</span> CS506 Study</a>
+        <nav class="top-nav">
+          <a href="/">Lectures</a>
+          <button class="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="wrap site-footer muted">Built from the Obsidian notes in <code>Notes/CS506</code>.</footer>
+
+    <script>
+      import { renderMermaid } from '../lib/mermaid-client';
+      const btn = document.querySelector('.theme-btn');
+      btn?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        renderMermaid();
+      });
+      renderMermaid();
+    </script>
+    <style>
+      .site-header {
+        position: sticky; top: 0; z-index: 10;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+      .logo {
+        font-family: var(--font-mono); font-size: 0.78rem;
+        background: var(--accent); color: var(--bg);
+        padding: 3px 7px; border-radius: 6px;
+      }
+      .top-nav { display: flex; align-items: center; gap: 14px; }
+      .top-nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+      .top-nav a:hover { color: var(--text); }
+      .theme-btn {
+        display: grid; place-items: center; width: 34px; height: 34px;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer;
+      }
+      main { min-height: 70vh; }
+      .site-footer { padding-top: 48px; padding-bottom: 32px; font-size: 0.85rem; }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,274 @@
+---
+import Base from '../../../layouts/Base.astro';
+import LectureHeader from '../../../components/LectureHeader.astro';
+import { Code } from 'astro:components';
+import { lectureStatus, inlineMd } from '../../../lib/lectures';
+
+export async function getStaticPaths() {
+  const all = await lectureStatus();
+  return all.filter((l) => l.quiz).map((lecture) => ({ params: { n: String(lecture.n) }, props: { lecture } }));
+}
+const { lecture } = Astro.props;
+const questions = lecture.quiz!.data.questions;
+const topics = [...new Set(questions.map((q) => q.topic))];
+const letters = 'ABCDEFGH';
+const choicesFor = (q: (typeof questions)[number]) =>
+  q.type === 'mcq' ? q.options : q.type === 'truefalse' ? ['True', 'False'] : [];
+const correctIndex = (q: (typeof questions)[number]) =>
+  q.type === 'mcq' ? q.answer : q.type === 'truefalse' ? (q.answer ? 0 : 1) : -1;
+---
+<Base title={`Quiz · Lecture ${lecture.n}: ${lecture.title} · CS506`}>
+  <LectureHeader lecture={lecture} active="quiz" />
+  <div class="wrap quiz-wrap" data-quiz={`lecture-${lecture.n}`} data-total={questions.length}>
+    <div class="quiz-intro">
+      <h1>{lecture.title} quiz</h1>
+      <p class="muted">Answer each question to see whether you got it right and why. Your answers are saved in this browser.</p>
+    </div>
+
+    <div class="scorebar" role="status">
+      <div class="score-text"><strong class="score-right">0</strong> correct · <span class="score-done">0</span> / {questions.length} answered</div>
+      <div class="meter" aria-hidden="true"><span class="meter-good"></span><span class="meter-bad"></span></div>
+      <div class="score-actions">
+        <button class="btn" type="button" data-action="missed">Retry missed</button>
+        <button class="btn" type="button" data-action="reset">Start over</button>
+      </div>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter by topic">
+      <button class="chip" type="button" data-topic="" aria-pressed="true">All topics</button>
+      {topics.map((t) => <button class="chip" type="button" data-topic={t} aria-pressed="false">{t}</button>)}
+    </div>
+
+    <ol class="questions">
+      {questions.map((q, i) => (
+        <li class="q" id={q.id} data-id={q.id} data-topic={q.topic} data-type={q.type}
+            data-correct={correctIndex(q)} data-accept={q.type === 'output' ? JSON.stringify(q.accept) : undefined}>
+          <div class="q-meta"><span class="q-num">Q{i + 1}</span><span class="q-topic">{q.topic}</span></div>
+          <p class="q-prompt" set:html={inlineMd(q.prompt)} />
+          {q.code && <Code code={q.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} />}
+          {q.type === 'output' ? (
+            <form class="q-output" autocomplete="off">
+              <label class="sr-only" for={`${q.id}-in`}>Your answer</label>
+              <input id={`${q.id}-in`} class="q-input" type="text" inputmode="text" placeholder="Type the output" spellcheck="false" />
+              <button class="btn btn-primary" type="submit">Check</button>
+            </form>
+          ) : (
+            <div class="choices" role="group" aria-label={`Choices for question ${i + 1}`}>
+              {choicesFor(q).map((opt, k) => (
+                <button class="choice" type="button" data-index={k}>
+                  <span class="letter">{q.type === 'truefalse' ? '' : letters[k]}</span>
+                  <span set:html={inlineMd(opt)} />
+                </button>
+              ))}
+            </div>
+          )}
+          <div class="feedback" hidden>
+            <p class="verdict"></p>
+            <p class="explain" set:html={inlineMd(q.explanation)} />
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="done-card" hidden>
+      <h2>Finished</h2>
+      <p class="done-text"></p>
+      <div class="done-actions">
+        <button class="btn" type="button" data-action="missed">Retry missed</button>
+        {lecture.faq && <a class="btn" href={`/lectures/${lecture.n}/faq/`}>Read the common questions</a>}
+        <a class="btn" href={`/lectures/${lecture.n}/`}>Back to notes</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    type Saved = Record<string, { choice: string; correct: boolean }>;
+    const root = document.querySelector<HTMLElement>('[data-quiz]')!;
+    const key = `quiz:${root.dataset.quiz}`;
+    const total = Number(root.dataset.total);
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('.q'));
+    let saved: Saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch {}
+
+    const persist = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch {} };
+    const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+
+    function show(li: HTMLLIElement, choice: string, correct: boolean) {
+      li.classList.add('answered');
+      li.classList.toggle('is-right', correct);
+      li.classList.toggle('is-wrong', !correct);
+      if (li.dataset.type === 'output') {
+        const input = li.querySelector<HTMLInputElement>('.q-input')!;
+        input.value = choice;
+        input.disabled = true;
+        li.querySelector<HTMLButtonElement>('.q-output button')!.disabled = true;
+      } else {
+        const right = li.dataset.correct;
+        li.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => {
+          b.disabled = true;
+          b.classList.toggle('picked', b.dataset.index === choice);
+          b.classList.toggle('right', b.dataset.index === right);
+        });
+      }
+      const fb = li.querySelector<HTMLElement>('.feedback')!;
+      fb.hidden = false;
+      const accept = li.dataset.accept ? (JSON.parse(li.dataset.accept) as string[]) : null;
+      fb.querySelector('.verdict')!.textContent = correct
+        ? 'Correct.'
+        : accept ? `Not quite. The answer is ${accept[0]}.` : 'Not quite.';
+    }
+
+    function clear(li: HTMLLIElement) {
+      li.classList.remove('answered', 'is-right', 'is-wrong');
+      li.querySelector<HTMLElement>('.feedback')!.hidden = true;
+      li.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => { b.disabled = false; b.classList.remove('picked', 'right'); });
+      const input = li.querySelector<HTMLInputElement>('.q-input');
+      if (input) { input.disabled = false; input.value = ''; li.querySelector<HTMLButtonElement>('.q-output button')!.disabled = false; }
+      delete saved[li.dataset.id!];
+    }
+
+    function updateScore() {
+      const vals = Object.values(saved);
+      const right = vals.filter((v) => v.correct).length;
+      root.querySelector('.score-right')!.textContent = String(right);
+      root.querySelector('.score-done')!.textContent = String(vals.length);
+      root.querySelector<HTMLElement>('.meter-good')!.style.width = `${(right / total) * 100}%`;
+      root.querySelector<HTMLElement>('.meter-bad')!.style.width = `${((vals.length - right) / total) * 100}%`;
+      const done = root.querySelector<HTMLElement>('.done-card')!;
+      done.hidden = vals.length < total;
+      if (!done.hidden) {
+        const pct = Math.round((right / total) * 100);
+        done.querySelector('.done-text')!.textContent =
+          `You got ${right} of ${total} (${pct}%). ` +
+          (right === total ? 'Every question right.' : 'Use "Retry missed" to try the ones you got wrong again.');
+      }
+    }
+
+    function answer(li: HTMLLIElement, choice: string) {
+      let correct: boolean;
+      if (li.dataset.type === 'output') {
+        const accept = JSON.parse(li.dataset.accept!) as string[];
+        correct = accept.some((a) => norm(a) === norm(choice));
+      } else {
+        correct = choice === li.dataset.correct;
+      }
+      saved[li.dataset.id!] = { choice, correct };
+      persist();
+      show(li, choice, correct);
+      updateScore();
+    }
+
+    items.forEach((li) => {
+      li.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) =>
+        b.addEventListener('click', () => answer(li, b.dataset.index!)),
+      );
+      li.querySelector('form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = li.querySelector<HTMLInputElement>('.q-input')!.value.trim();
+        if (v) answer(li, v);
+      });
+      const s = saved[li.dataset.id!];
+      if (s) show(li, s.choice, s.correct);
+    });
+    // Drop answers for questions that no longer exist.
+    const ids = new Set(items.map((li) => li.dataset.id));
+    Object.keys(saved).forEach((id) => { if (!ids.has(id)) delete saved[id]; });
+    updateScore();
+
+    const firstOpen = () => items.find((li) => !li.classList.contains('answered') && !li.hidden);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const mode = b.dataset.action;
+        items.forEach((li) => {
+          if (mode === 'reset' || li.classList.contains('is-wrong')) clear(li);
+        });
+        persist();
+        updateScore();
+        firstOpen()?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }),
+    );
+
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.chip'));
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        const t = c.dataset.topic;
+        items.forEach((li) => { li.hidden = !!t && li.dataset.topic !== t; });
+      }),
+    );
+  </script>
+
+  <style>
+    .quiz-wrap { max-width: 800px; padding-top: 28px; }
+    .quiz-intro h1 { margin: 0 0 6px; font-size: 1.9rem; }
+    .quiz-intro p { margin: 0 0 20px; }
+    .scorebar {
+      position: sticky; top: 66px; z-index: 5;
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .score-text { font-size: 0.95rem; }
+    .score-right { color: var(--good); font-size: 1.1rem; }
+    .meter { grid-column: 1 / -1; grid-row: 2; display: flex; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .meter span { transition: width 0.3s; width: 0; }
+    .meter-good { background: var(--good); }
+    .meter-bad { background: var(--bad); }
+    .score-actions { display: flex; gap: 8px; }
+    .score-actions .btn { padding: 5px 10px; font-size: 0.85rem; }
+    @media (max-width: 560px) {
+      .scorebar { grid-template-columns: 1fr; }
+      .score-actions { grid-row: 3; }
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .questions { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    .q {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; box-shadow: var(--shadow); scroll-margin-top: 150px;
+    }
+    .q.is-right { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); }
+    .q.is-wrong { border-color: color-mix(in srgb, var(--bad) 50%, var(--border)); }
+    .q-meta { display: flex; gap: 10px; align-items: center; font-size: 0.8rem; }
+    .q-num { font-weight: 700; color: var(--accent); }
+    .q-topic { color: var(--muted); }
+    .q-prompt { font-size: 1.05rem; font-weight: 550; margin: 6px 0 12px; }
+    .q :global(.astro-code) { margin: 0 0 12px; font-size: 0.88rem; }
+    .choices { display: grid; gap: 8px; }
+    .choice {
+      display: flex; gap: 12px; align-items: baseline; text-align: left;
+      width: 100%; padding: 10px 14px; cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .choice:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .choice:disabled { cursor: default; }
+    .letter { font-weight: 700; color: var(--muted); font-size: 0.85rem; min-width: 1ch; }
+    .letter:empty { display: none; }
+    .choice.right { border-color: var(--good); background: var(--good-soft); }
+    .choice.right .letter { color: var(--good); }
+    .choice.picked:not(.right) { border-color: var(--bad); background: var(--bad-soft); }
+    .choice.picked:not(.right) .letter { color: var(--bad); }
+    .q-output { display: flex; gap: 8px; }
+    .q-input {
+      flex: 1; min-width: 0; font: inherit; font-family: var(--font-mono);
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text);
+    }
+    .q.is-right .q-input { border-color: var(--good); background: var(--good-soft); }
+    .q.is-wrong .q-input { border-color: var(--bad); background: var(--bad-soft); }
+    .feedback { margin-top: 12px; padding: 10px 14px; border-radius: 9px; background: var(--surface-2); }
+    .feedback p { margin: 0; }
+    .verdict { font-weight: 700; margin-bottom: 2px !important; }
+    .is-right .verdict { color: var(--good); }
+    .is-wrong .verdict { color: var(--bad); }
+    .done-card {
+      margin-top: 24px; padding: 20px; border-radius: 12px;
+      background: var(--accent-soft); border: 1px solid var(--border);
+    }
+    .done-card h2 { margin: 0 0 4px; }
+    .done-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .done-actions a { text-decoration: none; color: var(--text); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  </style>
+</Base>

@@ -7,9 +7,8 @@ Static Astro site built from the study content one folder up:
 | Notes | `../Notes/CS506/*.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
 | Quizzes | `../Quizzes/lecture-<n>.json` | `{ "lecture": n, "questions": [...] }` |
 | Common questions | `../FAQ/lecture-<n>.json` | `{ "lecture": n, "items": [{ "topic", "q", "a", "code?" }] }` |
-| Slides | `../Lectures/*.pdf` | Served at `/slides/` through the `public/slides` symlink |
 
-The lecture list (titles and PDF names) is in `src/lib/lectures.ts`.
+The lecture list (numbers and titles) is in `src/lib/lectures.ts`. The slide PDFs in `../Lectures` are deliberately not published, since the site is public.
 
 ## Quiz question types
 

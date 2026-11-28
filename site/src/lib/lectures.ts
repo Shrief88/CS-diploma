@@ -2,14 +2,12 @@ import { getCollection } from 'astro:content';
 
 /** Every lecture in the course, whether or not notes exist yet. */
 export const LECTURES = [
-  { n: 1, title: 'Pointers', pdf: 'Lecture 1 Pointers.pdf' },
-  { n: 2, title: 'Object Oriented Data Types', pdf: 'Lecture 2- Object Oriented Data Types.pdf' },
-  { n: 3, title: 'Linked List', pdf: 'Lecture 3 Linked List .pdf' },
-  { n: 4, title: 'Stack', pdf: 'Lecture 4 Stack.pdf' },
-  { n: 5, title: 'Queue', pdf: 'Lecture5 Queue.pdf' },
+  { n: 1, title: 'Pointers' },
+  { n: 2, title: 'Object Oriented Data Types' },
+  { n: 3, title: 'Linked List' },
+  { n: 4, title: 'Stack' },
+  { n: 5, title: 'Queue' },
 ] as const;
-
-export const pdfUrl = (file: string) => `/slides/${encodeURIComponent(file)}`;
 
 export async function lectureStatus() {
   const [notes, quizzes, faq] = await Promise.all([

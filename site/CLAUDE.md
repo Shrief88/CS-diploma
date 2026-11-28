@@ -22,15 +22,14 @@ A static Astro site (Astro 7, strict TS) for the CS506 C++ data structures cours
 | `notes` | `../Notes/CS506/*.md` | Obsidian Markdown; frontmatter must include `lecture: <n>` (number) |
 | `quizzes` | `../Quizzes/lecture-<n>.json` | `{ lecture, questions: [...] }` |
 | `faq` | `../FAQ/lecture-<n>.json` | `{ lecture, items: [{ topic, q, a, code? }] }` |
-| slides | `../Lectures/*.pdf` | served at `/slides/` via the `public/slides -> ../../Lectures` symlink |
 
-Edit content in those folders, not in `site/`. Nothing in `site/` should duplicate them.
+Edit content in those folders, not in `site/`. Nothing in `site/` should duplicate them. The slide PDFs in `../Lectures` are intentionally **not** published: the site is public and the slides are course material, so don't link to or copy them into the site.
 
 ### How a lecture is assembled
 
-- `src/lib/lectures.ts` holds the hard-coded `LECTURES` list (number, title, exact PDF filename). This is the master list: a lecture appears on the site only if it is here. `lectureStatus()` joins each entry to its note/quiz/faq by the `lecture` number in the content, not by filename.
-- `src/pages/lectures/[n]/index.astro` is generated for every lecture; with no note it shows an empty state linking to the PDF. `quiz.astro` and `faq.astro` only generate paths for lectures that have that content, and `LectureHeader.astro` hides the tabs that don't exist.
-- Adding a lecture means: add it to `LECTURES` (PDF name must match the file in `../Lectures` exactly, including odd spacing), then add whichever of note/quiz/faq exist.
+- `src/lib/lectures.ts` holds the hard-coded `LECTURES` list (number and title). This is the master list: a lecture appears on the site only if it is here. `lectureStatus()` joins each entry to its note/quiz/faq by the `lecture` number in the content, not by filename.
+- `src/pages/lectures/[n]/index.astro` is generated for every lecture; with no note it shows a "not written yet" empty state. `quiz.astro` and `faq.astro` only generate paths for lectures that have that content, and `LectureHeader.astro` hides the tabs that don't exist.
+- Adding a lecture means: add it to `LECTURES`, then add whichever of note/quiz/faq exist.
 
 ### Markdown pipeline (Obsidian compatibility)
 

@@ -1,7 +1,6 @@
 ---
-import { pdfUrl } from '../lib/lectures';
 interface Props {
-  lecture: { n: number; title: string; pdf: string; note?: unknown; quiz?: { data: { questions: unknown[] } }; faq?: { data: { items: unknown[] } } };
+  lecture: { n: number; title: string; note?: unknown; quiz?: { data: { questions: unknown[] } }; faq?: { data: { items: unknown[] } } };
   active: 'notes' | 'quiz' | 'faq';
 }
 const { lecture: l, active } = Astro.props;
@@ -21,7 +20,6 @@ const tabs = [
           <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>
         ))}
       </nav>
-      <a class="slides" href={pdfUrl(l.pdf)} target="_blank" rel="noopener">Lecture slides (PDF) ↗</a>
     </div>
   </div>
 </div>
@@ -35,6 +33,4 @@ const tabs = [
     border-bottom: 2px solid transparent; font-weight: 550;
   }
   .tab:hover { color: var(--text); }
-  .tab[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
-  .slides { font-size: 0.9rem; padding-bottom: 10px; white-space: nowrap; }
-</style>
+  .tab[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }</style>

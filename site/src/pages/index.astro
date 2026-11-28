@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { lectureStatus, pdfUrl } from '../lib/lectures';
+import { lectureStatus } from '../lib/lectures';
 const lectures = await lectureStatus();
 const ready = lectures.filter((l) => l.note).length;
 ---
@@ -17,9 +17,7 @@ const ready = lectures.filter((l) => l.note).length;
         <ul class="links">
           {l.note ? <li><a href={`/lectures/${l.n}/`}>Notes</a></li> : <li class="muted">Notes coming soon</li>}
           {l.quiz && <li><a href={`/lectures/${l.n}/quiz/`}>Quiz · {l.quiz.data.questions.length} questions</a></li>}
-          {l.faq && <li><a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a></li>}
-          <li><a href={pdfUrl(l.pdf)} target="_blank" rel="noopener">Slides (PDF) ↗</a></li>
-        </ul>
+          {l.faq && <li><a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a></li>}        </ul>
         <div class="progress" data-quiz-progress={l.quiz ? `lecture-${l.n}` : undefined} data-total={l.quiz?.data.questions.length}></div>
       </article>
     ))}

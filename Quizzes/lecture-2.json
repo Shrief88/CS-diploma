@@ -1,0 +1,251 @@
+{
+  "lecture": 2,
+  "questions": [
+    {
+      "id": "l2-algorithm-def",
+      "type": "mcq",
+      "topic": "ADTs and algorithms",
+      "prompt": "Which statement describes an **algorithm**?",
+      "options": ["A way to store numbers", "A finite series of steps that solves a task", "A memory address", "A kind of pointer"],
+      "answer": 1,
+      "explanation": "An algorithm is a sequence of steps. How data is organized is a data structure."
+    },
+    {
+      "id": "l2-adt-what-how",
+      "type": "truefalse",
+      "topic": "ADTs and algorithms",
+      "prompt": "An ADT specifies exactly how its data is stored in memory.",
+      "answer": false,
+      "explanation": "An ADT defines **what** operations exist, not how they are implemented. A stack ADT can use an array or linked nodes."
+    },
+    {
+      "id": "l2-adt-op",
+      "type": "mcq",
+      "topic": "ADTs and algorithms",
+      "prompt": "Which is an ADT operation?",
+      "options": ["`push` on a stack", "a heap address", "a CPU instruction", "a compiler flag"],
+      "answer": 0,
+      "explanation": "`push` describes what a stack does. The others are implementation or machine details."
+    },
+    {
+      "id": "l2-stack-trace",
+      "type": "output",
+      "topic": "ADTs and algorithms",
+      "prompt": "Start with an empty stack and run `push(3)`, `push(7)`, `pop()`. What value does `pop()` return?",
+      "accept": ["7"],
+      "explanation": "The stack is LIFO: after `push(3)`, `push(7)` it holds `[3, 7]`, and `pop()` removes the last pushed value, 7."
+    },
+    {
+      "id": "l2-queue-order",
+      "type": "mcq",
+      "topic": "ADTs and algorithms",
+      "prompt": "Which structure removes items in first-in, first-out order?",
+      "options": ["Stack", "Queue", "Binary tree", "Graph"],
+      "answer": 1,
+      "explanation": "A queue is FIFO. A stack is LIFO."
+    },
+    {
+      "id": "l2-find-max",
+      "type": "output",
+      "topic": "Find the maximum",
+      "prompt": "What is the final value of `maximum`?",
+      "code": "int a[] = {3, 1, 6, 4};\nint maximum = a[0];\nfor (int i = 1; i < 4; ++i) {\n    if (a[i] > maximum)\n        maximum = a[i];\n}\nstd::cout << maximum;",
+      "accept": ["6"],
+      "explanation": "`maximum` starts at 3, stays 3 after reading 1, becomes 6, then stays 6 after reading 4."
+    },
+    {
+      "id": "l2-error-type",
+      "type": "mcq",
+      "topic": "Programming process",
+      "prompt": "A program compiles but prints 11 instead of 10. What kind of error is this?",
+      "options": ["Syntax error", "Logical error", "Linker error", "Compiler warning"],
+      "answer": 1,
+      "explanation": "It built and ran but produced wrong output, which is a logical error."
+    },
+    {
+      "id": "l2-dynamic-alloc",
+      "type": "mcq",
+      "topic": "Static vs dynamic memory",
+      "prompt": "Which expression allocates an `int` during execution?",
+      "options": ["`int x = 3;`", "`new int(3)`", "`int a[3];`", "`const int c = 3;`"],
+      "answer": 1,
+      "explanation": "`new` creates an object with dynamic storage. The others are ordinary automatic or constant variables."
+    },
+    {
+      "id": "l2-static-size",
+      "type": "truefalse",
+      "topic": "Static vs dynamic memory",
+      "prompt": "The size of `int scores[5];` can be changed while the program runs.",
+      "answer": false,
+      "explanation": "A fixed-size array's size is set at declaration and cannot change. Use dynamic allocation (or `std::vector`) when the size is only known at runtime."
+    },
+    {
+      "id": "l2-array-index",
+      "type": "mcq",
+      "topic": "Static arrays",
+      "prompt": "With `int a[3] = {7, 4, 9};`, what is `a[1]`?",
+      "options": ["7", "4", "9", "Undefined"],
+      "answer": 1,
+      "explanation": "Index 0 is the first element, so index 1 is the second, which is 4."
+    },
+    {
+      "id": "l2-array-sum-ends",
+      "type": "output",
+      "topic": "Static arrays",
+      "prompt": "What does this print?",
+      "code": "int a[4] = {2, 3, 5, 7};\nstd::cout << a[0] + a[3];",
+      "accept": ["9"],
+      "explanation": "`a[0]` is 2 and `a[3]` (the last element) is 7, so the sum is 9."
+    },
+    {
+      "id": "l2-array-assign",
+      "type": "output",
+      "topic": "Static arrays",
+      "prompt": "What does this print?",
+      "code": "int a[4] = {5, 8, 3, 1};\na[2] = a[0] + a[1];\nstd::cout << a[2];",
+      "accept": ["13"],
+      "explanation": "`a[2]` is overwritten with `5 + 8 = 13`."
+    },
+    {
+      "id": "l2-array-const",
+      "type": "mcq",
+      "topic": "Arrays and functions",
+      "prompt": "Inside `int f(const int a[], int n)`, what does `const` forbid?",
+      "options": ["Reading `a[0]`", "Changing `a[0]`", "Passing a size", "Looping over `a`"],
+      "answer": 1,
+      "explanation": "`const` stops you modifying elements through `a`. Reading and looping are fine."
+    },
+    {
+      "id": "l2-array-decay",
+      "type": "truefalse",
+      "topic": "Arrays and functions",
+      "prompt": "A function receiving `int a[]` can tell how many elements the caller's array has.",
+      "answer": false,
+      "explanation": "The array parameter is adjusted to a pointer, so the length is lost. Pass it as a separate argument."
+    },
+    {
+      "id": "l2-2d-index",
+      "type": "output",
+      "topic": "2D arrays",
+      "prompt": "What does this print?",
+      "code": "int a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nstd::cout << a[1][0];",
+      "accept": ["4"],
+      "explanation": "Indexing is `[row][column]`. Row 1 is `{4, 5, 6}` and column 0 is 4."
+    },
+    {
+      "id": "l2-2d-param",
+      "type": "mcq",
+      "topic": "2D arrays",
+      "prompt": "Which is a valid parameter for `int a[2][3]`?",
+      "options": ["`void f(int a[][])`", "`void f(int a[][3])`", "`void f(int a[2][])`", "`void f(int a[])`"],
+      "answer": 1,
+      "explanation": "The column extent must be given so the compiler can compute row-major offsets. Only the first dimension may be omitted."
+    },
+    {
+      "id": "l2-address-of",
+      "type": "mcq",
+      "topic": "Addresses and pointers",
+      "prompt": "With `int x = 5;`, what does `&x` mean?",
+      "options": ["The value 5", "The address of `x`", "Double `x`", "A pointer to a pointer"],
+      "answer": 1,
+      "explanation": "In an expression, `&` is the address-of operator."
+    },
+    {
+      "id": "l2-deref-write",
+      "type": "output",
+      "topic": "Addresses and pointers",
+      "prompt": "What does this print?",
+      "code": "int a = 4;\nint* p = &a;\n*p = *p + 3;\nstd::cout << a;",
+      "accept": ["7"],
+      "explanation": "`*p` is `a`, so the assignment stores `4 + 3 = 7` into `a`."
+    },
+    {
+      "id": "l2-star-roles",
+      "type": "truefalse",
+      "topic": "Addresses and pointers",
+      "prompt": "In `*p = 20;` the `*` means \"pointer to\".",
+      "answer": false,
+      "explanation": "In an expression `*` dereferences. \"Pointer to\" is its role only in a declaration like `int* p;`."
+    },
+    {
+      "id": "l2-must-release",
+      "type": "mcq",
+      "topic": "The heap",
+      "prompt": "Which memory must eventually be released by you?",
+      "options": ["`new int(6)`", "An ordinary local `int`", "An integer literal", "A `const int` global"],
+      "answer": 0,
+      "explanation": "Memory from `new` has dynamic storage duration and lives until you `delete` it. Locals are cleaned up automatically."
+    },
+    {
+      "id": "l2-new-delete-trace",
+      "type": "output",
+      "topic": "The heap",
+      "prompt": "What does this print?",
+      "code": "int* p = new int(8);\nstd::cout << *p;\ndelete p;\np = nullptr;",
+      "accept": ["8"],
+      "explanation": "The value is read before `delete`, so it prints 8. After `delete p; p = nullptr;` the pointer must not be dereferenced."
+    },
+    {
+      "id": "l2-use-after-free",
+      "type": "mcq",
+      "topic": "The heap",
+      "prompt": "After `delete p;` (and no reassignment), is `std::cout << *p;` valid?",
+      "options": ["Yes", "Only if `p` is non-null", "No, it is undefined behaviour", "Yes, but it prints 0"],
+      "answer": 2,
+      "explanation": "The object is gone, so reading it is a use-after-free. Note that `p` is still non-null unless you set it to `nullptr`, so a non-null check does not save you."
+    },
+    {
+      "id": "l2-bug-fix",
+      "type": "output",
+      "topic": "The heap",
+      "prompt": "After moving the `cout` before `delete z`, what does this print?",
+      "code": "int* h = new int(9);\nint* z = new int(5);\n*z = *h + *z;\nstd::cout << *z;\ndelete z;\ndelete h;",
+      "accept": ["14"],
+      "explanation": "`*z` becomes `9 + 5 = 14`. Printing before `delete z` avoids the use-after-free."
+    },
+    {
+      "id": "l2-delete-match",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Which statement correctly releases `int* p = new int[3];`?",
+      "options": ["`delete p;`", "`delete[] p;`", "`free(p);`", "`p = nullptr;`"],
+      "answer": 1,
+      "explanation": "An array from `new[]` must be released with `delete[]`. `delete p;` and `free(p);` are wrong, and `p = nullptr;` leaks the memory."
+    },
+    {
+      "id": "l2-dyn-array-alloc",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Which allocates `n` integers at runtime?",
+      "options": ["`new int[n]`", "`new int`", "`int x = n;`", "`int a[n];` in every C++ compiler"],
+      "answer": 0,
+      "explanation": "`new int[n]` is the standard way. A variable-length `int a[n];` is not standard C++."
+    },
+    {
+      "id": "l2-dyn-array-sum",
+      "type": "output",
+      "topic": "Dynamic arrays",
+      "prompt": "What does this print?",
+      "code": "int* a = new int[3]{1, 2, 3};\nint sum = 0;\nfor (int i = 0; i < 3; ++i)\n    sum += a[i];\nstd::cout << sum;\ndelete[] a;",
+      "accept": ["6"],
+      "explanation": "1 + 2 + 3 = 6, and `delete[]` correctly releases the array."
+    },
+    {
+      "id": "l2-resize-order",
+      "type": "mcq",
+      "topic": "Resizing",
+      "prompt": "Which step must come **before** `delete[]` of the old array when resizing?",
+      "options": ["Copy the existing elements", "Print the answer", "Lose the pointer", "Call `new` on the old pointer"],
+      "answer": 0,
+      "explanation": "Allocate the larger block, copy the elements, then delete the old one. Deleting first destroys the data."
+    },
+    {
+      "id": "l2-resize-ref",
+      "type": "truefalse",
+      "topic": "Resizing",
+      "prompt": "`void extendArray(int* a, int size)` (no references) can resize the caller's array and update the caller's pointer.",
+      "answer": false,
+      "explanation": "Parameters are copies. Assigning `a = b` would only change the local pointer, leaving the caller with a dangling pointer to the deleted block. The function needs `int*& a` and `int& size`."
+    }
+  ]
+}

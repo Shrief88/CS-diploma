@@ -16,8 +16,9 @@ const ready = lectures.filter((l) => l.note).length;
         <h2><a href={`/lectures/${l.n}/`}>{l.title}</a></h2>
         <ul class="links">
           {l.note ? <li><a href={`/lectures/${l.n}/`}>Notes</a></li> : <li class="muted">Notes coming soon</li>}
+          {l.faq && <li><a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a></li>}
           {l.quiz && <li><a href={`/lectures/${l.n}/quiz/`}>Quiz · {l.quiz.data.questions.length} questions</a></li>}
-          {l.faq && <li><a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a></li>}        </ul>
+        </ul>
         <div class="progress" data-quiz-progress={l.quiz ? `lecture-${l.n}` : undefined} data-total={l.quiz?.data.questions.length}></div>
       </article>
     ))}

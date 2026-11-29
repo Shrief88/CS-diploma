@@ -62,6 +62,21 @@
       "explanation": "Line 1: `a = 7`. Line 2: `q` points to `b`. Line 3: `a = 9 - 2 = 7`. Line 4: both point to `b`. Line 5: `b = 9 + 7 = 16`."
     },
     {
+      "id": "l1-sheet-trace-line3",
+      "type": "mcq",
+      "topic": "Aliasing",
+      "prompt": "Same code as Practice sheet Q1. After line 3, what is the state `(a, b, p target, q target)`?",
+      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;      // 1\nq = &b;       // 2\n*p = *q - 2;  // 3",
+      "options": [
+        "`(7, 9, a, b)`",
+        "`(7, 7, a, b)`",
+        "`(9, 9, b, b)`",
+        "`(7, 9, b, b)`"
+      ],
+      "answer": 0,
+      "explanation": "Line 1 makes `a = 7`. Line 2 re-aims only `q` at `b`. Line 3 writes `9 - 2 = 7` into `a` through `p`, so `a` stays 7 and `b` is unchanged."
+    },
+    {
       "id": "l1-null-uninit",
       "type": "truefalse",
       "topic": "Pointer states",
@@ -127,6 +142,29 @@
       "explanation": "`a[1] = 11 - 7 = 4`, giving `{3, 4, 7, 9, 11}`. Then `p` is at index 2 (7) and `q` at index 3 (9), so the sum is 16."
     },
     {
+      "id": "l1-sheet-array-diff",
+      "type": "output",
+      "topic": "Pointer arithmetic",
+      "prompt": "Same code as Practice sheet Q2. What is `q - p` at the end?",
+      "code": "int a[] = {3, 5, 7, 9, 11};\nint* p = a + 1;\nint* q = a + 4;\n*p = *q - *(p + 1);\n++p;\n--q;",
+      "accept": ["1"],
+      "explanation": "`p` finishes at index 2 and `q` at index 3. Pointer subtraction counts elements, so `q - p` is 1."
+    },
+    {
+      "id": "l1-sheet-array-loop",
+      "type": "mcq",
+      "topic": "Pointer arithmetic",
+      "prompt": "Which pointer-only loop sums the elements from `p` through `q`, **inclusive**? (Practice sheet Q2)",
+      "options": [
+        "`for (int* it = p; it != q + 1; ++it) sum += *it;`",
+        "`for (int* it = p; it != q; ++it) sum += *it;`",
+        "`for (int* it = p; it <= q + 1; ++it) sum += *it;`",
+        "`for (int* it = p; it != q + 1; ++it) sum += it;`"
+      ],
+      "answer": 0,
+      "explanation": "`q + 1` is one past the end of the range, so stopping there includes `*q`. Stopping at `q` skips the last element, `<= q + 1` reads one past the range, and `sum += it` adds an address instead of a value."
+    },
+    {
       "id": "l1-reset-by-value",
       "type": "truefalse",
       "topic": "Functions",
@@ -148,6 +186,21 @@
       ],
       "answer": 0,
       "explanation": "`move` adds 3 through the pointer (`x = 9`), but re-aiming its local `p` does not affect the caller. So `*p += 2` hits `x` again: `x = 11`."
+    },
+    {
+      "id": "l1-sheet-move-ref",
+      "type": "mcq",
+      "topic": "Functions",
+      "prompt": "The first parameter of `move` is changed to `int*& p`. What is the final state now? (Practice sheet Q3)",
+      "code": "void move(int*& p, int* target) { *p += 3; p = target; }\n\nint x = 6, y = 10;\nint* p = &x;\nmove(p, &y);\n*p += 2;",
+      "options": [
+        "`x = 11, y = 10`, `p` points to `x`",
+        "`x = 9, y = 12`, `p` points to `y`",
+        "`x = 9, y = 10`, `p` points to `y`",
+        "`x = 11, y = 12`, `p` points to `x`"
+      ],
+      "answer": 1,
+      "explanation": "`*p += 3` makes `x = 9`. Because `p` is now a reference to the caller's pointer, `p = target` re-aims the caller's `p` at `y`. The last `*p += 2` then gives `y = 12`."
     },
     {
       "id": "l1-rebind-signature",
@@ -183,6 +236,28 @@
       "explanation": "Using a strict `>` comparison keeps the first 9 (index 1). Writing through the returned pointer changes only that element."
     },
     {
+      "id": "l1-sheet-findmax-local",
+      "type": "truefalse",
+      "topic": "Functions",
+      "prompt": "A `findMax` that copies the largest value into a local `int best` and returns `&best` lets the caller change the original array through the result. (Practice sheet Q4)",
+      "answer": false,
+      "explanation": "`&best` is the address of a local copy, not of an array element, and it dangles once the function returns. Keep an `int* best` that points into the array and return that."
+    },
+    {
+      "id": "l1-sheet-findmax-empty",
+      "type": "mcq",
+      "topic": "Functions",
+      "prompt": "What should `int* findMax(int* first, int n)` return when `n == 0`? (Practice sheet Q4)",
+      "options": [
+        "`nullptr`",
+        "`first`",
+        "`first + n - 1`",
+        "The address of a local `0`"
+      ],
+      "answer": 0,
+      "explanation": "An empty array has no maximum element to point to. `nullptr` means \"no result\", and the caller must check for it before dereferencing. `first` and `first + n - 1` point at nothing valid when `n == 0`."
+    },
+    {
       "id": "l1-arrow",
       "type": "mcq",
       "topic": "Structs and classes",
@@ -195,6 +270,29 @@
       ],
       "answer": 2,
       "explanation": "`*p.gpa` parses as `*(p.gpa)`, and a pointer has no `.gpa` member. Write `p->gpa` or `(*p).gpa`."
+    },
+    {
+      "id": "l1-sheet-transfer-trace",
+      "type": "mcq",
+      "topic": "Structs and classes",
+      "prompt": "`transfer` moves `amount` from `from->value` to `to->value` only if both pointers are non-null, point to different objects, and the positive amount is available. What is `items` after both calls? (Practice sheet Q5)",
+      "code": "struct Counter { int value; };\nCounter items[] = {{3}, {7}, {5}};\n\ntransfer(&items[1], &items[0], 4);\ntransfer(&items[1], &items[2], 6);",
+      "options": [
+        "`{7, 3, 5}`",
+        "`{7, -3, 11}`",
+        "`{3, 7, 5}`",
+        "`{7, 3, 11}`"
+      ],
+      "answer": 0,
+      "explanation": "The first call moves 4 from index 1 to index 0, giving `{7, 3, 5}`. The second asks for 6 but the source has only 3, so it fails and changes nothing."
+    },
+    {
+      "id": "l1-sheet-transfer-same",
+      "type": "truefalse",
+      "topic": "Structs and classes",
+      "prompt": "With the rules of Practice sheet Q5, `transfer(&items[0], &items[0], 2)` succeeds because the amount is available.",
+      "answer": false,
+      "explanation": "The pointers must refer to different objects, so the guard checks `from == to` (comparing addresses) and returns without changing anything."
     },
     {
       "id": "l1-struct-default",

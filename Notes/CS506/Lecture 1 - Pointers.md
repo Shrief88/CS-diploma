@@ -90,6 +90,27 @@ p = &x;
 if (p != nullptr) std::cout << *p;   // guard against null
 ```
 
+The null check only protects against **null**. It cannot detect a dangling pointer:
+
+```cpp
+int* p = nullptr;
+{
+    int x = 7;
+    p = &x;
+}                                    // x's lifetime ends here, p now dangles
+if (p != nullptr) std::cout << *p;   // check passes, but *p is undefined behaviour
+```
+
+The same happens after `delete`, which is why you reset the pointer straight away:
+
+```cpp
+int* p = new int(7);
+delete p;        // p still holds the old address (dangling)
+p = nullptr;     // now the null check works for this pointer
+```
+
+Other pointers that held the same address stay dangling, so resetting one pointer is not a full fix.
+
 ---
 
 ## 3. Aliasing and copying
@@ -180,12 +201,38 @@ set100(&x);   // x == 100
 |---|---|---|
 | Modify the pointed-to object | `void f(int* p)` → `*p = 100` | caller's variable changes |
 | Re-aim the caller's pointer | `void f(int*& p)` → `p = nullptr` | caller's pointer changes |
-| Re-aim, passing by value | `void f(int* p)` → `p = nullptr` | only the local copy changes |
 
 > [!question]- Does `reset(int* p) { p = nullptr; }` null the caller's pointer?
 > **No.** It only changes the local copy. Use `int*&` ("reference to a pointer to int") to rebind the caller's pointer.
 
 **Pointer vs reference parameter:** both can modify the caller's object, but a pointer can be **null** (an "optional" argument). A reference always names a real object.
+
+```cpp
+void setRef(int& r) { r = 100; }           // reference: no null check needed
+void setPtr(int* p) { if (p) *p = 100; }   // pointer: must check for null
+
+int x = 0;
+setRef(x);         // x == 100
+setPtr(&x);        // x == 100
+setPtr(nullptr);   // legal: "no object", the function does nothing
+```
+
+| | Reference `int&` | Pointer `int*` |
+|---|---|---|
+| Can be null | No, must bind to a real object | Yes, check before `*p` |
+| Caller passes | `x` | `&x` (or `nullptr`) |
+| Can be re-aimed inside the function | No | Only the local copy (use `int*&` to re-aim the caller's) |
+| Use when | the argument is **required** | the argument is **optional** |
+
+An optional argument looks like this:
+
+```cpp
+void log(const std::string& msg, int* errorCode = nullptr) {
+    if (errorCode) *errorCode = 42;   // report only if the caller asked for it
+}
+log("hi");           // caller doesn't care about the code
+log("hi", &code);    // caller wants it
+```
 
 ### Returning pointers
 
@@ -254,7 +301,7 @@ Number<double> b(7.7);   // Number<int> != Number<double>
 
 ## 8. Ownership: `unique_ptr`
 
-- **Raw pointers** are best for *observing* existing objects. They don't own anything.
+- **Raw pointers** are the plain `T*` pointers used in every section above. They are best for *observing* existing objects. They don't own anything, so they never free what they point to.
 - **`std::unique_ptr`** expresses *exclusive ownership* of a dynamically allocated object, and frees it automatically.
 
 ```cpp

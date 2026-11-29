@@ -42,14 +42,19 @@
       "type": "mcq",
       "topic": "Aliasing",
       "prompt": "Given `int a = 5, b = 5; int* p = &a; int* q = &b;`, what do `p == q` and `*p == *q` evaluate to?",
-      "options": [
-        "`true` and `true`",
-        "`false` and `true`",
-        "`true` and `false`",
-        "`false` and `false`"
-      ],
+      "options": ["`true` and `true`", "`false` and `true`", "`true` and `false`", "`false` and `false`"],
       "answer": 1,
       "explanation": "`p == q` compares addresses, and `a` and `b` are different objects. `*p == *q` compares the values, which are both 5."
+    },
+    {
+      "id": "l1-sheet-trace-line3",
+      "type": "mcq",
+      "topic": "Aliasing",
+      "prompt": "After line 3, what is the state `(a, b, p target, q target)`? (Practice sheet Q1)",
+      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;      // 1\nq = &b;       // 2\n*p = *q - 2;  // 3",
+      "options": ["`(7, 9, a, b)`", "`(7, 7, a, b)`", "`(9, 9, b, b)`", "`(7, 9, b, b)`"],
+      "answer": 0,
+      "explanation": "Line 1 makes `a = 7`. Line 2 re-aims only `q` at `b`. Line 3 writes `9 - 2 = 7` into `a` through `p`, so `a` stays 7 and `b` is unchanged."
     },
     {
       "id": "l1-sheet-trace",
@@ -60,21 +65,6 @@
       "options": ["`a = 7, b = 9`", "`a = 7, b = 16`", "`a = 14, b = 9`", "`a = 9, b = 16`"],
       "answer": 1,
       "explanation": "Line 1: `a = 7`. Line 2: `q` points to `b`. Line 3: `a = 9 - 2 = 7`. Line 4: both point to `b`. Line 5: `b = 9 + 7 = 16`."
-    },
-    {
-      "id": "l1-sheet-trace-line3",
-      "type": "mcq",
-      "topic": "Aliasing",
-      "prompt": "Same code as Practice sheet Q1. After line 3, what is the state `(a, b, p target, q target)`?",
-      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;      // 1\nq = &b;       // 2\n*p = *q - 2;  // 3",
-      "options": [
-        "`(7, 9, a, b)`",
-        "`(7, 7, a, b)`",
-        "`(9, 9, b, b)`",
-        "`(7, 9, b, b)`"
-      ],
-      "answer": 0,
-      "explanation": "Line 1 makes `a = 7`. Line 2 re-aims only `q` at `b`. Line 3 writes `9 - 2 = 7` into `a` through `p`, so `a` stays 7 and `b` is unchanged."
     },
     {
       "id": "l1-null-uninit",
@@ -123,12 +113,7 @@
       "type": "mcq",
       "topic": "Pointer arithmetic",
       "prompt": "For `int a[4];`, which of these is legal?",
-      "options": [
-        "Reading `*(a + 4)`",
-        "Comparing `p != a + 4` in a loop",
-        "Forming `a + 5`",
-        "Reading `*(a - 1)`"
-      ],
+      "options": ["Reading `*(a + 4)`", "Comparing `p != a + 4` in a loop", "Forming `a + 5`", "Reading `*(a - 1)`"],
       "answer": 1,
       "explanation": "The one-past-the-end pointer `a + 4` may be formed and compared but never dereferenced. Anything past it (`a + 5`) or before the start is already invalid."
     },
@@ -155,12 +140,7 @@
       "type": "mcq",
       "topic": "Pointer arithmetic",
       "prompt": "Which pointer-only loop sums the elements from `p` through `q`, **inclusive**? (Practice sheet Q2)",
-      "options": [
-        "`for (int* it = p; it != q + 1; ++it) sum += *it;`",
-        "`for (int* it = p; it != q; ++it) sum += *it;`",
-        "`for (int* it = p; it <= q + 1; ++it) sum += *it;`",
-        "`for (int* it = p; it != q + 1; ++it) sum += it;`"
-      ],
+      "options": ["`for (int* it = p; it != q + 1; ++it) sum += *it;`", "`for (int* it = p; it != q; ++it) sum += *it;`", "`for (int* it = p; it <= q + 1; ++it) sum += *it;`", "`for (int* it = p; it != q + 1; ++it) sum += it;`"],
       "answer": 0,
       "explanation": "`q + 1` is one past the end of the range, so stopping there includes `*q`. Stopping at `q` skips the last element, `<= q + 1` reads one past the range, and `sum += it` adds an address instead of a value."
     },
@@ -178,12 +158,7 @@
       "topic": "Functions",
       "prompt": "What is the final state? (Practice sheet Q3)",
       "code": "void move(int* p, int* target) { *p += 3; p = target; }\n\nint x = 6, y = 10;\nint* p = &x;\nmove(p, &y);\n*p += 2;",
-      "options": [
-        "`x = 11, y = 10`, `p` points to `x`",
-        "`x = 9, y = 12`, `p` points to `y`",
-        "`x = 9, y = 10`, `p` points to `y`",
-        "`x = 11, y = 12`, `p` points to `x`"
-      ],
+      "options": ["`x = 11, y = 10`, `p` points to `x`", "`x = 9, y = 12`, `p` points to `y`", "`x = 9, y = 10`, `p` points to `y`", "`x = 11, y = 12`, `p` points to `x`"],
       "answer": 0,
       "explanation": "`move` adds 3 through the pointer (`x = 9`), but re-aiming its local `p` does not affect the caller. So `*p += 2` hits `x` again: `x = 11`."
     },
@@ -193,12 +168,7 @@
       "topic": "Functions",
       "prompt": "The first parameter of `move` is changed to `int*& p`. What is the final state now? (Practice sheet Q3)",
       "code": "void move(int*& p, int* target) { *p += 3; p = target; }\n\nint x = 6, y = 10;\nint* p = &x;\nmove(p, &y);\n*p += 2;",
-      "options": [
-        "`x = 11, y = 10`, `p` points to `x`",
-        "`x = 9, y = 12`, `p` points to `y`",
-        "`x = 9, y = 10`, `p` points to `y`",
-        "`x = 11, y = 12`, `p` points to `x`"
-      ],
+      "options": ["`x = 11, y = 10`, `p` points to `x`", "`x = 9, y = 12`, `p` points to `y`", "`x = 9, y = 10`, `p` points to `y`", "`x = 11, y = 12`, `p` points to `x`"],
       "answer": 1,
       "explanation": "`*p += 3` makes `x = 9`. Because `p` is now a reference to the caller's pointer, `p = target` re-aims the caller's `p` at `y`. The last `*p += 2` then gives `y = 12`."
     },
@@ -217,12 +187,7 @@
       "topic": "Functions",
       "prompt": "What is wrong with this function?",
       "code": "double* bad() {\n    double s = 26.48;\n    return &s;\n}",
-      "options": [
-        "Nothing, it returns a valid pointer",
-        "It does not compile because `s` is not `const`",
-        "`s` dies when the function returns, so the pointer dangles",
-        "It leaks memory"
-      ],
+      "options": ["Nothing, it returns a valid pointer", "It does not compile because `s` is not `const`", "`s` dies when the function returns, so the pointer dangles", "It leaks memory"],
       "answer": 2,
       "explanation": "`s` is a local whose lifetime ends at `return`. The caller gets a dangling pointer. Return the value instead: `double good() { return 26.48; }`."
     },
@@ -248,12 +213,7 @@
       "type": "mcq",
       "topic": "Functions",
       "prompt": "What should `int* findMax(int* first, int n)` return when `n == 0`? (Practice sheet Q4)",
-      "options": [
-        "`nullptr`",
-        "`first`",
-        "`first + n - 1`",
-        "The address of a local `0`"
-      ],
+      "options": ["`nullptr`", "`first`", "`first + n - 1`", "The address of a local `0`"],
       "answer": 0,
       "explanation": "An empty array has no maximum element to point to. `nullptr` means \"no result\", and the caller must check for it before dereferencing. `first` and `first + n - 1` point at nothing valid when `n == 0`."
     },
@@ -262,12 +222,7 @@
       "type": "mcq",
       "topic": "Structs and classes",
       "prompt": "`p` is a `Student*`. What does `*p.gpa` do?",
-      "options": [
-        "Same as `p->gpa`",
-        "Same as `(*p).gpa`",
-        "Compile error: `.` binds tighter than `*`, so it tries `p.gpa` on a pointer",
-        "Reads `gpa` and dereferences it"
-      ],
+      "options": ["Same as `p->gpa`", "Same as `(*p).gpa`", "Compile error: `.` binds tighter than `*`, so it tries `p.gpa` on a pointer", "Reads `gpa` and dereferences it"],
       "answer": 2,
       "explanation": "`*p.gpa` parses as `*(p.gpa)`, and a pointer has no `.gpa` member. Write `p->gpa` or `(*p).gpa`."
     },
@@ -275,16 +230,11 @@
       "id": "l1-sheet-transfer-trace",
       "type": "mcq",
       "topic": "Structs and classes",
-      "prompt": "`transfer` moves `amount` from `from->value` to `to->value` only if both pointers are non-null, point to different objects, and the positive amount is available. What is `items` after both calls? (Practice sheet Q5)",
-      "code": "struct Counter { int value; };\nCounter items[] = {{3}, {7}, {5}};\n\ntransfer(&items[1], &items[0], 4);\ntransfer(&items[1], &items[2], 6);",
-      "options": [
-        "`{7, 3, 5}`",
-        "`{7, -3, 11}`",
-        "`{3, 7, 5}`",
-        "`{7, 3, 11}`"
-      ],
+      "prompt": "`void transfer(Counter* from, Counter* to, int amount)` takes `amount` **out of** `from->value` and **adds it to** `to->value`. It does this only if both pointers are non-null, point to different objects, and the positive amount is available in `from`. What is `items` after both calls? (Practice sheet Q5)",
+      "code": "struct Counter { int value; };\nCounter items[] = {{3}, {7}, {5}};\n\ntransfer(&items[1], &items[0], 4);   // from items[1], to items[0]\ntransfer(&items[1], &items[2], 6);   // from items[1], to items[2]",
+      "options": ["`{7, 3, 5}`", "`{7, -3, 11}`", "`{3, 7, 5}`", "`{7, 3, 11}`"],
       "answer": 0,
-      "explanation": "The first call moves 4 from index 1 to index 0, giving `{7, 3, 5}`. The second asks for 6 but the source has only 3, so it fails and changes nothing."
+      "explanation": "The first call takes 4 out of `from` (index 1) and adds it to `to` (index 0), giving `{7, 3, 5}`. The second asks for 6 but `from` (index 1) has only 3, so it fails and changes nothing."
     },
     {
       "id": "l1-sheet-transfer-same",
@@ -299,12 +249,7 @@
       "type": "mcq",
       "topic": "Structs and classes",
       "prompt": "What is the only difference between `struct` and `class` in C++?",
-      "options": [
-        "`struct` cannot have member functions",
-        "`struct` members default to public, `class` members to private",
-        "`struct` objects cannot be pointed to",
-        "`class` objects always live on the heap"
-      ],
+      "options": ["`struct` cannot have member functions", "`struct` members default to public, `class` members to private", "`struct` objects cannot be pointed to", "`class` objects always live on the heap"],
       "answer": 1,
       "explanation": "Apart from the default access level, `struct` and `class` are the same."
     },
@@ -329,12 +274,7 @@
       "type": "mcq",
       "topic": "Ownership",
       "prompt": "Which statement about `std::unique_ptr` is true?",
-      "options": [
-        "Several `unique_ptr`s can own the same object",
-        "You must call `delete` on it yourself",
-        "It owns its object exclusively and frees it automatically",
-        "`std::make_unique` has been available since C++98"
-      ],
+      "options": ["Several `unique_ptr`s can own the same object", "You must call `delete` on it yourself", "It owns its object exclusively and frees it automatically", "`std::make_unique` has been available since C++98"],
       "answer": 2,
       "explanation": "`unique_ptr` expresses exclusive ownership and frees the object when it goes out of scope. It is C++11; `make_unique` is C++14."
     }

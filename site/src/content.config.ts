@@ -13,6 +13,14 @@ const notes = defineCollection({
   }),
 });
 
+const examPrep = defineCollection({
+  loader: glob({ pattern: '*.md', base: '../ExamPrep' }),
+  schema: z.object({
+    lecture: z.number(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
 const inline = z.string(); // supports `code` and **bold**
 
 const mcq = z.object({
@@ -70,4 +78,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { notes, quizzes, faq };
+export const collections = { notes, examPrep, quizzes, faq };

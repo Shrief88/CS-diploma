@@ -1,0 +1,610 @@
+{
+  "lecture": 3,
+  "questions": [
+    {
+      "id": "l3-list-def",
+      "type": "mcq",
+      "topic": "Linked list basics",
+      "prompt": "What is a **linked list**?",
+      "options": [
+        "A contiguous block of elements accessed by index",
+        "An array that grows automatically",
+        "A sequence of dynamically allocated nodes connected by pointers",
+        "A list sorted by key"
+      ],
+      "answer": 2,
+      "explanation": "Each node holds data and a pointer to the next node. The nodes are allocated separately on the heap, not in one block."
+    },
+    {
+      "id": "l3-last-next",
+      "type": "truefalse",
+      "topic": "Linked list basics",
+      "prompt": "In a singly linked list, the last node's `next` pointer is `nullptr`.",
+      "answer": true,
+      "explanation": "A `nullptr` in `next` is how you recognize the end of the list."
+    },
+    {
+      "id": "l3-node-access",
+      "type": "mcq",
+      "topic": "Linked list basics",
+      "prompt": "Given the declarations below, which expression reads the `count` of the node that `p` points to?",
+      "code": "struct elType { std::string word; int count; };\nstruct node { elType e; node* next; };\nnode* p = new node;",
+      "options": [
+        "`p->count`",
+        "`p->e.count`",
+        "`p.e.count`",
+        "`*p.e.count`"
+      ],
+      "answer": 1,
+      "explanation": "`p` is a pointer, so `->` follows it to the node. `e` is a plain struct member, so `.count` finishes the access."
+    },
+    {
+      "id": "l3-new-next",
+      "type": "truefalse",
+      "topic": "Linked list basics",
+      "prompt": "After `p = new node;`, `p->next` is automatically `nullptr`.",
+      "answer": false,
+      "explanation": "`new node` leaves `next` uninitialized, so it holds garbage until you assign it. Always set `next` right away."
+    },
+    {
+      "id": "l3-array-vs-list",
+      "type": "mcq",
+      "topic": "Linked list basics",
+      "prompt": "What is the main advantage of a linked list over an array?",
+      "options": [
+        "Faster access to the i-th element",
+        "It never needs `delete`",
+        "It uses less memory per element",
+        "Inserting or deleting in the middle moves no elements, only pointers"
+      ],
+      "answer": 3,
+      "explanation": "Only a few pointers change. The cost is that reaching a position means walking from `head`, and each node carries an extra pointer."
+    },
+    {
+      "id": "l3-insert-head-order",
+      "type": "mcq",
+      "topic": "Insertion",
+      "prompt": "Which pair of statements correctly inserts node `p` at the head of the list, in the right order?",
+      "options": [
+        "`head->next = p;` then `head = p;`",
+        "`head = p;` then `p->next = head;`",
+        "`p->next = head;` then `head = p;`",
+        "`p->next = nullptr;` then `head = p;`"
+      ],
+      "answer": 2,
+      "explanation": "Link the new node to the old first node first, then move `head`. Doing it the other way overwrites `head` and the new node points at itself."
+    },
+    {
+      "id": "l3-insert-head-bug",
+      "type": "mcq",
+      "topic": "Insertion",
+      "prompt": "What goes wrong in this insert-at-head code?",
+      "code": "head = p;\np->next = head;",
+      "options": [
+        "`head` becomes `nullptr`",
+        "`p->next` points at `p` itself and the old list is lost",
+        "The program does not compile",
+        "Nothing, it works"
+      ],
+      "answer": 1,
+      "explanation": "`head = p;` runs first, so `p->next = head;` copies `p` into `p->next`. The old nodes are no longer reachable (leaked)."
+    },
+    {
+      "id": "l3-insert-after-order",
+      "type": "mcq",
+      "topic": "Insertion",
+      "prompt": "To insert `p` after `cursor`, the first statement must be:",
+      "options": [
+        "`cursor = p;`",
+        "`p->next = cursor;`",
+        "`cursor->next = p;`",
+        "`p->next = cursor->next;`"
+      ],
+      "answer": 3,
+      "explanation": "`p` must first take over the rest of the list (`cursor->next`). If you redirect `cursor->next` first, you lose the successor."
+    },
+    {
+      "id": "l3-insert-empty",
+      "type": "truefalse",
+      "topic": "Insertion",
+      "prompt": "Inserting at the head works on an empty list without any special case.",
+      "answer": true,
+      "explanation": "`head` is `nullptr`, so `p->next = head;` gives the new node a `nullptr` next, and `head = p;` makes it the only node."
+    },
+    {
+      "id": "l3-insert-trace",
+      "type": "output",
+      "topic": "Insertion",
+      "prompt": "Run this code on `head -> 3 -> 5`. Type the keys of the final list in order, separated by spaces.",
+      "code": "Node* a = new Node{1, head};\nhead = a;\nNode* b = new Node{9, a->next};\na->next = b;",
+      "accept": [
+        "1935",
+        "1,9,3,5",
+        "1->9->3->5",
+        "1→9→3→5",
+        "1-9-3-5",
+        "1 9 3 5"
+      ],
+      "explanation": "After the first two lines the list is 1 -> 3 -> 5. Then 9 is inserted after the node holding 1, giving 1 -> 9 -> 3 -> 5."
+    },
+    {
+      "id": "l3-delete-head-order",
+      "type": "mcq",
+      "topic": "Deletion",
+      "prompt": "Which sequence deletes the head node safely?",
+      "options": [
+        "`delete head->next;`",
+        "`delete head; head = head->next;`",
+        "`head = nullptr; delete head;`",
+        "`Node* old = head; head = head->next; delete old;`"
+      ],
+      "answer": 3,
+      "explanation": "Save the node, move `head` forward, then delete the saved node. Deleting first and then reading `head->next` is use-after-free."
+    },
+    {
+      "id": "l3-delete-head-bug",
+      "type": "truefalse",
+      "topic": "Deletion",
+      "prompt": "`delete head; head = head->next;` is a safe way to remove the first node.",
+      "answer": false,
+      "explanation": "After `delete head;` the node no longer exists, so reading `head->next` is undefined behaviour."
+    },
+    {
+      "id": "l3-delete-pred",
+      "type": "mcq",
+      "topic": "Deletion",
+      "prompt": "Why does deleting a non-head node in a singly linked list need its predecessor?",
+      "options": [
+        "`delete` only works on the predecessor",
+        "The node itself has no `next`",
+        "To free the memory of the predecessor",
+        "The predecessor's `next` must be changed to skip the node"
+      ],
+      "answer": 3,
+      "explanation": "The only pointer that refers to the node lives in its predecessor, so that is the pointer you must change."
+    },
+    {
+      "id": "l3-delete-mid",
+      "type": "output",
+      "topic": "Deletion",
+      "prompt": "In `4 -> 8 -> 12 -> 16`, `cursor` points at 8. After this code runs, type the keys of the list in order, separated by spaces.",
+      "code": "Node* q = cursor->next;\ncursor->next = q->next;\ndelete q;",
+      "accept": [
+        "4816",
+        "4,8,16",
+        "4->8->16",
+        "4→8→16",
+        "4-8-16",
+        "4 8 16"
+      ],
+      "explanation": "`q` is the node after the cursor (12). `cursor->next = q->next` links 8 to 16, and 12 is freed."
+    },
+    {
+      "id": "l3-delete-new",
+      "type": "truefalse",
+      "topic": "Deletion",
+      "prompt": "A node created with `new node` should be freed with `delete[]`.",
+      "answer": false,
+      "explanation": "`delete[]` is only for arrays from `new[]`. A single node uses plain `delete`."
+    },
+    {
+      "id": "l3-circular",
+      "type": "truefalse",
+      "topic": "Variants",
+      "prompt": "In a circular singly linked list, `tail->next == head`.",
+      "answer": true,
+      "explanation": "The last node points back to the first, so there is no `nullptr` at the end."
+    },
+    {
+      "id": "l3-circular-loop",
+      "type": "mcq",
+      "topic": "Variants",
+      "prompt": "Why does `while (p != nullptr) { ...; p = p->next; }` never finish on a circular list?",
+      "options": [
+        "It does finish",
+        "No node's `next` is `nullptr`, so `p` never becomes `nullptr`",
+        "`head` is changed by the loop",
+        "`p` is a copy"
+      ],
+      "answer": 1,
+      "explanation": "In a circular list every node has a real successor. Stop when `p` returns to `head` instead."
+    },
+    {
+      "id": "l3-doubly-back",
+      "type": "mcq",
+      "topic": "Variants",
+      "prompt": "In a doubly linked list, which statement moves the cursor to the previous node (slides notation)?",
+      "options": [
+        "`cursor = nullptr;`",
+        "`cursor = cursor->back;`",
+        "`cursor = head;`",
+        "`cursor = cursor->next;`"
+      ],
+      "answer": 1,
+      "explanation": "Each node has `next` and `back` pointers. `back` points at the predecessor."
+    },
+    {
+      "id": "l3-private-node",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "Why is the `node` class declared in the **private** part of `List`?",
+      "options": [
+        "Users should use list operations, not raw nodes, so the representation can change freely",
+        "`new` cannot allocate public classes",
+        "It is faster",
+        "Templates require it"
+      ],
+      "answer": 0,
+      "explanation": "Hiding the representation is the ADT idea: callers depend only on the operations."
+    },
+    {
+      "id": "l3-prev-purpose",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "What is the purpose of the `prev` pointer in the `List` class?",
+      "options": [
+        "It points to the node before `cursor`, needed for deleting or inserting before the cursor",
+        "It stores the list size",
+        "It points to the deleted node",
+        "It points to the first node"
+      ],
+      "answer": 0,
+      "explanation": "In a singly linked list a node can't find its predecessor, so `List` keeps it alongside `cursor`."
+    },
+    {
+      "id": "l3-tofirst-empty",
+      "type": "truefalse",
+      "topic": "List ADT",
+      "prompt": "`toFirst()` on an empty list leaves the current position empty.",
+      "answer": true,
+      "explanation": "`cursor = head` copies `nullptr`, so there is still no current node."
+    },
+    {
+      "id": "l3-search-fail",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "When `search(k)` does not find the key, what happens?",
+      "options": [
+        "It returns `true`",
+        "It returns `false` and `cursor` is unchanged",
+        "It returns `false` and the current position becomes empty",
+        "It inserts the key"
+      ],
+      "answer": 2,
+      "explanation": "On success the cursor sits on the match and the function returns `true`. On failure it returns `false` and the current position is empty."
+    },
+    {
+      "id": "l3-deleteend-current",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "After `deleteEnd()`, what is the current position?",
+      "options": [
+        "The new last node",
+        "The head",
+        "Empty",
+        "Unchanged"
+      ],
+      "answer": 2,
+      "explanation": "`deleteEnd` deletes the last node and sets the current position to empty."
+    },
+    {
+      "id": "l3-toend-stop",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "Where does this loop leave `cursor`?",
+      "code": "toFirst();\nif (!listIsEmpty())\n    while (cursor->next != NULL)\n        advance();",
+      "options": [
+        "On the second-to-last node",
+        "On the last node",
+        "On the first node",
+        "One past the last node (`nullptr`)"
+      ],
+      "answer": 1,
+      "explanation": "The loop stops when `cursor->next == NULL`, which is true on the last node. Stopping on `cursor == NULL` would walk past it."
+    },
+    {
+      "id": "l3-size-trace",
+      "type": "output",
+      "topic": "List ADT",
+      "prompt": "What does `listSize()` return for the list `7 -> 2 -> 9`?",
+      "code": "NodePointer q = head;\nint count = 0;\nwhile (q != NULL) {\n    count++;\n    q = q->next;\n}\nreturn count;",
+      "accept": [
+        "3"
+      ],
+      "explanation": "The loop visits three nodes, incrementing `count` each time, before `q` becomes `NULL`."
+    },
+    {
+      "id": "l3-destructor",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "What happens if `~List()` is empty?",
+      "options": [
+        "Every node leaks when the list is destroyed",
+        "Nothing, memory is reclaimed automatically",
+        "The program crashes at compile time",
+        "Only the head leaks"
+      ],
+      "answer": 0,
+      "explanation": "Nodes are allocated with `new` and are never freed automatically, so the destructor must call `makeListEmpty()`."
+    },
+    {
+      "id": "l3-insertfirst-current",
+      "type": "mcq",
+      "topic": "List ADT",
+      "prompt": "After `insertFirst(k, d)`, which node is current?",
+      "options": [
+        "The old first node",
+        "Nothing",
+        "The new node",
+        "The last node"
+      ],
+      "answer": 2,
+      "explanation": "The code sets `cursor = head` (the new node) and `prev = NULL`."
+    },
+    {
+      "id": "l3-insertafter-slides",
+      "type": "truefalse",
+      "topic": "List ADT",
+      "prompt": "According to the lecture slides, `insertAfter` leaves the current position unchanged.",
+      "answer": true,
+      "explanation": "The slides define `insertAfter` as inserting after the current node \"without changing the current position\". The practice sheet question 14 uses its own rule, so follow the rules a question states."
+    },
+    {
+      "id": "l3-ref-head",
+      "type": "mcq",
+      "topic": "Pointers and lists",
+      "prompt": "A function must insert at the head and change the caller's `head`. Which parameter does it need?",
+      "options": [
+        "`const node* head`",
+        "`node* head`",
+        "`node*& head`",
+        "`node head`"
+      ],
+      "answer": 2,
+      "explanation": "`head = p` inside the function must change the caller's pointer, so the parameter has to be a reference to a pointer (Lecture 1 and 2)."
+    },
+    {
+      "id": "l3-s11-final",
+      "type": "output",
+      "topic": "Sheet: insert and delete",
+      "prompt": "Start with `head -> A(4) -> B(8) -> C(12)`, `tail` at C. Insert D(6) after A, delete B, insert E(2) at the head, then append F(14). Type the node names in order, separated by spaces.",
+      "accept": [
+        "EADCF",
+        "E,A,D,C,F",
+        "E->A->D->C->F",
+        "E→A→D→C→F",
+        "E-A-D-C-F",
+        "E A D C F"
+      ],
+      "explanation": "A -> D -> B -> C, then A -> D -> C, then E -> A -> D -> C, then E -> A -> D -> C -> F."
+    },
+    {
+      "id": "l3-s11-append",
+      "type": "mcq",
+      "topic": "Sheet: insert and delete",
+      "prompt": "Appending F after C when the list tracks `head` and `tail`: which assignments are needed?",
+      "options": [
+        "`F.next = nullptr;` `C.next = F;` `tail = F;`",
+        "`F.next = head;` `head = F;`",
+        "`C.next = F;` only",
+        "`tail = F;` only"
+      ],
+      "answer": 0,
+      "explanation": "F becomes the last node (`nullptr` next), the old last node links to it, and `tail` must move. Forgetting `tail = F` leaves `tail` on C."
+    },
+    {
+      "id": "l3-s11-delete",
+      "type": "mcq",
+      "topic": "Sheet: insert and delete",
+      "prompt": "The list is `A -> D -> B -> C`. Which single assignment unlinks B (before freeing it)?",
+      "options": [
+        "`D.next = C;`",
+        "`A.next = C;`",
+        "`B.next = D;`",
+        "`head = C;`"
+      ],
+      "answer": 0,
+      "explanation": "D is B's predecessor, so D's `next` must skip B and point at C."
+    },
+    {
+      "id": "l3-s12-first",
+      "type": "output",
+      "topic": "Sheet: remove first match",
+      "prompt": "A list holds `7 -> 3 -> 7`. After the first call `removeFirst(7)`, type the keys of the list in order, separated by spaces.",
+      "accept": [
+        "37",
+        "3,7",
+        "3->7",
+        "3→7",
+        "3-7",
+        "3 7"
+      ],
+      "explanation": "The first 7 is the head. `prev` is `nullptr`, so `head = node->next`. The list becomes 3 -> 7."
+    },
+    {
+      "id": "l3-s12-tail",
+      "type": "output",
+      "topic": "Sheet: remove first match",
+      "prompt": "After the second call `removeFirst(7)` on `3 -> 7`, what key does `tail` point at?",
+      "accept": [
+        "3"
+      ],
+      "explanation": "The removed node was the tail (`node == tail`), so `tail = prev`, which is the node holding 3."
+    },
+    {
+      "id": "l3-s12-last",
+      "type": "mcq",
+      "topic": "Sheet: remove first match",
+      "prompt": "After `removeFirst(3)` on the one-node list `3`, what are `head` and `tail`?",
+      "options": [
+        "`head` is `nullptr` and `tail` still points at the freed node",
+        "`tail` is `nullptr` and `head` is unchanged",
+        "Both point at 3",
+        "Both `nullptr`"
+      ],
+      "answer": 3,
+      "explanation": "`prev` is `nullptr`, so `head = node->next = nullptr`. Since `node == tail`, `tail = prev = nullptr` as well."
+    },
+    {
+      "id": "l3-s12-tail-cond",
+      "type": "mcq",
+      "topic": "Sheet: remove first match",
+      "prompt": "In `removeFirst`, why is `if (node == tail) tail = prev;` needed?",
+      "options": [
+        "To keep the list sorted",
+        "To update `head`",
+        "It is not needed",
+        "Otherwise `tail` would dangle after the last node is deleted"
+      ],
+      "answer": 3,
+      "explanation": "If the deleted node was the last one, `tail` would point at freed memory. `prev` is the new last node (or `nullptr` if the list became empty)."
+    },
+    {
+      "id": "l3-s13-lteq",
+      "type": "mcq",
+      "topic": "Sheet: ordered insert",
+      "prompt": "In `orderedInsert`, the loop condition is `next && next->key <= key`. What does `<=` guarantee?",
+      "options": [
+        "Duplicates are rejected",
+        "A new node goes after existing nodes with the same key",
+        "The list is sorted in descending order",
+        "A new node goes before existing nodes with the same key"
+      ],
+      "answer": 1,
+      "explanation": "`<=` keeps walking past equal keys, so a new duplicate lands after the existing ones and equal keys keep their insertion order."
+    },
+    {
+      "id": "l3-s13-9c",
+      "type": "mcq",
+      "topic": "Sheet: ordered insert",
+      "prompt": "In `4 -> 9a -> 9b -> 15`, where does the new node `9c` go?",
+      "options": [
+        "Before 9a",
+        "Between 9a and 9b",
+        "Between 9b and 15",
+        "After 15"
+      ],
+      "answer": 2,
+      "explanation": "The loop passes both existing 9s (`<=`) and stops at 15, so 9c is inserted right before 15."
+    },
+    {
+      "id": "l3-s13-final",
+      "type": "output",
+      "topic": "Sheet: ordered insert",
+      "prompt": "Start with `4 -> 9a -> 9b -> 15`. Insert 2, then 9c, then 20. Type the final list in order, separated by spaces.",
+      "accept": [
+        "249a9b9c1520",
+        "2,4,9a,9b,9c,15,20",
+        "2->4->9a->9b->9c->15->20",
+        "2→4→9a→9b→9c→15→20",
+        "2-4-9a-9b-9c-15-20",
+        "2 4 9a 9b 9c 15 20"
+      ],
+      "explanation": "2 becomes the new head, 9c goes after 9b, and 20 becomes the new tail."
+    },
+    {
+      "id": "l3-s13-tail",
+      "type": "truefalse",
+      "topic": "Sheet: ordered insert",
+      "prompt": "In `orderedInsert`, `tail` must be updated when the loop ends with `next == nullptr`.",
+      "answer": true,
+      "explanation": "`next == nullptr` means the new node was inserted after the last node, so it is the new tail."
+    },
+    {
+      "id": "l3-s14-insertafter",
+      "type": "output",
+      "topic": "Sheet: current pointer",
+      "prompt": "The list is `10 -> 20 -> 30`, `current` is at 20. Using the sheet's rules, after `insertAfter(25)` which key does `current` hold?",
+      "accept": [
+        "25"
+      ],
+      "explanation": "The sheet states that insertion moves current to the new node, so `current` is 25 and the list is 10 -> 20 -> 25 -> 30."
+    },
+    {
+      "id": "l3-s14-advance",
+      "type": "output",
+      "topic": "Sheet: current pointer",
+      "prompt": "Continuing: `current` is at 25 in `10 -> 20 -> 25 -> 30`. After `advance()`, which key does `current` hold?",
+      "accept": [
+        "30"
+      ],
+      "explanation": "`advance()` moves `current` one node forward, from 25 to 30."
+    },
+    {
+      "id": "l3-s14-deleteend",
+      "type": "output",
+      "topic": "Sheet: current pointer",
+      "prompt": "Continuing: `current` is at 30. After `deleteEnd()`, what key does `tail` hold? (`current` is cleared.)",
+      "accept": [
+        "25"
+      ],
+      "explanation": "30 is removed, so the last node is 25 and `tail` moves there. The list is 10 -> 20 -> 25 and `current` is `nullptr`."
+    },
+    {
+      "id": "l3-s14-deletehead",
+      "type": "truefalse",
+      "topic": "Sheet: current pointer",
+      "prompt": "List `10 -> 20 -> 25`, `current` is at 25 (after `toEnd()`). `deleteHead()` clears `current`.",
+      "answer": false,
+      "explanation": "The sheet's rule: `deleteHead()` clears `current` only if it selected the deleted node. Here `current` is 25, not 10, so it stays at 25 and the list becomes 20 -> 25."
+    },
+    {
+      "id": "l3-s15-delete",
+      "type": "mcq",
+      "topic": "Sheet: circular doubly",
+      "prompt": "Circular doubly list `A <-> B <-> C <-> D`, `head = A`. Which assignments remove A and make B the head?",
+      "options": [
+        "`B->prev = A; D->next = A;`",
+        "`D->next = B; B->prev = D; head = B;`",
+        "`head = B;` only",
+        "`A->next = nullptr; head = B;`"
+      ],
+      "answer": 1,
+      "explanation": "D's `next` and B's `prev` must bypass A, and `head` moves to B. Then A can be freed."
+    },
+    {
+      "id": "l3-s15-links",
+      "type": "mcq",
+      "topic": "Sheet: circular doubly",
+      "prompt": "How many link assignments does inserting X between D and B require?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 3,
+      "explanation": "`X->prev = D; X->next = B; D->next = X; B->prev = X;` are four assignments: two on the new node and one on each neighbour."
+    },
+    {
+      "id": "l3-s15-forward",
+      "type": "output",
+      "topic": "Sheet: circular doubly",
+      "prompt": "After inserting X between D and B (`head = B`), type the first five nodes visited going **forward** from `head`, separated by spaces.",
+      "accept": [
+        "BCDXB",
+        "B,C,D,X,B",
+        "B->C->D->X->B",
+        "B→C→D→X→B",
+        "B-C-D-X-B",
+        "B C D X B"
+      ],
+      "explanation": "Following `next`: B -> C -> D -> X -> B. It returns to B because the list is circular."
+    },
+    {
+      "id": "l3-s15-backward",
+      "type": "output",
+      "topic": "Sheet: circular doubly",
+      "prompt": "Same list: type the first five nodes visited going **backward** (`prev`) from `head`, separated by spaces.",
+      "accept": [
+        "BXDCB",
+        "B,X,D,C,B",
+        "B->X->D->C->B",
+        "B→X→D→C→B",
+        "B-X-D-C-B",
+        "B X D C B"
+      ],
+      "explanation": "Following `prev`: B -> X -> D -> C -> B."
+    }
+  ]
+}

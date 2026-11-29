@@ -1,0 +1,60 @@
+---
+// Article body + sticky "On this page" TOC, shared by the Notes and Exam prep pages.
+interface Props {
+  Content: any;
+  toc: { slug: string; text: string }[];
+  cta?: { href: string; label: string };
+}
+const { Content, toc, cta } = Astro.props;
+---
+<div class="wrap layout">
+  <article class="prose"><Content /></article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+    {cta && <a class="btn btn-primary toc-cta" href={cta.href}>{cta.label}</a>}
+  </aside>
+</div>
+  <script>
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc li a')];
+    const targets = links
+      .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .filter((el): el is HTMLElement => !!el);
+    if (targets.length) {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        // Activation line sits near the top, but slides down to the bottom of the
+        // viewport over the last screen of scrolling, so short final sections
+        // (whose headings can never reach the top) still get their turn.
+        const vh = window.innerHeight;
+        const top = 120;
+        const remaining = document.documentElement.scrollHeight - vh - window.scrollY;
+        const progress = Math.min(1, Math.max(0, 1 - remaining / vh));
+        const line = top + (vh - top) * progress;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.getBoundingClientRect().top <= line) current = t;
+          else break;
+        }
+        links.forEach((a) => a.classList.toggle('active', decodeURIComponent(a.hash.slice(1)) === current.id));
+      };
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+    }
+  </script>
+  <style>
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 32px; }
+    @media (min-width: 1000px) { .layout { grid-template-columns: minmax(0, 760px) 240px; justify-content: space-between; } }
+    .toc { display: none; }
+    @media (min-width: 1000px) { .toc { display: block; position: sticky; top: 80px; align-self: start; font-size: 0.9rem; } }
+    .toc-title { font-weight: 650; margin: 0 0 8px; }
+    .toc ol { list-style: none; padding: 0; margin: 0 0 18px; border-left: 1px solid var(--border); }
+    .toc li a { display: block; padding: 4px 0 4px 12px; color: var(--muted); text-decoration: none; }
+    .toc li a:hover { color: var(--accent); }
+    .toc li a { margin-left: -1px; border-left: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+    .toc li a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+    .toc-cta { display: inline-block; text-decoration: none; }
+  </style>

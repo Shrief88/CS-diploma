@@ -93,42 +93,6 @@
       "q": "How should `grow` handle an empty array?",
       "a": "Capacity 0 doubles to 0, so special-case it: grow to 1 when `capacity == 0`, otherwise double. `delete[] data;` is safe when `data` is `nullptr`, so the same code works for an empty array.",
       "code": "int next = capacity == 0 ? 1 : capacity * 2;"
-    },
-    {
-      "topic": "Resizing",
-      "q": "What goes wrong with `delete a;` and `i <= 3` in a shrink function?",
-      "a": "`delete a;` on memory from `new[]` is undefined behaviour; use `delete[] a;`. A loop bound of `i <= 3` copies four elements (indices 0 to 3) into a block of size 3, writing one past the end. Use `i < 3`."
-    },
-    {
-      "topic": "Classes",
-      "q": "Why make the data `private` and expose functions instead?",
-      "a": "So the class can keep its invariants. In `ScoreLog`, only `add` and `removeLast` change `scores` and `count`, so `count` can never go above 4 or below 0. Public data would let any caller break that. This is the ADT idea: callers use operations, not the representation."
-    },
-    {
-      "topic": "Classes",
-      "q": "Why should a failed `add` or `removeLast` leave everything unchanged?",
-      "a": "Callers can then rely on the object being valid after any call. `removeLast(int& removed)` must not touch `removed` when the log is empty, otherwise the caller may read a garbage \"removed\" value after a `false` result.",
-      "code": "bool removeLast(int& removed) {\n    if (count == 0) return false;   // removed untouched\n    removed = scores[--count];\n    return true;\n}"
-    },
-    {
-      "topic": "Classes",
-      "q": "Why is `removed` a reference parameter?",
-      "a": "The function already returns a `bool` for success, so the removed value comes back through the reference. With plain `int removed` the function would only change its own copy."
-    },
-    {
-      "topic": "Templates",
-      "q": "Why does `larger()` return the first value when they are equal?",
-      "a": "`first < second ? second : first` only picks `second` when it is strictly larger, so ties fall through to `first`. The tie rule comes from the `<` comparison, not from the order of the arguments you pass to the constructor."
-    },
-    {
-      "topic": "Templates",
-      "q": "Why is `larger()` marked `const` but `swapValues()` isn't?",
-      "a": "`const` promises the member function doesn't modify the object. `larger()` only reads, while `swapValues()` changes `first` and `second`. A `const` member can be called on `const` objects, so mark every read-only member `const`."
-    },
-    {
-      "topic": "2D arrays",
-      "q": "Why use `long long` for the row sum in `bestRow`?",
-      "a": "Adding three `int`s can overflow `int`, which is undefined behaviour. Widening the first term (`static_cast<long long>(a[i][0]) + ...`) makes the whole sum `long long`. The strict `>` keeps the first row when sums tie, and the function returns `-1` when `rows` is 0."
     }
   ]
 }

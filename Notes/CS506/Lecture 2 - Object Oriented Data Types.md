@@ -144,7 +144,19 @@ int findMax(const int a[], int n) {
 > [!danger] The array decays to a pointer
 > `const int a[]` is adjusted to `const int* a`. The function **cannot know the length**, so pass it separately (`n`). `sizeof(a)` inside the function gives the pointer size, not the array size.
 
-- `const` forbids changing elements through that parameter (`a[0] = 1;` fails to compile). Reading is fine.
+> [!important] Pass by value, but the value is a pointer
+> The array is **never copied**. Its name decays to a pointer to the first element, and that **pointer** is passed by value.
+> - The elements are **shared** with the caller: without `const`, `a[0] = 99;` changes the caller's array.
+> - The pointer itself is a local copy: `a = other;` inside the function does not affect the caller.
+>
+> ```cpp
+> void setFirst(int a[]) { a[0] = 99; }   // same as int* a
+>
+> int x[3] = {1, 2, 3};
+> setFirst(x);      // x[0] is now 99
+> ```
+
+- `const` forbids changing **any** element through that parameter, not just the first one: `a[i] = x;` fails to compile for any `0 <= i < n`. Reading is fine.
 
 ---
 
@@ -314,32 +326,73 @@ void grow(int*& data, int size, int& capacity) {
 
 Full array `{8, 1, 6}` (size 3, capacity 3) grows to capacity 6. Appending 4 gives size 4, capacity 6, elements `{8, 1, 6, 4}`.
 
-### Stale aliases after a resize
+### Stale pointers after a resize
+
+> [!summary] The whole idea
+> A resize moves the data to a **new address**. Any pointer that saved the **old address** now points at freed memory.
+
+**Step 1: two pointers can share one block.** A pointer stores only an address. Copying a pointer gives you a second pointer to the **same** memory. The data is not copied.
 
 ```cpp
-int* a = new int[4]{2, 4, 6, 8};
-int* middle = a + 2;       // alias into the OLD block
-shrink(a);                 // old block is deleted, a now points to a new one
-// *middle  -> dangling: undefined behaviour
-middle = a + 2;            // refresh the alias from the new block
-std::cout << *middle;      // 6
-delete[] a;
+int* p = new int[3]{1, 2, 3};
+int* q = p;        // q holds the same address as p
+delete[] p;        // frees the block itself
+// q[0]            // undefined behaviour: q still holds the address, but the block is gone
 ```
 
-A corrected `shrink` copies only the first three values (`i < 3`, not `i <= 3`) and releases with `delete[]`, not `delete`:
+`delete[] p` frees the block, not "p's copy" of it, so `q` breaks too. C++ does not find and fix the other pointers for you.
+
+**Step 2: every resize contains that `delete[]`.** `extendArray`, `grow` and `shrink` all follow the same pattern: allocate a new block, copy, `delete[]` the old block, and point `a` at the new one. Here is `shrink`:
 
 ```cpp
 void shrink(int*& a) {
     int* smaller = new int[3];
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 3; ++i)   // i < 3, not i <= 3
         smaller[i] = a[i];
-    delete[] a;
+    delete[] a;                   // delete[], not delete
     a = smaller;
 }
 ```
 
-> [!danger] Any pointer into the old block dies with it
-> `delete[]` invalidates every pointer into the old array, not just `a`. Recompute aliases like `middle` from the new block, or use indices, which survive a resize.
+Because `a` is an `int*&`, the caller's `a` gets the new address. No other pointer does.
+
+**Step 3: the trap.**
+
+```cpp
+int* a = new int[4]{2, 4, 6, 8};
+int* middle = a + 2;   // the address of the 6 in the OLD block
+shrink(a);
+// *middle             // undefined behaviour
+```
+
+|  | Before `shrink(a)` | After `shrink(a)` |
+|---|---|---|
+| `a` | old block `{2, 4, 6, 8}` | **new** block `{2, 4, 6}` |
+| `middle` | the `6` in the old block | still the old address, now freed |
+| `*middle` | `6` | undefined behaviour |
+
+This is the same situation as `q` in step 1. `middle` is just another pointer into the old block.
+
+**Step 4: the fix.** Either recompute the pointer from the new block after the resize:
+
+```cpp
+shrink(a);              // a now points to the new block
+middle = a + 2;         // recompute from the new a
+std::cout << *middle;   // 6
+```
+
+or keep an **index** instead of a pointer. An index is a position rather than an address, so it is still valid after the move:
+
+```cpp
+int* a = new int[4]{2, 4, 6, 8};
+int mid = 2;              // a position, not an address
+shrink(a);
+std::cout << a[mid];      // 6: a[mid] is computed from the NEW a
+delete[] a;
+```
+
+> [!danger] Rule
+> After any resize, treat every pointer you saved into the old array as dead. Recompute it from the new `a`, or store an index.
 
 > [!info] In practice
 > `std::vector<int>` does all of this (growth, copying, cleanup) for you, so prefer it unless you are practicing the mechanics.

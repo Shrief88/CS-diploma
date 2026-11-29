@@ -339,7 +339,7 @@
       "id": "l2-stale-alias",
       "type": "mcq",
       "topic": "Resizing",
-      "prompt": "After `int* middle = a + 2;` and then a resize that deletes the old block and repoints `a`, what is `*middle`?",
+      "prompt": "After `int* middle = a + 2;` and then a resize that deletes the old block and repoints `a`, what is `*middle`? (Practice sheet Q8)",
       "options": [
         "The same element, now in the new block",
         "The old value, always",
@@ -353,7 +353,7 @@
       "id": "l2-stale-refresh",
       "type": "output",
       "topic": "Resizing",
-      "prompt": "What does this print?",
+      "prompt": "What does this print? (Practice sheet Q8)",
       "code": "int* a = new int[4]{2, 4, 6, 8};\nint* middle = a + 2;\nint* smaller = new int[3];\nfor (int i = 0; i < 3; ++i) smaller[i] = a[i];\ndelete[] a;\na = smaller;\nmiddle = a + 2;\nstd::cout << *middle;\ndelete[] a;",
       "accept": [
         "6"
@@ -364,7 +364,7 @@
       "id": "l2-shrink-bugs",
       "type": "mcq",
       "topic": "Resizing",
-      "prompt": "What is wrong with this loop when copying into `int* smaller = new int[3];`?",
+      "prompt": "What is wrong with this loop when copying into `int* smaller = new int[3];`? (Practice sheet Q8)",
       "code": "for (int i = 0; i <= 3; ++i)\n    smaller[i] = a[i];",
       "options": [
         "Nothing",
@@ -379,7 +379,7 @@
       "id": "l2-grow-empty",
       "type": "output",
       "topic": "Resizing",
-      "prompt": "With `capacity == 0`, what capacity does this give?",
+      "prompt": "With `capacity == 0`, what capacity does this give? (Practice sheet Q7)",
       "code": "int next = capacity == 0 ? 1 : capacity * 2;\nstd::cout << next;",
       "accept": [
         "1"
@@ -390,7 +390,7 @@
       "id": "l2-grow-trace",
       "type": "mcq",
       "topic": "Resizing",
-      "prompt": "A full array `{8, 1, 6}` (size 3, capacity 3) is grown with doubling, then 4 is appended. What are the size, capacity and elements?",
+      "prompt": "A full array `{8, 1, 6}` (size 3, capacity 3) is grown with doubling, then 4 is appended. What are the size, capacity and elements? (Practice sheet Q7)",
       "options": [
         "size 4, capacity 4, `{8,1,6,4}`",
         "size 4, capacity 6, `{8,1,6,4}`",
@@ -412,7 +412,8 @@
       "id": "l2-scorelog-trace",
       "type": "output",
       "topic": "Classes",
-      "prompt": "A `ScoreLog` has capacity 4 and starts empty. `add(6)`, `add(3)`, `add(8)`, `add(5)`, `add(9)` are called. How many of these calls return `true`?",
+      "prompt": "Using this `ScoreLog` (capacity 4, starts empty), `add(6)`, `add(3)`, `add(8)`, `add(5)`, `add(9)` are called. How many of these calls return `true`? (Practice sheet Q9)",
+      "code": "class ScoreLog {\n    int scores[4];\n    int count = 0;\npublic:\n    bool add(int score) {\n        if (count == 4) return false;\n        scores[count++] = score;\n        return true;\n    }\n    bool removeLast(int& removed) {\n        if (count == 0) return false;\n        removed = scores[--count];\n        return true;\n    }\n};",
       "accept": [
         "4"
       ],
@@ -422,7 +423,7 @@
       "id": "l2-scorelog-final",
       "type": "mcq",
       "topic": "Classes",
-      "prompt": "The log is `[6, 3, 8, 5]`. You call `removeLast(r)` twice, then `add(7)`. What does it hold, and what was the last `r` before the add?",
+      "prompt": "Same `ScoreLog` as Q35. The log is `[6, 3, 8, 5]`. You call `removeLast(r)` twice, then `add(7)`. What does it hold, and what was the last `r` before the add? (Practice sheet Q9)",
       "options": [
         "`[6, 3, 7]`, `r` was 8",
         "`[6, 3, 7]`, `r` was 5",
@@ -436,7 +437,7 @@
       "id": "l2-remove-empty",
       "type": "truefalse",
       "topic": "Classes",
-      "prompt": "If `removeLast(r)` is called on an empty `ScoreLog`, it returns `false` and `r` keeps its old value.",
+      "prompt": "Same `ScoreLog` as Q35. If `removeLast(r)` is called on an empty log, it returns `false` and `r` keeps its old value. (Practice sheet Q9)",
       "answer": true,
       "explanation": "A failed operation leaves the object and any output argument unchanged, which is why the empty check comes before `removed = ...`."
     },
@@ -444,7 +445,7 @@
       "id": "l2-pair-swap",
       "type": "output",
       "topic": "Templates",
-      "prompt": "What does this print?",
+      "prompt": "What does this print? (Practice sheet Q10)",
       "code": "Pair<int> p(8, 3);\np.swapValues();\nstd::cout << p.larger();",
       "accept": [
         "8"
@@ -455,7 +456,8 @@
       "id": "l2-pair-tie",
       "type": "mcq",
       "topic": "Templates",
-      "prompt": "In `T larger() const { return first < second ? second : first; }`, which is returned when `first == second`?",
+      "prompt": "In this `Pair<T>`, which value does `larger()` return when `first == second`? (Practice sheet Q10)",
+      "code": "template <typename T>\nclass Pair {\n    T first, second;\npublic:\n    Pair(T a, T b) : first(a), second(b) {}\n    T larger() const { return first < second ? second : first; }\n    void swapValues() {\n        T saved = first;\n        first = second;\n        second = saved;\n    }\n};",
       "options": [
         "`second`",
         "`first`",
@@ -469,7 +471,7 @@
       "id": "l2-const-member",
       "type": "truefalse",
       "topic": "Templates",
-      "prompt": "`void swapValues()` could be declared `const` because it only uses member variables.",
+      "prompt": "Same `Pair<T>` as Q39. `void swapValues()` could be declared `const` because it only uses member variables. (Practice sheet Q10)",
       "answer": false,
       "explanation": "A `const` member must not modify the object. `swapValues()` assigns to `first` and `second`, so it cannot be `const`."
     },
@@ -477,8 +479,8 @@
       "id": "l2-bestrow",
       "type": "output",
       "topic": "2D arrays",
-      "prompt": "What does `bestRow` return? (It keeps the first row on ties and uses strict `>`.)",
-      "code": "int a[3][3] = {{-2, 4, 1}, {5, -4, 2}, {0, 1, 1}};\nstd::cout << bestRow(a, 3);",
+      "prompt": "What does this print? (`bestRow` keeps the first row on ties.) (Practice sheet Q6)",
+      "code": "int bestRow(const int a[][3], int rows) {\n    int best = -1;\n    long long bestSum = 0;\n    for (int i = 0; i < rows; ++i) {\n        long long sum = static_cast<long long>(a[i][0]) + a[i][1] + a[i][2];\n        if (best == -1 || sum > bestSum) { best = i; bestSum = sum; }\n    }\n    return best;\n}\n\nint a[3][3] = {{-2, 4, 1}, {5, -4, 2}, {0, 1, 1}};\nstd::cout << bestRow(a, 3);",
       "accept": [
         "0"
       ],
@@ -488,7 +490,7 @@
       "id": "l2-bestrow-empty",
       "type": "output",
       "topic": "2D arrays",
-      "prompt": "What does `bestRow(a, 0)` return, given the sheet's version that starts with `best = -1`?",
+      "prompt": "Same `bestRow` as Q41. What does `bestRow(a, 0)` return? (Practice sheet Q6)",
       "accept": [
         "-1"
       ],

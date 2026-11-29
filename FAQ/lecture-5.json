@@ -1,0 +1,115 @@
+{
+  "lecture": 5,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "What is the difference between a queue and a stack?",
+      "a": "A stack uses **one end** (the top) for both adding and removing, so the newest element leaves first (LIFO). A queue uses **two ends**: `enqueue` adds at the rear and `dequeue` removes from the front, so the oldest element leaves first (FIFO). Enqueue 1, 2, 3 and remove them all: a queue gives `1 2 3`, a stack gives `3 2 1`."
+    },
+    {
+      "topic": "Basics",
+      "q": "What is the difference between `dequeue` and `queueFront`?",
+      "a": "Both give you the front element through a reference parameter. `dequeue(el)` also **removes** it, so `front` moves on and `count` drops. `queueFront(el)` only reads it, so the queue is unchanged (it's `const`). It's the queue version of `stackTop`, often called **peek**."
+    },
+    {
+      "topic": "Basics",
+      "q": "How do I know a problem wants a queue?",
+      "a": "Look for words like \"in order of arrival\", \"first come first served\", \"round robin\", \"every k-th\", \"level by level\" or \"fewest steps\". Waiting lines, schedulers, buffers and breadth-first search all process things in the order they showed up, which is FIFO."
+    },
+    {
+      "topic": "Basics",
+      "q": "Can I access the middle of a queue?",
+      "a": "Not directly. Only the front is visible. To look at every element you **rotate**: dequeue the front and enqueue it at the rear, `size` times. After a full rotation the queue is back in its original order. The sort-a-queue solution uses exactly this to search without extra space.",
+      "code": "int n = q.size();\nfor (int i = 0; i < n; i++) {\n    int x = q.front(); q.pop();\n    // look at x here\n    q.push(x);          // back in at the rear\n}"
+    },
+    {
+      "topic": "Circular array",
+      "q": "Why can't I just use a normal array with `front++` and `rear++`?",
+      "a": "Both indices only move right. After enough enqueues and dequeues, `rear` reaches the end of the array and the queue looks full, even though the slots before `front` were freed by dequeues and are empty. You could shift every element left on each dequeue, but that makes dequeue O(n). A **circular array** reuses the freed slots and keeps everything O(1)."
+    },
+    {
+      "topic": "Circular array",
+      "q": "How does `(rear + 1) % MaxSize` make the array circular?",
+      "a": "`%` is the remainder. For every index except the last, `(i + 1) % MaxSize` is just `i + 1`. For the last index, `MaxSize - 1`, it gives `MaxSize % MaxSize = 0`, so the index wraps back to the start. Both `front` and `rear` move this way, so they chase each other around the ring.",
+      "code": "// MaxSize = 5\n// rear: 3 -> (3+1)%5 = 4\n// rear: 4 -> (4+1)%5 = 0   wrap!\n// rear: 0 -> (0+1)%5 = 1"
+    },
+    {
+      "topic": "Circular array",
+      "q": "How do I tell a full circular queue from an empty one?",
+      "a": "With only `front` and `rear` you can't: in both cases `rear` sits one step behind `front`. The course class keeps a **`count`**: empty is `count == 0`, full is `count == MaxSize`. The other textbook fix is to leave one slot always unused, so full is `(rear + 1) % MaxSize == front` and empty is `front == rear`; that wastes one slot but needs no counter."
+    },
+    {
+      "topic": "Circular array",
+      "q": "Should `rear` start at `-1` or `0`?",
+      "a": "It depends on what `rear` means. If `rear` is the index of the **last element**, enqueue does advance-then-store, so start at `-1` (or `MaxSize - 1`) so the first element lands in slot 0. If it's the **next free slot** (the slides' `tail` version), enqueue does store-then-advance, so start at `0`. Both are correct; write a comment saying which one you use and keep it consistent.",
+      "code": "// rear = last element (start -1)\nrear = (rear + 1) % MaxSize;\nqueue[rear] = v;\n\n// tail = next free slot (start 0)\narray[tail] = v;\ntail = (tail + 1) % size;"
+    },
+    {
+      "topic": "Circular array",
+      "q": "After a dequeue, is the old value erased from the array?",
+      "a": "No. `dequeue` just copies it out and advances `front`. The value stays in the slot, but it's no longer part of the queue, and a later enqueue that wraps around will overwrite it. That's why a trace shows the array as `E F C D` while the queue is `C D E F`."
+    },
+    {
+      "topic": "Array queue",
+      "q": "Why does `Queuet` need a copy constructor and a destructor?",
+      "a": "It owns a heap array (`Type *queue = new Type[MaxSize]`). Without a destructor that array leaks. Without your own copy constructor, C++ copies the pointer, so the copy and the original share one array: enqueueing into one changes the other, and both destructors `delete[]` the same memory. The copy constructor must allocate a **new array of the full capacity** and copy the elements (a deep copy)."
+    },
+    {
+      "topic": "Array queue",
+      "q": "Why must the copied array have the full `MaxSize`, not just `count` slots?",
+      "a": "In a circular array the live elements can be anywhere, for example in slots 3, 4, 0, 1. If you keep the same `front` and `rear` values, the copy needs those same slots to exist. That's the bug in the slides' copy constructor, which allocates `new int[Length]` and then copies `Size` slots. (Alternatively, you could copy the elements into slots `0..count-1` and reset `front = 0`, `rear = count - 1`.)"
+    },
+    {
+      "topic": "Array queue",
+      "q": "Why is `Queuet.cpp` included at the bottom of `Queuet.h`?",
+      "a": "`Queuet` is a template. The compiler only generates `Queuet<int>` when it sees it used, and at that point it needs the full member function bodies, not just the declarations. Including the `.cpp` from the header puts them in every file that uses the queue. Don't also compile `Queuet.cpp` separately."
+    },
+    {
+      "topic": "Linked queue",
+      "q": "Why does a linked queue need both `front` and `rear` pointers?",
+      "a": "Dequeue happens at the front, enqueue at the rear. With only `front`, every enqueue would have to walk the whole list to find the last node, which is O(n). Keeping `rear` makes enqueue O(1): link `rear->next` to the new node and move `rear`."
+    },
+    {
+      "topic": "Linked queue",
+      "q": "Why is enqueue at the tail and dequeue at the head, not the other way round?",
+      "a": "In a singly linked list, inserting after the tail (with a `rear` pointer) is O(1) and deleting the head is O(1). Deleting the **tail** is O(n), because you'd need the node before it and the links only point forward. So the cheap delete end, the head, has to be the queue's front."
+    },
+    {
+      "topic": "Linked queue",
+      "q": "Why does `enqueue` treat the empty queue as a special case?",
+      "a": "On an empty queue, `rear` is `NULL`, so `rear->next = pnew` would dereference a null pointer and crash. Also `front` must be set, because the new node is the first one. So: if empty, `front = rear = pnew`; otherwise `rear->next = pnew; rear = pnew;`.",
+      "code": "if (queueIsEmpty()) {\n    front = pnew;\n    rear = pnew;\n} else {\n    rear->next = pnew;\n    rear = pnew;\n}\ncount++;"
+    },
+    {
+      "topic": "Linked queue",
+      "q": "What happens to `rear` when `dequeue` removes the last element?",
+      "a": "In the slides' code, `front` becomes `NULL` but `rear` is left pointing at the node that was just deleted (a **dangling pointer**). It doesn't break anything there, because `enqueue` checks `queueIsEmpty()` via `count` and resets both pointers before using `rear`. If your `queueIsEmpty()` or other code reads `rear`, set `rear = NULL` when `front` becomes `NULL`."
+    },
+    {
+      "topic": "Linked queue",
+      "q": "What does the `QueueL` destructor have to do?",
+      "a": "Free every node that's still in the queue. The simplest way is to dequeue until it's empty, since `dequeue` already deletes the node. If you only `delete front`, the rest of the list leaks.",
+      "code": "template <class Type>\nQueueL<Type>::~QueueL() {\n    Type v;\n    while (!queueIsEmpty())\n        dequeue(v);\n}"
+    },
+    {
+      "topic": "Problem solving",
+      "q": "How does reversing a queue with a stack work?",
+      "a": "Dequeue every element and push it onto a stack. The stack's top is now the element that was at the **rear**. Pop everything back into the queue: the old rear goes in first and becomes the new front. It's O(n) time and O(n) extra space. A recursive version (take the front off, reverse the rest, enqueue the old front) uses the call stack the same way."
+    },
+    {
+      "topic": "Problem solving",
+      "q": "How can you sort a queue with no extra space?",
+      "a": "Use selection sort by rotation. On pass `i`, rotate the queue once to find the minimum among the first `n - i + 1` positions (the unsorted part), then rotate again, re-enqueuing everything except that minimum, and enqueue the minimum last. The sorted part grows at the **rear**. That's n passes of O(n) work: O(n²) time, O(1) extra space."
+    },
+    {
+      "topic": "Problem solving",
+      "q": "In the exam, should I use `std::queue` or the course `Queuet`/`QueueL`?",
+      "a": "Use whatever the question asks for, and if it doesn't say, either is fine as long as you're **consistent**. `std::queue` uses `push`, `pop` (returns nothing), `front`, `back`, `empty` and `size`. The course ADT uses `enqueue(x)`, `dequeue(x)`, `queueFront(x)`, `queueIsEmpty()` and `queueLength()`. The slides mix the two in the sort example; `q.enqueue()` doesn't exist on `std::queue`."
+    },
+    {
+      "topic": "Problem solving",
+      "q": "Why does a queue find the shortest path in a maze when a stack doesn't?",
+      "a": "A stack (DFS, the Lecture 4 maze) follows one path as deep as it can and backtracks, so the first path it finds can be long. A queue (BFS) explores all cells 1 step away, then all cells 2 steps away, and so on, because the cells are dequeued in the order they were discovered. The first time it reaches the goal is therefore with the fewest steps."
+    }
+  ]
+}

@@ -12,7 +12,7 @@ const { lecture } = Astro.props;
 const items = lecture.faq!.data.items;
 const topics = [...new Set(items.map((i) => i.topic))];
 ---
-<Base title={`Common questions · Lecture ${lecture.n}: ${lecture.title} · CS506`}>
+<Base title={`Common questions · Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="faq" />
   <div class="wrap faq-wrap" data-faq>
     <h1>Common questions</h1>

@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 // All study content lives outside site/ so the Obsidian vault stays the source of truth.
 
 const notes = defineCollection({
-  loader: glob({ pattern: '*.md', base: '../Notes/CS506' }),
+  loader: glob({ pattern: '*.md', base: '../Notes/CS505' }),
   schema: z.object({
     lecture: z.number(),
     tags: z.array(z.string()).default([]),

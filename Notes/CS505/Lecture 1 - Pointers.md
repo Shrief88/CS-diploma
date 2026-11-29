@@ -1,6 +1,6 @@
 ---
-tags: [cs506, cpp, pointers, data-structures]
-course: "CS506"
+tags: [cs505, cpp, pointers, data-structures]
+course: "CS505"
 lecture: 1
 date: 2026-11-28
 source: "Lecture 1 Pointers.pdf"

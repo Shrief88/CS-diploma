@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 interface Props { title: string; description?: string }
-const { title, description = 'CS506 notes, quizzes and common questions.' } = Astro.props;
+const { title, description = 'CS505 notes, quizzes and common questions.' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -22,7 +22,7 @@ const { title, description = 'CS506 notes, quizzes and common questions.' } = As
   <body>
     <header class="site-header">
       <div class="wrap bar">
-        <a href="/" class="brand"><span class="logo">C++</span> CS506 Study</a>
+        <a href="/" class="brand"><span class="logo">C++</span> CS505 Study</a>
         <nav class="top-nav">
           <a href="/">Lectures</a>
           <button class="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
@@ -32,7 +32,7 @@ const { title, description = 'CS506 notes, quizzes and common questions.' } = As
       </div>
     </header>
     <main><slot /></main>
-    <footer class="wrap site-footer muted">Built from the Obsidian notes in <code>Notes/CS506</code>.</footer>
+    <footer class="wrap site-footer muted">Built from the Obsidian notes in <code>Notes/CS505</code>.</footer>
 
     <script>
       import { renderMermaid } from '../lib/mermaid-client';

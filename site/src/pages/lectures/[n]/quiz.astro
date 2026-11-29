@@ -17,7 +17,7 @@ const choicesFor = (q: (typeof questions)[number]) =>
 const correctIndex = (q: (typeof questions)[number]) =>
   q.type === 'mcq' ? q.answer : q.type === 'truefalse' ? (q.answer ? 0 : 1) : -1;
 ---
-<Base title={`Quiz · Lecture ${lecture.n}: ${lecture.title} · CS506`}>
+<Base title={`Quiz · Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="quiz" />
   <div class="wrap quiz-wrap" data-quiz={`lecture-${lecture.n}`} data-total={questions.length}>
     <div class="quiz-intro">

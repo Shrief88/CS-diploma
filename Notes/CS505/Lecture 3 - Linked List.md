@@ -1,6 +1,6 @@
 ---
-tags: [cs506, cpp, linked-list, pointers, dynamic-memory, templates, data-structures]
-course: "CS506"
+tags: [cs505, cpp, linked-list, pointers, dynamic-memory, templates, data-structures]
+course: "CS505"
 lecture: 3
 date: 2026-11-29
 source: "Lecture 3 Linked List .pdf"

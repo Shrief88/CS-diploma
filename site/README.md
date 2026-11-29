@@ -1,10 +1,10 @@
-# CS506 Study site
+# CS505 Study site
 
 Static Astro site built from the study content one folder up:
 
 | Content | Lives in | Format |
 |---|---|---|
-| Notes | `../Notes/CS506/*.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
+| Notes | `../Notes/CS505/*.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
 | Quizzes | `../Quizzes/lecture-<n>.json` | `{ "lecture": n, "questions": [...] }` |
 | Common questions | `../FAQ/lecture-<n>.json` | `{ "lecture": n, "items": [{ "topic", "q", "a", "code?" }] }` |
 

@@ -15,7 +15,7 @@ permissions:
   deployments: write
 
 env:
-  PROJECT_NAME: cs506-study
+  PROJECT_NAME: cs505-study
 
 jobs:
   deploy:

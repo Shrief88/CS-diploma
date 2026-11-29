@@ -4,9 +4,9 @@ import { lectureStatus } from '../lib/lectures';
 const lectures = await lectureStatus();
 const ready = lectures.filter((l) => l.note).length;
 ---
-<Base title="CS506 Study">
+<Base title="CS505 Study">
   <section class="wrap hero">
-    <h1>CS506 Data Structures</h1>
+    <h1>CS505 Data Structures</h1>
     <p class="muted lede">Lecture notes, interactive quizzes and the questions students ask most, all in one place. {ready} of {lectures.length} lectures have notes so far.</p>
   </section>
   <section class="wrap grid">

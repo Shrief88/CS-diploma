@@ -2,13 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-CS506 (C++ data structures) study repo: an Obsidian vault of course content, plus a static Astro site in `site/` that publishes it. The vault is the source of truth; `site/` only renders it.
+CS505 (C++ data structures) study repo: an Obsidian vault of course content, plus a static Astro site in `site/` that publishes it. The vault is the source of truth; `site/` only renders it.
 
 ## Layout
 
 | Folder | What it holds |
 |---|---|
-| `Notes/CS506/` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number). |
+| `Notes/CS505/` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number). |
 | `ExamPrep/Lecture <n> - Exam Prep.md` | Exam problem-solving page per lecture (shown as the "Exam prep" tab). Frontmatter needs `lecture: <n>`. |
 | `Quizzes/lecture-<n>.json` | Quiz per lecture: `{ lecture, questions: [...] }` |
 | `FAQ/lecture-<n>.json` | FAQ per lecture: `{ lecture, items: [{ topic, q, a, code? }] }` |
@@ -43,7 +43,7 @@ npm run build     # static output in dist/
 npm run preview   # serve the built dist/
 ```
 
-There is no test suite or linter. `npm run build` is the check: Astro validates every content file against the Zod schemas in `src/content.config.ts` and fails the build on a schema error. That file loads the `notes`, `examPrep`, `quizzes` and `faq` collections from `../Notes/CS506`, `../ExamPrep`, `../Quizzes` and `../FAQ`.
+There is no test suite or linter. `npm run build` is the check: Astro validates every content file against the Zod schemas in `src/content.config.ts` and fails the build on a schema error. That file loads the `notes`, `examPrep`, `quizzes` and `faq` collections from `../Notes/CS505`, `../ExamPrep`, `../Quizzes` and `../FAQ`.
 
 ### How a lecture is assembled
 

@@ -1,6 +1,6 @@
 ---
-tags: [cs506, cpp, arrays, dynamic-memory, adt, data-structures]
-course: "CS506"
+tags: [cs505, cpp, arrays, dynamic-memory, adt, data-structures]
+course: "CS505"
 lecture: 2
 date: 2026-11-28
 source: "Lecture 2- Object Oriented Data Types.pdf"

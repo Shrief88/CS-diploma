@@ -1,6 +1,6 @@
 ---
-tags: [cs506, cpp, stack, exam-prep, problem-solving]
-course: "CS506"
+tags: [cs505, cpp, stack, exam-prep, problem-solving]
+course: "CS505"
 lecture: 4
 date: 2026-11-29
 ---

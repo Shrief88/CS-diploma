@@ -1,6 +1,6 @@
 ---
-tags: [cs506, cpp, stack, lifo, templates, linked-list, data-structures]
-course: "CS506"
+tags: [cs505, cpp, stack, lifo, templates, linked-list, data-structures]
+course: "CS505"
 lecture: 4
 date: 2026-11-29
 source: "Lecture 4 Stack.pdf"

@@ -14,7 +14,7 @@ const rendered = lecture.note ? await render(lecture.note) : null;
 const Content = rendered?.Content;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 ---
-<Base title={`Lecture ${lecture.n}: ${lecture.title} · CS506`}>
+<Base title={`Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="notes" />
   {Content ? (
     <ArticleLayout Content={Content} toc={toc} cta={lecture.faq ? { href: `/lectures/${lecture.n}/faq/`, label: 'Common questions →' } : undefined} />

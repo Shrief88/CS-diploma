@@ -2,3 +2,6 @@
 
 # Obsidian UI state (changes on every open)
 **/.obsidian/workspace*.json
+
+# Playwright MCP debug output
+.playwright-mcp/

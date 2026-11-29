@@ -65,7 +65,15 @@ export default function remarkCallouts() {
       const titleNode = {
         type: 'paragraph',
         data: { hName: foldable ? 'summary' : 'div', hProperties: { className: ['callout-title'] } },
-        children: titleNodes,
+        // One inline wrapper so the title flows as a sentence; otherwise the
+        // flex container turns each text run and <code> into its own column.
+        children: [
+          {
+            type: 'emphasis',
+            data: { hName: 'span', hProperties: { className: ['callout-title-text'] } },
+            children: titleNodes,
+          },
+        ],
       };
       const bodyNode = {
         type: 'blockquote',

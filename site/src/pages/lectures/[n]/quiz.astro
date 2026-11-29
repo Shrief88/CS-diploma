@@ -222,7 +222,7 @@ const correctIndex = (q: (typeof questions)[number]) =>
       .score-actions { grid-row: 3; }
     }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .questions { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    .questions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .q {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 18px 20px; box-shadow: var(--shadow); scroll-margin-top: 150px;

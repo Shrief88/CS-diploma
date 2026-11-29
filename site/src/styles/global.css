@@ -78,8 +78,14 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
   border: 1px solid var(--border);
   padding: 0.08em 0.35em;
   border-radius: 5px;
-  white-space: nowrap;
+  /* Wrap at spaces first, mid-token only if one token is wider than the line,
+     so long inline code never widens the page on mobile. */
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
+/* Table columns size around their code, so keep short snippets whole there. */
+td > code, th > code { white-space: nowrap; }
 button { font: inherit; color: inherit; }
 
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
@@ -144,27 +150,31 @@ button { font: inherit; color: inherit; }
 }
 .callout-title {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin: 0;
   padding: 10px 14px;
   font-weight: 650;
+  line-height: 1.5;
   color: var(--c);
 }
+/* Title text is one inline run so code wraps with the sentence. */
+.callout-title-text { flex: 1; min-width: 0; font-style: normal; }
 .callout-title::before {
   content: '';
   width: 8px; height: 8px;
   border-radius: 50%;
   background: var(--c);
   flex: none;
+  margin-top: calc(0.75em - 4px); /* centre on the first line */
 }
 summary.callout-title { cursor: pointer; list-style: none; user-select: none; }
 summary.callout-title::-webkit-details-marker { display: none; }
 summary.callout-title::after {
   content: '›';
-  margin-left: auto;
+  flex: none;
   font-size: 1.3em;
-  line-height: 1;
+  line-height: 1.15; /* ≈ one title line at this size */
   transition: transform 0.15s;
 }
 details[open] > summary.callout-title::after { transform: rotate(90deg); }

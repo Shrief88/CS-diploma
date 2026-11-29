@@ -1,0 +1,628 @@
+{
+  "lecture": 4,
+  "questions": [
+    {
+      "id": "l4-lifo",
+      "type": "mcq",
+      "topic": "Stack basics",
+      "prompt": "A stack is which kind of structure?",
+      "options": [
+        "First In, First Out (FIFO)",
+        "Last In, First Out (LIFO)",
+        "Sorted by key",
+        "Random access by index"
+      ],
+      "answer": 1,
+      "explanation": "The last item pushed is the first one popped, because every insertion and removal happens at the top."
+    },
+    {
+      "id": "l4-one-end",
+      "type": "truefalse",
+      "topic": "Stack basics",
+      "prompt": "In a stack, all insertions and deletions are done at one end, called the **top**.",
+      "answer": true,
+      "explanation": "That restriction is what defines a stack. A queue (Lecture 5) uses two ends."
+    },
+    {
+      "id": "l4-access-index",
+      "type": "truefalse",
+      "topic": "Stack basics",
+      "prompt": "You can read the third element from the top of a stack directly, without popping anything.",
+      "answer": false,
+      "explanation": "Access is by position in order of insertion, and only the top is visible. To reach a lower element you must pop everything above it."
+    },
+    {
+      "id": "l4-trace-slides",
+      "type": "output",
+      "topic": "Stack basics",
+      "prompt": "Empty stack, then `push(4), push(9), pop(), push(2), push(7), pop()`. Type the two values returned by the pops, in order, separated by a space.",
+      "accept": [
+        "97",
+        "9,7",
+        "9->7",
+        "9→7",
+        "9 7"
+      ],
+      "explanation": "The first pop removes 9 (pushed last at that point). Then 2 and 7 are pushed, and the second pop removes 7."
+    },
+    {
+      "id": "l4-trace-final",
+      "type": "output",
+      "topic": "Stack basics",
+      "prompt": "Same sequence: `push(4), push(9), pop(), push(2), push(7), pop()`. Type the final stack from **top to bottom**, separated by spaces.",
+      "accept": [
+        "24",
+        "2,4",
+        "2->4",
+        "2→4",
+        "2 4"
+      ],
+      "explanation": "Trace: [4] → [9,4] → [4] → [2,4] → [7,2,4] → [2,4]. Top to bottom: 2, 4."
+    },
+    {
+      "id": "l4-uses",
+      "type": "mcq",
+      "topic": "Stack basics",
+      "prompt": "Which of these is **not** a typical use of a stack?",
+      "options": [
+        "Undo in a text editor",
+        "Back button history in a browser",
+        "Serving print jobs in the order they arrived",
+        "Checking balanced brackets"
+      ],
+      "answer": 2,
+      "explanation": "Serving jobs in arrival order is first in, first out: that's a queue. The others all need the most recent item first."
+    },
+    {
+      "id": "l4-reverse",
+      "type": "mcq",
+      "topic": "Stack basics",
+      "prompt": "You push the letters of `\"ABC\"` one by one, then pop until empty. What is printed?",
+      "options": [
+        "`ABC`",
+        "`CBA`",
+        "`BCA`",
+        "`ACB`"
+      ],
+      "answer": 1,
+      "explanation": "The last letter pushed (C) comes out first. Push-all-then-pop-all always reverses a sequence."
+    },
+    {
+      "id": "l4-stacktop",
+      "type": "mcq",
+      "topic": "Stack ADT",
+      "prompt": "What does `stackTop(el)` do?",
+      "options": [
+        "Removes the top element and stores it in `el`",
+        "Stores the top element in `el` without removing it",
+        "Pushes `el` onto the top",
+        "Returns the number of elements"
+      ],
+      "answer": 1,
+      "explanation": "`stackTop` is a read-only peek; it's declared `const`. `pop(el)` is the one that also removes."
+    },
+    {
+      "id": "l4-pop-ref",
+      "type": "truefalse",
+      "topic": "Stack ADT",
+      "prompt": "In the slides' ADT, `pop` returns the removed element through a reference parameter (`pop(Type &)`).",
+      "answer": true,
+      "explanation": "The caller writes `s.pop(x);` and then uses `x`. The slides' GeeksforGeeks-style example uses a `pop()` that returns the value instead."
+    },
+    {
+      "id": "l4-underflow",
+      "type": "mcq",
+      "topic": "Stack ADT",
+      "prompt": "Popping from an empty stack is called:",
+      "options": [
+        "Overflow",
+        "Underflow",
+        "A memory leak",
+        "A dangling pointer"
+      ],
+      "answer": 1,
+      "explanation": "Underflow is removing from an empty stack. Overflow is pushing onto a full one."
+    },
+    {
+      "id": "l4-isfull-linked",
+      "type": "truefalse",
+      "topic": "Stack ADT",
+      "prompt": "Both the array stack and the linked stack in the slides provide `stackIsFull()`.",
+      "answer": false,
+      "explanation": "Only the array stack has a fixed capacity. `StackL` has no `stackIsFull()` because it grows one node at a time."
+    },
+    {
+      "id": "l4-top-empty",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "In the array-based stack, what value of `top` means the stack is empty?",
+      "options": [
+        "`0`",
+        "`-1`",
+        "`MaxSize`",
+        "`nullptr`"
+      ],
+      "answer": 1,
+      "explanation": "`top` is the index of the top element. With no elements it's `-1`, so the first push uses index 0."
+    },
+    {
+      "id": "l4-top-full",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "A `Stackt` was created with capacity `MaxSize`. When is it full?",
+      "options": [
+        "`top == MaxSize`",
+        "`top == MaxSize - 1`",
+        "`top == 0`",
+        "`top > MaxSize`"
+      ],
+      "answer": 1,
+      "explanation": "Valid indexes are `0` to `MaxSize - 1`. When `top` is the last valid index, there's no room for another push."
+    },
+    {
+      "id": "l4-default-cap",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "What capacity does `Stackt<int> s;` get?",
+      "options": [
+        "0",
+        "1",
+        "100",
+        "128"
+      ],
+      "answer": 3,
+      "explanation": "The constructor is declared `Stackt(int nelements = 128);`, so with no argument the capacity is 128."
+    },
+    {
+      "id": "l4-push-line",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "Which line correctly pushes `v` onto the array stack (after the full check)?",
+      "options": [
+        "`stack[top++] = v;`",
+        "`stack[++top] = v;`",
+        "`stack[top] = v;`",
+        "`stack[top--] = v;`"
+      ],
+      "answer": 1,
+      "explanation": "`++top` moves to the next free slot first, then stores. With `top = -1` it writes `stack[0]`. `top++` would write `stack[-1]`."
+    },
+    {
+      "id": "l4-arr-trace",
+      "type": "output",
+      "topic": "Array stack",
+      "prompt": "What does this print?",
+      "code": "Stackt<int> s(5);\nint x, y;\ns.push(10);\ns.push(20);\ns.push(30);\ns.pop(x);\ns.stackTop(y);\ncout << x << \" \" << y;",
+      "accept": [
+        "30 20"
+      ],
+      "explanation": "Three pushes give `stack = [10, 20, 30]` with `top = 2`. Pop reads `stack[2] = 30` and sets `top = 1`. `stackTop` reads `stack[1] = 20` without moving `top`."
+    },
+    {
+      "id": "l4-pop-erase",
+      "type": "truefalse",
+      "topic": "Array stack",
+      "prompt": "`pop` in the array stack erases the value from the array slot.",
+      "answer": false,
+      "explanation": "It only decrements `top`. The old value stays in the slot but is no longer part of the stack, and the next push overwrites it."
+    },
+    {
+      "id": "l4-copy-ctor",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "Why does `Stackt` define its own copy constructor?",
+      "options": [
+        "To make copying faster",
+        "So a copy gets its own array instead of sharing the original's",
+        "Because templates require one",
+        "To set `top` to `-1` in the copy"
+      ],
+      "answer": 1,
+      "explanation": "The default copy only copies the `stack` pointer, so both objects would share one array and both destructors would `delete[]` it. The slides' version allocates a new array and copies the elements (a deep copy)."
+    },
+    {
+      "id": "l4-include-cpp",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "Why does `Stackt.h` end with `#include \"Stackt.cpp\"`?",
+      "options": [
+        "To make the build faster",
+        "Because it is a template class, so the compiler needs the member definitions wherever it is used",
+        "Because `Stackt.cpp` contains `main`",
+        "To avoid writing a destructor"
+      ],
+      "answer": 1,
+      "explanation": "Template code is only compiled when a type like `Stackt<int>` is used, so the definitions must be visible in the header. Lecture 3's `List` does the same."
+    },
+    {
+      "id": "l4-push-bug",
+      "type": "mcq",
+      "topic": "Array stack",
+      "prompt": "What is wrong with this `push` from the slides?",
+      "code": "template <class T> void Stack<T>::push(T k) {\n    if (isFull()) {\n        cout << \"Stack is full\\n\";\n    }\n    cout << \"Inserted element \" << k << endl;\n    top = top + 1;\n    st[top] = k;\n}",
+      "options": [
+        "`top` should start at 0",
+        "When the stack is full it still increments `top` and writes past the end of the array",
+        "`isFull()` should be `isEmpty()`",
+        "Nothing; it is correct"
+      ],
+      "answer": 1,
+      "explanation": "The `if` only prints a message. Execution continues, so `top` becomes `SIZE` and `st[SIZE]` is out of bounds. It needs a `return;` inside the `if`."
+    },
+    {
+      "id": "l4-linked-top",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "In the linked stack, `top` points to:",
+      "options": [
+        "The last node of the list",
+        "The head (first) node of the list",
+        "A dummy node",
+        "The middle node"
+      ],
+      "answer": 1,
+      "explanation": "Insert and delete at the head of a singly linked list are both O(1), so the head is the top."
+    },
+    {
+      "id": "l4-linked-push",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "Which two lines push the new node `pnew` (data already set), in the right order?",
+      "options": [
+        "`top = pnew; pnew->next = top;`",
+        "`pnew->next = top; top = pnew;`",
+        "`pnew->next = nullptr; top = pnew;`",
+        "`top->next = pnew; top = pnew;`"
+      ],
+      "answer": 1,
+      "explanation": "Link the new node to the old top first, then move `top`. In the reverse order `pnew->next` would point at `pnew` itself and the rest of the stack is lost."
+    },
+    {
+      "id": "l4-linked-pop-order",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "Which is a correct order for linked-stack pop?",
+      "options": [
+        "`delete top; v = top->e; top = top->next;`",
+        "`v = top->e; cursor = top; top = top->next; delete cursor;`",
+        "`cursor = top; delete cursor; top = top->next; v = top->e;`",
+        "`top = top->next; v = top->e; delete top;`"
+      ],
+      "answer": 1,
+      "explanation": "Read the value and keep the old node, move `top`, then free the old node. Anything that reads a node after `delete` is undefined behaviour."
+    },
+    {
+      "id": "l4-linked-space",
+      "type": "truefalse",
+      "topic": "Linked stack",
+      "prompt": "A linked stack needs more memory per element than an array stack, but it is more flexible in size.",
+      "answer": true,
+      "explanation": "Each element carries a `next` pointer. In return, it never has a fixed capacity, so there is no overflow until the heap runs out."
+    },
+    {
+      "id": "l4-linked-empty-push",
+      "type": "truefalse",
+      "topic": "Linked stack",
+      "prompt": "Pushing onto an empty linked stack needs a special case.",
+      "answer": false,
+      "explanation": "With `top == nullptr`, `pnew->next = top` sets the new node's `next` to `nullptr`, and `top = pnew` makes it the only node. The general code already works."
+    },
+    {
+      "id": "l4-linked-dtor",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "What should `~StackL()` do?",
+      "options": [
+        "Nothing; nodes are freed automatically",
+        "`delete top;` only",
+        "Free every node, for example by popping until the stack is empty",
+        "Set `top` to `nullptr`"
+      ],
+      "answer": 2,
+      "explanation": "The object only holds the `top` pointer. Deleting just `top` or resetting it leaks every other node."
+    },
+    {
+      "id": "l4-br-closer-empty",
+      "type": "mcq",
+      "topic": "Balanced symbols",
+      "prompt": "While checking brackets, you read a right symbol and the stack is empty. What does it mean?",
+      "options": [
+        "Push the symbol",
+        "Ignore it",
+        "The text is unbalanced",
+        "The text is balanced so far"
+      ],
+      "answer": 2,
+      "explanation": "A closer with nothing open can't match anything, so the algorithm sets `balanced = false`."
+    },
+    {
+      "id": "l4-br-leftover",
+      "type": "truefalse",
+      "topic": "Balanced symbols",
+      "prompt": "If every closer matched but the stack is not empty at the end of the input, the text is still balanced.",
+      "answer": false,
+      "explanation": "Leftover openers were never closed, for example `((a)`. The algorithm checks for an empty stack at the end."
+    },
+    {
+      "id": "l4-br-slide-change",
+      "type": "mcq",
+      "topic": "Balanced symbols",
+      "prompt": "`{ [ ( a + b ) * ( c - d ) ] }` is balanced. If the final `}` is replaced with `]`, why does the check fail?",
+      "options": [
+        "The stack is empty when `]` arrives",
+        "The top opener is `{`, which doesn't match `]`",
+        "There are too many `(`",
+        "Letters inside brackets are not allowed"
+      ],
+      "answer": 1,
+      "explanation": "After the inner brackets close, only `{` is left. Popping it for `]` is a mismatch."
+    },
+    {
+      "id": "l4-s18-a",
+      "type": "output",
+      "topic": "Balanced symbols",
+      "prompt": "Check `{ [ ( ) ] }` with a stack. Type the stack after the **third** bracket, bottom to top, with no spaces. (Practice sheet Q18)",
+      "accept": [
+        "{[("
+      ],
+      "explanation": "The first three brackets are all openers, so they're pushed: `{`, `{[`, `{[(`. The rest then pop `(`, `[`, `{` in turn and the stack ends empty."
+    },
+    {
+      "id": "l4-s18-b",
+      "type": "output",
+      "topic": "Balanced symbols",
+      "prompt": "Check `{ [ ( ] ) }`. At which position (starting at 1, spaces don't count) is the first error? (Practice sheet Q18)",
+      "accept": [
+        "4"
+      ],
+      "explanation": "After `{[(` the 4th bracket is `]`, but the top is `(`, which expects `)`. Stop at position 4."
+    },
+    {
+      "id": "l4-pf-convert",
+      "type": "mcq",
+      "topic": "Postfix",
+      "prompt": "What is the postfix form of `(A+B) * (C-(D+E))`?",
+      "options": [
+        "`A B C D E + + - *`",
+        "`A B + C D E + - *`",
+        "`A B + C - D E + *`",
+        "`+ A B * - C + D E`"
+      ],
+      "answer": 1,
+      "explanation": "`A B +` is the left factor. `C D E + -` is `C - (D+E)`. The final `*` multiplies them."
+    },
+    {
+      "id": "l4-pf-why",
+      "type": "mcq",
+      "topic": "Postfix",
+      "prompt": "Why does postfix notation not need parentheses?",
+      "options": [
+        "Because it only uses `+` and `*`",
+        "Because each operator follows its operands, so the token order fixes the evaluation order",
+        "Because operators always have the same precedence",
+        "Because it's evaluated right to left"
+      ],
+      "answer": 1,
+      "explanation": "An operator is applied as soon as it is read, to the two most recent operands. There's never a question of which operation goes first."
+    },
+    {
+      "id": "l4-pf-order",
+      "type": "mcq",
+      "topic": "Postfix",
+      "prompt": "Evaluating `8 2 -` with a stack: you pop `2` first, then `8`. What is pushed?",
+      "options": [
+        "`-6`",
+        "`6`",
+        "`10`",
+        "`16`"
+      ],
+      "answer": 1,
+      "explanation": "The first pop is the **right** operand and the second is the **left**, so it's `8 - 2 = 6`."
+    },
+    {
+      "id": "l4-pf-slides",
+      "type": "output",
+      "topic": "Postfix",
+      "prompt": "Evaluate the postfix expression `2 3 + 2 4 1 + - *`.",
+      "accept": [
+        "-15"
+      ],
+      "explanation": "`2 3 +` = 5; `4 1 +` = 5; `2 5 -` = -3; `5 -3 *` = -15. It's the postfix form of `(2+3) * (2-(4+1))`."
+    },
+    {
+      "id": "l4-pf-end",
+      "type": "truefalse",
+      "topic": "Postfix",
+      "prompt": "After the last token, a valid postfix expression leaves exactly one value on the stack.",
+      "answer": true,
+      "explanation": "That value is the result. Zero values or more than one mean the expression was malformed."
+    },
+    {
+      "id": "l4-s19-after-div",
+      "type": "output",
+      "topic": "Postfix",
+      "prompt": "Evaluate `18 6 2 / - 3 4 + *` with a stack. Type the stack, bottom to top, right after the `/` token. (Practice sheet Q19)",
+      "accept": [
+        "183",
+        "18,3",
+        "18->3",
+        "18→3",
+        "18 3"
+      ],
+      "explanation": "`/` pops 2 (right) then 6 (left) and pushes `6 / 2 = 3`, leaving [18, 3]."
+    },
+    {
+      "id": "l4-s19-after-minus",
+      "type": "output",
+      "topic": "Postfix",
+      "prompt": "Same expression `18 6 2 / - 3 4 + *`: what is on the stack after the `-` token? (Practice sheet Q19)",
+      "accept": [
+        "15"
+      ],
+      "explanation": "`-` pops 3 (right) then 18 (left) and pushes `18 - 3 = 15`."
+    },
+    {
+      "id": "l4-s19-result",
+      "type": "output",
+      "topic": "Postfix",
+      "prompt": "Same expression `18 6 2 / - 3 4 + *`: what is the final result? (Practice sheet Q19)",
+      "accept": [
+        "105"
+      ],
+      "explanation": "After `3 4 +` the stack is [15, 7], and `*` gives 105."
+    },
+    {
+      "id": "l4-infix-postfix",
+      "type": "mcq",
+      "topic": "Postfix",
+      "prompt": "Using the stack algorithm (self-study), what is `A + B * C - D` in postfix?",
+      "options": [
+        "`A B + C * D -`",
+        "`A B C * + D -`",
+        "`A B C D - * +`",
+        "`A B C * D - +`"
+      ],
+      "answer": 1,
+      "explanation": "`*` binds tighter, so `B C *` comes first. When `-` arrives it pops `*` and then `+` (equal precedence), giving `A B C * + D -`."
+    },
+    {
+      "id": "l4-hex",
+      "type": "output",
+      "topic": "Applications",
+      "prompt": "Converting 300 to hexadecimal by pushing `n % 16` and dividing, then popping everything. What is printed?",
+      "accept": [
+        "12C"
+      ],
+      "explanation": "300 % 16 = 12 (C), 18 % 16 = 2, 1 % 16 = 1. They're pushed as C, 2, 1 and popped as 1, 2, C."
+    },
+    {
+      "id": "l4-backtrack",
+      "type": "mcq",
+      "topic": "Applications",
+      "prompt": "When searching a maze with a stack, what do you do at a dead end?",
+      "options": [
+        "Push the dead-end cell again",
+        "Pop the last cell to backtrack",
+        "Restart from the entrance",
+        "Clear the whole stack"
+      ],
+      "answer": 1,
+      "explanation": "Popping returns you to the previous position, which then tries its next untried direction."
+    },
+    {
+      "id": "l4-dfs",
+      "type": "mcq",
+      "topic": "Applications",
+      "prompt": "The slides say the maze search will later be done recursively with the system stack. What is that algorithm called?",
+      "options": [
+        "Breadth First Search",
+        "Binary search",
+        "Depth First Search",
+        "Dijkstra's algorithm"
+      ],
+      "answer": 2,
+      "explanation": "Recursion uses the run-time stack, and searching deep before backtracking is Depth First Search (DFS)."
+    },
+    {
+      "id": "l4-runtime",
+      "type": "truefalse",
+      "topic": "Applications",
+      "prompt": "Each function call pushes a frame on the run-time stack, and returning from the function pops it.",
+      "answer": true,
+      "explanation": "The most recently called function returns first: LIFO. Infinite recursion keeps pushing frames until the call stack overflows."
+    },
+    {
+      "id": "l4-s16-peek",
+      "type": "output",
+      "topic": "Array stack",
+      "prompt": "Array stack `[3, 7]` (7 on top), `out = 0`. Run `peek(out)`. Type the return value and `out`, separated by a space. (Practice sheet Q16)",
+      "code": "bool pop(int& out) {\n    if (empty()) return false;\n    out = data[topIndex--];\n    return true;\n}\nbool peek(int& out) const {\n    if (empty()) return false;\n    out = data[topIndex];\n    return true;\n}",
+      "accept": [
+        "true 7",
+        "true,7",
+        "true7"
+      ],
+      "explanation": "`peek` reads `data[topIndex]` = 7 and returns true. The stack is unchanged."
+    },
+    {
+      "id": "l4-s16-pops",
+      "type": "output",
+      "topic": "Array stack",
+      "prompt": "Using the Q16 code above, after the `peek`, run `pop(out)` three times. Type the value of `out` after each pop, separated by spaces. (Practice sheet Q16)",
+      "accept": [
+        "733",
+        "7,3,3",
+        "7->3->3",
+        "7→3→3",
+        "7 3 3"
+      ],
+      "explanation": "The pops return (true, 7) and (true, 3). The third pop finds the stack empty, returns false and leaves `out` unchanged at 3."
+    },
+    {
+      "id": "l4-s16-fail",
+      "type": "truefalse",
+      "topic": "Array stack",
+      "prompt": "In the Q16 code above, a failed `pop` on an empty stack sets `out` back to 0. (Practice sheet Q16)",
+      "answer": false,
+      "explanation": "It returns false before touching `out`, so `out` keeps its previous value. That's the sheet's rule: a failed operation leaves the output argument unchanged."
+    },
+    {
+      "id": "l4-s17-states",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "Linked stack with 11 on top and 4 below it. Pop three times with the code below. What is `(return, out, topNode)` after the **third** pop? (Practice sheet Q17)",
+      "code": "bool pop(int& out) {\n    if (!topNode) return false;\n    Node* old = topNode;\n    out = old->value;\n    topNode = old->next;\n    delete old;\n    return true;\n}",
+      "options": [
+        "`(false, 0, null)`",
+        "`(false, 4, null)`",
+        "`(true, 4, null)`",
+        "`(false, 11, node 4)`"
+      ],
+      "answer": 1,
+      "explanation": "The states are (true, 11, node 4), (true, 4, null), (false, 4, null). The third pop returns false and leaves `out` at 4."
+    },
+    {
+      "id": "l4-s17-old",
+      "type": "mcq",
+      "topic": "Linked stack",
+      "prompt": "In the Q17 code above, why is `old` needed? (Practice sheet Q17)",
+      "options": [
+        "It isn't; `delete topNode;` would work the same",
+        "After `topNode` moves, `old` is the only pointer left to the removed node, so it can be deleted",
+        "To keep a copy of the value",
+        "To make the function `const`"
+      ],
+      "answer": 1,
+      "explanation": "Once `topNode = old->next` runs, nothing else points at the old top. Without `old` you couldn't free it, and deleting `topNode` first would make `old->next` unreadable."
+    },
+    {
+      "id": "l4-s20-pops",
+      "type": "output",
+      "topic": "Applications",
+      "prompt": "Maze (S at (1,1), G at (4,5)); try right, down, left, up; mark cells visited when pushed. Type the two cells that get **popped**, in order, as `(r,c) (r,c)`. (Practice sheet Q20)",
+      "code": "      1 2 3 4 5\n  1   S . . # #\n  2   . # # # #\n  3   . . . # #\n  4   # # . . G",
+      "accept": [
+        "(1,3)(1,2)",
+        "(1,3),(1,2)",
+        "1,31,2",
+        "13 12",
+        "(1,3) (1,2)"
+      ],
+      "explanation": "Going right pushes (1,1), (1,2), (1,3). From (1,3) right and down are walls, so it's popped. (1,2) has no unvisited open neighbour (down is a wall), so it's popped too. Then (1,1) goes down."
+    },
+    {
+      "id": "l4-s20-path",
+      "type": "mcq",
+      "topic": "Applications",
+      "prompt": "Using the Q20 maze above, what is the final path from S to G? (Practice sheet Q20)",
+      "options": [
+        "(1,1) (1,2) (1,3) (2,3) (3,3) (4,3) (4,4) (4,5)",
+        "(1,1) (2,1) (3,1) (3,2) (3,3) (4,3) (4,4) (4,5)",
+        "(1,1) (2,1) (3,1) (3,2) (3,3) (3,4) (4,4) (4,5)",
+        "(1,1) (1,2) (2,2) (3,2) (3,3) (4,3) (4,4) (4,5)"
+      ],
+      "answer": 1,
+      "explanation": "After backtracking from row 1, the search goes down column 1, right along row 3, down to (4,3) and right to G. The stack from bottom to top is that path."
+    }
+  ]
+}

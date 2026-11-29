@@ -125,6 +125,9 @@ To get `cursor` to the last node you walk until `cursor->next == nullptr`. Keepi
 
 ### Delete the head
 
+> [!note] "Delete the head" means delete the node `head` points to
+> `head` is only a pointer variable; the node lives on the heap. You never delete `head` itself. You **move** it to the next node, and `delete` the old first node.
+
 ```cpp
 cursor = head;
 head = head->next;        // skip the first node

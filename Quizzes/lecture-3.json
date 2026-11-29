@@ -366,8 +366,8 @@
     {
       "id": "l3-s11-final",
       "type": "output",
-      "topic": "Sheet: insert and delete",
-      "prompt": "Start with `head -> A(4) -> B(8) -> C(12)`, `tail` at C. Insert D(6) after A, delete B, insert E(2) at the head, then append F(14). Type the node names in order, separated by spaces.",
+      "topic": "Insertion and deletion",
+      "prompt": "Start with `head -> A(4) -> B(8) -> C(12)`, `tail` at C. Insert D(6) after A, delete B, insert E(2) at the head, then append F(14). Type the node names in order, separated by spaces. (Practice sheet Q11)",
       "accept": [
         "EADCF",
         "E,A,D,C,F",
@@ -381,8 +381,8 @@
     {
       "id": "l3-s11-append",
       "type": "mcq",
-      "topic": "Sheet: insert and delete",
-      "prompt": "Appending F after C when the list tracks `head` and `tail`: which assignments are needed?",
+      "topic": "Insertion and deletion",
+      "prompt": "Appending F after C when the list tracks `head` and `tail`: which assignments are needed? (Practice sheet Q11)",
       "options": [
         "`F.next = nullptr;` `C.next = F;` `tail = F;`",
         "`F.next = head;` `head = F;`",
@@ -395,8 +395,8 @@
     {
       "id": "l3-s11-delete",
       "type": "mcq",
-      "topic": "Sheet: insert and delete",
-      "prompt": "The list is `A -> D -> B -> C`. Which single assignment unlinks B (before freeing it)?",
+      "topic": "Insertion and deletion",
+      "prompt": "The list is `A -> D -> B -> C`. Which single assignment unlinks B (before freeing it)? (Practice sheet Q11)",
       "options": [
         "`D.next = C;`",
         "`A.next = C;`",
@@ -409,8 +409,9 @@
     {
       "id": "l3-s12-first",
       "type": "output",
-      "topic": "Sheet: remove first match",
-      "prompt": "A list holds `7 -> 3 -> 7`. After the first call `removeFirst(7)`, type the keys of the list in order, separated by spaces.",
+      "topic": "Deletion",
+      "prompt": "A list holds `7 -> 3 -> 7`. Using this `removeFirst`, after the first call `removeFirst(7)`, type the keys of the list in order, separated by spaces. (Practice sheet Q12)",
+      "code": "bool removeFirst(int key) {\n    Node* prev = nullptr;\n    Node* node = head;\n    while (node && node->key != key) {\n        prev = node;\n        node = node->next;\n    }\n    if (!node) return false;\n    if (prev) prev->next = node->next;\n    else head = node->next;\n    if (node == tail) tail = prev;\n    delete node;\n    return true;\n}",
       "accept": [
         "37",
         "3,7",
@@ -424,8 +425,8 @@
     {
       "id": "l3-s12-tail",
       "type": "output",
-      "topic": "Sheet: remove first match",
-      "prompt": "After the second call `removeFirst(7)` on `3 -> 7`, what key does `tail` point at?",
+      "topic": "Deletion",
+      "prompt": "After the second call `removeFirst(7)` on `3 -> 7`, what key does `tail` point at? (Practice sheet Q12)",
       "accept": [
         "3"
       ],
@@ -434,8 +435,8 @@
     {
       "id": "l3-s12-last",
       "type": "mcq",
-      "topic": "Sheet: remove first match",
-      "prompt": "After `removeFirst(3)` on the one-node list `3`, what are `head` and `tail`?",
+      "topic": "Deletion",
+      "prompt": "After `removeFirst(3)` on the one-node list `3`, what are `head` and `tail`? (Practice sheet Q12)",
       "options": [
         "`head` is `nullptr` and `tail` still points at the freed node",
         "`tail` is `nullptr` and `head` is unchanged",
@@ -448,8 +449,8 @@
     {
       "id": "l3-s12-tail-cond",
       "type": "mcq",
-      "topic": "Sheet: remove first match",
-      "prompt": "In `removeFirst`, why is `if (node == tail) tail = prev;` needed?",
+      "topic": "Deletion",
+      "prompt": "In `removeFirst`, why is `if (node == tail) tail = prev;` needed? (Practice sheet Q12)",
       "options": [
         "To keep the list sorted",
         "To update `head`",
@@ -462,8 +463,9 @@
     {
       "id": "l3-s13-lteq",
       "type": "mcq",
-      "topic": "Sheet: ordered insert",
-      "prompt": "In `orderedInsert`, the loop condition is `next && next->key <= key`. What does `<=` guarantee?",
+      "topic": "Insertion",
+      "prompt": "In this `orderedInsert`, the loop condition is `next && next->key <= key`. What does `<=` guarantee? (Practice sheet Q13)",
+      "code": "void orderedInsert(int key) {\n    Node* prev = nullptr;\n    Node* next = head;\n    while (next && next->key <= key) {\n        prev = next;\n        next = next->next;\n    }\n    Node* node = new Node{key, next};\n    if (prev) prev->next = node;\n    else head = node;\n    if (!next) tail = node;\n}",
       "options": [
         "Duplicates are rejected",
         "A new node goes after existing nodes with the same key",
@@ -476,8 +478,8 @@
     {
       "id": "l3-s13-9c",
       "type": "mcq",
-      "topic": "Sheet: ordered insert",
-      "prompt": "In `4 -> 9a -> 9b -> 15`, where does the new node `9c` go?",
+      "topic": "Insertion",
+      "prompt": "In `4 -> 9a -> 9b -> 15`, where does the new node `9c` go? (Practice sheet Q13)",
       "options": [
         "Before 9a",
         "Between 9a and 9b",
@@ -490,8 +492,8 @@
     {
       "id": "l3-s13-final",
       "type": "output",
-      "topic": "Sheet: ordered insert",
-      "prompt": "Start with `4 -> 9a -> 9b -> 15`. Insert 2, then 9c, then 20. Type the final list in order, separated by spaces.",
+      "topic": "Insertion",
+      "prompt": "Start with `4 -> 9a -> 9b -> 15`. Insert 2, then 9c, then 20. Type the final list in order, separated by spaces. (Practice sheet Q13)",
       "accept": [
         "249a9b9c1520",
         "2,4,9a,9b,9c,15,20",
@@ -505,16 +507,16 @@
     {
       "id": "l3-s13-tail",
       "type": "truefalse",
-      "topic": "Sheet: ordered insert",
-      "prompt": "In `orderedInsert`, `tail` must be updated when the loop ends with `next == nullptr`.",
+      "topic": "Insertion",
+      "prompt": "In `orderedInsert`, `tail` must be updated when the loop ends with `next == nullptr`. (Practice sheet Q13)",
       "answer": true,
       "explanation": "`next == nullptr` means the new node was inserted after the last node, so it is the new tail."
     },
     {
       "id": "l3-s14-insertafter",
       "type": "output",
-      "topic": "Sheet: current pointer",
-      "prompt": "The list is `10 -> 20 -> 30`, `current` is at 20. Using the sheet's rules, after `insertAfter(25)` which key does `current` hold?",
+      "topic": "List ADT",
+      "prompt": "The list is `10 -> 20 -> 30`, `current` is at 20. Using the sheet's rules, after `insertAfter(25)` which key does `current` hold? (Practice sheet Q14)",
       "accept": [
         "25"
       ],
@@ -523,8 +525,8 @@
     {
       "id": "l3-s14-advance",
       "type": "output",
-      "topic": "Sheet: current pointer",
-      "prompt": "Continuing: `current` is at 25 in `10 -> 20 -> 25 -> 30`. After `advance()`, which key does `current` hold?",
+      "topic": "List ADT",
+      "prompt": "Continuing: `current` is at 25 in `10 -> 20 -> 25 -> 30`. After `advance()`, which key does `current` hold? (Practice sheet Q14)",
       "accept": [
         "30"
       ],
@@ -533,8 +535,8 @@
     {
       "id": "l3-s14-deleteend",
       "type": "output",
-      "topic": "Sheet: current pointer",
-      "prompt": "Continuing: `current` is at 30. After `deleteEnd()`, what key does `tail` hold? (`current` is cleared.)",
+      "topic": "List ADT",
+      "prompt": "Continuing: `current` is at 30. After `deleteEnd()`, what key does `tail` hold? (`current` is cleared.) (Practice sheet Q14)",
       "accept": [
         "25"
       ],
@@ -543,16 +545,16 @@
     {
       "id": "l3-s14-deletehead",
       "type": "truefalse",
-      "topic": "Sheet: current pointer",
-      "prompt": "List `10 -> 20 -> 25`, `current` is at 25 (after `toEnd()`). `deleteHead()` clears `current`.",
+      "topic": "List ADT",
+      "prompt": "List `10 -> 20 -> 25`, `current` is at 25 (after `toEnd()`). `deleteHead()` clears `current`. (Practice sheet Q14)",
       "answer": false,
       "explanation": "The sheet's rule: `deleteHead()` clears `current` only if it selected the deleted node. Here `current` is 25, not 10, so it stays at 25 and the list becomes 20 -> 25."
     },
     {
       "id": "l3-s15-delete",
       "type": "mcq",
-      "topic": "Sheet: circular doubly",
-      "prompt": "Circular doubly list `A <-> B <-> C <-> D`, `head = A`. Which assignments remove A and make B the head?",
+      "topic": "Variants",
+      "prompt": "Circular doubly list `A <-> B <-> C <-> D`, `head = A`. Which assignments remove A and make B the head? (Practice sheet Q15)",
       "options": [
         "`B->prev = A; D->next = A;`",
         "`D->next = B; B->prev = D; head = B;`",
@@ -565,8 +567,8 @@
     {
       "id": "l3-s15-links",
       "type": "mcq",
-      "topic": "Sheet: circular doubly",
-      "prompt": "How many link assignments does inserting X between D and B require?",
+      "topic": "Variants",
+      "prompt": "How many link assignments does inserting X between D and B require? (Practice sheet Q15)",
       "options": [
         "1",
         "2",
@@ -579,8 +581,8 @@
     {
       "id": "l3-s15-forward",
       "type": "output",
-      "topic": "Sheet: circular doubly",
-      "prompt": "After inserting X between D and B (`head = B`), type the first five nodes visited going **forward** from `head`, separated by spaces.",
+      "topic": "Variants",
+      "prompt": "After inserting X between D and B (`head = B`), type the first five nodes visited going **forward** from `head`, separated by spaces. (Practice sheet Q15)",
       "accept": [
         "BCDXB",
         "B,C,D,X,B",
@@ -594,8 +596,8 @@
     {
       "id": "l3-s15-backward",
       "type": "output",
-      "topic": "Sheet: circular doubly",
-      "prompt": "Same list: type the first five nodes visited going **backward** (`prev`) from `head`, separated by spaces.",
+      "topic": "Variants",
+      "prompt": "Same list: type the first five nodes visited going **backward** (`prev`) from `head`, separated by spaces. (Practice sheet Q15)",
       "accept": [
         "BXDCB",
         "B,X,D,C,B",

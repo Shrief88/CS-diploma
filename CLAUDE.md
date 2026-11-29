@@ -24,6 +24,7 @@ CS506 (C++ data structures) study repo: an Obsidian vault of course content, plu
 - **Never publish the slide PDFs** in `Lectures/` (or the `Sheet/` docx). The site is public and these are course material: don't link to them or copy them into `site/`.
 - Notes are Obsidian-flavoured: callouts (`> [!type] Title`), `[[Lecture N ...]]` wikilinks and ```` ```mermaid ```` fences are all supported by the site's remark plugins.
 - Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them.
+- **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
 - A new lecture also needs an entry in `site/src/lib/lectures.ts`, or it won't appear on the site.
 - Validate content changes with `cd site && npm run build`.
 

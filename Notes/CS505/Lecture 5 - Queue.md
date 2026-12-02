@@ -53,7 +53,7 @@ flowchart TB
 
 ### Stack vs queue
 
-| | Stack ([[Lecture 4 - Stack]]) | Queue |
+| Aspect | Stack ([[Lecture 4 - Stack]]) | Queue |
 |---|---|---|
 | Order | LIFO | **FIFO** |
 | Ends used | one (`top`) | two (`front` and `rear`) |
@@ -499,7 +499,7 @@ int QueueL<Type>::queueLength() const { return count; }
 
 ### Array vs linked
 
-| | Circular array (`Queuet`) | Linked (`QueueL`) |
+| Aspect | Circular array (`Queuet`) | Linked (`QueueL`) |
 |---|---|---|
 | Storage | one block of `MaxSize` slots | one node per element |
 | Can be full | yes | no |

@@ -25,31 +25,57 @@ Audit the static Astro site in `site/`. Always audit a production build:
 3. Run Lighthouse on each page for mobile and desktop. It is not a project
    dependency, so use `npx`. Chrome is at `/Applications/Google Chrome.app`.
 
+   **Always set the color scheme.** Lighthouse starts with an empty profile, so
+   the theme script in `Base.astro` falls back to `prefers-color-scheme`, and
+   `--headless=new` takes that from the macOS appearance setting. Without a flag,
+   a Mac in dark mode audits the dark theme and the light theme is never
+   checked. `--blink-settings=preferredColorScheme=N` overrides it: `1` is
+   light, `0` is dark.
+
+   Run the full audit in light, so scores are comparable between runs:
+
    ```
    npx lighthouse http://localhost:4321<path> \
      --only-categories=performance,accessibility,best-practices,seo \
      --output=json --output-path=<scratchpad>/lh-<page>-mobile.json \
-     --chrome-flags="--headless=new"
+     --chrome-flags="--headless=new --blink-settings=preferredColorScheme=1"
    npx lighthouse http://localhost:4321<path> --preset=desktop \
      --only-categories=performance,accessibility,best-practices,seo \
      --output=json --output-path=<scratchpad>/lh-<page>-desktop.json \
-     --chrome-flags="--headless=new"
+     --chrome-flags="--headless=new --blink-settings=preferredColorScheme=1"
    ```
 
+   Then run accessibility again in dark (mobile only: contrast doesn't depend on
+   the form factor):
+
+   ```
+   npx lighthouse http://localhost:4321<path> --only-categories=accessibility \
+     --output=json --output-path=<scratchpad>/lh-<page>-dark.json \
+     --chrome-flags="--headless=new --blink-settings=preferredColorScheme=0"
+   ```
+
+   To confirm which theme an audit saw, check the backgrounds in its
+   `color-contrast` failures against the light and dark values in `global.css`
+   (for example `--code-bg` is `#f6f5f1` in light, `#16191d` in dark).
+
    Write reports to the scratchpad directory, never into the repo.
-4. Summarize: a table of the four scores per page and form factor, Core Web
-   Vitals (LCP, CLS, TBT), and the top failing audits with the element or file
-   each one points to. Group audits that fail on every page: they usually come
-   from `src/layouts/Base.astro` or `src/styles/global.css`.
+4. Summarize: a table of the four scores per page and form factor, plus the
+   dark accessibility score per page, Core Web Vitals (LCP, CLS, TBT), and the
+   top failing audits with the element or file each one points to and the theme
+   it failed in. Group audits that fail on every page: they usually come from
+   `src/layouts/Base.astro` or `src/styles/global.css`.
 
 ## 2. Look at the pages (Playwright MCP, if available)
 
 Lighthouse can't see everything. With the Playwright tools, for each page:
 - Screenshot at mobile (390px) and desktop (1440px) widths.
-- **Both themes.** Lighthouse only audits the light theme (headless Chrome
-  prefers light). Toggle dark mode with the theme button (or emulate
-  `prefers-color-scheme: dark`) and check contrast of text, callouts, Shiki code
-  blocks, quiz feedback and Mermaid diagrams.
+- **Both themes.** The Lighthouse runs above check contrast in both themes,
+  but only on what is visible during the audit. Check by eye what they miss:
+  quiz feedback (shown only after answering) and the contents of folded
+  callouts. Mermaid diagrams render after load, so Lighthouse checks them only
+  if they finish in time; look at them too. Set the theme with
+  `localStorage.theme` ('light' or 'dark') and reload, or toggle it with the
+  theme button.
 - Tab through: theme button, lecture tabs (`LectureHeader.astro`), the
   "On this page" TOC, quiz options and submit buttons, FAQ disclosures and
   folded callouts (`<details>`). Focus must be visible and the order sensible.
@@ -86,9 +112,11 @@ Fix by category:
 
 ## 4. Re-measure
 
-Run `npm run check && npm run build`, restart the preview, re-run every audit,
+Run `npm run check && npm run build`, restart the preview, re-run every audit
+(light and dark, with the same `preferredColorScheme` flags as the baseline),
 and report a before and after table of the four scores per page and form
-factor. Say plainly if a score didn't improve or got worse.
+factor, plus dark accessibility. Say plainly if a score didn't improve or got
+worse.
 
 ## Rules
 

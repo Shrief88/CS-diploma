@@ -217,7 +217,7 @@ setPtr(&x);        // x == 100
 setPtr(nullptr);   // legal: "no object", the function does nothing
 ```
 
-| | Reference `int&` | Pointer `int*` |
+| Aspect | Reference `int&` | Pointer `int*` |
 |---|---|---|
 | Can be null | No, must bind to a real object | Yes, check before `*p` |
 | Caller passes | `x` | `&x` (or `nullptr`) |

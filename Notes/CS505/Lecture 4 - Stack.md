@@ -362,7 +362,7 @@ bool StackL<Type>::stackIsEmpty() const { return top == nullptr; }
 
 ### Array vs linked
 
-| | Array (`Stackt`) | Linked (`StackL`) |
+| Aspect | Array (`Stackt`) | Linked (`StackL`) |
 |---|---|---|
 | `top` is | an index (`-1` = empty) | a pointer to the head node (`nullptr` = empty) |
 | Can be full? | yes, at `MaxSize` | no (only if `new` fails) |

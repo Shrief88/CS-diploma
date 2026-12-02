@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import LectureHeader from '../../../components/LectureHeader.astro';
 import { Code } from 'astro:components';
+import { shikiContrast } from '../../../plugins/shiki-contrast.mjs';
 import { lectureStatus, inlineMd } from '../../../lib/lectures';
 
 export async function getStaticPaths() {
@@ -45,7 +46,7 @@ const correctIndex = (q: (typeof questions)[number]) =>
             data-correct={correctIndex(q)} data-accept={q.type === 'output' ? JSON.stringify(q.accept) : undefined}>
           <div class="q-meta"><span class="q-num">Q{i + 1}</span><span class="q-topic">{q.topic}</span></div>
           <p class="q-prompt" set:html={inlineMd(q.prompt)} />
-          {q.code && <Code code={q.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} />}
+          {q.code && <Code code={q.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} transformers={[shikiContrast]} />}
           {q.type === 'output' ? (
             <form class="q-output" autocomplete="off">
               <label class="sr-only" for={`${q.id}-in`}>Your answer</label>
@@ -62,7 +63,7 @@ const correctIndex = (q: (typeof questions)[number]) =>
               ))}
             </div>
           )}
-          <div class="feedback" hidden>
+          <div class="feedback" hidden tabindex="-1">
             <p class="verdict"></p>
             <p class="explain" set:html={inlineMd(q.explanation)} />
           </div>
@@ -212,6 +213,10 @@ const correctIndex = (q: (typeof questions)[number]) =>
         done.scrollIntoView({ behavior: 'smooth', block: 'center' });
         done.focus({ preventScroll: true });
         if (perfect) confetti();
+      } else {
+        // Answering disables the control that had focus; move focus to the verdict
+        // so keyboard users keep their place and screen readers read it out.
+        li.querySelector<HTMLElement>('.feedback')!.focus({ preventScroll: true });
       }
     }
 
@@ -307,6 +312,13 @@ const correctIndex = (q: (typeof questions)[number]) =>
     .choice.right .letter { color: var(--good); }
     .choice.picked:not(.right) { border-color: var(--bad); background: var(--bad-soft); }
     .choice.picked:not(.right) .letter { color: var(--bad); }
+    /* Say it in words too, so the result isn't shown by colour alone. */
+    .choice.right::after, .choice.picked:not(.right)::after {
+      margin-left: auto; padding-left: 12px; flex: none;
+      font-size: 0.8rem; font-weight: 650; white-space: nowrap;
+    }
+    .choice.right::after { content: '✓ Correct'; content: '✓ Correct' / 'Correct answer'; color: var(--good); }
+    .choice.picked:not(.right)::after { content: '✗ Your answer'; content: '✗ Your answer' / 'Your answer'; color: var(--bad); }
     .q-output { display: flex; gap: 8px; }
     .q-input {
       flex: 1; min-width: 0; font: inherit; font-family: var(--font-mono);

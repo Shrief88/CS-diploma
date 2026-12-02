@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import LectureHeader from '../../../components/LectureHeader.astro';
 import { Code } from 'astro:components';
+import { shikiContrast } from '../../../plugins/shiki-contrast.mjs';
 import { lectureStatus, inlineMd } from '../../../lib/lectures';
 
 export async function getStaticPaths() {
@@ -31,7 +32,7 @@ const topics = [...new Set(items.map((i) => i.topic))];
           </summary>
           <div class="a">
             <p set:html={inlineMd(item.a)} />
-            {item.code && <Code code={item.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} />}
+            {item.code && <Code code={item.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} transformers={[shikiContrast]} />}
           </div>
         </details>
       ))}

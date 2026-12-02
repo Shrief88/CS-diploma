@@ -19,7 +19,7 @@ Previous: [[Lecture 1 - Pointers]] · Next: [[Lecture 3 - Linked List]]
 
 ## 1. Data structures, algorithms and ADTs
 
-| | Meaning | Example |
+| Term | Meaning | Example |
 |---|---|---|
 | **Data structure** | how data is organized and accessed | a library shelves books by catalog |
 | **Algorithm** | a finite series of instructions that solves a problem | look up the code, find the shelf, fetch the book |
@@ -87,7 +87,7 @@ flowchart LR
 
 ## 3. Static vs dynamic memory
 
-| | Fixed-size (static array) | Dynamically allocated |
+| Aspect | Fixed-size (static array) | Dynamically allocated |
 |---|---|---|
 | Size | fixed at compile time | chosen at runtime |
 | Example | `int scores[5];` | `int* p = new int[n];` |
@@ -365,7 +365,7 @@ shrink(a);
 // *middle             // undefined behaviour
 ```
 
-|  | Before `shrink(a)` | After `shrink(a)` |
+| Expression | Before `shrink(a)` | After `shrink(a)` |
 |---|---|---|
 | `a` | old block `{2, 4, 6, 8}` | **new** block `{2, 4, 6}` |
 | `middle` | the `6` in the old block | still the old address, now freed |

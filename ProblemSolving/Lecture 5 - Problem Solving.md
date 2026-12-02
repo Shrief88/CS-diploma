@@ -1,13 +1,10 @@
 ---
-tags: [cs505, cpp, queue, exam-prep, problem-solving]
+tags: [cs505, cpp, queue, problem-solving]
 course: "CS505"
 lecture: 5
 date: 2026-11-30
 ---
-# Lecture 5: Exam prep
-
-> [!summary] What this page is
-> The exam has three problem-solving questions, probably one each on linked lists, stacks and queues. This page collects the classic queue problems (many are LeetCode or GeeksforGeeks staples) that reuse the ideas from [[Lecture 5 - Queue]]. Apart from "reverse" and "sort", which are in the slides, it is extra practice.
+# Lecture 5: Problem solving
 
 ## Which queue to use in your answer
 
@@ -23,7 +20,7 @@ The solutions below use `std::queue` from `<queue>` (and `std::stack` from `<sta
 | (none) | `q.back()` reads the rear |
 
 > [!warning] `q.front()` and `q.pop()` on an empty `std::queue`
-> Both are undefined behaviour, not an error message. Always test `q.empty()` first. If the exam says "use the queue class from the lecture", swap in `enqueue`, `dequeue(x)`, `queueFront(x)` and `queueIsEmpty()`; the logic doesn't change.
+> Both are undefined behaviour, not an error message. Always test `q.empty()` first. If you need the course's queue class instead, swap in `enqueue`, `dequeue(x)`, `queueFront(x)` and `queueIsEmpty()`; the logic doesn't change.
 
 ## Problem patterns
 
@@ -35,7 +32,7 @@ The solutions below use `std::queue` from `<queue>` (and `std::stack` from `<sta
 | Interleave the two halves | save the first half in a second queue, then alternate | O(n) / O(n) |
 | Sort a queue, no extra space | find min of the unsorted part, rotate it to the rear | O(n²) / O(1) |
 | Stack using one queue | after each push, rotate the older elements behind it | O(n) push / O(1) |
-| Queue using two stacks | see [[Lecture 4 - Exam Prep]] | O(1) amortized |
+| Queue using two stacks | see [[Lecture 4 - Problem Solving]] | O(1) amortized |
 | Generate binary numbers 1..n | dequeue `s`, enqueue `s+"0"` and `s+"1"` | O(n) / O(n) |
 | Josephus / hot potato | rotate k − 1 times, remove the front | O(nk) / O(n) |
 | Recent calls in a time window | enqueue the new time, dequeue the ones too old | O(1) amortized / O(w) |
@@ -187,7 +184,7 @@ public:
 };
 ```
 
-Push 1, 2, 3: the queue becomes `1`, then `2 1`, then `3 2 1`. `pop()` returns 3, `top()` is then 2. Push is O(n), pop and top are O(1). The reverse direction, a queue from two stacks, is in [[Lecture 4 - Exam Prep]].
+Push 1, 2, 3: the queue becomes `1`, then `2 1`, then `3 2 1`. `pop()` returns 3, `top()` is then 2. Push is O(n), pop and top are O(1). The reverse direction, a queue from two stacks, is in [[Lecture 4 - Problem Solving]].
 
 ### Generate binary numbers 1 to n
 
@@ -303,7 +300,7 @@ bool isPalindrome(std::queue<int> q) {        // by value: works on a copy
 
 `1 2 3 2 1` → true, `1 2 3` → false.
 
-> [!tip] How to trace these in the exam
+> [!tip] How to trace these by hand
 > Write the queue horizontally, front on the left, and redraw it after **every** operation. For an array queue add three columns: `front`, `rear`, `count`. For a combined problem, draw the stack next to it as a vertical column. Then check the edge cases: empty queue, a single element, a full array queue, and wrap-around (`rear` going from `MaxSize - 1` to `0`).
 
 ---

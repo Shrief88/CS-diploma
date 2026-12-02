@@ -5,7 +5,7 @@ Static Astro site built from the study content one folder up:
 | Content | Lives in | Format |
 |---|---|---|
 | Notes | `../Notes/CS505/Lecture <n> - <Title>.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`, matching the filename. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
-| Exam prep | `../ExamPrep/Lecture <n> - Exam Prep.md` | Same Markdown as notes; shown as the lecture's "Exam prep" tab. Frontmatter needs `lecture: <n>`. |
+| Problem solving | `../ProblemSolving/Lecture <n> - Problem Solving.md` | Same Markdown as notes; shown as the lecture's "Problem solving" tab. Frontmatter needs `lecture: <n>`. |
 | Quizzes | `../Quizzes/lecture-<n>.json` | `{ "lecture": n, "questions": [...] }` |
 | Common questions | `../FAQ/lecture-<n>.json` | `{ "lecture": n, "items": [{ "topic", "q", "a", "code?" }] }` |
 

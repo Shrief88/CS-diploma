@@ -1,13 +1,13 @@
 ---
 interface Props {
-  lecture: { n: number; title: string; note?: unknown; prep?: unknown; quiz?: { data: { questions: unknown[] } }; faq?: { data: { items: unknown[] } } };
-  active: 'notes' | 'prep' | 'quiz' | 'faq';
+  lecture: { n: number; title: string; note?: unknown; problems?: unknown; quiz?: { data: { questions: unknown[] } }; faq?: { data: { items: unknown[] } } };
+  active: 'notes' | 'problems' | 'quiz' | 'faq';
 }
 const { lecture: l, active } = Astro.props;
 const base = `/lectures/${l.n}/`;
 const tabs = [
   { key: 'notes', label: 'Notes', href: base, show: true },
-  { key: 'prep', label: 'Exam prep', href: `${base}exam-prep/`, show: !!l.prep },
+  { key: 'problems', label: 'Problem solving', href: `${base}problem-solving/`, show: !!l.problems },
   { key: 'faq', label: 'Common questions', href: `${base}faq/`, show: !!l.faq },
   { key: 'quiz', label: `Quiz${l.quiz ? ` · ${l.quiz.data.questions.length}` : ''}`, href: `${base}quiz/`, show: !!l.quiz },
 ];

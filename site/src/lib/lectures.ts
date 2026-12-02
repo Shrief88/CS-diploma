@@ -10,16 +10,16 @@ export const LECTURES = [
 ] as const;
 
 export async function lectureStatus() {
-  const [notes, prep, quizzes, faq] = await Promise.all([
+  const [notes, problems, quizzes, faq] = await Promise.all([
     getCollection('notes'),
-    getCollection('examPrep'),
+    getCollection('problemSolving'),
     getCollection('quizzes'),
     getCollection('faq'),
   ]);
   return LECTURES.map((l) => ({
     ...l,
     note: notes.find((e) => e.data.lecture === l.n),
-    prep: prep.find((e) => e.data.lecture === l.n),
+    problems: problems.find((e) => e.data.lecture === l.n),
     quiz: quizzes.find((e) => e.data.lecture === l.n),
     faq: faq.find((e) => e.data.lecture === l.n),
   }));

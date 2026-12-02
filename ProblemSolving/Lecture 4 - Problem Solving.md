@@ -1,13 +1,10 @@
 ---
-tags: [cs505, cpp, stack, exam-prep, problem-solving]
+tags: [cs505, cpp, stack, problem-solving]
 course: "CS505"
 lecture: 4
 date: 2026-11-29
 ---
-# Lecture 4: Exam prep
-
-> [!summary] What this page is
-> The exam has three problem-solving questions, probably one each on linked lists, stacks and queues. This page collects the classic stack problems (many are LeetCode staples) that reuse the ideas from [[Lecture 4 - Stack]]. It is extra practice, not from the slides.
+# Lecture 4: Problem solving
 
 ## Which stack to use in your answer
 
@@ -21,7 +18,7 @@ The solutions below use `std::stack` from `<stack>` to keep them short. It maps 
 | `stackIsEmpty()` | `s.empty()` |
 
 > [!warning] `s.top()` and `s.pop()` on an empty `std::stack`
-> Both are undefined behaviour, not an error message. Always test `s.empty()` first. If the exam says "use the stack class from the lecture", swap in `push`, `pop(x)`, `stackTop(x)` and `stackIsEmpty()`; the logic doesn't change.
+> Both are undefined behaviour, not an error message. Always test `s.empty()` first. If you need the course's stack class instead, swap in `push`, `pop(x)`, `stackTop(x)` and `stackIsEmpty()`; the logic doesn't change.
 
 ## Problem patterns
 
@@ -260,7 +257,7 @@ Pouring reverses `in`, so the oldest element ends up on top of `out`. Each eleme
 > [!warning] Only pour into an empty `out`
 > If you pour while `out` still has elements, newer elements land on top of older ones and come out first, which breaks FIFO order.
 
-> [!tip] How to trace these in the exam
+> [!tip] How to trace these by hand
 > Draw the stack as a vertical column (or write it bottom → top in brackets), and redraw it after **every** token or operation. Write down each popped value next to the step. Then check the edge cases: empty input, popping from an empty stack, and what's left on the stack at the end.
 
 ---

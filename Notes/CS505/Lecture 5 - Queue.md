@@ -10,7 +10,7 @@ source: "Lecture5 Queue.pdf"
 > [!summary] One-line version
 > A queue is a list with **two ends**: `enqueue` adds at the `rear` and `dequeue` removes from the `front`, so the first item in is the first one out (**FIFO**). You can build it on a **circular** dynamic array (`front` and `rear` are indices that wrap around with `% MaxSize`) or on a linked list with a `front` and a `rear` pointer. Either way every operation is O(1).
 
-Previous: [[Lecture 4 - Stack]] · Exam practice: [[Lecture 5 - Exam Prep]]
+Previous: [[Lecture 4 - Stack]] · Problem solving: [[Lecture 5 - Problem Solving]]
 
 > [!info] Where the material comes from
 > Sections 1 to 5 and 7 to 8 follow the slides. The slides show the class declarations but not the full `.cpp` files, so the array member function bodies in section 4 are written to match the `Queuet.h` declaration. This lecture has **no practice sheet questions**; the traces in section 9 are ours. The slide footer says "Lecture 4", but this is the Queue lecture (5).

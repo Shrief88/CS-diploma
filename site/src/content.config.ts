@@ -13,8 +13,8 @@ const notes = defineCollection({
   }),
 });
 
-const examPrep = defineCollection({
-  loader: glob({ pattern: '*.md', base: '../ExamPrep' }),
+const problemSolving = defineCollection({
+  loader: glob({ pattern: '*.md', base: '../ProblemSolving' }),
   schema: z.object({
     lecture: z.number(),
     tags: z.array(z.string()).default([]),
@@ -78,4 +78,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { notes, examPrep, quizzes, faq };
+export const collections = { notes, problemSolving, quizzes, faq };

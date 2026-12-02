@@ -16,7 +16,7 @@ const ready = lectures.filter((l) => l.note).length;
         <h2><a href={`/lectures/${l.n}/`}>{l.title}</a></h2>
         <ul class="links">
           {l.note ? <li><a href={`/lectures/${l.n}/`}>Notes</a></li> : <li class="muted">Notes coming soon</li>}
-          {l.prep && <li><a href={`/lectures/${l.n}/exam-prep/`}>Exam prep</a></li>}
+          {l.problems && <li><a href={`/lectures/${l.n}/problem-solving/`}>Problem solving</a></li>}
           {l.faq && <li><a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a></li>}
           {l.quiz && <li><a href={`/lectures/${l.n}/quiz/`}>Quiz · {l.quiz.data.questions.length} questions</a></li>}
         </ul>

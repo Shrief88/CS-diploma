@@ -7,13 +7,13 @@ import { lectureStatus } from '../../../lib/lectures';
 
 export async function getStaticPaths() {
   const all = await lectureStatus();
-  return all.filter((l) => l.prep).map((lecture) => ({ params: { n: String(lecture.n) }, props: { lecture } }));
+  return all.filter((l) => l.problems).map((lecture) => ({ params: { n: String(lecture.n) }, props: { lecture } }));
 }
 const { lecture } = Astro.props;
-const { Content, headings } = await render(lecture.prep!);
+const { Content, headings } = await render(lecture.problems!);
 const toc = headings.filter((h) => h.depth === 2);
 ---
-<Base title={`Lecture ${lecture.n}: Exam prep · CS505`}>
-  <LectureHeader lecture={lecture} active="prep" />
+<Base title={`Lecture ${lecture.n}: Problem solving · CS505`}>
+  <LectureHeader lecture={lecture} active="problems" />
   <ArticleLayout Content={Content} toc={toc} cta={lecture.quiz ? { href: `/lectures/${lecture.n}/quiz/`, label: 'Take the quiz →' } : undefined} />
 </Base>

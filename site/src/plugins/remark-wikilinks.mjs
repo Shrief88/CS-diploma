@@ -1,5 +1,5 @@
 // [[Lecture 2 - Object Oriented Data Types]]  ->  link to /lectures/2/
-// [[Lecture 3 - Exam Prep]]  ->  link to /lectures/3/exam-prep/
+// [[Lecture 3 - Problem Solving]]  ->  link to /lectures/3/problem-solving/
 // [[Target|Label]] is supported. Non-lecture targets render as plain text.
 import { visit, SKIP } from 'unist-util-visit';
 
@@ -17,7 +17,7 @@ export default function remarkWikilinks() {
         const target = m[1].trim();
         const label = (m[2] ?? target).trim();
         const lecture = target.match(/^Lecture\s*(\d+)/i);
-        const url = lecture && (/exam\s*prep/i.test(target) ? `/lectures/${lecture[1]}/exam-prep/` : `/lectures/${lecture[1]}/`);
+        const url = lecture && (/problem\s*solving/i.test(target) ? `/lectures/${lecture[1]}/problem-solving/` : `/lectures/${lecture[1]}/`);
         out.push(
           lecture
             ? { type: 'link', url, data: { hProperties: { className: ['wikilink'] } }, children: [{ type: 'text', value: label }] }

@@ -1,17 +1,14 @@
 ---
-tags: [cs505, cpp, linked-list, exam-prep, problem-solving]
+tags: [cs505, cpp, linked-list, problem-solving]
 course: "CS505"
 lecture: 3
 date: 2026-11-29
 ---
-# Lecture 3: Exam prep
-
-> [!summary] What this page is
-> The exam has three problem-solving questions, probably one each on linked lists, stacks and queues. This page collects the classic linked-list problems (many are LeetCode staples) that reuse the operations from [[Lecture 3 - Linked List]]. It is extra practice, not from the slides.
+# Lecture 3: Problem solving
 
 ## Problem patterns
 
-The exam asks you to write short pointer code, so these are the classic linked-list problems (most also appear on LeetCode). Each uses the same node type:
+These are the classic linked-list problems (most also appear on LeetCode). Each uses the same node type:
 
 ```cpp
 struct Node { int val; Node* next; };
@@ -180,7 +177,7 @@ Node* removeAll(Node* head, int key) {
 > [!warning] When to advance
 > After deleting, stay on the same `prev`: the new `prev->next` hasn't been checked yet. Advancing there would skip a node, and fail on input like `7 → 7 → 3`.
 
-> [!tip] How to trace these in the exam
+> [!tip] How to trace these by hand
 > Draw the list, write each pointer (`prev`, `cur`, `slow`, `fast`) under the node it points at, and redraw after every loop iteration. Check the empty list, a one-node list, and the head and tail cases before you finish.
 
 ---

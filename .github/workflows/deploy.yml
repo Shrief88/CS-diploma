@@ -36,6 +36,9 @@ jobs:
 
       - run: npm ci
 
+      # Content checks the schema can't express (ids, answer ranges, no PDFs in site/).
+      - run: npm run check
+
       # The build reads ../Notes, ../Quizzes and ../FAQ from the repo root.
       - run: npm run build
 

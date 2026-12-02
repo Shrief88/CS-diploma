@@ -4,11 +4,12 @@ Static Astro site built from the study content one folder up:
 
 | Content | Lives in | Format |
 |---|---|---|
-| Notes | `../Notes/CS505/*.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
+| Notes | `../Notes/CS505/Lecture <n> - <Title>.md` | Obsidian Markdown. Frontmatter needs `lecture: <n>`, matching the filename. Callouts, `[[Lecture N ...]]` links and Mermaid all render. |
+| Exam prep | `../ExamPrep/Lecture <n> - Exam Prep.md` | Same Markdown as notes; shown as the lecture's "Exam prep" tab. Frontmatter needs `lecture: <n>`. |
 | Quizzes | `../Quizzes/lecture-<n>.json` | `{ "lecture": n, "questions": [...] }` |
 | Common questions | `../FAQ/lecture-<n>.json` | `{ "lecture": n, "items": [{ "topic", "q", "a", "code?" }] }` |
 
-The lecture list (numbers and titles) is in `src/lib/lectures.ts`. The slide PDFs in `../Lectures` are deliberately not published, since the site is public.
+The lecture list (numbers and titles) is in `src/lib/lectures.ts`; a lecture only appears on the site if it is listed there. The slide PDFs in `../Lectures` and the practice sheet in `../Sheet` are deliberately not published, since the site is public.
 
 ## Quiz question types
 
@@ -26,4 +27,8 @@ Strings support `` `code` `` and `**bold**`.
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
+npm run preview  # serve the built dist/
+npm run check    # content checks (../scripts/check-content.mjs); `npm run check -- <n>` also requires lecture n to be complete
 ```
+
+Requires Node >= 22.23.4 (Astro 7). Run `npm run check && npm run build` before committing content changes; CI runs both.

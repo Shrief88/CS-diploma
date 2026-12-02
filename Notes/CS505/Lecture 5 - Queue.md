@@ -102,7 +102,7 @@ Every row has the same shape: **things are handled in the order they arrived**, 
 
 ### The problem with a plain array
 
-The obvious idea: keep the elements in `queue[front..rear]`, enqueue with `rear++` and dequeue with `front++`. Both ends only ever move **right**. After a few rounds of enqueue and dequeue, `rear` hits the end of the array while the slots at the beginning, already dequeued, sit empty and unused.
+The obvious idea: keep the elements in `queue[front..rear]`, enqueue with `rear = rear + 1` and dequeue with `front = front + 1`. Both ends only ever move **right**. After a few rounds of enqueue and dequeue, `rear` hits the end of the array while the slots at the beginning, already dequeued, sit empty and unused.
 
 ```text
 MaxSize = 5, after enqueue 10,20,30,40,50 and dequeue twice:
@@ -140,7 +140,7 @@ In a circular array, `front` and `rear` alone can't tell a full queue from an em
 - empty: `count == 0`
 - full: `count == MaxSize`
 
-(The other textbook fix is to always leave one slot unused, so full means `(rear + 1) % MaxSize == front`. The course class uses `count`.)
+(The other textbook fix is to always leave one slot unused. Because our `rear` starts at `-1` (the last element) and `front` starts at `0`, empty means `(rear + 1) % MaxSize == front` and full means `(rear + 2) % MaxSize == front`. If `rear` started at the same position as `front` (`0`, so it is the next free slot), empty would be `front == rear` and full would be `(rear + 1) % MaxSize == front`. The course class uses `count`.)
 
 ### Declaration (`Queuet.h`, from the slides)
 

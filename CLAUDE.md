@@ -4,29 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 CS505 (C++ data structures) study repo: an Obsidian vault of course content, plus a static Astro site in `site/` that publishes it. The vault is the source of truth; `site/` only renders it.
 
+The repo folder is named `cs506` but the course is CS505; use CS505 everywhere.
+
 ## Layout
 
 | Folder | What it holds |
 |---|---|
-| `Notes/CS505/` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number). |
+| `Notes/CS505/Lecture <n> - <Title>.md` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number), matching the filename. |
 | `ExamPrep/Lecture <n> - Exam Prep.md` | Exam problem-solving page per lecture (shown as the "Exam prep" tab). Frontmatter needs `lecture: <n>`. |
-| `Quizzes/lecture-<n>.json` | Quiz per lecture: `{ lecture, questions: [...] }` |
-| `FAQ/lecture-<n>.json` | FAQ per lecture: `{ lecture, items: [{ topic, q, a, code? }] }` |
-| `Lectures/` | Course slide PDFs. Reference material only. |
-| `Sheet/` | Practice sheet (.docx). Reference material only. |
+| `Quizzes/lecture-<n>.json` | Quiz per lecture: `{ lecture, questions: [...] }` (`lecture` must match the filename) |
+| `FAQ/lecture-<n>.json` | FAQ per lecture: `{ lecture, items: [{ topic, q, a, code? }] }` (same rule) |
+| `Lectures/` | Course slide PDFs. Reference material only. Names are inconsistent (`Lecture5 Queue.pdf`), so match on the number. Read them with the Read tool (`pdftotext` isn't installed). |
+| `Sheet/` | Practice sheet (.docx). Reference material only. Read it with `textutil -convert txt -stdout <file>`. Questions sit under `Lecture N <topic>` headings, and the answer guide repeats those headings further down. |
 | `site/` | Astro site (see below). |
 | `.github/workflows/deploy.yml` | Deploys the site to Cloudflare Pages. |
+| `scripts/check-content.mjs` | Content checker (see Rules). |
 | `.claude/launch.json` | Dev-server launch config. |
+| `.claude/skills/new-lecture/` | `/new-lecture` skill. |
 
 ## Rules
 
 - Edit content in `Notes/`, `ExamPrep/`, `Quizzes/` and `FAQ/`, never inside `site/`. Don't duplicate content into `site/`.
 - **Never publish the slide PDFs** in `Lectures/` (or the `Sheet/` docx). The site is public and these are course material: don't link to them or copy them into `site/`.
 - Notes are Obsidian-flavoured: callouts (`> [!type] Title`), `[[Lecture N ...]]` wikilinks and ```` ```mermaid ```` fences are all supported by the site's remark plugins.
-- Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them.
+- Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them. Ids are `l<n>-<slug>`; practice sheet ones are `l<n>-s<q>-<slug>`.
 - **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
-- A new lecture also needs an entry in `site/src/lib/lectures.ts`, or it won't appear on the site.
-- Validate content changes with `cd site && npm run build`.
+- A new lecture also needs an entry in `site/src/lib/lectures.ts`, or it won't appear on the site. `/new-lecture <n>` does the whole job (entry, note, quiz, FAQ, checks).
+- Validate content changes with `cd site && npm run check && npm run build`. `check` runs `scripts/check-content.mjs [n]`: quiz ids removed since HEAD (run before committing), mcq answer range, sheet tag format, `LECTURES` entries, no PDF/docx in `site/`. CI runs it too.
 
 ## Git
 
@@ -34,16 +38,17 @@ Conventional commits with a scope, for example `docs(lecture-2): ...`, `feat(sit
 
 ## Site (`site/`)
 
-Static Astro site (Astro 7, strict TS). Run these from `site/`:
+Static Astro site (Astro 7, strict TS, needs Node >= 22.23.4; CI uses 24). Run these from `site/`:
 
 ```bash
 npm install
 npm run dev       # http://localhost:4321 (also wired up in ../.claude/launch.json)
 npm run build     # static output in dist/
 npm run preview   # serve the built dist/
+npm run check     # content checks (../scripts/check-content.mjs); `npm run check -- 6` also requires lecture 6 to be complete
 ```
 
-There is no test suite or linter. `npm run build` is the check: Astro validates every content file against the Zod schemas in `src/content.config.ts` and fails the build on a schema error. That file loads the `notes`, `examPrep`, `quizzes` and `faq` collections from `../Notes/CS505`, `../ExamPrep`, `../Quizzes` and `../FAQ`.
+There is no test suite or linter. `npm run check` covers what the schemas can't, and `npm run build` is the main check: Astro validates every content file against the Zod schemas in `src/content.config.ts` and fails the build on a schema error. That file loads the `notes`, `examPrep`, `quizzes` and `faq` collections from `../Notes/CS505`, `../ExamPrep`, `../Quizzes` and `../FAQ`.
 
 ### How a lecture is assembled
 

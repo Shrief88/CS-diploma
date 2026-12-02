@@ -21,6 +21,8 @@ The repo folder is named `cs506` but the course is CS505; use CS505 everywhere.
 | `scripts/check-content.mjs` | Content checker (see Rules). |
 | `.claude/launch.json` | Dev-server launch config. |
 | `.claude/skills/new-lecture/` | `/new-lecture` skill. |
+| `.claude/skills/problem-solving/` | `/problem-solving` skill (writes or extends a lecture's `ProblemSolving` page). |
+| `.claude/skills/lighthouse/` | `/lighthouse [n]` skill (Lighthouse audit of the built site, fix, re-measure). |
 
 ## Rules
 

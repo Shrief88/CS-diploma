@@ -1,6 +1,6 @@
 ---
 name: new-lecture
-description: Add a new CS505 lecture to the vault and site - the lecture note, quiz and FAQ - written from the lecture slide PDF and any practice sheet questions that cover it, then run the content checks and the site build. Use when the user says "add lecture N", "new lecture", "write up lecture N", or runs /new-lecture.
+description: Add a new CS505 lecture (note, quiz, FAQ, site entry) from its slides and practice sheet. Use when the user says "add lecture N" or "new lecture", or runs /new-lecture.
 argument-hint: <n> [title]
 ---
 

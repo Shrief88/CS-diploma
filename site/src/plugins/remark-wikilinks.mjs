@@ -17,10 +17,17 @@ export default function remarkWikilinks() {
         const target = m[1].trim();
         const label = (m[2] ?? target).trim();
         const lecture = target.match(/^Lecture\s*(\d+)/i);
-        const url = lecture && (/problem\s*solving/i.test(target) ? `/lectures/${lecture[1]}/problem-solving/` : `/lectures/${lecture[1]}/`);
+        const url =
+          lecture &&
+          (/problem\s*solving/i.test(target) ? `/lectures/${lecture[1]}/problem-solving/` : `/lectures/${lecture[1]}/`);
         out.push(
           lecture
-            ? { type: 'link', url, data: { hProperties: { className: ['wikilink'] } }, children: [{ type: 'text', value: label }] }
+            ? {
+                type: 'link',
+                url,
+                data: { hProperties: { className: ['wikilink'] } },
+                children: [{ type: 'text', value: label }],
+              }
             : { type: 'text', value: label },
         );
         last = m.index + m[0].length;

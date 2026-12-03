@@ -25,8 +25,7 @@ export async function lectureStatus() {
   }));
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Minimal inline formatter for quiz/FAQ strings: `code` and **bold**. */
 export function inlineMd(s: string): string {

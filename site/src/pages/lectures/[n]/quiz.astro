@@ -18,40 +18,86 @@ const choicesFor = (q: (typeof questions)[number]) =>
 const correctIndex = (q: (typeof questions)[number]) =>
   q.type === 'mcq' ? q.answer : q.type === 'truefalse' ? (q.answer ? 0 : 1) : -1;
 ---
+
 <Base title={`Quiz · Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="quiz" />
   <div class="wrap quiz-wrap" data-quiz={`lecture-${lecture.n}`} data-total={questions.length}>
     <div class="quiz-intro">
       <h1>{lecture.title} quiz</h1>
-      <p class="muted">Answer each question to see whether you got it right and why. Your answers are saved in this browser.</p>
+      <p class="muted">
+        Answer each question to see whether you got it right and why. Your answers are saved in this browser.
+      </p>
     </div>
 
     <div class="scorebar" role="status">
-      <div class="score-text"><strong class="score-right">0</strong> correct · <span class="score-done">0</span> / {questions.length} answered</div>
-      <div class="meter" aria-hidden="true"><span class="meter-good"></span><span class="meter-bad"></span></div>
+      <div class="score-text">
+        <strong class="score-right">0</strong> correct · <span class="score-done">0</span> / {questions.length} answered
+      </div>
+      <div class="meter" aria-hidden="true">
+        <span class="meter-good"></span>
+        <span class="meter-bad"></span>
+      </div>
       <div class="score-actions">
-        <button class="btn" type="button" data-action="missed">Retry missed</button>
-        <button class="btn" type="button" data-action="reset">Start over</button>
+        <button class="btn" type="button" data-action="missed">
+          Retry missed
+        </button>
+        <button class="btn" type="button" data-action="reset">
+          Start over
+        </button>
       </div>
     </div>
 
     <div class="filters" role="group" aria-label="Filter by topic">
-      <button class="chip" type="button" data-topic="" aria-pressed="true">All topics</button>
-      {topics.map((t) => <button class="chip" type="button" data-topic={t} aria-pressed="false">{t}</button>)}
+      <button class="chip" type="button" data-topic="" aria-pressed="true">
+        All topics
+      </button>
+      {topics.map((t) => (
+        <button class="chip" type="button" data-topic={t} aria-pressed="false">
+          {t}
+        </button>
+      ))}
     </div>
 
     <ol class="questions">
       {questions.map((q, i) => (
-        <li class="q" id={q.id} data-id={q.id} data-topic={q.topic} data-type={q.type}
-            data-correct={correctIndex(q)} data-accept={q.type === 'output' ? JSON.stringify(q.accept) : undefined}>
-          <div class="q-meta"><span class="q-num">Q{i + 1}</span><span class="q-topic">{q.topic}</span></div>
+        <li
+          class="q"
+          id={q.id}
+          data-id={q.id}
+          data-topic={q.topic}
+          data-type={q.type}
+          data-correct={correctIndex(q)}
+          data-accept={q.type === 'output' ? JSON.stringify(q.accept) : undefined}
+        >
+          <div class="q-meta">
+            <span class="q-num">Q{i + 1}</span>
+            <span class="q-topic">{q.topic}</span>
+          </div>
           <p class="q-prompt" set:html={inlineMd(q.prompt)} />
-          {q.code && <Code code={q.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} transformers={[shikiContrast]} />}
+          {q.code && (
+            <Code
+              code={q.code}
+              lang="cpp"
+              themes={{ light: 'github-light', dark: 'github-dark' }}
+              transformers={[shikiContrast]}
+            />
+          )}
           {q.type === 'output' ? (
             <form class="q-output" autocomplete="off">
-              <label class="sr-only" for={`${q.id}-in`}>Your answer</label>
-              <input id={`${q.id}-in`} class="q-input" type="text" inputmode="text" placeholder="Type the output" spellcheck="false" />
-              <button class="btn btn-primary" type="submit">Check</button>
+              <label class="sr-only" for={`${q.id}-in`}>
+                Your answer
+              </label>
+              <input
+                id={`${q.id}-in`}
+                class="q-input"
+                type="text"
+                inputmode="text"
+                placeholder="Type the output"
+                spellcheck="false"
+              />
+              <button class="btn btn-primary" type="submit">
+                Check
+              </button>
             </form>
           ) : (
             <div class="choices" role="group" aria-label={`Choices for question ${i + 1}`}>
@@ -72,14 +118,26 @@ const correctIndex = (q: (typeof questions)[number]) =>
     </ol>
 
     <div class="done-card" hidden tabindex="-1">
-      <div class="trophy" aria-hidden="true">🏆</div>
+      <div class="trophy" aria-hidden="true">
+        🏆
+      </div>
       <h2 class="done-title">Finished</h2>
       <p class="done-text"></p>
       <div class="done-actions">
-        <button class="btn only-imperfect" type="button" data-action="missed">Retry missed</button>
-        <button class="btn only-perfect" type="button" data-action="reset">Start over</button>
-        {lecture.faq && <a class="btn" href={`/lectures/${lecture.n}/faq/`}>Read the common questions</a>}
-        <a class="btn" href={`/lectures/${lecture.n}/`}>Back to notes</a>
+        <button class="btn only-imperfect" type="button" data-action="missed">
+          Retry missed
+        </button>
+        <button class="btn only-perfect" type="button" data-action="reset">
+          Start over
+        </button>
+        {lecture.faq && (
+          <a class="btn" href={`/lectures/${lecture.n}/faq/`}>
+            Read the common questions
+          </a>
+        )}
+        <a class="btn" href={`/lectures/${lecture.n}/`}>
+          Back to notes
+        </a>
       </div>
     </div>
   </div>
@@ -91,9 +149,15 @@ const correctIndex = (q: (typeof questions)[number]) =>
     const total = Number(root.dataset.total);
     const items = Array.from(root.querySelectorAll<HTMLLIElement>('.q'));
     let saved: Saved = {};
-    try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch {}
+    try {
+      saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+    } catch {}
 
-    const persist = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch {} };
+    const persist = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch {}
+    };
     const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 
     function show(li: HTMLLIElement, choice: string, correct: boolean) {
@@ -118,15 +182,24 @@ const correctIndex = (q: (typeof questions)[number]) =>
       const accept = li.dataset.accept ? (JSON.parse(li.dataset.accept) as string[]) : null;
       fb.querySelector('.verdict')!.textContent = correct
         ? 'Correct.'
-        : accept ? `Not quite. The answer is ${accept[0]}.` : 'Not quite.';
+        : accept
+          ? `Not quite. The answer is ${accept[0]}.`
+          : 'Not quite.';
     }
 
     function clear(li: HTMLLIElement) {
       li.classList.remove('answered', 'is-right', 'is-wrong');
       li.querySelector<HTMLElement>('.feedback')!.hidden = true;
-      li.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => { b.disabled = false; b.classList.remove('picked', 'right'); });
+      li.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('picked', 'right');
+      });
       const input = li.querySelector<HTMLInputElement>('.q-input');
-      if (input) { input.disabled = false; input.value = ''; li.querySelector<HTMLButtonElement>('.q-output button')!.disabled = false; }
+      if (input) {
+        input.disabled = false;
+        input.value = '';
+        li.querySelector<HTMLButtonElement>('.q-output button')!.disabled = false;
+      }
       delete saved[li.dataset.id!];
     }
 
@@ -160,8 +233,10 @@ const correctIndex = (q: (typeof questions)[number]) =>
       document.body.appendChild(canvas);
       const ctx = canvas.getContext('2d')!;
       const dpr = window.devicePixelRatio || 1;
-      const W = innerWidth, H = innerHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
+      const W = innerWidth,
+        H = innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
       const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#facc15'];
       const pieces = Array.from({ length: 160 }, (_, i) => {
@@ -169,10 +244,14 @@ const correctIndex = (q: (typeof questions)[number]) =>
         const angle = (fromLeft ? -60 : -120) * (Math.PI / 180) + (Math.random() - 0.5) * 0.9;
         const speed = 9 + Math.random() * 9;
         return {
-          x: fromLeft ? 0 : W, y: H * 0.85,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
-          rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+          x: fromLeft ? 0 : W,
+          y: H * 0.85,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.3,
           color: colors[i % colors.length],
         };
       });
@@ -182,10 +261,15 @@ const correctIndex = (q: (typeof questions)[number]) =>
         ctx.clearRect(0, 0, W, H);
         ctx.globalAlpha = t > 2600 ? Math.max(0, 1 - (t - 2600) / 900) : 1;
         for (const p of pieces) {
-          p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985;
-          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          p.vy += 0.28;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
           ctx.save();
-          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
           ctx.restore();
@@ -234,7 +318,9 @@ const correctIndex = (q: (typeof questions)[number]) =>
     });
     // Drop answers for questions that no longer exist.
     const ids = new Set(items.map((li) => li.dataset.id));
-    Object.keys(saved).forEach((id) => { if (!ids.has(id)) delete saved[id]; });
+    Object.keys(saved).forEach((id) => {
+      if (!ids.has(id)) delete saved[id];
+    });
     updateScore();
 
     const firstOpen = () => items.find((li) => !li.classList.contains('answered') && !li.hidden);
@@ -256,107 +342,336 @@ const correctIndex = (q: (typeof questions)[number]) =>
       c.addEventListener('click', () => {
         chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
         const t = c.dataset.topic;
-        items.forEach((li) => { li.hidden = !!t && li.dataset.topic !== t; });
+        items.forEach((li) => {
+          li.hidden = !!t && li.dataset.topic !== t;
+        });
       }),
     );
   </script>
 
   <style>
-    .quiz-wrap { max-width: 800px; padding-top: 28px; }
-    .quiz-intro h1 { margin: 0 0 6px; font-size: 1.9rem; }
-    .quiz-intro p { margin: 0 0 20px; }
+    .quiz-wrap {
+      max-width: 800px;
+      padding-top: 28px;
+    }
+    .quiz-intro h1 {
+      margin: 0 0 6px;
+      font-size: 1.9rem;
+    }
+    .quiz-intro p {
+      margin: 0 0 20px;
+    }
     .scorebar {
-      position: sticky; top: 66px; z-index: 5;
-      display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+      position: sticky;
+      top: 66px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 16px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
-    .score-text { font-size: 0.95rem; }
-    .score-right { color: var(--good); font-size: 1.1rem; }
-    .meter { grid-column: 1 / -1; grid-row: 2; display: flex; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-    .meter span { transition: width 0.3s; width: 0; }
-    .meter-good { background: var(--good); }
-    .meter-bad { background: var(--bad); }
-    .score-actions { display: flex; gap: 8px; }
-    .score-actions .btn { padding: 5px 10px; font-size: 0.85rem; }
-    .quiz-wrap.is-perfect .score-actions [data-action='missed'] { display: none; }
+    .score-text {
+      font-size: 0.95rem;
+    }
+    .score-right {
+      color: var(--good);
+      font-size: 1.1rem;
+    }
+    .meter {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .meter span {
+      transition: width 0.3s;
+      width: 0;
+    }
+    .meter-good {
+      background: var(--good);
+    }
+    .meter-bad {
+      background: var(--bad);
+    }
+    .score-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .score-actions .btn {
+      padding: 5px 10px;
+      font-size: 0.85rem;
+    }
+    .quiz-wrap.is-perfect .score-actions [data-action='missed'] {
+      display: none;
+    }
     @media (max-width: 560px) {
-      .scorebar { grid-template-columns: 1fr; }
-      .score-actions { grid-row: 3; }
+      .scorebar {
+        grid-template-columns: 1fr;
+      }
+      .score-actions {
+        grid-row: 3;
+      }
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .questions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .questions {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
     .q {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px 20px; box-shadow: var(--shadow); scroll-margin-top: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 150px;
     }
-    .q.is-right { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); }
-    .q.is-wrong { border-color: color-mix(in srgb, var(--bad) 50%, var(--border)); }
-    .q-meta { display: flex; gap: 10px; align-items: center; font-size: 0.8rem; }
-    .q-num { font-weight: 700; color: var(--accent); }
-    .q-topic { color: var(--muted); }
-    .q-prompt { font-size: 1.05rem; font-weight: 550; margin: 6px 0 12px; }
-    .q :global(.astro-code) { margin: 0 0 12px; font-size: 0.88rem; }
-    .choices { display: grid; gap: 8px; }
+    .q.is-right {
+      border-color: color-mix(in srgb, var(--good) 50%, var(--border));
+    }
+    .q.is-wrong {
+      border-color: color-mix(in srgb, var(--bad) 50%, var(--border));
+    }
+    .q-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .q-num {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .q-topic {
+      color: var(--muted);
+    }
+    .q-prompt {
+      font-size: 1.05rem;
+      font-weight: 550;
+      margin: 6px 0 12px;
+    }
+    .q :global(.astro-code) {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+    }
+    .choices {
+      display: grid;
+      gap: 8px;
+    }
     .choice {
-      display: flex; gap: 12px; align-items: baseline; text-align: left;
-      width: 100%; padding: 10px 14px; cursor: pointer;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
-      transition: border-color 0.12s, background 0.12s;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      text-align: left;
+      width: 100%;
+      padding: 10px 14px;
+      cursor: pointer;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      transition:
+        border-color 0.12s,
+        background 0.12s;
     }
-    .choice:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-    .choice:disabled { cursor: default; }
-    .letter { font-weight: 700; color: var(--muted); font-size: 0.85rem; min-width: 1ch; }
-    .letter:empty { display: none; }
-    .choice.right { border-color: var(--good); background: var(--good-soft); }
-    .choice.right .letter { color: var(--good); }
-    .choice.picked:not(.right) { border-color: var(--bad); background: var(--bad-soft); }
-    .choice.picked:not(.right) .letter { color: var(--bad); }
+    .choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .choice:disabled {
+      cursor: default;
+    }
+    .letter {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.85rem;
+      min-width: 1ch;
+    }
+    .letter:empty {
+      display: none;
+    }
+    .choice.right {
+      border-color: var(--good);
+      background: var(--good-soft);
+    }
+    .choice.right .letter {
+      color: var(--good);
+    }
+    .choice.picked:not(.right) {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+    .choice.picked:not(.right) .letter {
+      color: var(--bad);
+    }
     /* Say it in words too, so the result isn't shown by colour alone. */
-    .choice.right::after, .choice.picked:not(.right)::after {
-      margin-left: auto; padding-left: 12px; flex: none;
-      font-size: 0.8rem; font-weight: 650; white-space: nowrap;
+    .choice.right::after,
+    .choice.picked:not(.right)::after {
+      margin-left: auto;
+      padding-left: 12px;
+      flex: none;
+      font-size: 0.8rem;
+      font-weight: 650;
+      white-space: nowrap;
     }
-    .choice.right::after { content: '✓ Correct'; content: '✓ Correct' / 'Correct answer'; color: var(--good); }
-    .choice.picked:not(.right)::after { content: '✗ Your answer'; content: '✗ Your answer' / 'Your answer'; color: var(--bad); }
-    .q-output { display: flex; gap: 8px; }
+    .choice.right::after {
+      content: '✓ Correct';
+      content: '✓ Correct' / 'Correct answer';
+      color: var(--good);
+    }
+    .choice.picked:not(.right)::after {
+      content: '✗ Your answer';
+      content: '✗ Your answer' / 'Your answer';
+      color: var(--bad);
+    }
+    .q-output {
+      display: flex;
+      gap: 8px;
+    }
     .q-input {
-      flex: 1; min-width: 0; font: inherit; font-family: var(--font-mono);
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--bg); color: var(--text);
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-family: var(--font-mono);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
     }
-    .q.is-right .q-input { border-color: var(--good); background: var(--good-soft); }
-    .q.is-wrong .q-input { border-color: var(--bad); background: var(--bad-soft); }
-    .feedback { margin-top: 12px; padding: 10px 14px; border-radius: 9px; background: var(--surface-2); }
-    .feedback p { margin: 0; }
-    .verdict { font-weight: 700; margin-bottom: 2px !important; }
-    .is-right .verdict { color: var(--good); }
-    .is-wrong .verdict { color: var(--bad); }
+    .q.is-right .q-input {
+      border-color: var(--good);
+      background: var(--good-soft);
+    }
+    .q.is-wrong .q-input {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--surface-2);
+    }
+    .feedback p {
+      margin: 0;
+    }
+    .verdict {
+      font-weight: 700;
+      margin-bottom: 2px !important;
+    }
+    .is-right .verdict {
+      color: var(--good);
+    }
+    .is-wrong .verdict {
+      color: var(--bad);
+    }
     .done-card {
-      margin-top: 24px; padding: 20px; border-radius: 12px;
-      background: var(--accent-soft); border: 1px solid var(--border);
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
     }
-    .done-card h2 { margin: 0 0 4px; }
-    .done-card:focus { outline: none; }
-    .done-card:not(.is-perfect) .only-perfect, .done-card.is-perfect .only-imperfect { display: none; }
-    .trophy { display: none; font-size: 2.6rem; line-height: 1; margin-bottom: 8px; }
+    .done-card h2 {
+      margin: 0 0 4px;
+    }
+    .done-card:focus {
+      outline: none;
+    }
+    .done-card:not(.is-perfect) .only-perfect,
+    .done-card.is-perfect .only-imperfect {
+      display: none;
+    }
+    .trophy {
+      display: none;
+      font-size: 2.6rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
     .done-card.is-perfect {
       text-align: center;
       background: linear-gradient(135deg, var(--good-soft), var(--accent-soft));
       border-color: color-mix(in srgb, var(--good) 55%, var(--border));
       animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
-    .done-card.is-perfect .trophy { display: block; animation: bounce 1.2s ease-in-out 0.3s 2; }
-    .done-card.is-perfect h2 { color: var(--good); }
-    .done-card.is-perfect .done-actions { justify-content: center; }
-    @keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-10px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .done-card.is-perfect, .done-card.is-perfect .trophy { animation: none; }
+    .done-card.is-perfect .trophy {
+      display: block;
+      animation: bounce 1.2s ease-in-out 0.3s 2;
     }
-    :global(.confetti) { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; }
-    .done-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .done-actions a { text-decoration: none; color: var(--text); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .done-card.is-perfect h2 {
+      color: var(--good);
+    }
+    .done-card.is-perfect .done-actions {
+      justify-content: center;
+    }
+    @keyframes pop {
+      from {
+        transform: scale(0.92);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes bounce {
+      0%,
+      100% {
+        transform: translateY(0) rotate(0);
+      }
+      30% {
+        transform: translateY(-10px) rotate(-8deg);
+      }
+      60% {
+        transform: translateY(0) rotate(6deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .done-card.is-perfect,
+      .done-card.is-perfect .trophy {
+        animation: none;
+      }
+    }
+    :global(.confetti) {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .done-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .done-actions a {
+      text-decoration: none;
+      color: var(--text);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
   </style>
 </Base>

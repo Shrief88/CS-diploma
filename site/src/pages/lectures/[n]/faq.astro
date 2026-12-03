@@ -13,6 +13,7 @@ const { lecture } = Astro.props;
 const items = lecture.faq!.data.items;
 const topics = [...new Set(items.map((i) => i.topic))];
 ---
+
 <Base title={`Common questions · Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="faq" />
   <div class="wrap faq-wrap" data-faq>
@@ -20,8 +21,14 @@ const topics = [...new Set(items.map((i) => i.topic))];
     <p class="muted intro">The things people most often get confused about in {lecture.title.toLowerCase()}.</p>
     <input class="search" type="search" placeholder="Search questions…" aria-label="Search questions" />
     <div class="filters" role="group" aria-label="Filter by topic">
-      <button class="chip" type="button" data-topic="" aria-pressed="true">All</button>
-      {topics.map((t) => <button class="chip" type="button" data-topic={t} aria-pressed="false">{t}</button>)}
+      <button class="chip" type="button" data-topic="" aria-pressed="true">
+        All
+      </button>
+      {topics.map((t) => (
+        <button class="chip" type="button" data-topic={t} aria-pressed="false">
+          {t}
+        </button>
+      ))}
     </div>
     <div class="list">
       {items.map((item) => (
@@ -32,14 +39,25 @@ const topics = [...new Set(items.map((i) => i.topic))];
           </summary>
           <div class="a">
             <p set:html={inlineMd(item.a)} />
-            {item.code && <Code code={item.code} lang="cpp" themes={{ light: 'github-light', dark: 'github-dark' }} transformers={[shikiContrast]} />}
+            {item.code && (
+              <Code
+                code={item.code}
+                lang="cpp"
+                themes={{ light: 'github-light', dark: 'github-dark' }}
+                transformers={[shikiContrast]}
+              />
+            )}
           </div>
         </details>
       ))}
     </div>
-    <p class="none muted" hidden>No questions match.</p>
+    <p class="none muted" hidden>
+      No questions match.
+    </p>
     {lecture.quiz && (
-      <p class="next">Ready to check yourself? <a href={`/lectures/${lecture.n}/quiz/`}>Take the quiz →</a></p>
+      <p class="next">
+        Ready to check yourself? <a href={`/lectures/${lecture.n}/quiz/`}>Take the quiz →</a>
+      </p>
     )}
   </div>
   <script>
@@ -60,35 +78,94 @@ const topics = [...new Set(items.map((i) => i.topic))];
       root.querySelector<HTMLElement>('.none')!.hidden = shown > 0;
     }
     search.addEventListener('input', apply);
-    chips.forEach((c) => c.addEventListener('click', () => {
-      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-      topic = c.dataset.topic ?? '';
-      apply();
-    }));
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        topic = c.dataset.topic ?? '';
+        apply();
+      }),
+    );
   </script>
   <style>
-    .faq-wrap { max-width: 800px; padding-top: 28px; }
-    h1 { margin: 0 0 6px; font-size: 1.9rem; }
-    .intro { margin: 0 0 20px; }
+    .faq-wrap {
+      max-width: 800px;
+      padding-top: 28px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.9rem;
+    }
+    .intro {
+      margin: 0 0 20px;
+    }
     .search {
-      width: 100%; font: inherit; padding: 10px 14px; margin-bottom: 12px;
-      border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+      width: 100%;
+      font: inherit;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .list { display: grid; gap: 10px; }
-    .item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
-    .item[open] { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .item[open] {
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
     summary {
-      display: flex; gap: 12px; align-items: baseline; justify-content: space-between;
-      padding: 14px 18px; cursor: pointer; list-style: none; font-weight: 600;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 14px 18px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
     }
-    summary::-webkit-details-marker { display: none; }
-    .topic { font-size: 0.78rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
-    .a { padding: 0 18px 14px; }
-    .a p { margin: 0 0 10px; }
-    .a :global(code) { white-space: normal; }
-    .a :global(.astro-code) { font-size: 0.88rem; }
-    .next { margin-top: 28px; }
-    @media (max-width: 560px) { summary { flex-direction: column; gap: 2px; } }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .topic {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .a {
+      padding: 0 18px 14px;
+    }
+    .a p {
+      margin: 0 0 10px;
+    }
+    .a :global(code) {
+      white-space: normal;
+    }
+    .a :global(.astro-code) {
+      font-size: 0.88rem;
+    }
+    .next {
+      margin-top: 28px;
+    }
+    @media (max-width: 560px) {
+      summary {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
   </style>
 </Base>

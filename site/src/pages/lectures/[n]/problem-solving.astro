@@ -13,7 +13,12 @@ const { lecture } = Astro.props;
 const { Content, headings } = await render(lecture.problems!);
 const toc = headings.filter((h) => h.depth === 2);
 ---
+
 <Base title={`Lecture ${lecture.n}: Problem solving · CS505`}>
   <LectureHeader lecture={lecture} active="problems" />
-  <ArticleLayout Content={Content} toc={toc} cta={lecture.quiz ? { href: `/lectures/${lecture.n}/quiz/`, label: 'Take the quiz →' } : undefined} />
+  <ArticleLayout
+    Content={Content}
+    toc={toc}
+    cta={lecture.quiz ? { href: `/lectures/${lecture.n}/quiz/`, label: 'Take the quiz →' } : undefined}
+  />
 </Base>

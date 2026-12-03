@@ -14,19 +14,33 @@ const rendered = lecture.note ? await render(lecture.note) : null;
 const Content = rendered?.Content;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 ---
+
 <Base title={`Lecture ${lecture.n}: ${lecture.title} · CS505`}>
   <LectureHeader lecture={lecture} active="notes" />
   {Content ? (
-    <ArticleLayout Content={Content} toc={toc} cta={lecture.faq ? { href: `/lectures/${lecture.n}/faq/`, label: 'Common questions →' } : undefined} />
+    <ArticleLayout
+      Content={Content}
+      toc={toc}
+      cta={lecture.faq ? { href: `/lectures/${lecture.n}/faq/`, label: 'Common questions →' } : undefined}
+    />
   ) : (
     <div class="wrap empty">
       <h1>{lecture.title}</h1>
       <p class="muted">Notes for this lecture haven't been written yet.</p>
-      <a class="btn btn-primary" href="/">Back to all lectures</a>
+      <a class="btn btn-primary" href="/">
+        Back to all lectures
+      </a>
     </div>
   )}
   <style>
-    .empty { padding-top: 40px; padding-bottom: 40px; max-width: 560px; }
-    .empty .btn { text-decoration: none; display: inline-block; }
+    .empty {
+      padding-top: 40px;
+      padding-bottom: 40px;
+      max-width: 560px;
+    }
+    .empty .btn {
+      text-decoration: none;
+      display: inline-block;
+    }
   </style>
 </Base>

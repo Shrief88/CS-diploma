@@ -153,6 +153,15 @@ const correctIndex = (q: (typeof questions)[number]) =>
       saved = JSON.parse(localStorage.getItem(key) ?? '{}');
     } catch {}
 
+    // The score bar sticks under the site header, so scrolled-to focus must clear both.
+    const scorebar = document.querySelector<HTMLElement>('.scorebar');
+    if (scorebar) {
+      new ResizeObserver(() => {
+        const top = parseFloat(getComputedStyle(scorebar).top) || 0;
+        document.documentElement.style.scrollPaddingTop = `${top + scorebar.offsetHeight + 12}px`;
+      }).observe(scorebar);
+    }
+
     const persist = () => {
       try {
         localStorage.setItem(key, JSON.stringify(saved));
@@ -441,7 +450,6 @@ const correctIndex = (q: (typeof questions)[number]) =>
       border-radius: 12px;
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      scroll-margin-top: 150px;
     }
     .q.is-right {
       border-color: color-mix(in srgb, var(--good) 50%, var(--border));

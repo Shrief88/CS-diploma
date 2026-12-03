@@ -9,10 +9,8 @@ const { Content, toc, cta } = Astro.props;
 ---
 
 <div class="wrap layout">
-  <article class="prose">
-    <Content />
-  </article>
-  <aside class="toc">
+  <!-- Before the article in source order so keyboard users reach it before the content it navigates. -->
+  <nav class="toc" aria-label="On this page">
     <p class="toc-title">On this page</p>
     <ol>
       {toc.map((h) => (
@@ -26,7 +24,10 @@ const { Content, toc, cta } = Astro.props;
         {cta.label}
       </a>
     )}
-  </aside>
+  </nav>
+  <article class="prose">
+    <Content />
+  </article>
 </div>
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc li a')];
@@ -80,7 +81,13 @@ const { Content, toc, cta } = Astro.props;
     display: none;
   }
   @media (min-width: 1000px) {
+    .prose {
+      grid-column: 1;
+      grid-row: 1;
+    }
     .toc {
+      grid-column: 2;
+      grid-row: 1;
       display: block;
       position: sticky;
       top: 80px;

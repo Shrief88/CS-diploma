@@ -38,6 +38,17 @@ const tabs = [
             </a>
           ))}
       </nav>
+      <script is:inline>
+        // On narrow screens the tabs scroll sideways: bring the current one into
+        // view before first paint. (scrollIntoView would also scroll the page.)
+        (() => {
+          const nav = document.currentScript.previousElementSibling;
+          const cur = nav.querySelector('[aria-current="page"]');
+          if (!cur || nav.scrollWidth <= nav.clientWidth) return;
+          const offset = cur.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+          nav.scrollLeft += offset - (nav.clientWidth - cur.offsetWidth) / 2;
+        })();
+      </script>
     </div>
   </div>
 </div>

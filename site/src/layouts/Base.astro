@@ -4,7 +4,8 @@ interface Props {
   title: string;
   description?: string;
 }
-const { title, description = 'CS505 notes, quizzes and common questions.' } = Astro.props;
+const { title, description = 'CS Diploma study notes: lecture notes, quizzes and common questions for each course.' } =
+  Astro.props;
 ---
 
 <!doctype html>
@@ -33,10 +34,10 @@ const { title, description = 'CS505 notes, quizzes and common questions.' } = As
     <header class="site-header">
       <div class="wrap bar">
         <a href="/" class="brand">
-          <span class="logo">C++</span> CS505 Study
+          <span class="logo">CS</span> CS Diploma
         </a>
         <nav class="top-nav">
-          <a href="/">Lectures</a>
+          <a href="/">Courses</a>
           <button class="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
             <svg
               width="18"
@@ -58,9 +59,7 @@ const { title, description = 'CS505 notes, quizzes and common questions.' } = As
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="wrap site-footer muted">
-      Built from the Obsidian notes in <code>Notes/CS505</code>.
-    </footer>
+    <footer class="wrap site-footer muted">Built from the Obsidian notes, one vault per course.</footer>
 
     <script>
       import { renderMermaid } from '../lib/mermaid-client';

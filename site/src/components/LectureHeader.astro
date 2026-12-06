@@ -3,6 +3,8 @@ interface Props {
   lecture: {
     n: number;
     title: string;
+    href: string;
+    course: { code: string; href: string };
     note?: unknown;
     problems?: unknown;
     quiz?: { data: { questions: unknown[] } };
@@ -11,7 +13,7 @@ interface Props {
   active: 'notes' | 'problems' | 'quiz' | 'faq';
 }
 const { lecture: l, active } = Astro.props;
-const base = `/lectures/${l.n}/`;
+const base = l.href;
 const tabs = [
   { key: 'notes', label: 'Notes', href: base, show: true },
   { key: 'problems', label: 'Problem solving', href: `${base}problem-solving/`, show: !!l.problems },
@@ -27,7 +29,9 @@ const tabs = [
 
 <div class="lec-head">
   <div class="wrap">
-    <p class="kicker">Lecture {l.n}</p>
+    <p class="kicker">
+      <a href={l.course.href}>{l.course.code}</a> · Lecture {l.n}
+    </p>
     <div class="row">
       <nav class="tabs" aria-label="Lecture sections">
         {tabs
@@ -65,6 +69,9 @@ const tabs = [
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
+  }
+  .kicker a {
+    color: inherit;
   }
   .row {
     display: flex;

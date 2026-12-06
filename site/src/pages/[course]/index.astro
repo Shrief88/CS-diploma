@@ -1,0 +1,149 @@
+---
+import Base from '../../layouts/Base.astro';
+import { courseStatus, type CourseStatus } from '../../lib/lectures';
+
+export async function getStaticPaths() {
+  const courses = await courseStatus();
+  return courses.map((course) => ({ params: { course: course.slug }, props: { course } }));
+}
+const { course } = Astro.props as { course: CourseStatus };
+const { lectures } = course;
+const ready = lectures.filter((l) => l.note).length;
+---
+
+<Base title={`${course.code} ${course.title} · CS Diploma`} description={course.description}>
+  <section class="wrap hero">
+    <p class="kicker">
+      <a href="/">All courses</a>
+    </p>
+    <h1>
+      {course.code} {course.title}
+    </h1>
+    <p class="muted lede">
+      {course.description} Lecture notes, interactive quizzes and the questions students ask most, all in one place.{' '}
+      {ready} of {lectures.length} lectures have notes so far.
+    </p>
+  </section>
+  <section class="wrap grid">
+    {lectures.map((l) => (
+      <article class:list={['card', { pending: !l.note }]}>
+        <p class="num">Lecture {l.n}</p>
+        <h2>
+          <a href={l.href}>{l.title}</a>
+        </h2>
+        <ul class="links">
+          {l.note ? (
+            <li>
+              <a href={l.href}>Notes</a>
+            </li>
+          ) : (
+            <li class="muted">Notes coming soon</li>
+          )}
+          {l.problems && (
+            <li>
+              <a href={`${l.href}problem-solving/`}>Problem solving</a>
+            </li>
+          )}
+          {l.faq && (
+            <li>
+              <a href={`${l.href}faq/`}>Common questions · {l.faq.data.items.length}</a>
+            </li>
+          )}
+          {l.quiz && (
+            <li>
+              <a href={`${l.href}quiz/`}>Quiz · {l.quiz.data.questions.length} questions</a>
+            </li>
+          )}
+        </ul>
+        <div
+          class="progress"
+          data-quiz-progress={l.quiz ? `${course.slug}:lecture-${l.n}` : undefined}
+          data-total={l.quiz?.data.questions.length}
+        ></div>
+      </article>
+    ))}
+  </section>
+  <script>
+    document.querySelectorAll<HTMLElement>('[data-quiz-progress]').forEach((el) => {
+      let saved: Record<string, { correct: boolean }> = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(`quiz:${el.dataset.quizProgress}`) ?? '{}');
+      } catch {}
+      const answers = Object.values(saved);
+      if (!answers.length) return;
+      const right = answers.filter((a) => a.correct).length;
+      el.textContent = `Your quiz: ${right} / ${el.dataset.total} correct`;
+    });
+  </script>
+  <style>
+    .hero {
+      padding-top: 56px;
+      padding-bottom: 28px;
+    }
+    .kicker {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      margin: 0 0 10px;
+    }
+    .lede {
+      max-width: 600px;
+      font-size: 1.08rem;
+      margin: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .card.pending {
+      background: transparent;
+      box-shadow: none;
+    }
+    .num {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .card h2 {
+      margin: 4px 0 12px;
+      font-size: 1.25rem;
+    }
+    .card h2 a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .card h2 a:hover {
+      color: var(--accent);
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.93rem;
+    }
+    .links li {
+      padding: 3px 0;
+    }
+    .progress:not(:empty) {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--good);
+      font-weight: 600;
+    }
+  </style>
+</Base>

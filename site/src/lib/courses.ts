@@ -1,0 +1,36 @@
+// Every course on the site and its lectures, whether or not notes exist yet.
+// A course's content lives in the repo-root folder named after its `code`
+// (CS505/Notes, CS505/Quizzes, ...) and its URLs start with /<code lowercased>/.
+//
+// Plain data with erasable types only: scripts/check-content.mjs imports this
+// file directly with Node, so it must not import anything Astro-specific.
+
+export interface Course {
+  /** Folder name at the repo root, and the label shown on the site. */
+  code: string;
+  title: string;
+  /** One sentence for the home page and llms.txt. */
+  description: string;
+  /** Shiki language for quiz and FAQ code. */
+  lang: string;
+  lectures: readonly { n: number; title: string }[];
+}
+
+export const COURSES: readonly Course[] = [
+  {
+    code: 'CS505',
+    title: 'Data Structures',
+    description: 'Data structures in C++: pointers, classes, linked lists, stacks and queues.',
+    lang: 'cpp',
+    lectures: [
+      { n: 1, title: 'Pointers' },
+      { n: 2, title: 'Object Oriented Data Types' },
+      { n: 3, title: 'Linked List' },
+      { n: 4, title: 'Stack' },
+      { n: 5, title: 'Queue' },
+    ],
+  },
+];
+
+/** URL segment for a course: /cs505/... */
+export const courseSlug = (c: Pick<Course, 'code'>) => c.code.toLowerCase();

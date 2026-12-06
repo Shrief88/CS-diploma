@@ -1,69 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
-import { lectureStatus } from '../lib/lectures';
-const lectures = await lectureStatus();
-const ready = lectures.filter((l) => l.note).length;
+import { courseStatus } from '../lib/lectures';
+const courses = await courseStatus();
 ---
 
-<Base title="CS505 Study">
+<Base title="CS Diploma">
   <section class="wrap hero">
-    <h1>CS505 Data Structures</h1>
+    <h1>CS Diploma</h1>
     <p class="muted lede">
-      Lecture notes, interactive quizzes and the questions students ask most, all in one place. {ready} of{' '}
-      {lectures.length} lectures have notes so far.
+      Study notes for the diploma courses: lecture notes, worked problems, interactive quizzes and the questions
+      students ask most.
     </p>
   </section>
   <section class="wrap grid">
-    {lectures.map((l) => (
-      <article class:list={['card', { pending: !l.note }]}>
-        <p class="num">Lecture {l.n}</p>
-        <h2>
-          <a href={`/lectures/${l.n}/`}>{l.title}</a>
-        </h2>
-        <ul class="links">
-          {l.note ? (
-            <li>
-              <a href={`/lectures/${l.n}/`}>Notes</a>
-            </li>
-          ) : (
-            <li class="muted">Notes coming soon</li>
-          )}
-          {l.problems && (
-            <li>
-              <a href={`/lectures/${l.n}/problem-solving/`}>Problem solving</a>
-            </li>
-          )}
-          {l.faq && (
-            <li>
-              <a href={`/lectures/${l.n}/faq/`}>Common questions · {l.faq.data.items.length}</a>
-            </li>
-          )}
-          {l.quiz && (
-            <li>
-              <a href={`/lectures/${l.n}/quiz/`}>Quiz · {l.quiz.data.questions.length} questions</a>
-            </li>
-          )}
-        </ul>
-        <div
-          class="progress"
-          data-quiz-progress={l.quiz ? `lecture-${l.n}` : undefined}
-          data-total={l.quiz?.data.questions.length}
-        ></div>
-      </article>
-    ))}
+    {courses.map((c) => {
+      const ready = c.lectures.filter((l) => l.note).length;
+      const quizzes = c.lectures.filter((l) => l.quiz).length;
+      return (
+        <article class="card">
+          <p class="num">{c.code}</p>
+          <h2>
+            <a href={c.href}>{c.title}</a>
+          </h2>
+          <p class="muted desc">{c.description}</p>
+          <p class="meta">
+            {ready} of {c.lectures.length} lectures with notes · {quizzes} {quizzes === 1 ? 'quiz' : 'quizzes'}
+          </p>
+        </article>
+      );
+    })}
   </section>
-  <script>
-    document.querySelectorAll<HTMLElement>('[data-quiz-progress]').forEach((el) => {
-      let saved: Record<string, { correct: boolean }> = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(`quiz:${el.dataset.quizProgress}`) ?? '{}');
-      } catch {}
-      const answers = Object.values(saved);
-      if (!answers.length) return;
-      const right = answers.filter((a) => a.correct).length;
-      el.textContent = `Your quiz: ${right} / ${el.dataset.total} correct`;
-    });
-  </script>
   <style>
     .hero {
       padding-top: 56px;
@@ -80,19 +46,20 @@ const ready = lectures.filter((l) => l.note).length;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 16px;
     }
     .card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px 20px;
       box-shadow: var(--shadow);
     }
-    .card.pending {
-      background: transparent;
-      box-shadow: none;
+    .card:hover,
+    .card:focus-within {
+      border-color: var(--accent);
     }
     .num {
       margin: 0;
@@ -103,31 +70,29 @@ const ready = lectures.filter((l) => l.note).length;
       color: var(--accent);
     }
     .card h2 {
-      margin: 4px 0 12px;
-      font-size: 1.25rem;
+      margin: 4px 0 8px;
+      font-size: 1.3rem;
     }
     .card h2 a {
       color: var(--text);
       text-decoration: none;
     }
-    .card h2 a:hover {
-      color: var(--accent);
+    /* The whole card is the link target; the heading's link stays the only focusable element. */
+    .card h2 a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
     }
-    .links {
-      list-style: none;
-      padding: 0;
+    .desc {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+    }
+    .meta {
       margin: 0;
-      font-size: 0.93rem;
-    }
-    .links li {
-      padding: 3px 0;
-    }
-    .progress:not(:empty) {
-      margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
       font-size: 0.85rem;
-      color: var(--good);
       font-weight: 600;
     }
   </style>

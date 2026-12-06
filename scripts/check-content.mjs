@@ -1,108 +1,139 @@
 #!/usr/bin/env node
-// Content checks the Astro build doesn't do. Run from anywhere:
-//   node scripts/check-content.mjs [n]      (or `npm run check -- [n]` in site/)
-// With n, also checks that lecture n has a LECTURES entry, a note, a quiz and an FAQ.
+// Content checks the Astro build doesn't do. Run from anywhere (Node >= 22.18, which runs .ts imports):
+//   node scripts/check-content.mjs [course n]      (or `npm run check -- [course n]` in site/)
+// With a course and lecture number (e.g. `cs505 6`), also checks that the lecture is listed in COURSES
+// and has a note, a quiz and an FAQ.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const coursesTs = join(root, 'site/src/lib/courses.ts');
+if (!existsSync(coursesTs)) {
+  console.error(`Can't find site/src/lib/courses.ts under ${root}.`);
+  process.exit(2);
+}
+const { COURSES } = await import(coursesTs);
+
 const errors = [];
 const warnings = [];
 const err = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
-const want = process.argv[2] ? Number(process.argv[2]) : null;
 
-if (!existsSync(join(root, 'site/src/lib/lectures.ts'))) {
-  console.error(`Can't find site/src/lib/lectures.ts under ${root}.`);
+const [wantCourseArg, wantN] = process.argv.slice(2);
+if (wantCourseArg && !wantN) {
+  console.error('Usage: check-content.mjs [course n], e.g. `cs505 6`.');
   process.exit(2);
 }
+const want = wantCourseArg ? { code: wantCourseArg.toUpperCase(), n: Number(wantN) } : null;
 
-// LECTURES entries
-const lecturesTs = readFileSync(join(root, 'site/src/lib/lectures.ts'), 'utf8');
-const listed = [...lecturesTs.matchAll(/\{\s*n:\s*(\d+),\s*title:\s*'([^']*)'\s*\}/g)].map((m) => Number(m[1]));
-for (let i = 1; i < listed.length; i++) {
-  if (listed[i] <= listed[i - 1]) err(`LECTURES is not in ascending order at n=${listed[i]}`);
-}
-
-// Notes: frontmatter lecture number
-const noteLectures = new Map();
-for (const f of readdirSync(join(root, 'Notes/CS505')).filter((f) => f.endsWith('.md'))) {
-  const text = readFileSync(join(root, 'Notes/CS505', f), 'utf8');
-  const fm = text.match(/^---\n([\s\S]*?)\n---/);
-  const n = fm && fm[1].match(/^lecture:\s*(\d+)\s*$/m);
-  if (!n) { err(`Notes/CS505/${f}: frontmatter has no numeric \`lecture:\``); continue; }
-  const num = Number(n[1]);
-  const fileNum = f.match(/^Lecture (\d+) - /);
-  if (!fileNum) warn(`Notes/CS505/${f}: name doesn't follow "Lecture <n> - <Title>.md"`);
-  else if (Number(fileNum[1]) !== num) err(`Notes/CS505/${f}: file says lecture ${fileNum[1]}, frontmatter says ${num}`);
-  if (noteLectures.has(num)) err(`Two notes claim lecture ${num}`);
-  noteLectures.set(num, f);
-  if (!listed.includes(num)) err(`Note for lecture ${num} has no LECTURES entry in site/src/lib/lectures.ts`);
-  if (/\.(pdf|docx)\]\(/i.test(text)) err(`Notes/CS505/${f}: links to a PDF/docx (course material must not be published)`);
-}
-
-// Quizzes
-const quizIds = new Map(); // lecture -> Set(ids)
 const readJson = (rel) => {
   try { return JSON.parse(readFileSync(join(root, rel), 'utf8')); }
   catch (e) { err(`${rel}: invalid JSON (${e.message})`); return null; }
 };
-for (const f of readdirSync(join(root, 'Quizzes')).filter((f) => f.endsWith('.json'))) {
-  const rel = `Quizzes/${f}`;
-  const d = readJson(rel);
-  if (!d) continue;
-  const n = d.lecture;
-  if (f !== `lecture-${n}.json`) err(`${rel}: "lecture": ${n} doesn't match the file name`);
-  if (!listed.includes(n)) err(`${rel}: lecture ${n} has no LECTURES entry`);
-  const ids = new Set();
-  for (const [i, q] of (d.questions ?? []).entries()) {
-    const where = `${rel} #${i} (${q.id ?? 'no id'})`;
-    if (!q.id) { err(`${where}: missing id`); continue; }
-    if (ids.has(q.id)) err(`${where}: duplicate id`);
-    ids.add(q.id);
-    if (!q.id.startsWith(`l${n}-`)) err(`${where}: id should start with "l${n}-"`);
-    if (/^Sheet\b/i.test(q.topic ?? '')) err(`${where}: topic "${q.topic}" — file sheet questions under a lecture topic`);
-    if (q.type === 'mcq') {
-      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (q.options?.length ?? 0))
-        err(`${where}: answer ${q.answer} is out of range for ${q.options?.length ?? 0} options`);
-      if (new Set(q.options ?? []).size !== (q.options ?? []).length) err(`${where}: duplicate options`);
+const filesIn = (rel, ext) => (existsSync(join(root, rel)) ? readdirSync(join(root, rel)).filter((f) => f.endsWith(ext)) : []);
+const gitLines = (...args) => execFileSync('git', args, { encoding: 'utf8', cwd: root }).split('\n').filter(Boolean);
+
+// Course registry
+const codes = COURSES.map((c) => c.code);
+if (new Set(codes.map((c) => c.toLowerCase())).size !== codes.length) err('COURSES has two courses with the same code');
+for (const c of COURSES) {
+  if (!/^[A-Za-z0-9-]+$/.test(c.code)) err(`COURSES: code "${c.code}" must be letters, digits and dashes (it is a folder and a URL)`);
+  if (!existsSync(join(root, c.code))) err(`COURSES: ${c.code} has no ${c.code}/ folder at the repo root`);
+  const ns = c.lectures.map((l) => l.n);
+  for (let i = 1; i < ns.length; i++) if (ns[i] <= ns[i - 1]) err(`${c.code}: lectures are not in ascending order at n=${ns[i]}`);
+}
+// Folders that look like a course but aren't registered never reach the site.
+for (const name of readdirSync(root)) {
+  if (codes.includes(name) || !statSync(join(root, name)).isDirectory()) continue;
+  if (['Notes', 'Quizzes', 'FAQ', 'ProblemSolving'].some((d) => existsSync(join(root, name, d))))
+    err(`${name}/ has course content but no entry in COURSES (site/src/lib/courses.ts)`);
+}
+
+const status = new Map(); // code -> { notes: Set<n>, quizIds: Map<n, Set<id>>, faq: Set<n> }
+
+for (const c of COURSES) {
+  const listed = c.lectures.map((l) => l.n);
+  const s = { notes: new Set(), quizIds: new Map(), faq: new Set() };
+  status.set(c.code, s);
+
+  // Notes and problem solving: frontmatter lecture number
+  for (const folder of ['Notes', 'ProblemSolving']) {
+    for (const f of filesIn(`${c.code}/${folder}`, '.md')) {
+      const rel = `${c.code}/${folder}/${f}`;
+      const text = readFileSync(join(root, rel), 'utf8');
+      const fm = text.match(/^---\n([\s\S]*?)\n---/);
+      const n = fm && fm[1].match(/^lecture:\s*(\d+)\s*$/m);
+      if (!n) { err(`${rel}: frontmatter has no numeric \`lecture:\``); continue; }
+      const num = Number(n[1]);
+      const fileNum = f.match(/^Lecture (\d+) - /);
+      if (!fileNum) warn(`${rel}: name doesn't follow "Lecture <n> - <Title>.md"`);
+      else if (Number(fileNum[1]) !== num) err(`${rel}: file says lecture ${fileNum[1]}, frontmatter says ${num}`);
+      if (!listed.includes(num)) err(`${rel}: lecture ${num} has no ${c.code} entry in site/src/lib/courses.ts`);
+      if (/\.(pdf|docx)\]\(/i.test(text)) err(`${rel}: links to a PDF/docx (course material must not be published)`);
+      if (folder === 'Notes') {
+        if (s.notes.has(num)) err(`${c.code}: two notes claim lecture ${num}`);
+        s.notes.add(num);
+      }
     }
-    if (q.type === 'output' && !(q.accept?.length && q.accept.every((a) => a.replace(/\s/g, '') !== '')))
-      err(`${where}: accept[] is empty or has a blank answer`);
-    const sheet = (q.prompt ?? '').match(/\(\s*practice sheet[^)]*\)/i);
-    if (sheet && !/\(Practice sheet Q\d+\)\s*$/.test(q.prompt))
-      err(`${where}: sheet tag must be exactly "(Practice sheet Q<n>)" at the end of the prompt`);
-    for (const k of ['prompt', 'explanation'])
-      if (/\[[^\]]+\]\([^)]+\)|^#{1,6}\s|\n\s*[-*] /m.test(q[k] ?? '')) warn(`${where}: ${k} looks like Markdown; only \`code\` and **bold** render`);
   }
-  quizIds.set(n, ids);
-}
 
-// FAQ
-for (const f of readdirSync(join(root, 'FAQ')).filter((f) => f.endsWith('.json'))) {
-  const rel = `FAQ/${f}`;
-  const d = readJson(rel);
-  if (!d) continue;
-  if (f !== `lecture-${d.lecture}.json`) err(`${rel}: "lecture": ${d.lecture} doesn't match the file name`);
-  if (!listed.includes(d.lecture)) err(`${rel}: lecture ${d.lecture} has no LECTURES entry`);
-  for (const [i, it] of (d.items ?? []).entries())
-    if (!it.q?.trim() || !it.a?.trim() || !it.topic?.trim()) err(`${rel} #${i}: empty q, a or topic`);
-}
-
-// Quiz ids removed since HEAD (users' saved answers are keyed on them)
-try {
-  const tracked = execFileSync('git', ['ls-tree', '--name-only', 'HEAD', 'Quizzes/'], { encoding: 'utf8', cwd: root })
-    .split('\n').filter((p) => p.endsWith('.json'));
-  for (const p of tracked) {
-    const old = JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', cwd: root }));
-    const now = quizIds.get(old.lecture) ?? new Set();
-    const gone = old.questions.map((q) => q.id).filter((id) => !now.has(id));
-    if (gone.length) err(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
+  // Quizzes
+  for (const f of filesIn(`${c.code}/Quizzes`, '.json')) {
+    const rel = `${c.code}/Quizzes/${f}`;
+    const d = readJson(rel);
+    if (!d) continue;
+    const n = d.lecture;
+    if (f !== `lecture-${n}.json`) err(`${rel}: "lecture": ${n} doesn't match the file name`);
+    if (!listed.includes(n)) err(`${rel}: lecture ${n} has no ${c.code} entry in site/src/lib/courses.ts`);
+    const ids = new Set();
+    for (const [i, q] of (d.questions ?? []).entries()) {
+      const where = `${rel} #${i} (${q.id ?? 'no id'})`;
+      if (!q.id) { err(`${where}: missing id`); continue; }
+      if (ids.has(q.id)) err(`${where}: duplicate id`);
+      ids.add(q.id);
+      if (!q.id.startsWith(`l${n}-`)) err(`${where}: id should start with "l${n}-"`);
+      if (/^Sheet\b/i.test(q.topic ?? '')) err(`${where}: topic "${q.topic}" — file sheet questions under a lecture topic`);
+      if (q.type === 'mcq') {
+        if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (q.options?.length ?? 0))
+          err(`${where}: answer ${q.answer} is out of range for ${q.options?.length ?? 0} options`);
+        if (new Set(q.options ?? []).size !== (q.options ?? []).length) err(`${where}: duplicate options`);
+      }
+      if (q.type === 'output' && !(q.accept?.length && q.accept.every((a) => a.replace(/\s/g, '') !== '')))
+        err(`${where}: accept[] is empty or has a blank answer`);
+      const sheet = (q.prompt ?? '').match(/\(\s*practice sheet[^)]*\)/i);
+      if (sheet && !/\(Practice sheet Q\d+\)\s*$/.test(q.prompt))
+        err(`${where}: sheet tag must be exactly "(Practice sheet Q<n>)" at the end of the prompt`);
+      for (const k of ['prompt', 'explanation'])
+        if (/\[[^\]]+\]\([^)]+\)|^#{1,6}\s|\n\s*[-*] /m.test(q[k] ?? '')) warn(`${where}: ${k} looks like Markdown; only \`code\` and **bold** render`);
+    }
+    s.quizIds.set(n, ids);
   }
-} catch (e) {
-  warn(`Couldn't compare quiz ids with HEAD: ${e.message.split('\n')[0]}`);
+
+  // FAQ
+  for (const f of filesIn(`${c.code}/FAQ`, '.json')) {
+    const rel = `${c.code}/FAQ/${f}`;
+    const d = readJson(rel);
+    if (!d) continue;
+    if (f !== `lecture-${d.lecture}.json`) err(`${rel}: "lecture": ${d.lecture} doesn't match the file name`);
+    if (!listed.includes(d.lecture)) err(`${rel}: lecture ${d.lecture} has no ${c.code} entry in site/src/lib/courses.ts`);
+    s.faq.add(d.lecture);
+    for (const [i, it] of (d.items ?? []).entries())
+      if (!it.q?.trim() || !it.a?.trim() || !it.topic?.trim()) err(`${rel} #${i}: empty q, a or topic`);
+  }
+
+  // Quiz ids removed since HEAD (users' saved answers are keyed on them)
+  try {
+    for (const p of gitLines('ls-tree', '--name-only', 'HEAD', `${c.code}/Quizzes/`).filter((p) => p.endsWith('.json'))) {
+      const old = JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', cwd: root }));
+      const now = s.quizIds.get(old.lecture) ?? new Set();
+      const gone = old.questions.map((q) => q.id).filter((id) => !now.has(id));
+      if (gone.length) err(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
+    }
+  } catch (e) {
+    warn(`Couldn't compare ${c.code} quiz ids with HEAD: ${e.message.split('\n')[0]}`);
+  }
 }
 
 // No course material inside site/
@@ -117,12 +148,18 @@ const walk = (dir) => {
 walk(join(root, 'site'));
 
 // Requested lecture is complete
-if (want !== null) {
-  if (!listed.includes(want)) err(`Lecture ${want}: not in LECTURES`);
-  if (!noteLectures.has(want)) err(`Lecture ${want}: no note in Notes/CS505/`);
-  if (!quizIds.has(want)) err(`Lecture ${want}: no Quizzes/lecture-${want}.json`);
-  if (!existsSync(join(root, `FAQ/lecture-${want}.json`))) err(`Lecture ${want}: no FAQ/lecture-${want}.json`);
-  if (quizIds.has(want)) console.log(`Lecture ${want}: ${quizIds.get(want).size} quiz questions`);
+if (want) {
+  const c = COURSES.find((x) => x.code.toUpperCase() === want.code);
+  const s = status.get(c?.code);
+  if (!c) err(`Course ${want.code}: not in COURSES`);
+  else {
+    const where = `${c.code} lecture ${want.n}`;
+    if (!c.lectures.some((l) => l.n === want.n)) err(`${where}: not in COURSES`);
+    if (!s.notes.has(want.n)) err(`${where}: no note in ${c.code}/Notes/`);
+    if (!s.quizIds.has(want.n)) err(`${where}: no ${c.code}/Quizzes/lecture-${want.n}.json`);
+    if (!s.faq.has(want.n)) err(`${where}: no ${c.code}/FAQ/lecture-${want.n}.json`);
+    if (s.quizIds.has(want.n)) console.log(`${where}: ${s.quizIds.get(want.n).size} quiz questions`);
+  }
 }
 
 for (const w of warnings) console.log(`warn  ${w}`);

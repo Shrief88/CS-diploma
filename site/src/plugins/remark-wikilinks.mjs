@@ -1,12 +1,16 @@
-// [[Lecture 2 - Object Oriented Data Types]]  ->  link to /lectures/2/
-// [[Lecture 3 - Problem Solving]]  ->  link to /lectures/3/problem-solving/
-// [[Target|Label]] is supported. Non-lecture targets render as plain text.
+// Links resolve within the course the file belongs to (its folder: <CODE>/Notes/... or <CODE>/ProblemSolving/...).
+// In CS505/Notes/...:
+//   [[Lecture 2 - Object Oriented Data Types]]  ->  link to /cs505/lectures/2/
+//   [[Lecture 3 - Problem Solving]]  ->  link to /cs505/lectures/3/problem-solving/
+// [[Target|Label]] is supported. Non-lecture targets (or files outside a course) render as plain text.
 import { visit, SKIP } from 'unist-util-visit';
 
 const WIKI = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+const COURSE_DIR = /([^/\\]+)[/\\](?:Notes|ProblemSolving)[/\\][^/\\]+$/;
 
 export default function remarkWikilinks() {
-  return (tree) => {
+  return (tree, file) => {
+    const course = (file?.path ?? '').match(COURSE_DIR)?.[1]?.toLowerCase();
     visit(tree, 'text', (node, index, parent) => {
       if (!parent || !WIKI.test(node.value)) return;
       WIKI.lastIndex = 0;
@@ -16,10 +20,9 @@ export default function remarkWikilinks() {
         if (m.index > last) out.push({ type: 'text', value: node.value.slice(last, m.index) });
         const target = m[1].trim();
         const label = (m[2] ?? target).trim();
-        const lecture = target.match(/^Lecture\s*(\d+)/i);
+        const lecture = course && target.match(/^Lecture\s*(\d+)/i);
         const url =
-          lecture &&
-          (/problem\s*solving/i.test(target) ? `/lectures/${lecture[1]}/problem-solving/` : `/lectures/${lecture[1]}/`);
+          lecture && `/${course}/lectures/${lecture[1]}/${/problem\s*solving/i.test(target) ? 'problem-solving/' : ''}`;
         out.push(
           lecture
             ? {

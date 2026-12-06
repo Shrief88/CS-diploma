@@ -1,7 +1,7 @@
 ---
 name: lighthouse
-description: Audit the CS505 study site for performance, accessibility, SEO and best practices with Lighthouse, then fix what fails and re-measure. Use when the user asks to audit the site, speed it up, check accessibility or SEO, or improve Lighthouse scores, or runs /lighthouse.
-argument-hint: "[lecture number]"
+description: Audit the CS Diploma study site for performance, accessibility, SEO and best practices with Lighthouse, then fix what fails and re-measure. Use when the user asks to audit the site, speed it up, check accessibility or SEO, or improve Lighthouse scores, or runs /lighthouse.
+argument-hint: "[course] [lecture number]"
 ---
 
 # Lighthouse audit
@@ -15,13 +15,15 @@ Audit the static Astro site in `site/`. Always audit a production build:
    `npm run check && npm run build && npm run preview` (http://localhost:4321).
    If the check or the build fails, stop and report it.
 2. Pick the pages. The site has one template per page type, so audit one of each.
-   Use lecture `$ARGUMENTS` if given, otherwise the highest lecture in
-   `src/lib/lectures.ts` that has a note, problem solving page, quiz and FAQ:
-   - `/` (home)
-   - `/lectures/<n>/` (note: long Markdown, Shiki code, Mermaid, callouts)
-   - `/lectures/<n>/problem-solving/`
-   - `/lectures/<n>/quiz/`
-   - `/lectures/<n>/faq/`
+   Use the course and lecture in `$ARGUMENTS` if given (e.g. `cs505 5`),
+   otherwise the first course in `src/lib/courses.ts` and its highest lecture
+   that has a note, problem solving page, quiz and FAQ:
+   - `/` (home: list of courses)
+   - `/<course>/` (course page: lecture grid)
+   - `/<course>/lectures/<n>/` (note: long Markdown, Shiki code, Mermaid, callouts)
+   - `/<course>/lectures/<n>/problem-solving/`
+   - `/<course>/lectures/<n>/quiz/`
+   - `/<course>/lectures/<n>/faq/`
 3. Run Lighthouse on each page for mobile and desktop. It is not a project
    dependency, so use `npx`. Chrome is at `/Applications/Google Chrome.app`.
 
@@ -91,7 +93,8 @@ Lighthouse can't see everything. With the Playwright tools, for each page:
 Map each finding to source:
 - Site-wide (head, meta, fonts, theme script, colors): `src/layouts/Base.astro`,
   `src/styles/global.css`.
-- Page templates: `src/pages/index.astro`, `src/pages/lectures/[n]/*.astro`,
+- Page templates: `src/pages/index.astro`, `src/pages/[course]/index.astro`,
+  `src/pages/[course]/lectures/[n]/*.astro`,
   `src/components/`.
 - Markdown rendering (callout markup, headings, code blocks, diagrams):
   `src/plugins/`, `astro.config.mjs`, `src/lib/mermaid-client.ts`.
@@ -106,8 +109,8 @@ Fix by category:
   sitemap. Per-page titles and descriptions come from the lecture data, so
   generate them in the templates rather than hardcoding.
 - **Content problems** (a heading that skips a level, a missing image alt, a
-  link with unclear text) live in the vault: fix them in `Notes/`,
-  `ProblemSolving/`, `Quizzes/` or `FAQ/`, never by patching around them in
+  link with unclear text) live in the vault: fix them in the course's
+  `Notes/`, `ProblemSolving/`, `Quizzes/` or `FAQ/` (e.g. `CS505/Notes/`), never by patching around them in
   `site/`. Never change a quiz question `id`.
 
 ## 4. Re-measure

@@ -4,7 +4,7 @@ The `new-lecture` and `problem-solving` skills both use this workflow. It runs t
 
 | Role | Model | Provider (`providerInstanceId`) | Effort |
 |---|---|---|---|
-| Writer | GPT-6.2 Astra (`gpt-6.2-astra`) | `codex` | `high` |
+| Writer | GPT-6.2 Astra (`gpt-6.2-astra`) | `codex` | `medium` |
 | Accuracy reviewer | Claude Opus 5.5 (`claude-opus-5-5`) | `claudeAgent` | `high` |
 | Style reviewer | GPT-6.2 Sol (`gpt-6.2-sol`) | `codex` | `medium` |
 

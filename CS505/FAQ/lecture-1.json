@@ -1,0 +1,60 @@
+{
+  "lecture": 1,
+  "items": [
+    {
+      "topic": "Addresses and targets",
+      "q": "Why does printing `p` give a different result from printing `*p` for an `int*`?",
+      "a": "The pointer holds an address. Dereferencing a valid pointer reads the integer at that address. The address shown can vary between runs even when the integer stays the same."
+    },
+    {
+      "topic": "Addresses and targets",
+      "q": "If `q = p` copies the pointer, why does a later write through `q` show up through `p`?",
+      "a": "The copy gives each pointer the same target. Writing through either changes that one object. If you later assign `q = &b`, only `q` moves to the new target."
+    },
+    {
+      "topic": "Addresses and targets",
+      "q": "Can `transfer` move units between distinct counters with equal balances?",
+      "a": "Yes, if both pointers are valid and the source can cover the positive amount. Compare addresses with `from != to` to check that the transfer involves two different counters."
+    },
+    {
+      "topic": "Array arithmetic",
+      "q": "Why can I subtract two pointers without dividing by the size of an integer?",
+      "a": "Subtraction within one array already measures elements. If `q` points at index 4 and `p` at index 1, `q - p` is 3 for any element size."
+    },
+    {
+      "topic": "Array arithmetic",
+      "q": "How do I include the final element without reading one past the array?",
+      "a": "Use the address just after the final element as the stopping pointer. Check the cursor against it before each read. After the last increment the comparison ends the loop."
+    },
+    {
+      "topic": "Functions and lifetime",
+      "q": "Why can a function change my integer but fail to reset my pointer?",
+      "a": "With an `int*` parameter the function receives a copy of the address. Writing through the copy reaches your integer. To redirect your pointer using assignment to the parameter, declare the parameter as `int*&`."
+    },
+    {
+      "topic": "Functions and lifetime",
+      "q": "Why can a function return its local pointer variable `best` in the maximum search?",
+      "a": "The return copies the address held in `best`. That address identifies an element in the caller’s array, which survives the call. Returning the address of a local maximum value would instead leave a dangling pointer."
+    },
+    {
+      "topic": "Functions and lifetime",
+      "q": "Will setting one dangling pointer to `nullptr` clear the others?",
+      "a": "Each pointer has its own stored value. Resetting one changes only that variable. Track the target’s lifetime before accessing it through any alias."
+    },
+    {
+      "topic": "Object members",
+      "q": "Why does `*p.gpa` fail when `p->gpa` works?",
+      "a": "Dot binds before unary `*`, so the compiler first tries to select a field on the pointer itself. Write `(*p).gpa` to select the field on the object after dereferencing."
+    },
+    {
+      "topic": "Templates",
+      "q": "Why does the same calculator method sometimes return 2 and sometimes 2.5?",
+      "a": "Instantiating the template determines the operand types. For operands 5 and 2, integer division produces 2. For 5.0 and 2.0, double division produces 2.5."
+    },
+    {
+      "topic": "Ownership",
+      "q": "Does taking the address of a local object make my pointer responsible for releasing it?",
+      "a": "Taking an address gives you access during the object’s lifetime. An ordinary local object reaches the end of its lifetime at scope exit. For a dynamically allocated object created with `std::make_unique`, the unique owner deletes it when the owner goes out of scope."
+    }
+  ]
+}

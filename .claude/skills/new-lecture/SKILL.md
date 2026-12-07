@@ -79,6 +79,8 @@ node scripts/check-content.mjs <C> <n>
 cd site && npm run build
 ```
 
+**Rewriting a lecture:** if the user deleted this lecture's old content to have it rewritten (its quiz is still in `HEAD` but gone from the working tree), add `--allow-removed-ids` to the first command. The old quiz ids then show as a warning instead of failing the check. Never fix that failure by renaming new questions to old ids or by adding the old questions back. Without that deletion, an id removed since `HEAD` is a real failure: fix it.
+
 `scripts/check-content.mjs` catches what the schema doesn't: the `COURSES` entry (and a course folder that isn't registered), frontmatter and JSON `lecture` numbers, duplicate or badly prefixed ids, mcq `answer` out of range, empty `accept`, the sheet suffix format, quiz ids that existed in `HEAD` but are now gone (any course or lecture), and PDFs or docx files inside `site/`. The build validates every file against the Zod schemas and renders the Markdown.
 
 Fix every failure and rerun both until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).

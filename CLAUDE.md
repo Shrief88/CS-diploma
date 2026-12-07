@@ -28,7 +28,7 @@ Site URLs: `/` lists courses, `/<c>/` is a course (code lowercased), `/<c>/lectu
 - Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. Code blocks in them are highlighted in the course's `lang`. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them (per course and lecture). Ids are `l<n>-<slug>`; practice sheet ones are `l<n>-s<q>-<slug>`.
 - **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
 - A new lecture, or a new course, needs an entry in `COURSES` in `site/src/lib/courses.ts`, or it won't appear on the site. `/new-lecture <course> <n>` does the whole job (entry, note, quiz, FAQ, checks) and also sets up a new course.
-- Validate content changes with `cd site && npm run check && npm run build`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
+- Validate content changes with `cd site && npm run check && npm run build`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing; when rewriting a lecture on purpose, pass `--allow-removed-ids` so the delete and the rewrite go in one commit), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
 
 ## Git
 

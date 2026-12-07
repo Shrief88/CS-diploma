@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Content checks the Astro build doesn't do. Run from anywhere (Node >= 22.18, which runs .ts imports):
-//   node scripts/check-content.mjs [course n]      (or `npm run check -- [course n]` in site/)
+//   node scripts/check-content.mjs [course n] [--allow-removed-ids]      (or `npm run check -- ...` in site/)
 // With a course and lecture number (e.g. `cs505 6`), also checks that the lecture is listed in COURSES
-// and has a note, a quiz and an FAQ.
+// and has a note, a quiz and an FAQ. --allow-removed-ids turns quiz ids removed since HEAD into a
+// warning instead of an error, for a deliberate rewrite of a lecture's quiz.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -21,9 +22,13 @@ const warnings = [];
 const err = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
 
-const [wantCourseArg, wantN] = process.argv.slice(2);
-if (wantCourseArg && !wantN) {
-  console.error('Usage: check-content.mjs [course n], e.g. `cs505 6`.');
+const flags = new Set(['--allow-removed-ids']);
+const argv = process.argv.slice(2);
+const unknown = argv.filter((a) => a.startsWith('--') && !flags.has(a));
+const allowRemovedIds = argv.includes('--allow-removed-ids');
+const [wantCourseArg, wantN] = argv.filter((a) => !a.startsWith('--'));
+if (unknown.length || (wantCourseArg && !wantN)) {
+  console.error('Usage: check-content.mjs [course n] [--allow-removed-ids], e.g. `cs505 6`.');
   process.exit(2);
 }
 const want = wantCourseArg ? { code: wantCourseArg.toUpperCase(), n: Number(wantN) } : null;
@@ -129,7 +134,7 @@ for (const c of COURSES) {
       const old = JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', cwd: root }));
       const now = s.quizIds.get(old.lecture) ?? new Set();
       const gone = old.questions.map((q) => q.id).filter((id) => !now.has(id));
-      if (gone.length) err(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
+      if (gone.length) (allowRemovedIds ? warn : err)(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
     }
   } catch (e) {
     warn(`Couldn't compare ${c.code} quiz ids with HEAD: ${e.message.split('\n')[0]}`);

@@ -1,0 +1,23 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import LectureHeader from '../../../../components/LectureHeader.astro';
+import ArticleLayout from '../../../../components/ArticleLayout.astro';
+import { render } from 'astro:content';
+import { lecturePaths, type LectureStatus } from '../../../../lib/lectures';
+
+export function getStaticPaths() {
+  return lecturePaths((l) => l.problems);
+}
+const { lecture } = Astro.props as { lecture: LectureStatus };
+const { Content, headings } = await render(lecture.problems!);
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={`Lecture ${lecture.n}: Problem solving · ${lecture.course.code}`}>
+  <LectureHeader lecture={lecture} active="problems" />
+  <ArticleLayout
+    Content={Content}
+    toc={toc}
+    cta={lecture.quiz ? { href: `${lecture.href}quiz/`, label: 'Take the quiz →' } : undefined}
+  />
+</Base>

@@ -20,7 +20,7 @@ const pick = (map, hex) => map[hex.toUpperCase()] ?? hex;
 
 /** @type {import('shiki').ShikiTransformer} */
 export const shikiContrast = {
-  name: 'cs505:contrast',
+  name: 'site:contrast',
   span(node) {
     const style = node.properties.style;
     if (typeof style !== 'string') return;

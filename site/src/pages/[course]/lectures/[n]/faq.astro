@@ -1,20 +1,19 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import LectureHeader from '../../../components/LectureHeader.astro';
+import Base from '../../../../layouts/Base.astro';
+import LectureHeader from '../../../../components/LectureHeader.astro';
 import { Code } from 'astro:components';
-import { shikiContrast } from '../../../plugins/shiki-contrast.mjs';
-import { lectureStatus, inlineMd } from '../../../lib/lectures';
+import { shikiContrast } from '../../../../plugins/shiki-contrast.mjs';
+import { lecturePaths, inlineMd, type LectureStatus } from '../../../../lib/lectures';
 
-export async function getStaticPaths() {
-  const all = await lectureStatus();
-  return all.filter((l) => l.faq).map((lecture) => ({ params: { n: String(lecture.n) }, props: { lecture } }));
+export function getStaticPaths() {
+  return lecturePaths((l) => l.faq);
 }
-const { lecture } = Astro.props;
+const { lecture } = Astro.props as { lecture: LectureStatus };
 const items = lecture.faq!.data.items;
 const topics = [...new Set(items.map((i) => i.topic))];
 ---
 
-<Base title={`Common questions · Lecture ${lecture.n}: ${lecture.title} · CS505`}>
+<Base title={`Common questions · Lecture ${lecture.n}: ${lecture.title} · ${lecture.course.code}`}>
   <LectureHeader lecture={lecture} active="faq" />
   <div class="wrap faq-wrap" data-faq>
     <h1>Common questions</h1>
@@ -42,7 +41,7 @@ const topics = [...new Set(items.map((i) => i.topic))];
             {item.code && (
               <Code
                 code={item.code}
-                lang="cpp"
+                lang={lecture.course.lang}
                 themes={{ light: 'github-light', dark: 'github-dark' }}
                 transformers={[shikiContrast]}
               />
@@ -56,7 +55,7 @@ const topics = [...new Set(items.map((i) => i.topic))];
     </p>
     {lecture.quiz && (
       <p class="next">
-        Ready to check yourself? <a href={`/lectures/${lecture.n}/quiz/`}>Take the quiz →</a>
+        Ready to check yourself? <a href={`${lecture.href}quiz/`}>Take the quiz →</a>
       </p>
     )}
   </div>

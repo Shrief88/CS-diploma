@@ -1,33 +1,32 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import LectureHeader from '../../../components/LectureHeader.astro';
-import ArticleLayout from '../../../components/ArticleLayout.astro';
+import Base from '../../../../layouts/Base.astro';
+import LectureHeader from '../../../../components/LectureHeader.astro';
+import ArticleLayout from '../../../../components/ArticleLayout.astro';
 import { render } from 'astro:content';
-import { lectureStatus } from '../../../lib/lectures';
+import { lecturePaths, type LectureStatus } from '../../../../lib/lectures';
 
-export async function getStaticPaths() {
-  const all = await lectureStatus();
-  return all.map((lecture) => ({ params: { n: String(lecture.n) }, props: { lecture } }));
+export function getStaticPaths() {
+  return lecturePaths();
 }
-const { lecture } = Astro.props;
+const { lecture } = Astro.props as { lecture: LectureStatus };
 const rendered = lecture.note ? await render(lecture.note) : null;
 const Content = rendered?.Content;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 ---
 
-<Base title={`Lecture ${lecture.n}: ${lecture.title} · CS505`}>
+<Base title={`Lecture ${lecture.n}: ${lecture.title} · ${lecture.course.code}`}>
   <LectureHeader lecture={lecture} active="notes" />
   {Content ? (
     <ArticleLayout
       Content={Content}
       toc={toc}
-      cta={lecture.faq ? { href: `/lectures/${lecture.n}/faq/`, label: 'Common questions →' } : undefined}
+      cta={lecture.faq ? { href: `${lecture.href}faq/`, label: 'Common questions →' } : undefined}
     />
   ) : (
     <div class="wrap empty">
       <h1>{lecture.title}</h1>
       <p class="muted">Notes for this lecture haven't been written yet.</p>
-      <a class="btn btn-primary" href="/">
+      <a class="btn btn-primary" href={lecture.course.href}>
         Back to all lectures
       </a>
     </div>

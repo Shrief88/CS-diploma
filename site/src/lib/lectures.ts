@@ -1,28 +1,46 @@
 import { getCollection } from 'astro:content';
+import { COURSES, courseSlug } from './courses';
 
-/** Every lecture in the course, whether or not notes exist yet. */
-export const LECTURES = [
-  { n: 1, title: 'Pointers' },
-  { n: 2, title: 'Object Oriented Data Types' },
-  { n: 3, title: 'Linked List' },
-  { n: 4, title: 'Stack' },
-  { n: 5, title: 'Queue' },
-] as const;
+/** Content entry ids are "<CODE>/<Folder>/<file>", so the first segment is the course code. */
+const courseOf = (e: { id: string }) => e.id.split('/')[0];
 
-export async function lectureStatus() {
+/** Every course with each lecture's content attached (undefined where it doesn't exist yet). */
+export async function courseStatus() {
   const [notes, problems, quizzes, faq] = await Promise.all([
     getCollection('notes'),
     getCollection('problemSolving'),
     getCollection('quizzes'),
     getCollection('faq'),
   ]);
-  return LECTURES.map((l) => ({
-    ...l,
-    note: notes.find((e) => e.data.lecture === l.n),
-    problems: problems.find((e) => e.data.lecture === l.n),
-    quiz: quizzes.find((e) => e.data.lecture === l.n),
-    faq: faq.find((e) => e.data.lecture === l.n),
-  }));
+  return COURSES.map((c) => {
+    const slug = courseSlug(c);
+    const course = { code: c.code, title: c.title, description: c.description, lang: c.lang, slug, href: `/${slug}/` };
+    const mine = <T extends { id: string; data: { lecture: number } }>(list: T[], n: number) =>
+      list.find((e) => courseOf(e) === c.code && e.data.lecture === n);
+    const lectures = c.lectures.map((l) => ({
+      ...l,
+      course,
+      href: `/${slug}/lectures/${l.n}/`,
+      note: mine(notes, l.n),
+      problems: mine(problems, l.n),
+      quiz: mine(quizzes, l.n),
+      faq: mine(faq, l.n),
+    }));
+    return { ...course, lectures };
+  });
+}
+
+export type CourseStatus = Awaited<ReturnType<typeof courseStatus>>[number];
+export type LectureStatus = CourseStatus['lectures'][number];
+
+/** Static paths for /[course]/lectures/[n]/..., optionally only lectures that have some content. */
+export async function lecturePaths(has?: (l: LectureStatus) => unknown) {
+  const courses = await courseStatus();
+  return courses.flatMap((c) =>
+    c.lectures
+      .filter((l) => !has || has(l))
+      .map((lecture) => ({ params: { course: c.slug, n: String(lecture.n) }, props: { lecture } })),
+  );
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

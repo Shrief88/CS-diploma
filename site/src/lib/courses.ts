@@ -23,7 +23,6 @@ export const COURSES: readonly Course[] = [
     description: 'Data structures in C++: pointers, classes, linked lists, stacks and queues.',
     lang: 'cpp',
     lectures: [
-      { n: 1, title: 'Pointers' },
       { n: 2, title: 'Object Oriented Data Types' },
       { n: 3, title: 'Linked List' },
       { n: 4, title: 'Stack' },

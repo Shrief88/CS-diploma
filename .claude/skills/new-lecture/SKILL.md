@@ -19,7 +19,7 @@ Below, `<C>` is the course folder at the repo root, spelled exactly as its `code
    ```
    The sheet is split by headings like `Lecture 4 Stacks`, with numbered questions under each, and the answer guide repeats the same headings further down. Take the questions under the heading for lecture `<n>` **and** their answers from the guide. The file name hints at the range covered (`Lectures 1-4`), but trust the headings inside. If no sheet covers this lecture, say so in the note (see below) and carry on.
 3. **Title.** Use the title from the arguments, otherwise the slides' title. It becomes the lecture's title in `COURSES` and the note's file name.
-4. **Style reference.** Skim the previous lecture's note, quiz and FAQ (for example `<C>/Notes/Lecture <n-1> - *.md`, `<C>/Quizzes/lecture-<n-1>.json`, `<C>/FAQ/lecture-<n-1>.json`) and match their tone, depth and structure. For a course's first lecture, use CS505's lectures as the reference (CS505 lectures 1 to 4 show how sheet questions are woven in).
+4. **Template.** Read [note-template.md](note-template.md) in full. It defines the note's structure, the callouts, and the writing style that the note, quiz and FAQ all follow. Don't use earlier lectures as a guide to structure or length. Open the previous lecture's note only for its file name (for the nav line) and for the terms it already uses, so the two lectures stay consistent.
 
 Never copy the PDF or docx anywhere, never link to them, and never paste slides verbatim at length: explain in our own words, keeping the slides' code where it is the subject.
 
@@ -33,29 +33,9 @@ Also update the previous lecture's note: its nav line (`Previous: ... · Next: .
 
 ## 3. Write the note: `<C>/Notes/Lecture <n> - <Title>.md`
 
-Frontmatter (the `lecture` number is what joins it to the site, not the file name):
+Copy the skeleton in [note-template.md](note-template.md), fill in every placeholder, and delete its HTML comments. Keep its section order and fixed section names: the summary, nav line and "Where the material comes from" callout at the top, numbered topic sections in the slides' order, `Practice sheet` only if the sheet covers this lecture, and `Cheat sheet` last. The frontmatter's `lecture` number is what joins the note to the site, not the file name.
 
-```yaml
----
-tags: [<c lowercased>, <language>, <topic tags>]
-course: "<C>"
-lecture: <n>
-date: <today, YYYY-MM-DD>
-source: "<exact PDF file name>"
----
-```
-
-Structure, following the earlier notes:
-
-- `# Lecture <n>: <Title>`
-- `> [!summary] One-line version` callout.
-- Nav line: `Previous: [[Lecture <n-1> - <Title>]]`.
-- `> [!info] Where the material comes from` callout: which sections follow the slides, which code is ours (for example member function bodies the slides only declare), and which section comes from the practice sheet with its question numbers. If no sheet covers the lecture, say "This lecture has **no practice sheet questions**." Note any slide errors you corrected.
-- `---`, then numbered `## <k>. ...` sections that follow the slides' order. Use tables for comparisons, ```` ```cpp ```` blocks for code, ```` ```mermaid ```` for diagrams, and callouts (`[!tip]`, `[!warning]`, `[!example]`) where they help. Use `[[Lecture N - Title]]` wikilinks to earlier lectures (they resolve within the same course).
-- If the sheet covers this lecture: a `## <k>. Practice sheet: ...` section that works through each sheet question with the answer and the reasoning. Where the sheet's rules differ from the slides, add a `[!warning]` that says so and which rule to use.
-- `## Quick self-test` and `## Cheat sheet` at the end.
-
-For C++ courses, write `nullptr`, not `NULL` (say once that the slides use `NULL` if they do).
+The note explains the lecture. Don't add a self-test, FAQ or "Pitfalls" section: testing belongs in the quiz, points of confusion in the FAQ, and extra problems on the Problem solving page.
 
 ## 4. Write the quiz: `<C>/Quizzes/lecture-<n>.json`
 
@@ -63,7 +43,7 @@ For C++ courses, write `nullptr`, not `NULL` (say once that the slides use `NULL
 { "lecture": <n>, "questions": [ ... ] }
 ```
 
-Aim for roughly 40 to 55 questions, ordered like the note, mixing `mcq`, `truefalse` and `output`. Every question has `id`, `type`, `topic`, `prompt`, `explanation`, and optional `code` (highlighted in the course's `lang`).
+Size it by coverage, not to a number: at least one question for every topic section in the note, two or three for the core ones (the main operations and traces), and at least one for every practice sheet question. Stop once everything is covered; don't pad. As a sanity check, a short lecture lands around 15 to 25 questions and a heavy one around 35 to 50. Order the questions like the note and mix `mcq`, `truefalse` and `output`. Prompts and explanations follow the writing style in [note-template.md](note-template.md). Every question has `id`, `type`, `topic`, `prompt`, `explanation`, and optional `code` (highlighted in the course's `lang`).
 
 - `mcq`: `options[]` (2 or more) and `answer`, a 0-based index into `options`. Vary which position is correct.
 - `truefalse`: `answer` is a boolean.
@@ -80,7 +60,7 @@ Aim for roughly 40 to 55 questions, ordered like the note, mixing `mcq`, `truefa
 { "lecture": <n>, "items": [ { "topic": "...", "q": "...", "a": "...", "code": "optional code" } ] }
 ```
 
-About 15 to 25 items: the questions a student actually gets stuck on (why does this work, what's the difference between X and Y, common bugs, what the exam might ask). Same string rules as the quiz. Group by a few topics (`"Basics"`, `"Implementation"`, ...), and include sheet-related confusions if the sheet covers the lecture.
+One item for each real point of confusion: the questions a student actually gets stuck on (why does this work, what's the difference between X and Y, common bugs, what the exam might ask). Don't pad; a short lecture may need around 8 items and a heavy one around 20. Same string rules and writing style as the quiz. Group by a few topics (`"Basics"`, `"Implementation"`, ...), and include sheet-related confusions if the sheet covers the lecture.
 
 ## 6. Run the checks
 

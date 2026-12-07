@@ -11,10 +11,10 @@ Each course has a folder at the repo root named after its code (`CS505/`), and i
 | Folder | What it holds |
 |---|---|
 | `<C>/Notes/Lecture <n> - <Title>.md` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number), matching the filename. |
-| `<C>/ProblemSolving/Lecture <n> - Problem Solving.md` | Classic problems and worked solutions per lecture (shown as the "Problem solving" tab). Frontmatter needs `lecture: <n>`. |
+| `<C>/ProblemSolving/Lecture <n> - Problem Solving.md` | The practice sheet's worked answers (a `Practice sheet` section) and classic problems with worked solutions, per lecture (shown as the "Problem solving" tab). Notes don't carry sheet answers. Frontmatter needs `lecture: <n>`. |
 | `<C>/Quizzes/lecture-<n>.json` | Quiz per lecture: `{ lecture, questions: [...] }` (`lecture` must match the filename) |
 | `<C>/FAQ/lecture-<n>.json` | FAQ per lecture: `{ lecture, items: [{ topic, q, a, code? }] }` (same rule) |
-| `<C>/Lectures/` | Course slide PDFs. Reference material only. Names are inconsistent (`Lecture5 Queue.pdf`), so match on the number. Read them with the Read tool (`pdftotext` isn't installed). |
+| `<C>/Lectures/` | Course slide PDFs. Reference material only. Names are inconsistent (`Lecture5 Queue.pdf`), so match on the number. Read them with the Read tool, which shows the slides' diagrams too (`pdftotext` gives the text only). |
 | `<C>/Sheet/` | Practice sheet (.docx), if the course has one. Reference material only. Read it with `textutil -convert txt -stdout <file>`. Questions sit under `Lecture N <topic>` headings, and the answer guide repeats those headings further down. |
 | `<C>/.obsidian/` | The course's Obsidian vault settings (open `<C>/` as the vault). |
 

@@ -6,9 +6,11 @@ every HTML comment. The comments say what goes in each part; they are not part
 of the note. Keep the section order and the fixed section names.
 
 What the note is for: it explains the lecture and ends with a cheat sheet.
-Testing is the quiz's job, points of confusion are the FAQ's, and extra
-practice problems are the Problem solving page's. Don't add a self-test,
-FAQ-style or "Pitfalls" section to the note.
+Testing is the quiz's job, points of confusion are the FAQ's, and worked
+problems, including the practice sheet's answers, are the Problem solving
+page's. Don't add a self-test, FAQ-style, "Pitfalls" or "Practice sheet"
+section to the note. When a sheet question relies on a rule the slides don't
+give, explain that rule in the topic section it belongs to.
 
 Length: there is no target. Each section is as long as its slides' content
 needs, and a short lecture makes a short note. Explain in your own words;
@@ -63,14 +65,16 @@ source: "<exact PDF file name>"
 > <Two or three sentences: what the topic is and the one idea that makes it
 > work, or the one mistake everyone makes. Bold the key phrase.>
 
-Previous: [[Lecture <n-1> - <Title>]]
-<!-- First lecture of a course: leave this line out. The next lecture adds
-     " · Next: [[...]]" here when it is written. -->
+Previous: [[Lecture <n-1> - <Title>]] · Problem solving: [[Lecture <n> - Problem Solving]]
+<!-- First lecture of a course: leave out the "Previous" part. Leave out the
+     "Problem solving" part when the lecture has no Problem solving page. The
+     next lecture adds " · Next: [[...]]" after "Previous" when it is
+     written. -->
 
 > [!info] Where the material comes from
-> Sections 1 to <k> follow the slides. <Section <k+1> works through the
-> practice sheet, questions <a> to <b>. | This lecture has **no practice
-> sheet questions**.>
+> The sections follow the slides. <The practice sheet's questions <a> to
+> <b> are worked on [[Lecture <n> - Problem Solving]]. | This lecture has
+> **no practice sheet questions**.>
 > <What code is ours.> <Slide errors corrected, and where.>
 > <Language conventions, e.g. "The slides write `NULL`; these notes write
 > `nullptr`.">
@@ -103,24 +107,6 @@ Previous: [[Lecture <n-1> - <Title>]]
 ---
 
 ## <k>. <Last topic>
-
-<...>
-
----
-
-## <k+1>. Practice sheet
-
-<!-- Only when the sheet covers this lecture; otherwise leave the section out
-     (and don't replace it with a "Practice" section). One subsection per
-     sheet question, in the sheet's order. -->
-
-### Q<a>: <what the question asks, in a few words>
-
-<The question's code or setup, then the answer with its reasoning: a trace
-table for tracing questions, the code for writing questions. End with a
-one-line conclusion.>
-
-### Q<b>: <...>
 
 <...>
 

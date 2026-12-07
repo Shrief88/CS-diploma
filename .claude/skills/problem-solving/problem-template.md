@@ -5,7 +5,8 @@ How to use it: copy the skeleton below, fill in each <placeholder>, and delete
 every HTML comment. Keep the section order and the fixed section names.
 
 What the page is for: worked solutions to problems that use this lecture's
-structure. Explaining the structure is the note's job, testing is the quiz's,
+structure, and the worked answers to the course practice sheet's questions
+for this lecture. Explaining the structure is the note's job, testing is the quiz's,
 and points of confusion are the FAQ's. Don't re-teach the lecture here; link
 to the note when a solution relies on something it explains.
 
@@ -58,6 +59,28 @@ date: <YYYY-MM-DD>
 > [!warning] <What breaks on an empty container>
 > <What happens and the check to write first.>
 
+## Practice sheet
+
+<!-- Only when the sheet covers this lecture; otherwise leave the section out.
+     It holds every sheet question under the lecture's heading, tracing ones
+     included, one ### per question in the sheet's order. These are the
+     sheet's own exercises, so they are not rows in the patterns table and
+     not repeated under Problems. Headings are anchors on the site, so once
+     published, never rename them. -->
+
+### Q<a>: <what the question asks, in a few words>
+
+<The question's code or setup, then the answer with its reasoning: a trace
+table for tracing questions, the code for writing questions. End with a
+one-line conclusion. When the answer relies on something the note explains,
+link the note's section instead of re-teaching it.>
+
+### Q<b>: <...>
+
+<...>
+
+---
+
 ## Problem patterns
 
 <!-- One row per problem, in the same order as the Problems section. -->
@@ -77,7 +100,6 @@ date: <YYYY-MM-DD>
 <!-- Ordered from easy to hard. Tag each heading with where the problem comes
      from, in this form, and nothing else:
        (slides)               worked in the slides or the note
-       (Practice sheet Q<q>)  a coding question from the sheet
        (LeetCode <number>)    a classic problem with a LeetCode number
      When more than one applies, combine them in that order inside one pair
      of brackets: (slides, LeetCode 20). A problem with none of these has

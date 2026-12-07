@@ -1,5 +1,5 @@
 ---
-tags: [cs505, cpp, pointers, data-structures]
+tags: [cs505, cpp, pointers, pointer-arithmetic, references, templates]
 course: "CS505"
 lecture: 1
 date: 2026-11-28
@@ -10,11 +10,14 @@ source: "Lecture 1 Pointers.pdf"
 > [!summary] One-line version
 > A pointer is an object that stores the **address** of another object. Almost every pointer bug comes from mixing up *which* of the two objects you are touching, or from using a target that is no longer alive.
 
-Next: [[Lecture 2 - Object Oriented Data Types]] · [[Lecture 3 - Linked List]]. Pointers are the foundation for both.
+Next: [[Lecture 2 - Object Oriented Data Types]]
+
+> [!info] Where the material comes from
+> Sections 1 to 8 follow the slides. Section 9 works through the practice sheet, questions 1 to 5. Ours, not the slides': the block-scope and `delete` examples in section 2, the pointer vs reference table and the optional-argument example in section 5.
 
 ---
 
-## 1. Mental model
+## 1. Declarations and operators
 
 ```cpp
 int x = 37;
@@ -29,6 +32,8 @@ flowchart LR
     p["p<br/>value: 0x1000"] -->|points to| x["x (at 0x1000)<br/>value: 85"]
 ```
 
+`T*` means "pointer to `T`". The pointed-to type decides what `*p` gives you and how far `p + 1` moves (section 4).
+
 | Expression | Meaning |
 |---|---|
 | `x` | the int itself |
@@ -42,7 +47,7 @@ flowchart LR
 
 **Declaration gotcha:** the `*` binds to each declarator, not the type.
 ```cpp
-int* p, q;   // p is int*, q is plain int!
+int* p, q;   // p is int*, q is a plain int
 ```
 Declare one variable per line.
 
@@ -78,7 +83,7 @@ stateDiagram-v2
     Valid --> Null: p = nullptr
 ```
 
-- **Null:** deliberately points at nothing. Initialise with `nullptr` (C++11). An uninitialised local pointer holds an indeterminate value.
+- **Null:** deliberately points at nothing. Initialise with `nullptr` (C++11). An uninitialised local pointer holds an indeterminate value, not `nullptr`.
 - **Valid:** points to a live object.
 - **Dangling:** the target is gone. `p != nullptr` will **not** catch this.
 - Never dereference `nullptr` or a dangling pointer (undefined behaviour).
@@ -101,7 +106,7 @@ int* p = nullptr;
 if (p != nullptr) std::cout << *p;   // check passes, but *p is undefined behaviour
 ```
 
-The same happens after `delete`, which is why you reset the pointer straight away:
+The same happens after `delete` (covered in [[Lecture 2 - Object Oriented Data Types]]), which is why you reset the pointer straight away:
 
 ```cpp
 int* p = new int(7);
@@ -227,11 +232,12 @@ setPtr(nullptr);   // legal: "no object", the function does nothing
 An optional argument looks like this:
 
 ```cpp
-void log(const std::string& msg, int* errorCode = nullptr) {
+void save(const std::string& msg, int* errorCode = nullptr) {
     if (errorCode) *errorCode = 42;   // report only if the caller asked for it
 }
-log("hi");           // caller doesn't care about the code
-log("hi", &code);    // caller wants it
+int code = 0;
+save("hi");           // caller doesn't care about the code
+save("hi", &code);    // caller wants it: code == 42
 ```
 
 ### Returning pointers
@@ -249,11 +255,14 @@ Precondition: `a` has at least `n` accessible elements.
 
 > [!danger] Classic bug: returning the address of a local
 > ```cpp
-> double* bad() { double s = 26.48; return &s; }  // s dies at return
+> double* badSalary() {
+>     double salary = 26.48;
+>     return &salary;   // salary dies at return
+> }
 > ```
-> The returned pointer dangles. **Fix:** return the *value* when the caller just needs a value:
+> The returned pointer dangles, and dereferencing it is undefined behaviour. **Fix:** return the *value* when the caller just needs a value:
 > ```cpp
-> double good() { return 26.48; }
+> double hourlySalary() { return 26.48; }
 > ```
 
 ---
@@ -293,16 +302,38 @@ Number<int> a(7);        // distinct types:
 Number<double> b(7.7);   // Number<int> != Number<double>
 ```
 
-- Operations follow the rules of `T`: `Calculator<int>(5,2).divide()` gives `2` (integer division), while `Calculator<double>(5.0,2.0).divide()` gives `2.5`.
-- `divide()` needs a nonzero divisor.
-- The template argument is part of the type, so `Number<double>* q = &n;` (where `n` is a `Number<int>`) is a **compile error**.
+Operations follow the rules of `T`. The slides' calculator shows it with division:
+
+```cpp
+template <typename T>
+class Calculator {
+    T a, b;
+public:
+    Calculator(T x, T y) : a(x), b(y) {}
+    T add() const      { return a + b; }
+    T subtract() const { return a - b; }
+    T multiply() const { return a * b; }
+    T divide() const   { return a / b; }   // precondition: b != 0
+};
+
+Calculator<int>(5, 2).divide();          // 2: integer division drops the .5
+Calculator<double>(5.0, 2.0).divide();   // 2.5
+```
+
+The template argument is part of the type, so a pointer must match it exactly:
+
+```cpp
+Number<int> n(7);
+Number<int>* p = &n;       // fine: p->get() is 7
+Number<double>* q = &n;    // compile error: incompatible pointer type
+```
 
 ---
 
 ## 8. Ownership: `unique_ptr`
 
 - **Raw pointers** are the plain `T*` pointers used in every section above. They are best for *observing* existing objects. They don't own anything, so they never free what they point to.
-- **`std::unique_ptr`** expresses *exclusive ownership* of a dynamically allocated object, and frees it automatically.
+- **`std::unique_ptr`** expresses *exclusive ownership* of a dynamically allocated object, and frees it automatically. `unique_ptr` is C++11; `make_unique` is C++14.
 
 ```cpp
 #include <memory>
@@ -310,27 +341,118 @@ auto p = std::make_unique<int>(42);
 std::cout << *p;   // 42; freed automatically at scope exit
 ```
 
-> [!info] Versions
-> `unique_ptr` is C++11. `make_unique` is C++14.
+---
+
+## 9. Practice sheet
+
+### Q1: trace two aliases
+
+```cpp
+int a = 4, b = 9;
+int* p = &a;
+int* q = p;
+*q += 3;       // 1
+q = &b;        // 2
+*p = *q - 2;   // 3
+p = q;         // 4
+*p += a;       // 5
+```
+
+| After line | `a` | `b` | `p` → | `q` → |
+|---|---|---|---|---|
+| 1 | 7 | 9 | `a` | `a` |
+| 2 | 7 | 9 | `a` | `b` |
+| 3 | 7 | 9 | `a` | `b` |
+| 4 | 7 | 9 | `b` | `b` |
+| 5 | 7 | 16 | `b` | `b` |
+
+Line 3 writes `9 - 2 = 7` into `a`, which already held 7, so nothing visibly changes. Line 5 adds `a` (7) to `b` through `p`.
+
+### Q2: pointer arithmetic on an array
+
+```cpp
+int a[] = {3, 5, 7, 9, 11};
+int* p = a + 1;            // -> 5
+int* q = a + 4;            // -> 11
+*p = *q - *(p + 1);        // a[1] = 11 - 7 = 4
+++p;                       // -> a[2] (7)
+--q;                       // -> a[3] (9)
+```
+
+The array is now `{3, 4, 7, 9, 11}`. `q - p` is `1` element and `*p + *q` is `7 + 9 = 16`.
+
+A pointer-only loop over `p` through `q` **inclusive** must stop at `q + 1`, the position just past the last element you want:
+
+```cpp
+int sum = 0;
+for (int* it = p; it != q + 1; ++it) sum += *it;   // 7 + 9 = 16
+```
+
+### Q3: a pointer passed by value can't be re-aimed
+
+```cpp
+void move(int* p, int* target) { *p += 3; p = target; }
+
+int x = 6, y = 10;
+int* p = &x;
+move(p, &y);
+*p += 2;
+```
+
+`move` adds 3 to `x` through its copy of the pointer, then re-aims only that copy. The caller's `p` still points to `x`, so the last line also lands on `x`: **x = 11, y = 10, `p` → `x`**.
+
+Changing the first parameter to `int*& p` makes it an alias of the caller's pointer. Now `move` adds 3 to `x`, re-aims the caller's `p` at `y`, and the last line adds 2 to `y`: **x = 9, y = 12, `p` → `y`**.
+
+### Q4: return the address of an element, not of a local
+
+The broken version copies the largest value into a local `best` and returns `&best`: the same dangling bug as `badSalary()` in section 5. Return a pointer into the caller's array instead:
+
+```cpp
+int* findMax(int* first, int n) {
+    if (n == 0) return nullptr;          // empty array: no element to point to
+    int* best = first;
+    for (int* it = first + 1; it != first + n; ++it)
+        if (*it > *best) best = it;      // strict > keeps the first maximum
+    return best;
+}
+```
+
+For `{4, 9, 2, 9}`, `findMax` returns `&a[1]`, the first 9. Setting `*findMax(a, 4) = 0` gives `{4, 0, 2, 9}`.
+
+### Q5: transfer between two objects
+
+Here `Counter` is the sheet's own `struct Counter { int value; };`, not the slides' class.
+
+```cpp
+void transfer(Counter* from, Counter* to, int amount) {
+    if (!from || !to || from == to || amount <= 0 ||
+        amount > from->value) return;    // reject every invalid case first
+    from->value -= amount;
+    to->value += amount;
+}
+```
+
+`from == to` compares addresses, so it rejects a transfer from an object to itself (section 3).
+
+| Call | Result | `items` |
+|---|---|---|
+| start | | `{3, 7, 5}` |
+| `transfer(&items[1], &items[0], 4)` | succeeds | `{7, 3, 5}` |
+| `transfer(&items[1], &items[2], 6)` | fails: `items[1]` has only 3 | `{7, 3, 5}` |
 
 ---
 
-## Quick self-test
-
-> [!question]- Why is `badSalary()` a bug?
-> `salary` is a local variable whose lifetime ends when the function returns, so the returned pointer dangles. Return the value instead.
-
-> [!question]- What is the difference between `p == q` and `*p == *q`?
-> `p == q` compares addresses. `*p == *q` compares the values they point to. Two different ints holding `5` have equal values but unequal pointers.
-
-> [!question]- Why can't `Number<int>*` point to a `Number<double>`?
-> The template argument is part of the type, so they are two unrelated types.
-
 ## Cheat sheet
 
-- Pointer = address; `&` gets it, `*` follows it.
-- Copying a pointer creates an alias, not a new object.
-- `p + n` moves in elements, and the one-past pointer may be compared but not dereferenced.
-- The target must be alive for every access (no pointers to dead locals).
-- `->` for pointers, `.` for objects.
-- Templates create a distinct type per argument.
+- `int* p = &x;`: `p` holds `x`'s address, `*p` is `x` itself, `&p` is the pointer's own address.
+- `int* p, q;` makes only `p` a pointer. Declare one variable per line.
+- States: null (`nullptr`), valid, dangling. `p != nullptr` catches null, never dangling. After `delete p;` write `p = nullptr;`.
+- `q = p` copies the address, so both alias one object. `p == q` compares addresses, `*p == *q` compares values.
+- `p + n` moves n **elements** (`n * sizeof(*p)` bytes). `q - p` counts elements, for pointers into the same array only.
+- One-past (`a + n`) may be formed and compared, never dereferenced: `for (int* p = a; p != a + n; ++p)`.
+- `f(int* p)` can change `*p` but not the caller's pointer. `f(int*& p)` can re-aim it.
+- Reference parameter: the argument is required. Pointer parameter: it is optional (`nullptr`), so check it first.
+- Return a pointer only to something that outlives the call, never `&local`. If the caller needs a value, return the value.
+- `p->m` is `(*p).m`; `*p.m` is a bug. `struct` defaults to public, `class` to private.
+- `Number<int>` and `Number<double>` are different types. Operations follow `T`'s rules: `5 / 2` is `2` for `int`.
+- `std::make_unique<T>(...)` owns the object and frees it at scope exit. Raw pointers only observe.

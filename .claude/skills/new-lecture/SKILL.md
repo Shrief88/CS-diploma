@@ -1,14 +1,16 @@
 ---
 name: new-lecture
-description: Add a new lecture to a course (note, quiz, FAQ, site entry) from its slides and practice sheet, or start a new course with its first lecture. Use when the user says "add lecture N", "new lecture" or "new course", or runs /new-lecture.
-argument-hint: <course> <n> [title]
+description: Add a new lecture to a course (note, quiz, FAQ, practice sheet answers, site entry) from its slides and practice sheet, or start a new course with its first lecture. Use when the user says "add lecture N", "new lecture" or "new course", or runs /new-lecture.
+argument-hint: <course> <n> [title] [--no-review] [--effort <role>=<level>]
 ---
 
 # New lecture
 
-Add a lecture from `$ARGUMENTS` (a course code such as `CS505`, a lecture number, optionally a title): the note, the quiz and the FAQ, plus its entry in the site's course list. If only a number is given and there is exactly one course in `COURSES`, use that course; otherwise ask. The vault is the source of truth; never write content inside `site/`.
+Add a lecture from `$ARGUMENTS` (a course code such as `CS505`, a lecture number, optionally a title): the note, the quiz and the FAQ, the practice sheet's worked answers on the Problem solving page, plus its entry in the site's course list. If only a number is given and there is exactly one course in `COURSES`, use that course; otherwise ask. The vault is the source of truth; never write content inside `site/`.
 
 Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts` (e.g. `CS505`).
+
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two others review accuracy and style in parallel (scope in step 8). Read it before step 1.
 
 ## 1. Gather the sources
 
@@ -27,15 +29,15 @@ Never copy the PDF or docx anywhere, never link to them, and never paste slides 
 
 Add `{ n: <n>, title: '<Title>' }` to the course's `lectures` in `COURSES` (`site/src/lib/courses.ts`), in number order. Without it the lecture does not appear on the site.
 
-**New course:** if `<C>` isn't in `COURSES` yet, ask the user for the code, title and language if the slides don't make them clear. Then add an entry (`code`, `title`, a one-sentence `description`, `lang` (the Shiki language for quiz/FAQ code, e.g. `cpp`, `python`, `java`), `lectures`) and create `<C>/` with `Notes/`, `Quizzes/`, `FAQ/` and, if the user has them, `Lectures/` and `Sheet/`. Copy `CS505/.obsidian/` to `<C>/.obsidian/` so the course opens as its own Obsidian vault. The course appears at `/<code lowercased>/`.
+**New course:** if `<C>` isn't in `COURSES` yet, ask the user for the code, title and language if the slides don't make them clear. Then add an entry (`code`, `title`, a one-sentence `description`, `lang` (the Shiki language for quiz/FAQ code, e.g. `cpp`, `python`, `java`), `lectures`) and create `<C>/` with `Notes/`, `Quizzes/`, `FAQ/`, `ProblemSolving/` and, if the user has them, `Lectures/` and `Sheet/`. Copy `CS505/.obsidian/` to `<C>/.obsidian/` so the course opens as its own Obsidian vault. The course appears at `/<code lowercased>/`.
 
 Also update the previous lecture's note: its nav line (`Previous: ... · Next: ...`) should gain `Next: [[Lecture <n> - <Title>]]`.
 
 ## 3. Write the note: `<C>/Notes/Lecture <n> - <Title>.md`
 
-Copy the skeleton in [note-template.md](note-template.md), fill in every placeholder, and delete its HTML comments. Keep its section order and fixed section names: the summary, nav line and "Where the material comes from" callout at the top, numbered topic sections in the slides' order, `Practice sheet` only if the sheet covers this lecture, and `Cheat sheet` last. The frontmatter's `lecture` number is what joins the note to the site, not the file name.
+Copy the skeleton in [note-template.md](note-template.md), fill in every placeholder, and delete its HTML comments. Keep its section order and fixed section names: the summary, nav line and "Where the material comes from" callout at the top, numbered topic sections in the slides' order, and `Cheat sheet` last. The practice sheet's answers don't go in the note (step 6). The frontmatter's `lecture` number is what joins the note to the site, not the file name.
 
-The note explains the lecture. Don't add a self-test, FAQ or "Pitfalls" section: testing belongs in the quiz, points of confusion in the FAQ, and extra problems on the Problem solving page.
+The note explains the lecture. Don't add a self-test, FAQ, "Pitfalls" or "Practice sheet" section: testing belongs in the quiz, points of confusion in the FAQ, and worked problems and sheet answers on the Problem solving page.
 
 ## 4. Write the quiz: `<C>/Quizzes/lecture-<n>.json`
 
@@ -62,7 +64,13 @@ Size it by coverage, not to a number: at least one question for every topic sect
 
 One item for each real point of confusion: the questions a student actually gets stuck on (why does this work, what's the difference between X and Y, common bugs, what the exam might ask). Don't pad; a short lecture may need around 8 items and a heavy one around 20. Same string rules and writing style as the quiz. Group by a few topics (`"Basics"`, `"Implementation"`, ...), and include sheet-related confusions if the sheet covers the lecture.
 
-## 6. Run the checks
+## 6. Write the sheet answers: `<C>/ProblemSolving/Lecture <n> - Problem Solving.md`
+
+Only if the sheet covers this lecture; otherwise skip this step and leave the "Problem solving" link out of the note's nav line.
+
+Read [problem-template.md](../problem-solving/problem-template.md) and write only its frontmatter, the `# Lecture <n>: Problem solving` heading and its `Practice sheet` section: one `###` per sheet question, in the sheet's order, with the worked answer. Leave out the other sections; `/problem-solving <C> <n>` adds the classic problems around it later and keeps this section. If the page already exists, add the `Practice sheet` section in its place in the template's order without touching the rest.
+
+## 7. Run the checks
 
 From the repo root:
 
@@ -73,4 +81,11 @@ cd site && npm run build
 
 `scripts/check-content.mjs` catches what the schema doesn't: the `COURSES` entry (and a course folder that isn't registered), frontmatter and JSON `lecture` numbers, duplicate or badly prefixed ids, mcq `answer` out of range, empty `accept`, the sheet suffix format, quiz ids that existed in `HEAD` but are now gone (any course or lecture), and PDFs or docx files inside `site/`. The build validates every file against the Zod schemas and renders the Markdown.
 
-Fix every failure and rerun both until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used (or that none cover the lecture), and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).
+Fix every failure and rerun both until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).
+
+## 8. Review scope
+
+For [review-workflow.md](review-workflow.md), the draft is everything this lecture adds: the note, the quiz, the FAQ, the `COURSES` entry, and the practice sheet answers on the Problem solving page.
+
+- Accuracy: every quiz answer is correct (the mcq `answer` index, the `truefalse` value, the `output` `accept` list) and its explanation supports it; FAQ answers and their code match the slides and the sheet's answer guide; the sheet answers are right.
+- Style: the note follows [note-template.md](note-template.md); the quiz and FAQ follow its writing style and the rules in steps 4 and 5; the sheet answers follow step 6.

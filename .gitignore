@@ -5,3 +5,6 @@
 
 # Playwright MCP debug output
 .playwright-mcp/
+
+# Lighthouse reports (lighthouse skill)
+.audits/

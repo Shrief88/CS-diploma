@@ -39,3 +39,20 @@ Conventional commits with a scope, for example `docs(cs505-lecture-2): ...`, `fe
 Run npm scripts from `site/`. Needs Node >= 22.23.4 (CI uses 24). `npm run check -- cs505 6` also requires CS505 lecture 6 to be complete.
 
 There is no test suite or linter. `npm run build` is the main check: it validates every content file against the Zod schemas in `site/src/content.config.ts`, and `npm run check` covers what the schemas can't.
+
+## Lighthouse
+
+The user-level `lighthouse` and `lighthouse-fix` skills read this section when called without pages. Audit with `--dark` (the site has light and dark themes) and these pages, one per template:
+
+- `/` (course list)
+- `/cs505/` (lecture grid)
+- `/cs505/lectures/5/` (long note: Shiki code, Mermaid, callouts)
+- `/cs505/lectures/5/problem-solving/`
+- `/cs505/lectures/5/quiz/`
+- `/cs505/lectures/5/faq/`
+
+Use the highest lecture that has all four pages, and update the list when it changes. The build is `site/` (`npm run build`, then `npm run preview`).
+
+Browser checks: set the theme with `localStorage.theme` (`'light'` or `'dark'`) and reload. Check in both themes what Lighthouse misses: quiz feedback (only shown after answering, and not by color alone), folded callouts and FAQ `<details>`, and Mermaid diagrams (lazy-loaded by `src/lib/mermaid-client.ts`: not fetched on pages without diagrams, no layout shift when they render). Tab through the theme button, lecture tabs, the "On this page" TOC and the quiz controls.
+
+When fixing: site-wide issues come from `src/layouts/Base.astro` and `src/styles/global.css`. Content problems (heading levels, alt text, link text) are fixed in the course folders, not in `site/`. Never change a quiz `id`, and never link to the slide PDFs or sheet as a source. Commit fixes as `fix(site): ...` or `perf(site): ...`.

@@ -10,7 +10,7 @@ source: "Lecture 1 Pointers.pdf"
 > [!summary] One-line version
 > A pointer stores an address. To trace a statement, ask **which object it changes**. Assigning to `p` changes the pointer's target, while assigning to `*p` changes the object at that target.
 
-Next: [[Lecture 2 - Object Oriented Data Types]] · Problem solving: [[Lecture 1 - Problem Solving]]
+Next: [[Lecture 2 - Elementary Data Structures]] · Problem solving: [[Lecture 1 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides. Practice sheet questions 1 to 5 are worked on [[Lecture 1 - Problem Solving]]. The aliasing trace combines the slides’ copying and equality examples. The inclusive loop bound, first-maximum tie rule and counter identity check come from the sheet.

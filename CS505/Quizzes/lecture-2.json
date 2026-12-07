@@ -2,499 +2,374 @@
   "lecture": 2,
   "questions": [
     {
-      "id": "l2-algorithm-def",
+      "id": "l2-scan-or-storage",
       "type": "mcq",
-      "topic": "ADTs and algorithms",
-      "prompt": "Which statement describes an **algorithm**?",
+      "topic": "Structures and algorithms",
+      "prompt": "Which part of a program is an algorithm?",
       "options": [
-        "A way to store numbers",
-        "A finite series of steps that solves a task",
-        "A memory address",
-        "A kind of pointer"
+        "The array of scores",
+        "The steps used to select the highest score",
+        "The type of each score"
       ],
       "answer": 1,
-      "explanation": "An algorithm is a sequence of steps. How data is organized is a data structure."
+      "explanation": "An algorithm gives the steps that process the data. The array holds the scores."
     },
     {
-      "id": "l2-adt-what-how",
+      "id": "l2-stack-representation",
       "type": "truefalse",
-      "topic": "ADTs and algorithms",
-      "prompt": "An ADT specifies exactly how its data is stored in memory.",
-      "answer": false,
-      "explanation": "An ADT defines **what** operations exist, not how they are implemented. A stack ADT can use an array or linked nodes."
+      "topic": "Structures and algorithms",
+      "prompt": "A stack can switch from an array to linked nodes and still offer the same ADT.",
+      "answer": true,
+      "explanation": "Both representations can add, read and remove the most recent item through the same operations."
     },
     {
-      "id": "l2-adt-op",
+      "id": "l2-service-order",
       "type": "mcq",
-      "topic": "ADTs and algorithms",
-      "prompt": "Which is an ADT operation?",
+      "topic": "Structures and algorithms",
+      "prompt": "You add 4, then 9, then remove one item. Which pair gives the item removed from a stack and from a queue, in that order?",
       "options": [
-        "`push` on a stack",
-        "a heap address",
-        "a CPU instruction",
-        "a compiler flag"
+        "4 and 4",
+        "4 and 9",
+        "9 and 4",
+        "9 and 9"
+      ],
+      "answer": 2,
+      "explanation": "A stack removes the latest arrival, 9. A queue removes the earliest arrival, 4."
+    },
+    {
+      "id": "l2-follow-next",
+      "type": "mcq",
+      "topic": "Structures and algorithms",
+      "prompt": "Which structure lets you traverse a sequence by following a link in each node?",
+      "options": [
+        "Linked list",
+        "Array",
+        "Integer variable"
       ],
       "answer": 0,
-      "explanation": "`push` describes what a stack does. The others are implementation or machine details."
+      "explanation": "A linked list stores a link to the next node. An array uses consecutive slots."
     },
     {
-      "id": "l2-stack-trace",
+      "id": "l2-negative-maximum",
       "type": "output",
-      "topic": "ADTs and algorithms",
-      "prompt": "Start with an empty stack and run `push(3)`, `push(7)`, `pop()`. What value does `pop()` return?",
+      "topic": "Structures and algorithms",
+      "prompt": "What does this scan print?",
+      "code": "int a[] = {-7, -2, -5};\nint best = a[0];\nfor (int i = 1; i < 3; ++i)\n    if (a[i] > best) best = a[i];\nstd::cout << best;",
       "accept": [
-        "7"
+        "-2"
       ],
-      "explanation": "The stack is LIFO: after `push(3)`, `push(7)` it holds `[3, 7]`, and `pop()` removes the last pushed value, 7."
+      "explanation": "The scan replaces -7 with -2. The final value, -5, is smaller than -2."
     },
     {
-      "id": "l2-queue-order",
+      "id": "l2-maximum-test-case",
       "type": "mcq",
-      "topic": "ADTs and algorithms",
-      "prompt": "Which structure removes items in first-in, first-out order?",
+      "topic": "Structures and algorithms",
+      "prompt": "A maximum scan starts with `best = 0`. Which test exposes the logic error?",
       "options": [
-        "Stack",
-        "Queue",
-        "Binary tree",
-        "Graph"
+        "`{0, 0}`",
+        "`{4, 1}`",
+        "`{-5, -1}`"
       ],
-      "answer": 1,
-      "explanation": "A queue is FIFO. A stack is LIFO."
+      "answer": 2,
+      "explanation": "Both inputs in the last array are negative. The scan returns 0 even though the maximum is -1."
     },
     {
-      "id": "l2-find-max",
+      "id": "l2-update-index",
       "type": "output",
-      "topic": "Find the maximum",
-      "prompt": "What is the final value of `maximum`?",
-      "code": "int a[] = {3, 1, 6, 4};\nint maximum = a[0];\nfor (int i = 1; i < 4; ++i) {\n    if (a[i] > maximum)\n        maximum = a[i];\n}\nstd::cout << maximum;",
-      "accept": [
-        "6"
-      ],
-      "explanation": "`maximum` starts at 3, stays 3 after reading 1, becomes 6, then stays 6 after reading 4."
-    },
-    {
-      "id": "l2-error-type",
-      "type": "mcq",
-      "topic": "Programming process",
-      "prompt": "A program compiles but prints 11 instead of 10. What kind of error is this?",
-      "options": [
-        "Syntax error",
-        "Logical error",
-        "Linker error",
-        "Compiler warning"
-      ],
-      "answer": 1,
-      "explanation": "It built and ran but produced wrong output, which is a logical error."
-    },
-    {
-      "id": "l2-dynamic-alloc",
-      "type": "mcq",
-      "topic": "Static vs dynamic memory",
-      "prompt": "Which expression allocates an `int` during execution?",
-      "options": [
-        "`int x = 3;`",
-        "`new int(3)`",
-        "`int a[3];`",
-        "`const int c = 3;`"
-      ],
-      "answer": 1,
-      "explanation": "`new` creates an object with dynamic storage. The others are ordinary automatic or constant variables."
-    },
-    {
-      "id": "l2-static-size",
-      "type": "truefalse",
-      "topic": "Static vs dynamic memory",
-      "prompt": "The size of `int scores[5];` can be changed while the program runs.",
-      "answer": false,
-      "explanation": "A fixed-size array's size is set at declaration and cannot change. Use dynamic allocation (or `std::vector`) when the size is only known at runtime."
-    },
-    {
-      "id": "l2-array-index",
-      "type": "mcq",
-      "topic": "Static arrays",
-      "prompt": "With `int a[3] = {7, 4, 9};`, what is `a[1]`?",
-      "options": [
-        "7",
-        "4",
-        "9",
-        "Undefined"
-      ],
-      "answer": 1,
-      "explanation": "Index 0 is the first element, so index 1 is the second, which is 4."
-    },
-    {
-      "id": "l2-array-sum-ends",
-      "type": "output",
-      "topic": "Static arrays",
-      "prompt": "What does this print?",
-      "code": "int a[4] = {2, 3, 5, 7};\nstd::cout << a[0] + a[3];",
-      "accept": [
-        "9"
-      ],
-      "explanation": "`a[0]` is 2 and `a[3]` (the last element) is 7, so the sum is 9."
-    },
-    {
-      "id": "l2-array-assign",
-      "type": "output",
-      "topic": "Static arrays",
-      "prompt": "What does this print?",
-      "code": "int a[4] = {5, 8, 3, 1};\na[2] = a[0] + a[1];\nstd::cout << a[2];",
+      "topic": "Arrays",
+      "prompt": "What does the assignment leave in the third slot?",
+      "code": "int a[] = {5, 8, 3, 1};\na[2] = a[0] + a[1];\nstd::cout << a[2];",
       "accept": [
         "13"
       ],
-      "explanation": "`a[2]` is overwritten with `5 + 8 = 13`."
+      "explanation": "Index 2 is the third slot. Its new value is 5 + 8."
     },
     {
-      "id": "l2-array-const",
-      "type": "mcq",
-      "topic": "Arrays and functions",
-      "prompt": "Inside `int f(const int a[], int n)`, what does `const` forbid?",
-      "options": [
-        "Reading any element of `a`",
-        "Changing any element of `a`",
-        "Passing a size",
-        "Looping over `a`"
-      ],
-      "answer": 1,
-      "explanation": "`const` stops you modifying any element through `a`. Reading elements and looping are fine."
-    },
-    {
-      "id": "l2-array-decay",
+      "id": "l2-local-array-duration",
       "type": "truefalse",
-      "topic": "Arrays and functions",
-      "prompt": "A function receiving `int a[]` can tell how many elements the caller's array has.",
+      "topic": "Arrays",
+      "prompt": "A fixed-size array declared as `int a[5];` inside a function has static storage duration.",
       "answer": false,
-      "explanation": "The array parameter is adjusted to a pointer, so the length is lost. Pass it as a separate argument."
+      "explanation": "This local array has automatic storage duration. Its fixed bound determines how many slots it has."
     },
     {
-      "id": "l2-2d-index",
-      "type": "output",
-      "topic": "2D arrays",
-      "prompt": "What does this print?",
-      "code": "int a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nstd::cout << a[1][0];",
-      "accept": [
-        "4"
-      ],
-      "explanation": "Indexing is `[row][column]`. Row 1 is `{4, 5, 6}` and column 0 is 4."
-    },
-    {
-      "id": "l2-2d-param",
+      "id": "l2-count-parameter",
       "type": "mcq",
-      "topic": "2D arrays",
-      "prompt": "Which is a valid parameter for `int a[2][3]`?",
+      "topic": "Arrays",
+      "prompt": "Why does `findMax(const int a[], int n)` take `n`?",
       "options": [
-        "`void f(int a[][])`",
-        "`void f(int a[][3])`",
-        "`void f(int a[2][])`",
-        "`void f(int a[])`"
+        "To choose a type for each element",
+        "To tell the function how many elements it may read",
+        "To allow writes through a"
       ],
       "answer": 1,
-      "explanation": "The column extent must be given so the compiler can compute row-major offsets. Only the first dimension may be omitted."
+      "explanation": "The array parameter adjusts to a pointer. The pointer carries no element count."
     },
     {
-      "id": "l2-address-of",
-      "type": "mcq",
-      "topic": "Addresses and pointers",
-      "prompt": "With `int x = 5;`, what does `&x` mean?",
-      "options": [
-        "The value 5",
-        "The address of `x`",
-        "Double `x`",
-        "A pointer to a pointer"
-      ],
-      "answer": 1,
-      "explanation": "In an expression, `&` is the address-of operator."
-    },
-    {
-      "id": "l2-deref-write",
-      "type": "output",
-      "topic": "Addresses and pointers",
-      "prompt": "What does this print?",
-      "code": "int a = 4;\nint* p = &a;\n*p = *p + 3;\nstd::cout << a;",
-      "accept": [
-        "7"
-      ],
-      "explanation": "`*p` is `a`, so the assignment stores `4 + 3 = 7` into `a`."
-    },
-    {
-      "id": "l2-star-roles",
+      "id": "l2-readonly-parameter",
       "type": "truefalse",
-      "topic": "Addresses and pointers",
-      "prompt": "In `*p = 20;` the `*` means \"pointer to\".",
+      "topic": "Arrays",
+      "prompt": "Inside `void show(const int a[], int n)`, the assignment `a[0] = n;` is allowed.",
       "answer": false,
-      "explanation": "In an expression `*` dereferences. \"Pointer to\" is its role only in a declaration like `int* p;`."
+      "explanation": "The parameter gives read-only access to the integers through a."
     },
     {
-      "id": "l2-must-release",
-      "type": "mcq",
-      "topic": "The heap",
-      "prompt": "Which memory must eventually be released by you?",
-      "options": [
-        "`new int(6)`",
-        "An ordinary local `int`",
-        "An integer literal",
-        "A `const int` global"
-      ],
-      "answer": 0,
-      "explanation": "Memory from `new` has dynamic storage duration and lives until you `delete` it. Locals are cleaned up automatically."
-    },
-    {
-      "id": "l2-new-delete-trace",
+      "id": "l2-matrix-sum",
       "type": "output",
-      "topic": "The heap",
-      "prompt": "What does this print?",
-      "code": "int* p = new int(8);\nstd::cout << *p;\ndelete p;\np = nullptr;",
+      "topic": "Arrays",
+      "prompt": "What does this loop print?",
+      "code": "int a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nint total = 0;\nfor (int c = 0; c < 3; ++c) total += a[1][c];\nstd::cout << total;",
       "accept": [
-        "8"
+        "15"
       ],
-      "explanation": "The value is read before `delete`, so it prints 8. After `delete p; p = nullptr;` the pointer must not be dereferenced."
+      "explanation": "Row 1 contains 4, 5 and 6. The three additions give 15."
     },
     {
-      "id": "l2-use-after-free",
+      "id": "l2-matrix-stride",
       "type": "mcq",
-      "topic": "The heap",
-      "prompt": "After `delete p;` (and no reassignment), is `std::cout << *p;` valid?",
+      "topic": "Arrays",
+      "prompt": "In `void show(const int a[][4], int rows)`, advancing from one row to the next skips how many integers?",
       "options": [
-        "Yes",
-        "Only if `p` is non-null",
-        "No, it is undefined behaviour",
-        "Yes, but it prints 0"
+        "`1`",
+        "`rows`",
+        "`4`"
       ],
       "answer": 2,
-      "explanation": "The object is gone, so reading it is a use-after-free. Note that `p` is still non-null unless you set it to `nullptr`, so a non-null check does not save you."
+      "explanation": "Each row is an array of four integers, so successive rows begin four elements apart."
     },
     {
-      "id": "l2-bug-fix",
-      "type": "output",
-      "topic": "The heap",
-      "prompt": "After moving the `cout` before `delete z`, what does this print?",
-      "code": "int* h = new int(9);\nint* z = new int(5);\n*z = *h + *z;\nstd::cout << *z;\ndelete z;\ndelete h;",
-      "accept": [
-        "14"
-      ],
-      "explanation": "`*z` becomes `9 + 5 = 14`. Printing before `delete z` avoids the use-after-free."
-    },
-    {
-      "id": "l2-delete-match",
+      "id": "l2-s6-winning-row",
       "type": "mcq",
-      "topic": "Dynamic arrays",
-      "prompt": "Which statement correctly releases `int* p = new int[3];`?",
+      "topic": "Arrays",
+      "prompt": "The rows are {-2, 4, 1}, {5, -4, 2} and {0, 1, 1}. Which index should `bestRow` return if the first maximum wins? (Practice sheet Q6)",
       "options": [
-        "`delete p;`",
-        "`delete[] p;`",
-        "`free(p);`",
-        "`p = nullptr;`"
-      ],
-      "answer": 1,
-      "explanation": "An array from `new[]` must be released with `delete[]`. `delete p;` and `free(p);` are wrong, and `p = nullptr;` leaks the memory."
-    },
-    {
-      "id": "l2-dyn-array-alloc",
-      "type": "mcq",
-      "topic": "Dynamic arrays",
-      "prompt": "Which allocates `n` integers at runtime?",
-      "options": [
-        "`new int[n]`",
-        "`new int`",
-        "`int x = n;`",
-        "`int a[n];` in every C++ compiler"
+        "0",
+        "1",
+        "2"
       ],
       "answer": 0,
-      "explanation": "`new int[n]` is the standard way. A variable-length `int a[n];` is not standard C++."
+      "explanation": "The row sums are 3, 3 and 2. A strict comparison keeps index 0 on the tie."
     },
     {
-      "id": "l2-dyn-array-sum",
-      "type": "output",
-      "topic": "Dynamic arrays",
-      "prompt": "What does this print?",
-      "code": "int* a = new int[3]{1, 2, 3};\nint sum = 0;\nfor (int i = 0; i < 3; ++i)\n    sum += a[i];\nstd::cout << sum;\ndelete[] a;",
-      "accept": [
-        "6"
-      ],
-      "explanation": "1 + 2 + 3 = 6, and `delete[]` correctly releases the array."
-    },
-    {
-      "id": "l2-resize-order",
-      "type": "mcq",
-      "topic": "Resizing",
-      "prompt": "Which step must come **before** `delete[]` of the old array when resizing?",
-      "options": [
-        "Copy the existing elements",
-        "Print the answer",
-        "Lose the pointer",
-        "Call `new` on the old pointer"
-      ],
-      "answer": 0,
-      "explanation": "Allocate the larger block, copy the elements, then delete the old one. Deleting first destroys the data."
-    },
-    {
-      "id": "l2-resize-ref",
+      "id": "l2-s6-empty-result",
       "type": "truefalse",
-      "topic": "Resizing",
-      "prompt": "`void extendArray(int* a, int size)` (no references) can resize the caller's array and update the caller's pointer.",
-      "answer": false,
-      "explanation": "Parameters are copies. Assigning `a = b` would only change the local pointer, leaving the caller with a dangling pointer to the deleted block. The function needs `int*& a` and `int& size`."
-    },
-    {
-      "id": "l2-stale-alias",
-      "type": "mcq",
-      "topic": "Resizing",
-      "prompt": "After `int* middle = a + 2;` and then a resize that deletes the old block and repoints `a`, what is `*middle`? (Practice sheet Q8)",
-      "options": [
-        "The same element, now in the new block",
-        "The old value, always",
-        "Undefined behaviour (dangling pointer)",
-        "`nullptr`"
-      ],
-      "answer": 2,
-      "explanation": "`middle` still points into the deleted block. Recompute it from the new `a` (`middle = a + 2;`) or use an index."
-    },
-    {
-      "id": "l2-stale-refresh",
-      "type": "output",
-      "topic": "Resizing",
-      "prompt": "What does this print? (Practice sheet Q8)",
-      "code": "int* a = new int[4]{2, 4, 6, 8};\nint* middle = a + 2;\nint* smaller = new int[3];\nfor (int i = 0; i < 3; ++i) smaller[i] = a[i];\ndelete[] a;\na = smaller;\nmiddle = a + 2;\nstd::cout << *middle;\ndelete[] a;",
-      "accept": [
-        "6"
-      ],
-      "explanation": "The first three values `{2, 4, 6}` are copied, `middle` is refreshed to index 2 of the new block, and that element is 6."
-    },
-    {
-      "id": "l2-shrink-bugs",
-      "type": "mcq",
-      "topic": "Resizing",
-      "prompt": "What is wrong with this loop when copying into `int* smaller = new int[3];`? (Practice sheet Q8)",
-      "code": "for (int i = 0; i <= 3; ++i)\n    smaller[i] = a[i];",
-      "options": [
-        "Nothing",
-        "It writes `smaller[3]`, one past the end",
-        "It copies too few elements",
-        "It leaks `smaller`"
-      ],
-      "answer": 1,
-      "explanation": "`i <= 3` runs for i = 0, 1, 2, 3, but valid indices are 0 to 2. Use `i < 3`."
-    },
-    {
-      "id": "l2-grow-empty",
-      "type": "output",
-      "topic": "Resizing",
-      "prompt": "With `capacity == 0`, what capacity does this give? (Practice sheet Q7)",
-      "code": "int next = capacity == 0 ? 1 : capacity * 2;\nstd::cout << next;",
-      "accept": [
-        "1"
-      ],
-      "explanation": "Doubling 0 would stay 0, so the empty case is handled separately and grows to 1."
-    },
-    {
-      "id": "l2-grow-trace",
-      "type": "mcq",
-      "topic": "Resizing",
-      "prompt": "A full array `{8, 1, 6}` (size 3, capacity 3) is grown with doubling, then 4 is appended. What are the size, capacity and elements? (Practice sheet Q7)",
-      "options": [
-        "size 4, capacity 4, `{8,1,6,4}`",
-        "size 4, capacity 6, `{8,1,6,4}`",
-        "size 3, capacity 6, `{8,1,6}`",
-        "size 4, capacity 6, `{4,8,1,6}`"
-      ],
-      "answer": 1,
-      "explanation": "Capacity doubles to 6, the three elements are copied in order, and the append makes size 4."
-    },
-    {
-      "id": "l2-class-private",
-      "type": "truefalse",
-      "topic": "Classes",
-      "prompt": "If `scores` and `count` in `ScoreLog` are `private`, code outside the class can still modify `count` directly.",
-      "answer": false,
-      "explanation": "Private members are only accessible inside the class. Outside code must go through `add` and `removeLast`, which keep `count` valid."
-    },
-    {
-      "id": "l2-scorelog-trace",
-      "type": "output",
-      "topic": "Classes",
-      "prompt": "Using this `ScoreLog` (capacity 4, starts empty), `add(6)`, `add(3)`, `add(8)`, `add(5)`, `add(9)` are called. How many of these calls return `true`? (Practice sheet Q9)",
-      "code": "class ScoreLog {\n    int scores[4];\n    int count = 0;\npublic:\n    bool add(int score) {\n        if (count == 4) return false;\n        scores[count++] = score;\n        return true;\n    }\n    bool removeLast(int& removed) {\n        if (count == 0) return false;\n        removed = scores[--count];\n        return true;\n    }\n};",
-      "accept": [
-        "4"
-      ],
-      "explanation": "The first four fill the log to `[6, 3, 8, 5]`. The fifth finds `count == 4` and returns `false`, leaving the log unchanged."
-    },
-    {
-      "id": "l2-scorelog-final",
-      "type": "mcq",
-      "topic": "Classes",
-      "prompt": "Same `ScoreLog` as Q35. The log is `[6, 3, 8, 5]`. You call `removeLast(r)` twice, then `add(7)`. What does it hold, and what was the last `r` before the add? (Practice sheet Q9)",
-      "options": [
-        "`[6, 3, 7]`, `r` was 8",
-        "`[6, 3, 7]`, `r` was 5",
-        "`[6, 7]`, `r` was 8",
-        "`[6, 3, 8, 7]`, `r` was 5"
-      ],
-      "answer": 0,
-      "explanation": "Removals return 5, then 8 (last-in, first-out), leaving `[6, 3]`. Adding 7 gives `[6, 3, 7]`."
-    },
-    {
-      "id": "l2-remove-empty",
-      "type": "truefalse",
-      "topic": "Classes",
-      "prompt": "Same `ScoreLog` as Q35. If `removeLast(r)` is called on an empty log, it returns `false` and `r` keeps its old value. (Practice sheet Q9)",
+      "topic": "Arrays",
+      "prompt": "With zero rows, `bestRow` should return -1 without reading row 0. (Practice sheet Q6)",
       "answer": true,
-      "explanation": "A failed operation leaves the object and any output argument unchanged, which is why the empty check comes before `removed = ...`."
+      "explanation": "There is no valid row index. Starting with best = -1 and visiting only existing rows preserves that result."
     },
     {
-      "id": "l2-pair-swap",
+      "id": "l2-shared-integer",
       "type": "output",
-      "topic": "Templates",
-      "prompt": "What does this print? (Practice sheet Q10)",
-      "code": "Pair<int> p(8, 3);\np.swapValues();\nstd::cout << p.larger();",
+      "topic": "Pointers and lifetime",
+      "prompt": "What does this code print?",
+      "code": "int x = 9;\nint* p = &x;\nint* q = p;\n*q = *p + 2;\nstd::cout << x;",
       "accept": [
-        "8"
+        "11"
       ],
-      "explanation": "After the swap the pair is `(3, 8)`, and `larger()` is still 8. Swapping changes order, not the maximum."
+      "explanation": "Both pointers refer to x, so the assignment stores 9 + 2 in x."
     },
     {
-      "id": "l2-pair-tie",
+      "id": "l2-address-expression",
       "type": "mcq",
-      "topic": "Templates",
-      "prompt": "In this `Pair<T>`, which value does `larger()` return when `first == second`? (Practice sheet Q10)",
-      "code": "template <typename T>\nclass Pair {\n    T first, second;\npublic:\n    Pair(T a, T b) : first(a), second(b) {}\n    T larger() const { return first < second ? second : first; }\n    void swapValues() {\n        T saved = first;\n        first = second;\n        second = saved;\n    }\n};",
+      "topic": "Pointers and lifetime",
+      "prompt": "Given `int x = 45; int* p = &x;`, which expression gives the address of the pointer variable itself?",
       "options": [
-        "`second`",
-        "`first`",
-        "Neither, it is undefined",
-        "It does not compile"
+        "`&x`",
+        "`*p`",
+        "`&p`"
+      ],
+      "answer": 2,
+      "explanation": "The address-of operator applies to its operand. Here that operand is the variable p."
+    },
+    {
+      "id": "l2-scope-exit-owner",
+      "type": "truefalse",
+      "topic": "Pointers and lifetime",
+      "prompt": "If a local raw pointer goes out of scope, C++ automatically releases the integer it allocated with `new int(8)`.",
+      "answer": false,
+      "explanation": "Scope exit ends the pointer's lifetime. The allocated integer requires an owner to release it."
+    },
+    {
+      "id": "l2-print-before-release",
+      "type": "mcq",
+      "topic": "Pointers and lifetime",
+      "prompt": "Two heap integers hold 9 and 5. After `*z = *h + *z;`, when can you print 14 through z?",
+      "options": [
+        "After deleting z if z is non-null",
+        "Before deleting z",
+        "After setting z to nullptr"
       ],
       "answer": 1,
-      "explanation": "`first < second` is false on a tie, so the expression returns `first`."
+      "explanation": "The sum is stored in the live integer that z points to. Reading it after deletion has undefined behavior."
     },
     {
-      "id": "l2-const-member",
+      "id": "l2-single-array-slot",
+      "type": "mcq",
+      "topic": "Pointers and lifetime",
+      "prompt": "Which expression releases the block from `int* p = new int[1];`?",
+      "options": [
+        "`delete[] p`",
+        "`delete p`",
+        "`delete[] &p`"
+      ],
+      "answer": 0,
+      "explanation": "The brackets in the allocation select array new, even with one element. Use the matching array delete."
+    },
+    {
+      "id": "l2-runtime-capacity",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "The count `n` comes from user input. Which expression creates a raw array of n integers?",
+      "options": [
+        "`new int(n)`",
+        "`new int[n]`",
+        "`new int`"
+      ],
+      "answer": 1,
+      "explanation": "Square brackets request n elements. Parentheses initialize a single integer."
+    },
+    {
+      "id": "l2-replace-owner",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Why does a resize function take `int*& data` when it needs to replace the caller's pointer?",
+      "options": [
+        "It makes every alias follow the new allocation",
+        "It makes the integers read-only",
+        "Assigning to data updates the caller's pointer variable"
+      ],
+      "answer": 2,
+      "explanation": "A reference to the pointer lets the callee replace that pointer. When you release the old array, pointers into it become dangling."
+    },
+    {
+      "id": "l2-copy-live-prefix",
       "type": "truefalse",
-      "topic": "Templates",
-      "prompt": "Same `Pair<T>` as Q39. `void swapValues()` could be declared `const` because it only uses member variables. (Practice sheet Q10)",
-      "answer": false,
-      "explanation": "A `const` member must not modify the object. `swapValues()` assigns to `first` and `second`, so it cannot be `const`."
+      "topic": "Dynamic arrays",
+      "prompt": "When an array has size 3 and capacity 8, growing it requires copying only the first three stored values.",
+      "answer": true,
+      "explanation": "Size counts the live entries in the sequence. The five spare slots hold no values the sequence promises to preserve."
     },
     {
-      "id": "l2-bestrow",
-      "type": "output",
-      "topic": "2D arrays",
-      "prompt": "What does this print? (`bestRow` keeps the first row on ties.) (Practice sheet Q6)",
-      "code": "int bestRow(const int a[][3], int rows) {\n    int best = -1;\n    long long bestSum = 0;\n    for (int i = 0; i < rows; ++i) {\n        long long sum = static_cast<long long>(a[i][0]) + a[i][1] + a[i][2];\n        if (best == -1 || sum > bestSum) { best = i; bestSum = sum; }\n    }\n    return best;\n}\n\nint a[3][3] = {{-2, 4, 1}, {5, -4, 2}, {0, 1, 1}};\nstd::cout << bestRow(a, 3);",
-      "accept": [
-        "0"
+      "id": "l2-s7-empty-capacity",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "A dynamic array has size and capacity zero. What capacity does `grow` choose? (Practice sheet Q7)",
+      "code": "void grow(int*& data, int size, int& capacity) {\n    int next = capacity == 0 ? 1 : 2 * capacity;\n    int* larger = new int[next];\n    for (int i = 0; i < size; ++i) larger[i] = data[i];\n    delete[] data;\n    data = larger;\n    capacity = next;\n}",
+      "options": [
+        "0",
+        "1",
+        "2"
       ],
-      "explanation": "The row sums are 3, 3 and 2. Rows 0 and 1 tie, and strict `>` keeps index 0."
+      "answer": 1,
+      "explanation": "Doubling zero gives zero again. The special case allocates the first slot."
     },
     {
-      "id": "l2-bestrow-empty",
-      "type": "output",
-      "topic": "2D arrays",
-      "prompt": "Same `bestRow` as Q41. What does `bestRow(a, 0)` return? (Practice sheet Q6)",
-      "accept": [
-        "-1"
+      "id": "l2-s7-before-append",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Call `grow` from the previous question on a full array holding {8, 1, 6}. What are its size and capacity immediately before appending 4? (Practice sheet Q7)",
+      "options": [
+        "3 and 6",
+        "4 and 6",
+        "6 and 6"
       ],
-      "explanation": "The loop never runs, so `best` keeps its initial value `-1`, which means no rows."
+      "answer": 0,
+      "explanation": "Growth copies the same three values into six slots. Appending 4 then raises the size to four."
+    },
+    {
+      "id": "l2-s8-copy-bound",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Which changes repair the copy and release in this shrink function? (Practice sheet Q8)",
+      "code": "void shrink(int*& a) {\n    int* smaller = new int[3];\n    for (int i = 0; i <= 3; ++i) smaller[i] = a[i];\n    delete a;\n    a = smaller;\n}",
+      "options": [
+        "Use i < 4 and delete[] a",
+        "Use i < 3 and delete a",
+        "Use i < 3 and delete[] a"
+      ],
+      "answer": 2,
+      "explanation": "The destination has valid indices 0, 1 and 2. The old block came from array new, so release it with array delete."
+    },
+    {
+      "id": "l2-s8-recover-index",
+      "type": "mcq",
+      "topic": "Dynamic arrays",
+      "prompt": "Using the corrected `shrink` from the previous question, how do you read the third value from the replacement for {2, 4, 6, 8}? (Practice sheet Q8)",
+      "options": [
+        "Read through the saved middle pointer",
+        "Assign middle = a + 2, then read *middle",
+        "Assign middle = a + 3, then read *middle"
+      ],
+      "answer": 1,
+      "explanation": "The original alias points into the released block. Index 2 in the replacement holds 6."
+    },
+    {
+      "id": "l2-vector-address-lifetime",
+      "type": "truefalse",
+      "topic": "Dynamic arrays",
+      "prompt": "A vector reallocation can invalidate a saved pointer to one of its elements.",
+      "answer": true,
+      "explanation": "The vector moves its elements into new storage and releases its old block."
+    },
+    {
+      "id": "l2-s9-boundary",
+      "type": "mcq",
+      "topic": "Classes and templates",
+      "prompt": "After successful adds of 6, 3, 8 and 5, what does adding 9 do to a four-slot `ScoreLog`? (Practice sheet Q9)",
+      "code": "class ScoreLog {\n    int scores[4];\n    int count = 0;\n\npublic:\n    bool add(int score) {\n        if (count == 4) return false;\n        scores[count++] = score;\n        return true;\n    }\n\n    bool removeLast(int& removed) {\n        if (count == 0) return false;\n        removed = scores[--count];\n        return true;\n    }\n};",
+      "options": [
+        "Overwrites the last score",
+        "Returns false and preserves all four scores",
+        "Adds 9 at index 4"
+      ],
+      "answer": 1,
+      "explanation": "The count is already four. The full check returns before writing to the array."
+    },
+    {
+      "id": "l2-s9-two-removals",
+      "type": "mcq",
+      "topic": "Classes and templates",
+      "prompt": "Using the preceding `ScoreLog` with stored values {6, 3, 8, 5}, remove twice and add 7. What are the removed values in order? (Practice sheet Q9)",
+      "options": [
+        "6 then 3",
+        "8 then 5",
+        "5 then 8"
+      ],
+      "answer": 2,
+      "explanation": "Each removal takes the last stored score. After both removals the log contains 6 and 3, and the add leaves 6, 3 and 7."
+    },
+    {
+      "id": "l2-s9-preserve-output",
+      "type": "truefalse",
+      "topic": "Classes and templates",
+      "prompt": "In the same `ScoreLog` class, if `removed` contains 42 and `removeLast(removed)` fails on an empty log, `removed` should still contain 42. (Practice sheet Q9)",
+      "answer": true,
+      "explanation": "The empty check returns false before the function writes the output argument."
+    },
+    {
+      "id": "l2-s10-double-maximum",
+      "type": "output",
+      "topic": "Classes and templates",
+      "prompt": "What does this program print? (Practice sheet Q10)",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nclass Pair {\n    T first, second;\n\npublic:\n    Pair(T a, T b) : first(a), second(b) {}\n\n    T larger() const {\n        return first < second ? second : first;\n    }\n\n    void swapValues() {\n        T saved = first;\n        first = second;\n        second = saved;\n    }\n};\n\nint main() {\n    Pair<double> p(2.5, 4.75);\n    p.swapValues();\n    std::cout << p.larger();\n}",
+      "accept": [
+        "4.75"
+      ],
+      "explanation": "Swapping moves 4.75 to the first position. The maximum remains 4.75."
+    },
+    {
+      "id": "l2-s10-equal-choice",
+      "type": "mcq",
+      "topic": "Classes and templates",
+      "prompt": "In the preceding `Pair` class, which expression returns the larger value and selects `first` on a tie? (Practice sheet Q10)",
+      "options": [
+        "`first < second ? second : first`",
+        "`first < second ? first : second`",
+        "`second < first ? first : second`"
+      ],
+      "answer": 0,
+      "explanation": "On equality, first < second is false and the expression selects first. It selects second only when second is larger."
     }
   ]
 }

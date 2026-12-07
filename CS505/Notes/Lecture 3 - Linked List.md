@@ -10,7 +10,7 @@ source: "Lecture 3 Linked List .pdf"
 > [!summary] One-line version
 > A linked list is a chain of heap-allocated nodes, each holding data and a pointer to the next node. Every operation is pointer surgery, so the **order of your assignments** matters: relink the new node first, then the old one, or you lose the rest of the list.
 
-Previous: [[Lecture 2 - Object Oriented Data Types]] · Next: [[Lecture 4 - Stack]]
+Previous: [[Lecture 2 - Elementary Data Structures]] · Next: [[Lecture 4 - Stack]]
 
 > [!info] Where the material comes from
 > Sections 1 to 7 follow the slides. Section 8 comes from the course practice sheet (questions 11 to 15). The slides write `NULL`; these notes write `nullptr`, which means the same thing here.
@@ -262,7 +262,7 @@ private:
 };
 ```
 
-The node class lives in the **private** part: users of the list never see nodes, only the operations. That is the ADT idea from [[Lecture 2 - Object Oriented Data Types]] applied to a real structure. Because it is a template class, the implementation is `#include`d at the end of the header.
+The node class lives in the **private** part: users of the list never see nodes, only the operations. That is the ADT idea from [[Lecture 2 - Elementary Data Structures]] applied to a real structure. Because it is a template class, the implementation is `#include`d at the end of the header.
 
 ---
 

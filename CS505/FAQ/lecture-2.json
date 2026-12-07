@@ -2,97 +2,69 @@
   "lecture": 2,
   "items": [
     {
-      "topic": "ADTs",
-      "q": "What is the difference between an ADT and a data structure?",
-      "a": "An **ADT** specifies *what* operations exist and what they mean (a stack supports `push`, `pop`, `top`). A **data structure** is *how* it is built. The same stack ADT can be implemented with an array or with linked nodes, and callers shouldn't care which."
+      "topic": "Structures and algorithms",
+      "q": "If I replace a stack's array with a linked list, what should I test?",
+      "a": "Run the same push, top and pop sequence on both. After pushing 3 and 7, the top should be 7. Popping once should expose 3. Those observations test the stack's contract."
     },
     {
-      "topic": "ADTs",
-      "q": "What is the difference between a data structure and an algorithm?",
-      "a": "A data structure organizes data so it can be accessed (like a library's shelves). An algorithm is a finite series of steps that solves a problem (look up the code, find the shelf, fetch the book). Programs need both."
-    },
-    {
-      "topic": "Programming process",
-      "q": "How do I tell a syntax error from a logical error?",
-      "a": "A **syntax** error stops compilation. A **logical** error compiles and runs but gives wrong output, such as printing `11` when the answer is `10`. Runtime errors (crashes) show up while the program runs."
+      "topic": "Structures and algorithms",
+      "q": "Why start a maximum scan at the first element?",
+      "a": "It gives you a candidate that actually occurs in the input, even if all values are negative. Check for empty input before reading element zero."
     },
     {
       "topic": "Arrays",
-      "q": "Why does the last valid index equal `n - 1`?",
-      "a": "Indexing starts at `0`, so an array of size `n` has indices `0` to `n - 1`. C++ does not check bounds, so `a[n]` silently reads or writes past the end, which is undefined behaviour.",
-      "code": "int a[3] = {7, 4, 9};\nstd::cout << a[1];   // 4 (second element)\n// a[3] is out of bounds"
+      "q": "Can I get the original array length from `sizeof(a)` inside `findMax`?",
+      "a": "In an array parameter declaration, `a` becomes a pointer. `sizeof(a)` measures the pointer there. Pass the count from the caller, where the array bound is known."
     },
     {
       "topic": "Arrays",
-      "q": "Why do I have to pass an array's length to a function?",
-      "a": "A C-style array parameter is adjusted to a pointer, so the length is lost. `const int a[]` is really `const int* a`. Pass the count as a second parameter.",
-      "code": "int findMax(const int a[], int n);   // n carries the length"
+      "q": "Why does a 2D array parameter need the column count even when you omit the row count?",
+      "a": "The parameter points to a row. With three columns, stepping to the next row advances by three integers. The row count tells a loop when to stop and can be passed separately."
     },
     {
       "topic": "Arrays",
-      "q": "What does `const` do in `const int a[]`?",
-      "a": "It forbids changing the elements through that parameter, so `a[0] = 1;` will not compile. Reading `a[0]` and passing the size are still fine. Use it whenever the function only reads."
+      "q": "How can `bestRow` handle both an empty matrix and negative row sums?",
+      "a": "Start with winning index -1. Accept the first row unconditionally, then update only for a strictly larger sum. Zero rows leave -1 in place, and later ties leave the earlier index in place."
     },
     {
-      "topic": "2D arrays",
-      "q": "Why does a 2D array parameter need the column size but not the row count?",
-      "a": "Memory is **row-major**, so the address of `a[r][c]` is computed as `r * COLS + c`. The compiler needs `COLS` for that, but the row count is only needed for loops, so you pass it separately.",
-      "code": "void display(const int a[][3], int rows);   // OK\n// void display(const int a[][], int rows); // error"
+      "topic": "Pointers and lifetime",
+      "q": "Does assigning through `*p` move the pointer?",
+      "a": "In `*p = 20`, the assignment writes 20 to the integer at the stored address. Assigning a new address to `p` itself is what redirects the pointer."
     },
     {
-      "topic": "Pointers",
-      "q": "What is the difference between `p` and `*p`?",
-      "a": "`p` is the address stored in the pointer. `*p` is the object at that address. Assigning to `*p` changes the target object; assigning to `p` makes it point somewhere else."
-    },
-    {
-      "topic": "Heap",
-      "q": "Where do local variables live compared to `new` objects?",
-      "a": "Locals have automatic storage (the stack) and are cleaned up when their scope ends. `new` creates objects on the heap (free store), which live until released with `delete` (or by an owner). An object's storage duration and its scope are not the same thing."
-    },
-    {
-      "topic": "Heap",
-      "q": "Why set a pointer to `nullptr` after `delete`?",
-      "a": "After `delete`, the pointer still holds the old address, which is no longer valid. Setting it to `nullptr` makes a later `delete p;` harmless and lets you test `p != nullptr`. It does not fix other pointers that hold the same address.",
-      "code": "int* p = new int(8);\ndelete p;\np = nullptr;"
-    },
-    {
-      "topic": "Heap",
-      "q": "What goes wrong in `delete z; cout << *z;`?",
-      "a": "That is a **use-after-free**: the memory no longer belongs to you, so reading it is undefined behaviour (it might print the old value, garbage, or crash). Read or print the value *before* deleting. Deleting the same allocation twice is also undefined behaviour."
+      "topic": "Pointers and lifetime",
+      "q": "If I set the owner to `nullptr` after `delete`, can I still read through a copy?",
+      "a": "Deleting the allocation ends the object's lifetime. Assigning `nullptr` changes only the owner variable. Every copy of the old address still lacks a live object to read."
     },
     {
       "topic": "Dynamic arrays",
-      "q": "Why must `new[]` be paired with `delete[]`?",
-      "a": "They are the matched array forms of allocation and release. `new T[n]` must be released with `delete[]`, and `new T` with `delete`. Mixing them is undefined behaviour.",
-      "code": "int* a = new int[3];\ndelete[] a;   // not: delete a;"
+      "q": "Why allocate the replacement before releasing the old array?",
+      "a": "You need the old values while you copy. Allocating first also leaves the original array intact if allocation throws. Release the old storage after the copy and update the owner's pointer."
     },
     {
       "topic": "Dynamic arrays",
-      "q": "Why does the resize function take `int*& a` instead of `int* a`?",
-      "a": "The function replaces the caller's pointer with the new block. With plain `int* a` it would only change a local copy, leaving the caller with a pointer to the deleted old array. `size` is passed by reference for the same reason, so the caller sees the new capacity.",
-      "code": "void extendArray(int*& a, int& size) {\n    int* b = new int[size * 2]{};\n    for (int i = 0; i < size; ++i) b[i] = a[i];\n    delete[] a;\n    a = b;\n    size *= 2;\n}"
+      "q": "Why does doubling capacity leave size alone?",
+      "a": "Capacity counts slots. Size counts stored values. Copying three values into six slots leaves three stored values until the caller appends another."
     },
     {
       "topic": "Dynamic arrays",
-      "q": "When should I use `std::vector` instead of `new[]`?",
-      "a": "Almost always when you need a resizable array. A vector grows, copies and frees its memory automatically, which removes the leaks, double deletes and resize bugs of raw arrays. Learn the raw mechanics to understand what it does for you."
+      "q": "Why does `shrink` update `a` but leave `middle` dangling?",
+      "a": "The reference parameter names the caller's pointer `a`. Assigning to it updates that one variable. Rebuild `middle` from the new base and its saved index after checking that the index still fits."
     },
     {
-      "topic": "Resizing",
-      "q": "Why does my pointer into an array break after I resize it?",
-      "a": "Resizing allocates a **new** block and deletes the old one, so every pointer into the old block (like `int* middle = a + 2;`) now dangles. Recompute it from the new block after the resize (`middle = a + 2;`), or store an **index** instead, which stays valid.",
-      "code": "int* a = new int[4]{2, 4, 6, 8};\nint* middle = a + 2;\nshrink(a);        // old block deleted\nmiddle = a + 2;   // refresh before reading\nstd::cout << *middle;"
+      "topic": "Dynamic arrays",
+      "q": "When would I choose `std::vector` for this array?",
+      "a": "Choose `std::vector` when you need indexed storage that can grow and manage its own lifetime. It tracks size and capacity and releases storage when the vector is destroyed."
     },
     {
-      "topic": "Resizing",
-      "q": "What is the difference between `size` and `capacity`?",
-      "a": "`size` is how many elements are in use. `capacity` is how many the allocated block can hold. When `size == capacity` the array is full and must grow. Copy only `size` elements when growing, since the rest are unused."
+      "topic": "Classes and templates",
+      "q": "Why decrement `count` before reading the last score?",
+      "a": "When the log contains three scores, the occupied indices are 0, 1 and 2. After the empty check, decrementing count from 3 to 2 gives the index you need to read."
     },
     {
-      "topic": "Resizing",
-      "q": "How should `grow` handle an empty array?",
-      "a": "Capacity 0 doubles to 0, so special-case it: grow to 1 when `capacity == 0`, otherwise double. `delete[] data;` is safe when `data` is `nullptr`, so the same code works for an empty array.",
-      "code": "int next = capacity == 0 ? 1 : capacity * 2;"
+      "topic": "Classes and templates",
+      "q": "What does the trailing `const` in `larger() const` mean for a `Pair`?",
+      "a": "It lets you call `larger()` on a const pair. The function reads the two members to compare them. `swapValues()` changes the members and therefore needs a mutable pair."
     }
   ]
 }

@@ -24,7 +24,7 @@ export const COURSES: readonly Course[] = [
     lang: 'cpp',
     lectures: [
       { n: 1, title: 'Pointers' },
-      { n: 2, title: 'Object Oriented Data Types' },
+      { n: 2, title: 'Elementary Data Structures' },
       { n: 3, title: 'Linked List' },
       { n: 4, title: 'Stack' },
       { n: 5, title: 'Queue' },

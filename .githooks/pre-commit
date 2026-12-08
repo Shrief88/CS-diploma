@@ -1,6 +1,7 @@
 #!/bin/sh
-# Runs the CI checks before every commit: content checks, code checks (only for lectures changed
-# since HEAD), the site build, and the built site's internal links.
+# Runs the CI checks before every commit: content checks, unit tests, code checks (only for lectures
+# changed since HEAD), the site build, and the built site's internal links. The Playwright browser
+# tests (npm run test:e2e) run in CI only.
 # Enabled by: git config core.hooksPath .githooks
 #
 # Rewriting a lecture on purpose (quiz ids removed)?  ALLOW_REMOVED_IDS=1 git commit ...
@@ -34,6 +35,9 @@ check_args=""
 echo "pre-commit: npm run check"
 # shellcheck disable=SC2086
 npm run --silent check $check_args || fail "content checks failed"
+
+echo "pre-commit: npm test"
+npm run --silent test || fail "unit tests failed"
 
 echo "pre-commit: npm run check:code (changed lectures)"
 npm run --silent check:code -- --changed || fail "code checks failed"

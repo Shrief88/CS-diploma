@@ -28,7 +28,8 @@ const quiz = (...questions: object[]) => ({ 'CS1/Quizzes/lecture-1.json': { lect
 const note = (body: string, n = 1) => ({ [`CS1/Notes/Lecture ${n} - Topic.md`]: `---\nlecture: ${n}\n---\n\n${body}` });
 const cpp = (code: string) => '```cpp\n' + code + '\n```\n';
 
-describe.skipIf(!hasCompiler)('check-code', () => {
+// Each test spawns g++/clang++ to compile C++17 stdlib headers, which can exceed Vitest's 5s default on cold CI runners.
+describe.skipIf(!hasCompiler)('check-code', { timeout: 30_000 }, () => {
   describe('quiz output questions', () => {
     it('passes when the output is accepted, ignoring whitespace', () => {
       const r = check(repo(quiz(output('a', 'int x = 1;\ncout << x << "  " << x + 1;', ['1 2']))));

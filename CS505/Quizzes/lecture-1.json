@@ -2,281 +2,326 @@
   "lecture": 1,
   "questions": [
     {
-      "id": "l1-trace-basic",
+      "id": "l1-address",
+      "type": "mcq",
+      "topic": "Addresses and targets",
+      "prompt": "Which expression gives the address of an integer named `x`?",
+      "options": [
+        "`*x`",
+        "`&x`",
+        "`int(x)`"
+      ],
+      "answer": 1,
+      "explanation": "Unary `&` takes the address of an object."
+    },
+    {
+      "id": "l1-declaration",
+      "type": "mcq",
+      "topic": "Addresses and targets",
+      "prompt": "In `double* a, b;`, which variables are pointers?",
+      "options": [
+        "Both",
+        "Only `b`",
+        "Only `a`"
+      ],
+      "answer": 2,
+      "explanation": "The star belongs to the declarator for `a`. The declared type of `b` is `double`."
+    },
+    {
+      "id": "l1-read-write",
       "type": "output",
-      "topic": "Reading and writing",
+      "topic": "Addresses and targets",
       "prompt": "What does this print?",
+      "accept": [
+        "37 85"
+      ],
+      "explanation": "The first read sees 37. The assignment through `p` writes 85 into `x`.",
+      "code": "int x = 37;\nint* p = &x;\nstd::cout << *p << \" \";\n*p = 85;\nstd::cout << x;"
+    },
+    {
+      "id": "l1-trace-writes",
+      "type": "output",
+      "topic": "Addresses and targets",
+      "prompt": "What does the final read through `p` print?",
       "code": "int x = 10;\nint* p = &x;\n*p += 5;\nx *= 2;\nstd::cout << *p;",
-      "accept": ["30"],
-      "explanation": "`*p += 5` makes `x` 15, then `x *= 2` makes it 30. `p` still points to `x`, so `*p` sees the new value."
+      "accept": [
+        "30"
+      ],
+      "explanation": "Both writes reach `x`. Adding 5 gives 15, then doubling gives 30."
     },
     {
-      "id": "l1-decl-gotcha",
+      "id": "l1-pointer-address",
       "type": "mcq",
-      "topic": "Declarations",
-      "prompt": "After `int* p, q;`, what is the type of `q`?",
-      "options": ["`int*`", "`int`", "`int&`", "It does not compile"],
-      "answer": 1,
-      "explanation": "The `*` binds to each declarator, not to the type. Only `p` is a pointer; `q` is a plain `int`. Declare one variable per line."
-    },
-    {
-      "id": "l1-star-roles",
-      "type": "truefalse",
-      "topic": "Declarations",
-      "prompt": "In `int* p = &x;` the `*` dereferences `p`.",
-      "answer": false,
-      "explanation": "In a declaration, `*` means \"pointer to\". It only means dereference inside an expression, like `*p = 85;`."
-    },
-    {
-      "id": "l1-alias-retarget",
-      "type": "mcq",
-      "topic": "Aliasing",
-      "prompt": "What are `a` and `b` at the end?",
-      "code": "int a = 10, b = 20;\nint* p = &a;\nint* q = p;\np = &b;\n*p = 99;",
-      "options": ["`a = 99, b = 20`", "`a = 10, b = 99`", "`a = 99, b = 99`", "`a = 10, b = 20`"],
-      "answer": 1,
-      "explanation": "`q = p` copies the address, so `q` points to `a`. Then `p` alone is re-aimed at `b`, and `*p = 99` writes to `b`. `a` is untouched."
-    },
-    {
-      "id": "l1-equality",
-      "type": "mcq",
-      "topic": "Aliasing",
-      "prompt": "Given `int a = 5, b = 5; int* p = &a; int* q = &b;`, what do `p == q` and `*p == *q` evaluate to?",
-      "options": ["`true` and `true`", "`false` and `true`", "`true` and `false`", "`false` and `false`"],
-      "answer": 1,
-      "explanation": "`p == q` compares addresses, and `a` and `b` are different objects. `*p == *q` compares the values, which are both 5."
-    },
-    {
-      "id": "l1-sheet-trace-line3",
-      "type": "mcq",
-      "topic": "Aliasing",
-      "prompt": "After line 3, what is the state `(a, b, p target, q target)`? (Practice sheet Q1)",
-      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;      // 1\nq = &b;       // 2\n*p = *q - 2;  // 3",
-      "options": ["`(7, 9, a, b)`", "`(7, 7, a, b)`", "`(9, 9, b, b)`", "`(7, 9, b, b)`"],
+      "topic": "Addresses and targets",
+      "prompt": "Given `int* p = &x;`, what is the type of `&p`?",
+      "options": [
+        "`int**`",
+        "`int*`",
+        "`int`"
+      ],
       "answer": 0,
-      "explanation": "Line 1 makes `a = 7`. Line 2 re-aims only `q` at `b`. Line 3 writes `9 - 2 = 7` into `a` through `p`, so `a` stays 7 and `b` is unchanged."
+      "explanation": "Taking the address of a variable of type `int*` adds another pointer level."
     },
     {
-      "id": "l1-sheet-trace",
-      "type": "mcq",
-      "topic": "Aliasing",
-      "prompt": "What are `a` and `b` after line 5? (Practice sheet Q1)",
-      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;      // 1\nq = &b;       // 2\n*p = *q - 2;  // 3\np = q;        // 4\n*p += a;      // 5",
-      "options": ["`a = 7, b = 9`", "`a = 7, b = 16`", "`a = 14, b = 9`", "`a = 9, b = 16`"],
-      "answer": 1,
-      "explanation": "Line 1: `a = 7`. Line 2: `q` points to `b`. Line 3: `a = 9 - 2 = 7`. Line 4: both point to `b`. Line 5: `b = 9 + 7 = 16`."
-    },
-    {
-      "id": "l1-null-uninit",
+      "id": "l1-uninitialized",
       "type": "truefalse",
-      "topic": "Pointer states",
-      "prompt": "An uninitialised local pointer like `int* p;` is automatically `nullptr`.",
+      "topic": "Aliasing and lifetime",
+      "prompt": "A local declaration `int* p;` inside a function automatically initializes `p` to null.",
       "answer": false,
-      "explanation": "An uninitialised local pointer holds an indeterminate value. Initialise it with `nullptr` yourself."
+      "explanation": "In C++17, this local pointer has an indeterminate value. Assign an address or `nullptr` before reading it."
     },
     {
-      "id": "l1-dangling-check",
+      "id": "l1-null-check",
       "type": "truefalse",
-      "topic": "Pointer states",
-      "prompt": "Checking `if (p != nullptr)` before dereferencing protects you from dangling pointers.",
+      "topic": "Aliasing and lifetime",
+      "prompt": "If an initialized pointer passes `if (p)`, that test alone proves its target is still alive.",
       "answer": false,
-      "explanation": "A dangling pointer still holds a non-null address. Its target is just gone. The null check only catches null pointers."
+      "explanation": "The test checks for a null pointer. A pointer can dangle after its target goes out of scope."
     },
     {
-      "id": "l1-arith-walk",
+      "id": "l1-equal-values",
       "type": "output",
-      "topic": "Pointer arithmetic",
-      "prompt": "What does this print?",
-      "code": "int a[] = {10, 20, 30, 40};\nint* p = a;\n++p;\np += 2;\nstd::cout << *p;",
-      "accept": ["40"],
-      "explanation": "`p` starts at `a[0]`, `++p` moves to `a[1]`, and `p += 2` moves to `a[3]`, which holds 40."
+      "topic": "Aliasing and lifetime",
+      "prompt": "What two digits does this print with default stream formatting?",
+      "accept": [
+        "01"
+      ],
+      "explanation": "The addresses identify separate objects, so the first comparison gives 0. Both integers hold 5, so the second gives 1.",
+      "code": "int a = 5, b = 5;\nint* p = &a;\nint* q = &b;\nstd::cout << (p == q) << (*p == *q);"
     },
     {
-      "id": "l1-arith-bytes",
+      "id": "l1-s1-alias",
+      "type": "output",
+      "topic": "Aliasing and lifetime",
+      "prompt": "What final values of `a` and `b` does this print? (Practice sheet Q1)",
+      "accept": [
+        "7 16"
+      ],
+      "explanation": "The first write makes `a` 7. The subtraction writes 7 there again. After `p = q`, the final write adds 7 to `b`.",
+      "code": "int a = 4, b = 9;\nint* p = &a;\nint* q = p;\n*q += 3;\nq = &b;\n*p = *q - 2;\np = q;\n*p += a;\nstd::cout << a << \" \" << b;"
+    },
+    {
+      "id": "l1-byte-step",
       "type": "mcq",
-      "topic": "Pointer arithmetic",
-      "prompt": "`int a[4]` starts at address `0x1000` and `sizeof(int) == 4`. What address does `a + 3` hold?",
-      "options": ["`0x1003`", "`0x100C`", "`0x1012`", "`0x1030`"],
-      "answer": 1,
-      "explanation": "`a + 3` moves 3 elements, which is `3 * 4 = 12` bytes. 12 in hex is `0xC`, so the address is `0x100C`."
-    },
-    {
-      "id": "l1-arith-subtract",
-      "type": "output",
-      "topic": "Pointer arithmetic",
-      "prompt": "With `int a[] = {10, 20, 30, 40}; int* first = a; int* last = a + 3;`, what is `last - first`?",
-      "accept": ["3"],
-      "explanation": "Subtracting pointers counts **elements**, not bytes. It is 3 even though the addresses differ by 12."
+      "topic": "Array arithmetic",
+      "prompt": "If `sizeof(*p) == 8` and `p` points to the first element of a four-element array, how far apart are `p` and `p + 2` in bytes?",
+      "options": [
+        "2",
+        "8",
+        "16"
+      ],
+      "answer": 2,
+      "explanation": "Each of the two element steps spans eight bytes."
     },
     {
       "id": "l1-one-past",
       "type": "mcq",
-      "topic": "Pointer arithmetic",
-      "prompt": "For `int a[4];`, which of these is legal?",
-      "options": ["Reading `*(a + 4)`", "Comparing `p != a + 4` in a loop", "Forming `a + 5`", "Reading `*(a - 1)`"],
-      "answer": 1,
-      "explanation": "The one-past-the-end pointer `a + 4` may be formed and compared but never dereferenced. Anything past it (`a + 5`) or before the start is already invalid."
+      "topic": "Array arithmetic",
+      "prompt": "For `int a[4]{};`, which expression can you use as the stopping pointer for forward traversal?",
+      "options": [
+        "`a + 4`",
+        "`*(a + 4)`",
+        "`a + 5`"
+      ],
+      "answer": 0,
+      "explanation": "One-past is a valid pointer for comparison. Dereferencing it or forming a pointer beyond it exceeds the array bounds."
     },
     {
-      "id": "l1-sheet-array",
+      "id": "l1-signed-distance",
       "type": "output",
-      "topic": "Pointer arithmetic",
-      "prompt": "What is `*p + *q` at the end? (Practice sheet Q2)",
-      "code": "int a[] = {3, 5, 7, 9, 11};\nint* p = a + 1;\nint* q = a + 4;\n*p = *q - *(p + 1);\n++p;\n--q;",
-      "accept": ["16"],
-      "explanation": "`a[1] = 11 - 7 = 4`, giving `{3, 4, 7, 9, 11}`. Then `p` is at index 2 (7) and `q` at index 3 (9), so the sum is 16."
+      "topic": "Array arithmetic",
+      "prompt": "What does this print?",
+      "accept": [
+        "-3"
+      ],
+      "explanation": "Pointer subtraction within an array gives the signed difference in element positions, here 1 minus 4.",
+      "code": "int a[5]{};\nint* p = a + 1;\nint* q = a + 4;\nstd::cout << p - q;"
     },
     {
-      "id": "l1-sheet-array-diff",
+      "id": "l1-array-targets",
       "type": "output",
-      "topic": "Pointer arithmetic",
-      "prompt": "Same code as Practice sheet Q2. What is `q - p` at the end?",
-      "code": "int a[] = {3, 5, 7, 9, 11};\nint* p = a + 1;\nint* q = a + 4;\n*p = *q - *(p + 1);\n++p;\n--q;",
-      "accept": ["1"],
-      "explanation": "`p` finishes at index 2 and `q` at index 3. Pointer subtraction counts elements, so `q - p` is 1."
+      "topic": "Array arithmetic",
+      "prompt": "What three values does this print?",
+      "code": "int a[] = {2, 4, 6};\nint* p = a;\nint* q = p + 2;\n*p = 10;\nstd::cout << *q << \" \" << q - p << \" \" << a[0];",
+      "accept": [
+        "6 2 10"
+      ],
+      "explanation": "The write stores 10 in element 0. The pointers stay two elements apart and `q` still identifies element 2, whose value is 6."
     },
     {
-      "id": "l1-sheet-array-loop",
+      "id": "l1-s2-range",
+      "type": "output",
+      "topic": "Array arithmetic",
+      "prompt": "What distance and sum does this print? (Practice sheet Q2)",
+      "accept": [
+        "1 16"
+      ],
+      "explanation": "Index 1 becomes 4. The pointers finish at indices 2 and 3, one element apart, holding 7 and 9.",
+      "code": "int a[] = {3, 5, 7, 9, 11};\nint* p = a + 1;\nint* q = a + 4;\n*p = *q - *(p + 1);\n++p;\n--q;\nstd::cout << q - p << \" \" << *p + *q;"
+    },
+    {
+      "id": "l1-s2-inclusive",
       "type": "mcq",
-      "topic": "Pointer arithmetic",
-      "prompt": "Which pointer-only loop sums the elements from `p` through `q`, **inclusive**? (Practice sheet Q2)",
-      "options": ["`for (int* it = p; it != q + 1; ++it) sum += *it;`", "`for (int* it = p; it != q; ++it) sum += *it;`", "`for (int* it = p; it <= q + 1; ++it) sum += *it;`", "`for (int* it = p; it != q + 1; ++it) sum += it;`"],
-      "answer": 0,
-      "explanation": "`q + 1` is one past the end of the range, so stopping there includes `*q`. Stopping at `q` skips the last element, `<= q + 1` reads one past the range, and `sum += it` adds an address instead of a value."
-    },
-    {
-      "id": "l1-reset-by-value",
-      "type": "truefalse",
-      "topic": "Functions",
-      "prompt": "Calling `void reset(int* p) { p = nullptr; }` sets the caller's pointer to `nullptr`.",
-      "answer": false,
-      "explanation": "The pointer is passed by value, so the function changes only its local copy. Use `int*& p` to re-aim the caller's pointer."
-    },
-    {
-      "id": "l1-sheet-move",
-      "type": "mcq",
-      "topic": "Functions",
-      "prompt": "What is the final state? (Practice sheet Q3)",
-      "code": "void move(int* p, int* target) { *p += 3; p = target; }\n\nint x = 6, y = 10;\nint* p = &x;\nmove(p, &y);\n*p += 2;",
-      "options": ["`x = 11, y = 10`, `p` points to `x`", "`x = 9, y = 12`, `p` points to `y`", "`x = 9, y = 10`, `p` points to `y`", "`x = 11, y = 12`, `p` points to `x`"],
-      "answer": 0,
-      "explanation": "`move` adds 3 through the pointer (`x = 9`), but re-aiming its local `p` does not affect the caller. So `*p += 2` hits `x` again: `x = 11`."
-    },
-    {
-      "id": "l1-sheet-move-ref",
-      "type": "mcq",
-      "topic": "Functions",
-      "prompt": "The first parameter of `move` is changed to `int*& p`. What is the final state now? (Practice sheet Q3)",
-      "code": "void move(int*& p, int* target) { *p += 3; p = target; }\n\nint x = 6, y = 10;\nint* p = &x;\nmove(p, &y);\n*p += 2;",
-      "options": ["`x = 11, y = 10`, `p` points to `x`", "`x = 9, y = 12`, `p` points to `y`", "`x = 9, y = 10`, `p` points to `y`", "`x = 11, y = 12`, `p` points to `x`"],
+      "topic": "Array arithmetic",
+      "prompt": "Using the final pointers from the previous question, which loop condition sums through `q` inclusive when `it` starts at `p` and advances once per iteration? (Practice sheet Q2)",
+      "options": [
+        "`it != q`",
+        "`it != q + 1`",
+        "`*it != *q`"
+      ],
       "answer": 1,
-      "explanation": "`*p += 3` makes `x = 9`. Because `p` is now a reference to the caller's pointer, `p = target` re-aims the caller's `p` at `y`. The last `*p += 2` then gives `y = 12`."
+      "explanation": "Stopping at the position after `q` lets the loop body read the element at `q`."
     },
     {
-      "id": "l1-rebind-signature",
-      "type": "mcq",
-      "topic": "Functions",
-      "prompt": "Which signature lets a function make the **caller's** pointer point somewhere else?",
-      "options": ["`void f(int p)`", "`void f(int* p)`", "`void f(int*& p)`", "`void f(const int* p)`"],
-      "answer": 2,
-      "explanation": "`int*&` is a reference to a pointer to int, so assigning to `p` changes the caller's pointer itself."
-    },
-    {
-      "id": "l1-return-local",
-      "type": "mcq",
-      "topic": "Functions",
-      "prompt": "What is wrong with this function?",
-      "code": "double* bad() {\n    double s = 26.48;\n    return &s;\n}",
-      "options": ["Nothing, it returns a valid pointer", "It does not compile because `s` is not `const`", "`s` dies when the function returns, so the pointer dangles", "It leaks memory"],
-      "answer": 2,
-      "explanation": "`s` is a local whose lifetime ends at `return`. The caller gets a dangling pointer. Return the value instead: `double good() { return 26.48; }`."
-    },
-    {
-      "id": "l1-sheet-findmax",
-      "type": "mcq",
-      "topic": "Functions",
-      "prompt": "`findMax` returns a pointer to the **first** maximum element. The caller runs `*findMax(a, 4) = 0;` on `{4, 9, 2, 9}`. What is the array now? (Practice sheet Q4)",
-      "options": ["`{4, 9, 2, 0}`", "`{4, 0, 2, 9}`", "`{4, 0, 2, 0}`", "`{0, 9, 2, 9}`"],
-      "answer": 1,
-      "explanation": "Using a strict `>` comparison keeps the first 9 (index 1). Writing through the returned pointer changes only that element."
-    },
-    {
-      "id": "l1-sheet-findmax-local",
+      "id": "l1-reference-object",
       "type": "truefalse",
-      "topic": "Functions",
-      "prompt": "A `findMax` that copies the largest value into a local `int best` and returns `&best` lets the caller change the original array through the result. (Practice sheet Q4)",
-      "answer": false,
-      "explanation": "`&best` is the address of a local copy, not of an array element, and it dangles once the function returns. Keep an `int* best` that points into the array and return that."
+      "topic": "Function parameters",
+      "prompt": "With `void increment(int& x)`, calling `increment(n)` allows `++x` to modify `n`.",
+      "answer": true,
+      "explanation": "The reference parameter gives the function another name for the caller’s integer."
     },
     {
-      "id": "l1-sheet-findmax-empty",
+      "id": "l1-s3-copy",
+      "type": "output",
+      "topic": "Function parameters",
+      "prompt": "What does the caller print? (Practice sheet Q3)",
+      "accept": [
+        "11 10"
+      ],
+      "explanation": "Adding 3 through the parameter changes `x`. Rebinding the local pointer leaves the caller pointing to `x`, which then gains another 2.",
+      "code": "void move(int* p, int* target) {\n    *p += 3;\n    p = target;\n}\nint main() {\n    int x = 6, y = 10;\n    int* p = &x;\n    move(p, &y);\n    *p += 2;\n    std::cout << x << \" \" << y;\n}"
+    },
+    {
+      "id": "l1-s3-reference",
       "type": "mcq",
-      "topic": "Functions",
-      "prompt": "What should `int* findMax(int* first, int n)` return when `n == 0`? (Practice sheet Q4)",
-      "options": ["`nullptr`", "`first`", "`first + n - 1`", "The address of a local `0`"],
+      "topic": "Function parameters",
+      "prompt": "Which first parameter would make the final addition in the previous question affect `y`? (Practice sheet Q3)",
+      "options": [
+        "`int& p`",
+        "`int* const p`",
+        "`int*& p`"
+      ],
+      "answer": 2,
+      "explanation": "A reference to the caller’s pointer lets `p = target` redirect it. The revised final values are 9 and 12."
+    },
+    {
+      "id": "l1-local-return",
+      "type": "mcq",
+      "topic": "Aliasing and lifetime",
+      "prompt": "A function computes a local `double salary`. What should it return if the caller only needs the amount?",
+      "options": [
+        "A pointer to the local",
+        "The value of `salary`",
+        "A reference to the local"
+      ],
+      "answer": 1,
+      "explanation": "Returning the value gives the caller the amount even after the local object’s lifetime ends."
+    },
+    {
+      "id": "l1-s4-first-max",
+      "type": "mcq",
+      "topic": "Aliasing and lifetime",
+      "prompt": "When scanning left to right, which update keeps a pointer to the first occurrence of the maximum? (Practice sheet Q4)",
+      "options": [
+        "`if (*it > *best) best = it;`",
+        "`if (*it >= *best) best = it;`",
+        "`if (*it > *best) *best = *it;`"
+      ],
       "answer": 0,
-      "explanation": "An empty array has no maximum element to point to. `nullptr` means \"no result\", and the caller must check for it before dereferencing. `first` and `first + n - 1` point at nothing valid when `n == 0`."
+      "explanation": "A strictly larger value replaces the candidate. An equal value keeps the earlier address, and assigning the pointer preserves the array.",
+      "code": "int* findMax(int* first, int n) {\n    if (n == 0) return nullptr;\n    int* best = first;\n    for (int* it = first + 1; it != first + n; ++it) {\n        // Choose the update that belongs here.\n    }\n    return best;\n}"
+    },
+    {
+      "id": "l1-s4-empty",
+      "type": "truefalse",
+      "topic": "Aliasing and lifetime",
+      "prompt": "The empty-input check in the preceding `findMax` must happen before the search starts. (Practice sheet Q4)",
+      "answer": true,
+      "explanation": "An empty array offers no element whose address can represent a maximum."
     },
     {
       "id": "l1-arrow",
       "type": "mcq",
-      "topic": "Structs and classes",
-      "prompt": "`p` is a `Student*`. What does `*p.gpa` do?",
-      "options": ["Same as `p->gpa`", "Same as `(*p).gpa`", "Compile error: `.` binds tighter than `*`, so it tries `p.gpa` on a pointer", "Reads `gpa` and dereferences it"],
+      "topic": "Object members",
+      "prompt": "For `Student* p`, which expression means the same as `p->gpa`?",
+      "options": [
+        "`*p.gpa`",
+        "`p.gpa`",
+        "`(*p).gpa`"
+      ],
       "answer": 2,
-      "explanation": "`*p.gpa` parses as `*(p.gpa)`, and a pointer has no `.gpa` member. Write `p->gpa` or `(*p).gpa`."
+      "explanation": "Parentheses dereference the pointer before dot selects the field."
     },
     {
-      "id": "l1-sheet-transfer-trace",
-      "type": "mcq",
-      "topic": "Structs and classes",
-      "prompt": "`void transfer(Counter* from, Counter* to, int amount)` takes `amount` **out of** `from->value` and **adds it to** `to->value`. It does this only if both pointers are non-null, point to different objects, and the positive amount is available in `from`. What is `items` after both calls? (Practice sheet Q5)",
-      "code": "struct Counter { int value; };\nCounter items[] = {{3}, {7}, {5}};\n\ntransfer(&items[1], &items[0], 4);   // from items[1], to items[0]\ntransfer(&items[1], &items[2], 6);   // from items[1], to items[2]",
-      "options": ["`{7, 3, 5}`", "`{7, -3, 11}`", "`{3, 7, 5}`", "`{7, 3, 11}`"],
-      "answer": 0,
-      "explanation": "The first call takes 4 out of `from` (index 1) and adds it to `to` (index 0), giving `{7, 3, 5}`. The second asks for 6 but `from` (index 1) has only 3, so it fails and changes nothing."
-    },
-    {
-      "id": "l1-sheet-transfer-same",
+      "id": "l1-access",
       "type": "truefalse",
-      "topic": "Structs and classes",
-      "prompt": "With the rules of Practice sheet Q5, `transfer(&items[0], &items[0], 2)` succeeds because the amount is available.",
+      "topic": "Object members",
+      "prompt": "A pointer to a class instance allows outside code to read that class’s private fields directly.",
       "answer": false,
-      "explanation": "The pointers must refer to different objects, so the guard checks `from == to` (comparing addresses) and returns without changing anything."
+      "explanation": "Member access rules also apply through a pointer. A public method can provide access to the value."
     },
     {
-      "id": "l1-struct-default",
+      "id": "l1-s5-transfer",
+      "type": "output",
+      "topic": "Object members",
+      "prompt": "A transfer moves the requested amount if the source has enough units. Give the final balances in index order after these two calls. (Practice sheet Q5)",
+      "accept": [
+        "7 3 5",
+        "7,3,5",
+        "{7,3,5}"
+      ],
+      "explanation": "The first call moves 4, leaving 3 at the source. That balance cannot cover 6, so the second call changes no value.",
+      "code": "struct Counter { int value; };\nvoid transfer(Counter* from, Counter* to, int amount);\n\nCounter items[] = {{3}, {7}, {5}};\ntransfer(&items[1], &items[0], 4);\ntransfer(&items[1], &items[2], 6);"
+    },
+    {
+      "id": "l1-s5-same-target",
       "type": "mcq",
-      "topic": "Structs and classes",
-      "prompt": "What is the only difference between `struct` and `class` in C++?",
-      "options": ["`struct` cannot have member functions", "`struct` members default to public, `class` members to private", "`struct` objects cannot be pointed to", "`class` objects always live on the heap"],
+      "topic": "Object members",
+      "prompt": "In the preceding `transfer` function, which comparison detects that both pointers identify the same counter? (Practice sheet Q5)",
+      "options": [
+        "`from->value == to->value`",
+        "`from == to`",
+        "`&from == &to`"
+      ],
       "answer": 1,
-      "explanation": "Apart from the default access level, `struct` and `class` are the same."
+      "explanation": "Equal pointer values identify the same counter. Two different counters can have the same balance."
     },
     {
-      "id": "l1-template-int-div",
+      "id": "l1-instance-pointer",
+      "type": "mcq",
+      "topic": "Templates",
+      "prompt": "Which declaration can point directly to `Number<double> n(7.7);`?",
+      "options": [
+        "`Number<double>* p = &n;`",
+        "`Number<int>* p = &n;`",
+        "`double* p = &n;`"
+      ],
+      "answer": 0,
+      "explanation": "The pointed-to type must match the object. The template argument belongs to that type."
+    },
+    {
+      "id": "l1-division",
       "type": "output",
       "topic": "Templates",
-      "prompt": "`Calculator<T>::divide()` returns `a / b`. What does `Calculator<int>(5, 2).divide()` return?",
-      "accept": ["2"],
-      "explanation": "Operations follow the rules of `T`. With `int` this is integer division, so 5 / 2 is 2. With `double` it would be 2.5."
+      "prompt": "A calculator returns `a / b` with both operands of type `T`. Give the results for the integer operands `-5` and `2`, then the double operands `-5.0` and `2.0`.",
+      "accept": [
+        "-2 -2.5",
+        "-2,-2.5"
+      ],
+      "explanation": "Integer division truncates toward zero. The double quotient here is exactly `-2.5`."
     },
     {
-      "id": "l1-template-types",
-      "type": "truefalse",
-      "topic": "Templates",
-      "prompt": "Given `Number<int> n(7);`, the line `Number<double>* q = &n;` is a compile error.",
-      "answer": true,
-      "explanation": "The template argument is part of the type. `Number<int>` and `Number<double>` are unrelated types."
-    },
-    {
-      "id": "l1-unique-ptr",
+      "id": "l1-exclusive",
       "type": "mcq",
       "topic": "Ownership",
-      "prompt": "Which statement about `std::unique_ptr` is true?",
-      "options": ["Several `unique_ptr`s can own the same object", "You must call `delete` on it yourself", "It owns its object exclusively and frees it automatically", "`std::make_unique` has been available since C++98"],
+      "prompt": "What happens when a local `std::unique_ptr<int>` that still owns an integer goes out of scope?",
+      "options": [
+        "The integer stays allocated until program exit.",
+        "Every observer becomes null.",
+        "The owner deletes the integer."
+      ],
       "answer": 2,
-      "explanation": "`unique_ptr` expresses exclusive ownership and frees the object when it goes out of scope. It is C++11; `make_unique` is C++14."
+      "explanation": "The owner’s destructor deletes the owned integer. Any raw pointer that observed that integer then dangles."
     }
   ]
 }

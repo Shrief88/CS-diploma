@@ -3,7 +3,10 @@
 // (CS505/Notes, CS505/Quizzes, ...) and its URLs start with /<code lowercased>/.
 //
 // Plain data with erasable types only: scripts/check-content.mjs imports this
-// file directly with Node, so it must not import anything Astro-specific.
+// file directly with Node, so it must not import anything Astro-specific
+// at runtime (`import type` is erased, so types are fine).
+
+import type { CodeLanguage } from 'astro';
 
 export interface Course {
   /** Folder name at the repo root, and the label shown on the site. */
@@ -12,7 +15,7 @@ export interface Course {
   /** One sentence for the home page and llms.txt. */
   description: string;
   /** Shiki language for quiz and FAQ code. */
-  lang: string;
+  lang: CodeLanguage;
   lectures: readonly { n: number; title: string }[];
 }
 
@@ -24,7 +27,7 @@ export const COURSES: readonly Course[] = [
     lang: 'cpp',
     lectures: [
       { n: 1, title: 'Pointers' },
-      { n: 2, title: 'Object Oriented Data Types' },
+      { n: 2, title: 'Elementary Data Structures' },
       { n: 3, title: 'Linked List' },
       { n: 4, title: 'Stack' },
       { n: 5, title: 'Queue' },

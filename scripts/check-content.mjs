@@ -1,29 +1,35 @@
 #!/usr/bin/env node
 // Content checks the Astro build doesn't do. Run from anywhere (Node >= 22.18, which runs .ts imports):
-//   node scripts/check-content.mjs [course n]      (or `npm run check -- [course n]` in site/)
+//   node scripts/check-content.mjs [course n] [--allow-removed-ids]      (or `npm run check -- ...` in site/)
 // With a course and lecture number (e.g. `cs505 6`), also checks that the lecture is listed in COURSES
-// and has a note, a quiz and an FAQ.
+// and has a note, a quiz and an FAQ. --allow-removed-ids turns quiz ids removed since HEAD into a
+// warning instead of an error, for a deliberate rewrite of a lecture's quiz.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, dirname, resolve, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
+const root = process.env.CHECK_ROOT ? resolve(process.env.CHECK_ROOT) : join(dirname(fileURLToPath(import.meta.url)), '..');
 const coursesTs = join(root, 'site/src/lib/courses.ts');
 if (!existsSync(coursesTs)) {
   console.error(`Can't find site/src/lib/courses.ts under ${root}.`);
   process.exit(2);
 }
-const { COURSES } = await import(coursesTs);
+const { COURSES } = await import(pathToFileURL(coursesTs).href);
 
 const errors = [];
 const warnings = [];
 const err = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
 
-const [wantCourseArg, wantN] = process.argv.slice(2);
-if (wantCourseArg && !wantN) {
-  console.error('Usage: check-content.mjs [course n], e.g. `cs505 6`.');
+const flags = new Set(['--allow-removed-ids']);
+const argv = process.argv.slice(2);
+const unknown = argv.filter((a) => a.startsWith('--') && !flags.has(a));
+const allowRemovedIds = argv.includes('--allow-removed-ids');
+const [wantCourseArg, wantN] = argv.filter((a) => !a.startsWith('--'));
+if (unknown.length || (wantCourseArg && !wantN)) {
+  console.error('Usage: check-content.mjs [course n] [--allow-removed-ids], e.g. `cs505 6`.');
   process.exit(2);
 }
 const want = wantCourseArg ? { code: wantCourseArg.toUpperCase(), n: Number(wantN) } : null;
@@ -71,7 +77,9 @@ for (const c of COURSES) {
       if (!fileNum) warn(`${rel}: name doesn't follow "Lecture <n> - <Title>.md"`);
       else if (Number(fileNum[1]) !== num) err(`${rel}: file says lecture ${fileNum[1]}, frontmatter says ${num}`);
       if (!listed.includes(num)) err(`${rel}: lecture ${num} has no ${c.code} entry in site/src/lib/courses.ts`);
-      if (/\.(pdf|docx)\]\(/i.test(text)) err(`${rel}: links to a PDF/docx (course material must not be published)`);
+      // Markdown links/images whose target is a PDF/docx, and Obsidian [[...pdf]] links or ![[...]] embeds.
+      if (/\]\(\s*(<[^>\n]*|[^)\s]*)\.(pdf|docx)\b|\[\[[^\]|#\n]*\.(pdf|docx)\b/i.test(text))
+        err(`${rel}: links to a PDF/docx (course material must not be published)`);
       if (folder === 'Notes') {
         if (s.notes.has(num)) err(`${c.code}: two notes claim lecture ${num}`);
         s.notes.add(num);
@@ -129,7 +137,7 @@ for (const c of COURSES) {
       const old = JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', cwd: root }));
       const now = s.quizIds.get(old.lecture) ?? new Set();
       const gone = old.questions.map((q) => q.id).filter((id) => !now.has(id));
-      if (gone.length) err(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
+      if (gone.length) (allowRemovedIds ? warn : err)(`${p}: ids removed or renamed since HEAD (saved answers lost): ${gone.join(', ')}`);
     }
   } catch (e) {
     warn(`Couldn't compare ${c.code} quiz ids with HEAD: ${e.message.split('\n')[0]}`);
@@ -142,7 +150,8 @@ const walk = (dir) => {
     if (name === 'node_modules' || name === '.astro') continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(pdf|docx)$/i.test(name)) err(`${p.slice(root.length + 1)}: course PDFs/docx must never be in site/`);
+    else if (/\.(pdf|docx)$/i.test(name))
+      err(`${relative(root, p).split('\\').join('/')}: course PDFs/docx must never be in site/`);
   }
 };
 walk(join(root, 'site'));

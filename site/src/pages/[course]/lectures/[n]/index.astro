@@ -3,7 +3,7 @@ import Base from '../../../../layouts/Base.astro';
 import LectureHeader from '../../../../components/LectureHeader.astro';
 import ArticleLayout from '../../../../components/ArticleLayout.astro';
 import { render } from 'astro:content';
-import { lecturePaths, type LectureStatus } from '../../../../lib/lectures';
+import { hasMermaid, lecturePaths, type LectureStatus } from '../../../../lib/lectures';
 
 export function getStaticPaths() {
   return lecturePaths();
@@ -12,6 +12,7 @@ const { lecture } = Astro.props as { lecture: LectureStatus };
 const rendered = lecture.note ? await render(lecture.note) : null;
 const Content = rendered?.Content;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
+const mermaid = hasMermaid(lecture.note);
 ---
 
 <Base title={`Lecture ${lecture.n}: ${lecture.title} · ${lecture.course.code}`}>
@@ -20,6 +21,7 @@ const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
     <ArticleLayout
       Content={Content}
       toc={toc}
+      hasMermaid={mermaid}
       cta={lecture.faq ? { href: `${lecture.href}faq/`, label: 'Common questions →' } : undefined}
     />
   ) : (

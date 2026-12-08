@@ -62,7 +62,6 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
     <footer class="wrap site-footer muted">Built from the Obsidian notes, one vault per course.</footer>
 
     <script>
-      import { renderMermaid } from '../lib/mermaid-client';
       const btn = document.querySelector('.theme-btn');
       btn?.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -70,9 +69,8 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
         try {
           localStorage.setItem('theme', next);
         } catch {}
-        renderMermaid();
+        window.dispatchEvent(new CustomEvent('themechange'));
       });
-      renderMermaid();
     </script>
     <style>
       .skip-link {

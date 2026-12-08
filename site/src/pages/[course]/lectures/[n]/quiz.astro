@@ -4,6 +4,7 @@ import LectureHeader from '../../../../components/LectureHeader.astro';
 import { Code } from 'astro:components';
 import { shikiContrast } from '../../../../plugins/shiki-contrast.mjs';
 import { lecturePaths, inlineMd, type LectureStatus } from '../../../../lib/lectures';
+import { choicesFor, correctIndex } from '../../../../lib/quiz';
 
 export function getStaticPaths() {
   return lecturePaths((l) => l.quiz);
@@ -12,10 +13,6 @@ const { lecture } = Astro.props as { lecture: LectureStatus };
 const questions = lecture.quiz!.data.questions;
 const topics = [...new Set(questions.map((q) => q.topic))];
 const letters = 'ABCDEFGH';
-const choicesFor = (q: (typeof questions)[number]) =>
-  q.type === 'mcq' ? q.options : q.type === 'truefalse' ? ['True', 'False'] : [];
-const correctIndex = (q: (typeof questions)[number]) =>
-  q.type === 'mcq' ? q.answer : q.type === 'truefalse' ? (q.answer ? 0 : 1) : -1;
 ---
 
 <Base title={`Quiz · Lecture ${lecture.n}: ${lecture.title} · ${lecture.course.code}`}>
@@ -142,15 +139,17 @@ const correctIndex = (q: (typeof questions)[number]) =>
   </div>
 
   <script>
-    type Saved = Record<string, { choice: string; correct: boolean }>;
+    import { grade, parseSaved, pruneSaved, scoreSummary, storageKey, verdict } from '../../../../lib/quiz';
+
     const root = document.querySelector<HTMLElement>('[data-quiz]')!;
-    const key = `quiz:${root.dataset.quiz}`;
+    const key = storageKey(root.dataset.quiz!);
     const total = Number(root.dataset.total);
     const items = Array.from(root.querySelectorAll<HTMLLIElement>('.q'));
-    let saved: Saved = {};
+    let stored: string | null = null;
     try {
-      saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+      stored = localStorage.getItem(key);
     } catch {}
+    const saved = parseSaved(stored);
 
     // The score bar sticks under the site header, so scrolled-to focus must clear both.
     const scorebar = document.querySelector<HTMLElement>('.scorebar');
@@ -166,7 +165,8 @@ const correctIndex = (q: (typeof questions)[number]) =>
         localStorage.setItem(key, JSON.stringify(saved));
       } catch {}
     };
-    const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+    const acceptOf = (li: HTMLLIElement) =>
+      li.dataset.accept ? (JSON.parse(li.dataset.accept) as string[]) : undefined;
 
     function show(li: HTMLLIElement, choice: string, correct: boolean) {
       li.classList.add('answered');
@@ -187,12 +187,7 @@ const correctIndex = (q: (typeof questions)[number]) =>
       }
       const fb = li.querySelector<HTMLElement>('.feedback')!;
       fb.hidden = false;
-      const accept = li.dataset.accept ? (JSON.parse(li.dataset.accept) as string[]) : null;
-      fb.querySelector('.verdict')!.textContent = correct
-        ? 'Correct.'
-        : accept
-          ? `Not quite. The answer is ${accept[0]}.`
-          : 'Not quite.';
+      fb.querySelector('.verdict')!.textContent = verdict(correct, acceptOf(li));
     }
 
     function clear(li: HTMLLIElement) {
@@ -212,25 +207,18 @@ const correctIndex = (q: (typeof questions)[number]) =>
     }
 
     function updateScore() {
-      const vals = Object.values(saved);
-      const right = vals.filter((v) => v.correct).length;
-      root.querySelector('.score-right')!.textContent = String(right);
-      root.querySelector('.score-done')!.textContent = String(vals.length);
-      root.querySelector<HTMLElement>('.meter-good')!.style.width = `${(right / total) * 100}%`;
-      root.querySelector<HTMLElement>('.meter-bad')!.style.width = `${((vals.length - right) / total) * 100}%`;
+      const s = scoreSummary(saved, total);
+      root.querySelector('.score-right')!.textContent = String(s.right);
+      root.querySelector('.score-done')!.textContent = String(s.done);
+      root.querySelector<HTMLElement>('.meter-good')!.style.width = `${s.goodPct}%`;
+      root.querySelector<HTMLElement>('.meter-bad')!.style.width = `${s.badPct}%`;
       const done = root.querySelector<HTMLElement>('.done-card')!;
-      done.hidden = vals.length < total;
-      const perfect = !done.hidden && right === total;
-      done.classList.toggle('is-perfect', perfect);
-      root.classList.toggle('is-perfect', perfect);
-      done.querySelector('.done-title')!.textContent = perfect ? 'Perfect score!' : 'Finished';
-      if (!done.hidden) {
-        const pct = Math.round((right / total) * 100);
-        done.querySelector('.done-text')!.textContent = perfect
-          ? `${total === 1 ? 'You got it right' : `All ${total} questions right`}. Nicely done.`
-          : `You got ${right} of ${total} (${pct}%). Use "Retry missed" to try the ones you got wrong again.`;
-      }
-      return { finished: !done.hidden, perfect };
+      done.hidden = !s.finished;
+      done.classList.toggle('is-perfect', s.perfect);
+      root.classList.toggle('is-perfect', s.perfect);
+      done.querySelector('.done-title')!.textContent = s.title;
+      if (s.finished) done.querySelector('.done-text')!.textContent = s.message;
+      return s;
     }
 
     function confetti() {
@@ -289,13 +277,7 @@ const correctIndex = (q: (typeof questions)[number]) =>
     }
 
     function answer(li: HTMLLIElement, choice: string) {
-      let correct: boolean;
-      if (li.dataset.type === 'output') {
-        const accept = JSON.parse(li.dataset.accept!) as string[];
-        correct = accept.some((a) => norm(a) === norm(choice));
-      } else {
-        correct = choice === li.dataset.correct;
-      }
+      const correct = grade({ type: li.dataset.type!, correct: li.dataset.correct, accept: acceptOf(li) }, choice);
       saved[li.dataset.id!] = { choice, correct };
       persist();
       show(li, choice, correct);
@@ -325,10 +307,10 @@ const correctIndex = (q: (typeof questions)[number]) =>
       if (s) show(li, s.choice, s.correct);
     });
     // Drop answers for questions that no longer exist.
-    const ids = new Set(items.map((li) => li.dataset.id));
-    Object.keys(saved).forEach((id) => {
-      if (!ids.has(id)) delete saved[id];
-    });
+    pruneSaved(
+      saved,
+      items.map((li) => li.dataset.id!),
+    );
     updateScore();
 
     const firstOpen = () => items.find((li) => !li.classList.contains('answered') && !li.hidden);

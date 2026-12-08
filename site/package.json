@@ -8,6 +8,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "node ../scripts/check-content.mjs",
+    "check:code": "node ../scripts/check-code.mjs",
+    "check:links": "node ../scripts/check-links.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "typecheck": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -18,7 +24,12 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
     "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

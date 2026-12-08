@@ -11,10 +11,10 @@ Each course has a folder at the repo root named after its code (`CS505/`), and i
 | Folder | What it holds |
 |---|---|
 | `<C>/Notes/Lecture <n> - <Title>.md` | Lecture notes (Obsidian Markdown). Frontmatter must include `lecture: <n>` (number), matching the filename. |
-| `<C>/ProblemSolving/Lecture <n> - Problem Solving.md` | Classic problems and worked solutions per lecture (shown as the "Problem solving" tab). Frontmatter needs `lecture: <n>`. |
+| `<C>/ProblemSolving/Lecture <n> - Problem Solving.md` | The practice sheet's worked answers (a `Practice sheet` section) and classic problems with worked solutions, per lecture (shown as the "Problem solving" tab). Notes don't carry sheet answers. Frontmatter needs `lecture: <n>`. |
 | `<C>/Quizzes/lecture-<n>.json` | Quiz per lecture: `{ lecture, questions: [...] }` (`lecture` must match the filename) |
 | `<C>/FAQ/lecture-<n>.json` | FAQ per lecture: `{ lecture, items: [{ topic, q, a, code? }] }` (same rule) |
-| `<C>/Lectures/` | Course slide PDFs. Reference material only. Names are inconsistent (`Lecture5 Queue.pdf`), so match on the number. Read them with the Read tool (`pdftotext` isn't installed). |
+| `<C>/Lectures/` | Course slide PDFs. Reference material only. Names are inconsistent (`Lecture5 Queue.pdf`), so match on the number. Read them with the Read tool, which shows the slides' diagrams too (`pdftotext` gives the text only). |
 | `<C>/Sheet/` | Practice sheet (.docx), if the course has one. Reference material only. Read it with `textutil -convert txt -stdout <file>`. Questions sit under `Lecture N <topic>` headings, and the answer guide repeats those headings further down. |
 | `<C>/.obsidian/` | The course's Obsidian vault settings (open `<C>/` as the vault). |
 
@@ -27,8 +27,10 @@ Site URLs: `/` lists courses, `/<c>/` is a course (code lowercased), `/<c>/lectu
 - Notes are Obsidian-flavoured: callouts (`> [!type] Title`), `[[Lecture N ...]]` wikilinks (resolved within the same course) and ```` ```mermaid ```` fences are all supported by the site's remark plugins.
 - Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. Code blocks in them are highlighted in the course's `lang`. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them (per course and lecture). Ids are `l<n>-<slug>`; practice sheet ones are `l<n>-s<q>-<slug>`.
 - **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
-- A new lecture, or a new course, needs an entry in `COURSES` in `site/src/lib/courses.ts`, or it won't appear on the site. `/new-lecture <course> <n>` does the whole job (entry, note, quiz, FAQ, checks) and also sets up a new course.
-- Validate content changes with `cd site && npm run check && npm run build`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
+- A new lecture, or a new course, needs an entry in `COURSES` in `site/src/lib/courses.ts`, or it won't appear on the site. `/new-lecture <course> <n>` does the whole job (entry, note, quiz, FAQ, the practice sheet answers on the Problem solving page, checks) and also sets up a new course; `/problem-solving <course> <n>` adds the classic problems afterwards.
+- Validate content changes with `cd site && npm run check && npm test && npm run typecheck && npm run check:code && npm run build && npm run check:links`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing; when rewriting a lecture on purpose, pass `--allow-removed-ids` so the delete and the rewrite go in one commit), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
+- `npm run check:code [-- course n | -- --changed]` (`scripts/check-code.mjs`, needs clang++ or g++) compiles and runs each quiz `output` question's `code` and fails if the output isn't in `accept`; questions whose code needs a lecture class or an earlier question are skipped (`--verbose` lists them). It also compiles every ```` ```cpp ```` block with `int main` in Notes and ProblemSolving (retrying with the page's earlier blocks in front). A block that includes a local header is skipped; put `<!-- check-code: skip -->` above any other block that can't compile on its own. `npm run check:links` (after `build`) fails on internal links or `#anchors` in `site/dist` that don't exist.
+- The pre-commit hook in `.githooks/` runs `check`, `test`, `typecheck`, `check:code --changed`, `build` and `check:links` (enable once per clone: `git config core.hooksPath .githooks`). `ALLOW_REMOVED_IDS=1 git commit` passes `--allow-removed-ids`.
 
 ## Git
 
@@ -38,4 +40,27 @@ Conventional commits with a scope, for example `docs(cs505-lecture-2): ...`, `fe
 
 Run npm scripts from `site/`. Needs Node >= 22.23.4 (CI uses 24). `npm run check -- cs505 6` also requires CS505 lecture 6 to be complete.
 
-There is no test suite or linter. `npm run build` is the main check: it validates every content file against the Zod schemas in `site/src/content.config.ts`, and `npm run check` covers what the schemas can't.
+`npm run build` is the main content check: it validates every content file against the Zod schemas in `site/src/content.config.ts`, and `npm run check` covers what the schemas can't. `npm run typecheck` (`astro check`) type-checks `.astro` and `.ts` files; `npm run build` doesn't. There is no linter.
+
+Tests cover the site's code, not the content:
+
+- `npm test` (Vitest, `vitest.config.ts`): unit tests next to the code, as `src/**/*.test.ts`. `src/plugins/markdown.test.ts` renders Markdown through `src/plugins/markdown.mjs`, the same config `astro.config.mjs` uses. `tests/scripts/` runs the real `scripts/check-*.mjs` against sample repos built in a temp folder (`CHECK_ROOT` points a script at another repo; the `check-code` tests skip without a C++ compiler). When you change a check script, add a case there. Runs in the pre-commit hook and CI.
+- `npm run test:e2e` (Playwright, `playwright.config.ts`, tests in `e2e/`): browser tests against the built site, so run `npm run build` first. It serves on port 4327 with `--ignore-lock`, so it won't clash with another `astro preview`. First local run needs `npx playwright install chromium`. CI only.
+- Logic in a page `<script>` goes in `src/lib/` as pure functions (no DOM) with unit tests; the page keeps only the DOM wiring (see `src/lib/quiz.ts`). Browser tests read answers from the content JSON rather than hard-coding them.
+
+## Lighthouse
+
+The user-level `lighthouse` and `lighthouse-fix` skills read this section when called without pages. Audit with `--dark` (the site has light and dark themes) and these pages, one per template:
+
+- `/` (course list)
+- `/cs505/` (lecture grid)
+- `/cs505/lectures/5/` (long note: Shiki code, Mermaid, callouts)
+- `/cs505/lectures/5/problem-solving/`
+- `/cs505/lectures/5/quiz/`
+- `/cs505/lectures/5/faq/`
+
+Use the highest lecture that has all four pages, and update the list when it changes. The build is `site/` (`npm run build`, then `npm run preview`).
+
+Browser checks: set the theme with `localStorage.theme` (`'light'` or `'dark'`) and reload. Check in both themes what Lighthouse misses: quiz feedback (only shown after answering, and not by color alone), folded callouts and FAQ `<details>`, and Mermaid diagrams (lazy-loaded by `src/lib/mermaid-client.ts`: not fetched on pages without diagrams, no layout shift when they render). Tab through the theme button, lecture tabs, the "On this page" TOC and the quiz controls.
+
+When fixing: site-wide issues come from `src/layouts/Base.astro` and `src/styles/global.css`. Content problems (heading levels, alt text, link text) are fixed in the course folders, not in `site/`. Never change a quiz `id`, and never link to the slide PDFs or sheet as a source. Commit fixes as `fix(site): ...` or `perf(site): ...`.

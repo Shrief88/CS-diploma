@@ -1,284 +1,178 @@
 ---
-tags: [cs505, cpp, pointers, data-structures]
+tags: [cs505, cpp, pointers, arrays, object-lifetime, templates]
 course: "CS505"
 lecture: 1
-date: 2026-11-28
+date: 2026-12-07
 source: "Lecture 1 Pointers.pdf"
 ---
-# Lecture 1: Pointers in C++
+# Lecture 1: Pointers
 
 > [!summary] One-line version
-> A pointer is an object that stores the **address** of another object. Almost every pointer bug comes from mixing up *which* of the two objects you are touching, or from using a target that is no longer alive.
+> A pointer stores an address. To trace a statement, ask **which object it changes**. Assigning to `p` changes the pointer's target, while assigning to `*p` changes the object at that target.
 
-Next: [[Lecture 2 - Object Oriented Data Types]] · [[Lecture 3 - Linked List]]. Pointers are the foundation for both.
+Next: [[Lecture 2 - Elementary Data Structures]] · Problem solving: [[Lecture 1 - Problem Solving]]
+
+> [!info] Where the material comes from
+> The sections follow the slides. Practice sheet questions 1 to 5 are worked on [[Lecture 1 - Problem Solving]]. The aliasing trace combines the slides’ copying and equality examples. The inclusive loop bound, first-maximum tie rule and counter identity check come from the sheet.
 
 ---
 
-## 1. Mental model
+## 1. Addresses, declarations and dereferencing
 
-```cpp
-int x = 37;
-int* p = &x;   // p holds x's address
-*p = 85;       // x is now 85
-```
-
-Two separate objects, linked only by the address stored in `p`:
+An object occupies storage during its lifetime. If `x` is an integer, `&x` gives you its address and `int* p = &x;` stores that address in a separate object named `p`. The pointed-to type tells the compiler what kind of object you access through the pointer.
 
 ```mermaid
 flowchart LR
-    p["p<br/>value: 0x1000"] -->|points to| x["x (at 0x1000)<br/>value: 85"]
+    P["p holds &x"] --> X["x holds 37"]
 ```
 
-| Expression | Meaning |
-|---|---|
-| `x` | the int itself |
-| `&x` | address of `x` |
-| `p` | stored address (same as `&x`) |
-| `*p` | the object `p` points to (`x`) |
-| `&p` | address of the pointer variable itself |
-
-> [!warning] `*` has two jobs
-> In a declaration `int* p`, `*` means "pointer to". In an expression `*p`, it means "dereference". Same symbol, different roles.
-
-**Declaration gotcha:** the `*` binds to each declarator, not the type.
-```cpp
-int* p, q;   // p is int*, q is plain int!
-```
-Declare one variable per line.
-
-### Reading and writing through a pointer
+In a declaration, `*` marks an individual variable as a pointer. In an expression, unary `*` follows the stored address. You can read or write the integer through that expression.
 
 ```cpp
-int num = 78;
-int* p = &num;
-std::cout << *p;   // read: 78
-*p = 24;           // write: num is 24, p still holds &num
+int x = 37;
+int* p = &x;
+std::cout << *p << '\n';
+*p = 85;
+std::cout << x << '\n';
 ```
 
-Writing through `p` changes the **target**. The address stored in `p` does not change.
+| Expression after the write | Type | What it gives you |
+|---|---|---|
+| `p` | `int*` | The address of `x` |
+| `*p` | `int` (lvalue) | The integer `x`, whose value is now 85 |
+| `&p` | `int**` | The address of the pointer variable itself |
 
-> [!question]- Trace it
-> ```cpp
-> int x = 10; int* p = &x;
-> *p += 5;   // x = 15
-> x *= 2;    // x = 30
-> std::cout << *p;
-> ```
-> **Answer:** `30`. `p` still points to `x`, so it sees the updated value.
+> [!warning] Read each declaration separately
+> In `int* p, q;`, only `p` is a pointer. Give each pointer its own declaration to make the types clear.
 
 ---
 
-## 2. Pointer states
+## 2. Initialization, aliasing and equality
 
-```mermaid
-stateDiagram-v2
-    [*] --> Null: = nullptr
-    Null --> Valid: p = &x
-    Valid --> Dangling: x's lifetime ends
-    Valid --> Null: p = nullptr
-```
+Initialize a pointer with the address of a live object or with `nullptr` if it has no target yet. C++11 introduced `nullptr`. In C++17, an uninitialized local pointer such as `int* p;` has an indeterminate value. Assign to it before reading it. A pointer whose target has ended its lifetime is **dangling**.
 
-- **Null:** deliberately points at nothing. Initialise with `nullptr` (C++11). An uninitialised local pointer holds an indeterminate value.
-- **Valid:** points to a live object.
-- **Dangling:** the target is gone. `p != nullptr` will **not** catch this.
-- Never dereference `nullptr` or a dangling pointer (undefined behaviour).
-
-```cpp
-int* p = nullptr;
-int x = 7;
-p = &x;
-if (p != nullptr) std::cout << *p;   // guard against null
-```
-
-The null check only protects against **null**. It cannot detect a dangling pointer:
-
-```cpp
-int* p = nullptr;
-{
-    int x = 7;
-    p = &x;
-}                                    // x's lifetime ends here, p now dangles
-if (p != nullptr) std::cout << *p;   // check passes, but *p is undefined behaviour
-```
-
-The same happens after `delete`, which is why you reset the pointer straight away:
-
-```cpp
-int* p = new int(7);
-delete p;        // p still holds the old address (dangling)
-p = nullptr;     // now the null check works for this pointer
-```
-
-Other pointers that held the same address stay dangling, so resetting one pointer is not a full fix.
-
----
-
-## 3. Aliasing and copying
-
-Copying a pointer copies the *address*, so both now refer to the same object.
+Copying a pointer copies the address. Two pointers can now refer to the same object. Each pointer can still be reassigned independently.
 
 ```cpp
 int a = 10, b = 20;
 int* p = &a;
-int* q = p;    // alias: q -> a
-p = &b;        // retarget p only
-*p = 99;       // b = 99; q STILL points to a
+int* q = p;
+*q = 50;
+p = &b;
+*p = 50;
 ```
 
-**Equality:** `p == q` compares addresses; `*p == *q` compares values.
+| After | Target of `p` | Target of `q` | `a` | `b` |
+|---|---|---|---:|---:|
+| Initialization | a | a | 10 | 20 |
+| `*q = 50` | a | a | 50 | 20 |
+| `p = &b` | b | a | 50 | 20 |
+| `*p = 50` | b | a | 50 | 50 |
 
-```cpp
-int a = 5, b = 5;
-int* p = &a; int* q = &b;
-p == q;     // 0  different addresses
-*p == *q;   // 1  same values
-```
+At the end, `p == q` is false because the addresses identify different integers. Comparing their values with `*p == *q` gives true.
+
+> [!danger] A non-null pointer can dangle
+> The test `if (p)` rules out a null pointer. To dereference it, you also need to know its target is still alive and accessible.
 
 ---
 
-## 4. Arrays and pointer arithmetic
+## 3. Array arithmetic and traversal
 
-- An array is consecutive elements. `int* p = a;` points to `a[0]`.
-- `p + n` moves by **n elements**, i.e. `n * sizeof(*p)` bytes. You never count bytes yourself.
-- `last - first` gives the number of **elements** between them (type `std::ptrdiff_t`). It is only valid for pointers into the same array.
-- **One-past-the-end** (`a + size`) is legal to form and compare, but **never** to dereference. `a + size + 1` is already invalid.
+Array elements occupy consecutive positions. In `int* p = a;`, the array expression converts to the address of its first element. Adding one advances by one element, a distance of `sizeof(*p)` bytes. For example, if an integer takes four bytes and the first address is 0x1000, the third element is at 0x1008.
 
 ```cpp
-int a[] = {10, 20, 30, 40};
-int* p = a;
-++p;       // a[1] -> 20
-p += 2;    // a[3] -> 40
-```
-
-Illustrative addresses (assuming `sizeof(int) == 4`):
-
-| a[0] | a[1] | a[2] | a[3] |
-|---|---|---|---|
-| `0x1000` | `0x1004` | `0x1008` | `0x100C` |
-| 10 | 20 | 30 | 40 |
-
-The index goes up by 1 while the address goes up by 4.
-
-### Subtraction counts elements
-
-```cpp
-int* first = a;        // 0x1000
-int* last  = a + 3;    // 0x100C
-last - first;          // 3 (elements), not 12 (bytes)
-```
-
-### Traversal
-
-```cpp
+int a[] = {10, 20, 30};
+int* end = a + 3;
 int sum = 0;
-for (int* p = a; p != a + 3; ++p) sum += *p;   // 60
+for (int* p = a; p != end; ++p) {
+    sum += *p;
+}
 ```
 
-> [!tip] Why one-past matters
-> It gives loops a clean stop condition (`p != end`) without needing a valid element to compare against. The loop stops *before* dereferencing it.
+| Iteration | Element read | Sum after addition |
+|---|---|---:|
+| 1 | `a[0]` = 10 | 10 |
+| 2 | `a[1]` = 20 | 30 |
+| 3 | `a[2]` = 30 | 60 |
 
-> [!question]- Array practice
-> ```cpp
-> int a[] = {2,4,6}; int* p = a; int* q = p + 2; *p = 10;
-> ```
-> 1. `*q` = **6**
-> 2. `q - p` = **2** elements
-> 3. `a[0]` = **10**
+The loop stops at the **one-past** position. Subtracting two pointers into this same array, including its one-past position, gives a signed element count of type `std::ptrdiff_t`. Here `end - a` is 3. For an inclusive range from `p` through `q` in the array, use `q + 1` as the stopping position.
+
+> [!danger] Stay inside the arithmetic bounds
+> You may form `a + 3` for this array, but dereferencing it has undefined behavior. Even forming `a + 4` goes outside the permitted range.
 
 ---
 
-## 5. Pointers and functions
+## 4. Pointer parameters and references
 
-**Pass-by-value copies the pointer**, but the copy still points to the same target.
+A function taking `int* p` receives its own copy of the address. Writing `*p = 100;` through a valid copy changes the caller's integer. Assigning another address to that copy affects only the parameter.
 
-```cpp
-void set100(int* p) { if (p) *p = 100; }
-int x = 0;
-set100(&x);   // x == 100
-```
-
-| Goal | Signature | Effect |
+| Parameter | Call with `int x` or `int* q = &x` | Effect in the caller |
 |---|---|---|
-| Modify the pointed-to object | `void f(int* p)` → `*p = 100` | caller's variable changes |
-| Re-aim the caller's pointer | `void f(int*& p)` → `p = nullptr` | caller's pointer changes |
-
-> [!question]- Does `reset(int* p) { p = nullptr; }` null the caller's pointer?
-> **No.** It only changes the local copy. Use `int*&` ("reference to a pointer to int") to rebind the caller's pointer.
-
-**Pointer vs reference parameter:** both can modify the caller's object, but a pointer can be **null** (an "optional" argument). A reference always names a real object.
+| `int* p` | `f(&x)` | `++*p` increments `x`. A caller can also pass `nullptr` if the function handles it. |
+| `int& r` | `f(x)` | `++r` increments `x` through another name for it. |
+| `int*& p` | `f(q)` | `p = nullptr` reassigns `q` itself. |
 
 ```cpp
-void setRef(int& r) { r = 100; }           // reference: no null check needed
-void setPtr(int* p) { if (p) *p = 100; }   // pointer: must check for null
-
-int x = 0;
-setRef(x);         // x == 100
-setPtr(&x);        // x == 100
-setPtr(nullptr);   // legal: "no object", the function does nothing
-```
-
-| Aspect | Reference `int&` | Pointer `int*` |
-|---|---|---|
-| Can be null | No, must bind to a real object | Yes, check before `*p` |
-| Caller passes | `x` | `&x` (or `nullptr`) |
-| Can be re-aimed inside the function | No | Only the local copy (use `int*&` to re-aim the caller's) |
-| Use when | the argument is **required** | the argument is **optional** |
-
-An optional argument looks like this:
-
-```cpp
-void log(const std::string& msg, int* errorCode = nullptr) {
-    if (errorCode) *errorCode = 42;   // report only if the caller asked for it
+void reset(int*& p) {
+    p = nullptr;
 }
-log("hi");           // caller doesn't care about the code
-log("hi", &code);    // caller wants it
+
+int x = 5;
+int* q = &x;
+reset(q);
 ```
 
-### Returning pointers
+After the call, `q` is null and `x` still holds 5.
 
-Safe only if the target outlives the function, for example pointing into the caller's array:
+---
+
+## 5. Returning a pointer to a live object
+
+A search can return the address of a matching element in the caller's array. The caller supplies a nonnegative length and at least that many accessible elements.
 
 ```cpp
 int* find(int* a, int n, int key) {
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         if (a[i] == key) return &a[i];
-    return nullptr;   // not found
+    }
+    return nullptr;
 }
 ```
-Precondition: `a` has at least `n` accessible elements.
 
-> [!danger] Classic bug: returning the address of a local
-> ```cpp
-> double* bad() { double s = 26.48; return &s; }  // s dies at return
-> ```
-> The returned pointer dangles. **Fix:** return the *value* when the caller just needs a value:
-> ```cpp
-> double good() { return 26.48; }
-> ```
+For `int a[] = {4, 8, 12};`, searching for 8 returns `&a[1]`, the address of the second element. After checking the result, the caller can write through it while the array is alive. To search for the first maximum instead, keep a pointer to the best element so far and replace it only when you see a strictly larger value.
+
+> [!danger] Returning a local address
+> If `salary` is an ordinary local `double`, returning `&salary` leaves the caller with a dangling pointer. Return the salary by value when the caller only needs the number. For the slide's rate of 26.48 and 46.5 hours, the weekly pay is approximately 1231.32.
 
 ---
 
 ## 6. Pointers to structs and classes
 
-- `struct` members default to **public**; `class` members default to **private**. Otherwise they are the same.
-- Member access:
-  - object → `student.gpa`
-  - pointer → `p->gpa`, equivalent to `(*p).gpa`
-  - `*p.gpa` is a **bug**: `.` binds tighter than `*`.
-- Access control still applies through a pointer: `p->set(5)` works on public methods, but private data stays private.
+Use dot to select a member of an object. Use arrow to select a member through a pointer to that object.
 
 ```cpp
+struct Student {
+    double gpa = 0.0;
+};
 Student student;
 Student* p = &student;
-student.gpa = 3.9;   // dot with an object
-p->gpa      = 3.7;   // arrow with a pointer
+p->gpa = 3.9;
 ```
+
+Reading `student.gpa`, `(*p).gpa` or `p->gpa` now gives 3.9. The parentheses matter because dot binds more tightly than unary `*`.
+
+| Declaration | Default member access | Access through a pointer |
+|---|---|---|
+| `struct Student` | Public | `p->gpa` can access the public field. |
+| `class Counter` | Private | A public method such as `p->set(5)` can update a private field. |
+
+Both forms support constructors, methods and explicit access specifiers. For an operation on two objects, compare their pointers to check whether they identify the same object before changing their fields.
 
 ---
 
-## 7. Templates
+## 7. Class templates and typed pointers
 
-A class template is one definition reused for many types. The compiler generates a separate class for each type used.
+A class template describes a family of types. Instantiating it with `int` makes the stored value and the getter's result integers.
 
 ```cpp
 template <typename T>
@@ -289,48 +183,42 @@ public:
     T get() const { return num; }
 };
 
-Number<int> a(7);        // distinct types:
-Number<double> b(7.7);   // Number<int> != Number<double>
+Number<int> n(7);
+Number<int>* p = &n;
 ```
 
-- Operations follow the rules of `T`: `Calculator<int>(5,2).divide()` gives `2` (integer division), while `Calculator<double>(5.0,2.0).divide()` gives `2.5`.
-- `divide()` needs a nonzero divisor.
-- The template argument is part of the type, so `Number<double>* q = &n;` (where `n` is a `Number<int>`) is a **compile error**.
+Here `p->get()` gives 7. A `Number<double>` can store 7.7. Its specialization is a different class, so its address cannot initialize a `Number<int>*`.
+
+The slides' `Calculator<T>` stores two operands of type `T`. Its methods add, subtract, multiply or divide them and return a `T`. With `int`, `5 / 2` gives 2 because integer division discards the fractional part toward zero. With `double`, `5.0 / 2.0` gives 2.5. The calculator assumes a nonzero divisor and representable integer results.
 
 ---
 
-## 8. Ownership: `unique_ptr`
+## 8. Exclusive ownership with unique_ptr
 
-- **Raw pointers** are the plain `T*` pointers used in every section above. They are best for *observing* existing objects. They don't own anything, so they never free what they point to.
-- **`std::unique_ptr`** expresses *exclusive ownership* of a dynamically allocated object, and frees it automatically.
+A raw pointer can observe an object owned elsewhere. A `std::unique_ptr` owns its dynamically allocated target and deletes it when the owner goes out of scope.
 
 ```cpp
 #include <memory>
-auto p = std::make_unique<int>(42);
-std::cout << *p;   // 42; freed automatically at scope exit
+
+void example() {
+    auto owner = std::make_unique<int>(42);
+    *owner += 1;
+} // The owner deletes the integer here.
 ```
 
-> [!info] Versions
-> `unique_ptr` is C++11. `make_unique` is C++14.
+You can dereference the owner to access the integer. The standard library introduced `std::unique_ptr` in C++11 and `std::make_unique` in C++14.
 
 ---
 
-## Quick self-test
-
-> [!question]- Why is `badSalary()` a bug?
-> `salary` is a local variable whose lifetime ends when the function returns, so the returned pointer dangles. Return the value instead.
-
-> [!question]- What is the difference between `p == q` and `*p == *q`?
-> `p == q` compares addresses. `*p == *q` compares the values they point to. Two different ints holding `5` have equal values but unequal pointers.
-
-> [!question]- Why can't `Number<int>*` point to a `Number<double>`?
-> The template argument is part of the type, so they are two unrelated types.
-
 ## Cheat sheet
 
-- Pointer = address; `&` gets it, `*` follows it.
-- Copying a pointer creates an alias, not a new object.
-- `p + n` moves in elements, and the one-past pointer may be compared but not dereferenced.
-- The target must be alive for every access (no pointers to dead locals).
-- `->` for pointers, `.` for objects.
-- Templates create a distinct type per argument.
+- `&x` gives the address of `x`. After `int* p = &x;`, `*p` accesses `x` and `&p` identifies the pointer variable.
+- `q = p` copies an address. `*q = value` changes the shared target until the pointers are rebound.
+- Initialize with `nullptr` when there is no target. Dereference only pointers to live, accessible objects.
+- `p + n` moves by elements. Within an array, subtract pointers to count the elements between their positions.
+- The one-past pointer marks the end of traversal. Stop before dereferencing it.
+- `int* p` lets a function write through a copied address. `int*& p` also lets it redirect the caller's pointer.
+- Return an element address only while its storage remains valid. Return an ordinary local scalar by value.
+- `p->member` means `(*p).member`. Both obey the member's access rules.
+- Include the template argument in the pointer type, as in `Number<int>*`. The argument also determines arithmetic in `Calculator<T>`.
+- `std::make_unique<T>(...)` creates an exclusive owner that deletes its target at scope exit.

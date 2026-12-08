@@ -2,316 +2,407 @@
 tags: [cs505, cpp, queue, problem-solving]
 course: "CS505"
 lecture: 5
-date: 2026-11-30
+date: 2026-12-08
 ---
 # Lecture 5: Problem solving
 
 ## Which queue to use in your answer
 
-The solutions below use `std::queue` from `<queue>` (and `std::stack` from `<stack>`) to keep them short. It maps directly onto the course ADT:
+The two implementation exercises use the `Queuet` and `QueueL` definitions in [[Lecture 5 - Queue]]. The other exercises use standard-library containers, including the `std::queue` interface shown in the slide example on reversal.
 
-| Course ADT (`Queuet` / `QueueL`) | `std::queue<T> q` |
+| Course queue operation | `std::queue<int>` |
 |---|---|
-| `enqueue(el)` | `q.push(el)` |
-| `dequeue(el)` (read **and** remove) | `el = q.front(); q.pop();` (`pop()` returns nothing) |
-| `queueFront(el)` | `el = q.front();` |
+| `enqueue(x)` | `q.push(x)` |
+| `dequeue(x)` | `x = q.front()` followed by `q.pop()` |
+| `queueFront(x)` | `x = q.front()` |
 | `queueIsEmpty()` | `q.empty()` |
 | `queueLength()` | `q.size()` |
-| (none) | `q.back()` reads the rear |
+| `queueIsFull()` in `Queuet` | The library queue has no fixed capacity test |
 
-> [!warning] `q.front()` and `q.pop()` on an empty `std::queue`
-> Both are undefined behaviour, not an error message. Always test `q.empty()` first. If you need the course's queue class instead, swap in `enqueue`, `dequeue(x)`, `queueFront(x)` and `queueIsEmpty()`; the logic doesn't change.
+> [!warning] Guard the front
+> Calling `front()` or `pop()` on an empty `std::queue` has undefined behavior. Check `empty()` first unless the loop or a known length already guarantees that an element is present.
 
 ## Problem patterns
 
 | Problem | Core idea | Time / extra space |
 |---|---|---|
-| Design a circular queue | array + `head` + `count`, indices `% capacity` | O(1) per op / O(k) |
-| Reverse a queue | queue → stack → queue (or recursion) | O(n) / O(n) |
-| Reverse the first k elements | first k through a stack, then rotate the rest | O(n) / O(k) |
-| Interleave the two halves | save the first half in a second queue, then alternate | O(n) / O(n) |
-| Sort a queue, no extra space | find min of the unsorted part, rotate it to the rear | O(n²) / O(1) |
-| Stack using one queue | after each push, rotate the older elements behind it | O(n) push / O(1) |
-| Queue using two stacks | see [[Lecture 4 - Problem Solving]] | O(1) amortized |
-| Generate binary numbers 1..n | dequeue `s`, enqueue `s+"0"` and `s+"1"` | O(n) / O(n) |
-| Josephus / hot potato | rotate k − 1 times, remove the front | O(nk) / O(n) |
-| Recent calls in a time window | enqueue the new time, dequeue the ones too old | O(1) amortized / O(w) |
-| Shortest path in a grid (BFS) | queue of cells, each visited once | O(R·C) / O(R·C) |
-| Palindrome check | compare queue order with stack order | O(n) / O(n) |
+| Build and use a linked queue | Keep both ends of a singly linked list | `O(1)` per enqueue or dequeue / `O(n)` node storage |
+| Build a circular array queue | Reuse earlier slots with modulo and a count | `O(1)` per enqueue or dequeue / `O(capacity)` array storage |
+| Reverse a queue | Change FIFO order to LIFO order through a stack | `O(n)` / `O(n)` |
+| Number of recent calls | Evict expired timestamps from the front | `O(1)` amortized per ping / `O(w)` |
+| Stack using one queue | Rotate older values behind a new push | `O(n)` push, `O(1)` pop or top / `O(n)` |
+| Queue using stacks | Transfer a batch only when the outgoing stack is empty | `O(1)` amortized per operation / `O(n)` |
+| Sort a queue without extra space | Rotate to find and place one minimum per pass | `O(n²)` / `O(1)` |
+| Dota2 Senate | Track each side's next turn in its own queue | `O(n)` / `O(n)` |
+
+`n` is the number of values or senators, and `w` is the maximum number of calls in any time window during the run. For the class implementations, space counts the elements held by the class itself.
 
 > [!tip] When to reach for a queue
-> If the problem says "in order of arrival", "first come first served", "level by level", "shortest number of steps", "round robin" or "every k-th", the answer is almost always a queue. If it says "most recent", "reverse" or "matching", think stack. Many problems combine the two.
+> Use a queue when you serve the oldest request, expire timestamps in arrival order, or give each active participant a turn. Use a stack when you need the most recent item first, as in an undo operation.
 
-> [!tip] The rotation trick
-> `q.push(q.front()); q.pop();` moves the front to the rear. Doing it `q.size()` times visits every element and leaves the queue unchanged. That's how you search, count or remove from a queue using only its own operations.
+---
 
-### Design a circular queue (LeetCode 622)
+## Problems
 
-This is the array implementation from the lecture as a self-contained class. Keeping `head` and `count` (instead of `head` and `tail`) avoids the full/empty ambiguity.
+### Build and use a linked queue (slides)
+
+> Implement a queue with a singly linked list, then construct a queue and enqueue three copies of `4`.
+
+Save the `QueueL` definition from [[Lecture 5 - Queue]] in `QueueL.h` alongside this driver. The class appends through `rear` and removes through `front`. The driver drains the list and enqueues into it again.
 
 ```cpp
-class MyCircularQueue {
-    std::vector<int> a;
-    int head = 0, count = 0;
-public:
-    MyCircularQueue(int k) : a(k) {}
+#include "QueueL.h"
+#include <iostream>
 
-    bool enQueue(int v) {
-        if (isFull()) return false;
-        a[(head + count) % a.size()] = v;      // next free slot
-        count++;
-        return true;
+int main() {
+    QueueL<int> q;
+    q.enqueue(4);
+    q.enqueue(4);
+    q.enqueue(4);
+
+    while (!q.queueIsEmpty()) {
+        int value;
+        q.dequeue(value);
+        std::cout << value << ' ';
     }
-    bool deQueue() {
-        if (isEmpty()) return false;
-        head = (head + 1) % a.size();
-        count--;
-        return true;
-    }
-    int Front() const { return isEmpty() ? -1 : a[head]; }
-    int Rear()  const { return isEmpty() ? -1 : a[(head + count - 1) % a.size()]; }
-    bool isEmpty() const { return count == 0; }
-    bool isFull()  const { return count == (int)a.size(); }
-};
+    std::cout << '\n';
+
+    q.enqueue(9);
+    int value;
+    q.queueFront(value);
+    std::cout << value << '\n';
+}
 ```
 
-With `k = 3`: enqueue 1, 2, 3 succeed, enqueue 4 fails (full); `Rear()` is 3; deQueue; enqueue 4 now succeeds and lands in slot 0; `Front()` is 2, `Rear()` is 4.
+| Step | `front` | `rear` | `count` |
+|---|---|---|---:|
+| Enqueue first `4` | First node | First node | 1 |
+| Enqueue second `4` | First node | Second node | 2 |
+| Enqueue third `4` | First node | Third node | 3 |
+| Dequeue the first `4` | Second node | Third node | 2 |
+| Dequeue the second `4` | Third node | Third node | 1 |
+| Dequeue the last `4` | `nullptr` | `nullptr` | 0 |
+| Enqueue `9` | Node `9` | Node `9` | 1 |
 
-> [!danger] The classic bug
-> `Rear()` is the slot **before** the next free one: `(head + count - 1) % size`. Writing `head + count` reads the wrong slot, and forgetting the `% size` reads past the end once the queue has wrapped.
+The first line prints `4 4 4` and the second prints `9`. Each of the three `4` values occupies a separate node.
+
+### Build a circular array queue (slides)
+
+> Implement a queue with a dynamic array and check that enqueue can reuse a slot before `front`.
+
+Save the `Queuet` definition from [[Lecture 5 - Queue]] in `Queuet.h` alongside this driver. The driver fills a capacity-three queue after moving `front` forward once, then drains it in FIFO order.
+
+```cpp
+#include "Queuet.h"
+#include <iostream>
+
+int main() {
+    Queuet<int> q(3);
+    q.enqueue(10);
+    q.enqueue(20);
+    int value;
+    q.dequeue(value);
+    q.enqueue(30);
+    q.enqueue(40);
+
+    while (!q.queueIsEmpty()) {
+        q.dequeue(value);
+        std::cout << value << ' ';
+    }
+    std::cout << '\n';
+}
+```
+
+| Operation | `front` | `rear` | `count` | Live values in dequeue order |
+|---|---:|---:|---:|---|
+| Enqueue `10` | 0 | 1 | 1 | `10` |
+| Enqueue `20` | 0 | 2 | 2 | `10, 20` |
+| Dequeue `10` | 1 | 2 | 1 | `20` |
+| Enqueue `30` | 1 | 0 | 2 | `20, 30` |
+| Enqueue `40` | 1 | 1 | 3 | `20, 30, 40` |
+| Dequeue `20` | 2 | 1 | 2 | `30, 40` |
+| Dequeue `30` | 0 | 1 | 1 | `40` |
+| Dequeue `40` | 1 | 1 | 0 | Empty |
+
+The driver prints `20 30 40`. Compare the two rows with `front == rear`. In the first the queue is full, and in the second it is empty.
 
 ### Reverse a queue (slides)
 
-Iterative, with a stack (from the slides):
+> Reverse the order of all elements using queue operations and a stack.
+
+Push each front value onto a stack before removing it from the queue. Return the values from the top of the stack. This makes the last original value the first one enqueued in the result.
 
 ```cpp
+#include <queue>
+#include <stack>
+
 void reverseQueue(std::queue<int>& q) {
-    std::stack<int> s;
-    while (!q.empty()) { s.push(q.front()); q.pop(); }
-    while (!s.empty()) { q.push(s.top());   s.pop(); }
+    std::stack<int> pending;
+    while (!q.empty()) {
+        pending.push(q.front());
+        q.pop();
+    }
+    while (!pending.empty()) {
+        q.push(pending.top());
+        pending.pop();
+    }
 }
 ```
 
-Recursive, where the call stack plays the role of the stack:
-
-```cpp
-void reverseRec(std::queue<int>& q) {
-    if (q.empty()) return;
-    int x = q.front(); q.pop();     // take the front off
-    reverseRec(q);                  // reverse the rest
-    q.push(x);                      // the old front goes to the rear
-}
-```
-
-`1 2 3 4 5` → `5 4 3 2 1`.
-
-### Reverse the first k elements
-
-"Reverse the first k elements of a queue, leaving the rest in order."
-
-```cpp
-void reverseFirstK(std::queue<int>& q, int k) {
-    if (k <= 0 || k > (int)q.size()) return;
-    std::stack<int> s;
-    for (int i = 0; i < k; i++) { s.push(q.front()); q.pop(); }   // 1. first k → stack
-    while (!s.empty()) { q.push(s.top()); s.pop(); }             // 2. back in, reversed, at the rear
-    int rest = q.size() - k;
-    for (int i = 0; i < rest; i++) { q.push(q.front()); q.pop(); } // 3. rotate the rest behind them
-}
-```
-
-`10 20 30 40 50`, k = 3:
-
-| Step | Queue (front → rear) | Stack (bottom → top) |
+| Step | Queue from front to rear | Stack from bottom to top |
 |---|---|---|
-| after 1 | 40 50 | 10 20 30 |
-| after 2 | 40 50 30 20 10 | (empty) |
-| after 3 | **30 20 10 40 50** | (empty) |
+| Start | `2, 7, 5` | Empty |
+| Move `2` to stack | `7, 5` | `2` |
+| Move `7` to stack | `5` | `2, 7` |
+| Move `5` to stack | Empty | `2, 7, 5` |
+| Move `5` to queue | `5` | `2, 7` |
+| Move `7` to queue | `5, 7` | `2` |
+| Move `2` to queue | `5, 7, 2` | Empty |
 
-### Interleave the first half with the second half
+The slide input `5, 24, 9, 6, 8, 4, 1, 8, 3, 6` becomes `6, 3, 8, 1, 4, 8, 6, 9, 24, 5`. For the slide's second run, `10, 20, …, 100` becomes `100, 90, …, 10`.
 
-"`1 2 3 4 5 6` → `1 4 2 5 3 6`" (even length).
-
-```cpp
-void interleave(std::queue<int>& q) {
-    int half = q.size() / 2;
-    std::queue<int> first;
-    for (int i = 0; i < half; i++) { first.push(q.front()); q.pop(); }  // q: 4 5 6
-    while (!first.empty()) {
-        q.push(first.front()); first.pop();    // one from the first half
-        q.push(q.front());     q.pop();        // one from the second half, rotated
-    }
-}
-```
-
-Each round takes one element from `first` and rotates one element of the second half from the front of `q` to its rear, so the pairs build up behind the second half until it's gone.
-
-### Sort a queue without extra space (slides)
-
-The full code and trace are in [[Lecture 5 - Queue]] section 8. The plan to remember:
-
-```cpp
-void sortQueue(std::queue<int>& q) {
-    int n = q.size();
-    for (int i = 1; i <= n; i++) {
-        int mi = minIndex(q, n - i);   // min among indices 0 .. n-i (rotate once)
-        insertMinToRear(q, mi);        // rotate again, holding the min aside, push it last
-    }
-}
-```
-
-> [!tip] Saying it in one sentence
-> "Each pass finds the smallest element in the unsorted front part and moves it to the rear, so the sorted part grows at the rear; n passes of O(n) rotations make it O(n²) with O(1) extra space."
-
-### Stack using one queue (LeetCode 225)
-
-After pushing `x`, rotate the `size - 1` older elements behind it, so `x` is at the front.
-
-```cpp
-class MyStack {
-    std::queue<int> q;
-public:
-    void push(int x) {
-        q.push(x);
-        for (int i = 0; i < (int)q.size() - 1; i++) {
-            q.push(q.front());
-            q.pop();
-        }
-    }
-    int pop()   { int x = q.front(); q.pop(); return x; }
-    int top()   { return q.front(); }
-    bool empty() const { return q.empty(); }
-};
-```
-
-Push 1, 2, 3: the queue becomes `1`, then `2 1`, then `3 2 1`. `pop()` returns 3, `top()` is then 2. Push is O(n), pop and top are O(1). The reverse direction, a queue from two stacks, is in [[Lecture 4 - Problem Solving]].
-
-### Generate binary numbers 1 to n
-
-```cpp
-std::vector<std::string> binaries(int n) {
-    std::vector<std::string> out;
-    std::queue<std::string> q;
-    q.push("1");
-    for (int i = 0; i < n; i++) {
-        std::string s = q.front(); q.pop();
-        out.push_back(s);
-        q.push(s + "0");
-        q.push(s + "1");
-    }
-    return out;
-}
-```
-
-n = 6: `1 10 11 100 101 110`. Each number generates its two "children", and the queue hands them out in increasing order. This is a breadth-first walk of a binary tree, a preview of BFS.
-
-### Josephus problem / hot potato
-
-"n people stand in a circle; every k-th person is removed. Who is left?"
-
-```cpp
-int josephus(int n, int k) {
-    std::queue<int> q;
-    for (int i = 1; i <= n; i++) q.push(i);
-    while (q.size() > 1) {
-        for (int i = 0; i < k - 1; i++) {   // pass the potato k-1 times
-            q.push(q.front());
-            q.pop();
-        }
-        q.pop();                            // the k-th person is out
-    }
-    return q.front();
-}
-```
-
-n = 7, k = 3: removed in order `3 6 2 7 5 1`, survivor **4**. The queue *is* the circle: rotating the front to the rear is walking around it.
+> [!tip] Printing by removing values
+> The slide printer calls `pop()` repeatedly, so it leaves the queue empty. Pass the queue by value if you want a printer that consumes its own copy.
 
 ### Number of recent calls (LeetCode 933)
 
-"`ping(t)` returns how many pings happened in `[t - 3000, t]`. Times are increasing."
+> On each call at time `t`, count the calls in the inclusive interval `[t - 3000, t]`. Call times are strictly increasing.
+
+Put the new time at the rear, then remove old times from the front until the oldest remaining time is inside the interval. Every timestamp is enqueued once and removed at most once, which gives constant amortized time per ping. [LeetCode 933](https://leetcode.com/problems/number-of-recent-calls/)
 
 ```cpp
+#include <queue>
+
 class RecentCounter {
-    std::queue<int> q;
 public:
     int ping(int t) {
-        q.push(t);
-        while (q.front() < t - 3000) q.pop();   // too old: leave from the front
-        return q.size();
+        times.push(t);
+        while (!times.empty() && times.front() < t - 3000) {
+            times.pop();
+        }
+        return static_cast<int>(times.size());
     }
+
+private:
+    std::queue<int> times;
 };
 ```
 
-`ping(1) = 1`, `ping(100) = 2`, `ping(3001) = 3`, `ping(3002) = 3` (the ping at time 1 has expired). The oldest element is always at the front, which is exactly the one to expire first. Every time enters and leaves once, so it's O(1) amortized.
+| Ping | Window starts at | Queue after eviction | Returned |
+|---|---:|---|---:|
+| `2` | -2998 | `2` | 1 |
+| `110` | -2890 | `2, 110` | 2 |
+| `3002` | 2 | `2, 110, 3002` | 3 |
+| `3200` | 200 | `3002, 3200` | 2 |
 
-### Shortest path in a grid (BFS)
+> [!warning] Keep the boundary timestamp
+> At `t = 3002`, the call at time `2` is exactly `3000` milliseconds old and still counts. Evict with `<`.
 
-The maze from [[Lecture 4 - Stack]] with a **queue** instead of a stack. A stack (DFS) finds *a* path; a queue (BFS) explores cells in order of distance, so the first time it reaches the goal is the **shortest** path.
+### Stack using one queue (LeetCode 225)
+
+> Implement the stack operations using queue operations alone.
+
+This solves the one-queue follow-up. Put the new item at the rear, then rotate the older elements behind it. The newest item becomes the front, so `pop()` and `top()` work in constant time. [LeetCode 225](https://leetcode.com/problems/implement-stack-using-queues/)
 
 ```cpp
-int shortestPath(const std::vector<std::string>& g, int sr, int sc, int gr, int gc) {
-    int R = g.size(), C = g[0].size();
-    std::vector<std::vector<int>> dist(R, std::vector<int>(C, -1));  // -1 = not visited
-    std::queue<std::pair<int, int>> q;
-    q.push({sr, sc});
-    dist[sr][sc] = 0;
-    int dr[] = {0, 1, 0, -1}, dc[] = {1, 0, -1, 0};                 // right, down, left, up
-    while (!q.empty()) {
-        auto [r, c] = q.front(); q.pop();
-        if (r == gr && c == gc) return dist[r][c];
-        for (int d = 0; d < 4; d++) {
-            int nr = r + dr[d], nc = c + dc[d];
-            if (nr >= 0 && nr < R && nc >= 0 && nc < C &&
-                g[nr][nc] != '#' && dist[nr][nc] == -1) {
-                dist[nr][nc] = dist[r][c] + 1;    // mark when enqueued
-                q.push({nr, nc});
-            }
+#include <queue>
+#include <stdexcept>
+
+class MyStack {
+public:
+    void push(int x) {
+        auto older = values.size();
+        values.push(x);
+        while (older > 0) {
+            int frontValue = values.front();
+            values.pop();
+            values.push(frontValue);
+            --older;
         }
     }
-    return -1;                                    // unreachable
-}
+
+    int pop() {
+        int value = top();
+        values.pop();
+        return value;
+    }
+
+    int top() const {
+        if (empty()) {
+            throw std::underflow_error("Stack is empty");
+        }
+        return values.front();
+    }
+
+    bool empty() const { return values.empty(); }
+
+private:
+    std::queue<int> values;
+};
 ```
 
-```text
-S . . # #
-. # # # #
-. . . # #
-# # . . G
-```
+| Operation | Queue from front to rear | Returned |
+|---|---|---|
+| `push(3)` | `3` | |
+| `push(6)` | `6, 3` | |
+| `push(8)` | `8, 6, 3` | |
+| `pop()` | `6, 3` | `8` |
+| `top()` | `6, 3` | `6` |
 
-Result: **7** moves. Mark a cell visited when you **enqueue** it, not when you dequeue it, or the same cell can be enqueued several times.
+### Queue using stacks (LeetCode 232)
 
-### Palindrome check with a queue and a stack
+> Implement the queue operations using two stacks.
 
-Put the same elements in a queue and a stack: the queue gives them front to back, the stack back to front. If every pair matches, it's a palindrome.
+`incoming` accepts new items. When `outgoing` is empty, transfer every value from `incoming` to it. This reverses that batch and puts its oldest value on top. If `outgoing` has values left, those arrived before anything in `incoming`, so serve them first. Each item can transfer only once. [LeetCode 232](https://leetcode.com/problems/implement-queue-using-stacks/)
 
 ```cpp
-bool isPalindrome(std::queue<int> q) {        // by value: works on a copy
-    std::stack<int> s;
-    std::queue<int> copy = q;
-    while (!copy.empty()) { s.push(copy.front()); copy.pop(); }
-    while (!q.empty()) {
-        if (q.front() != s.top()) return false;
-        q.pop(); s.pop();
+#include <stack>
+#include <stdexcept>
+
+class MyQueue {
+public:
+    void push(int x) { incoming.push(x); }
+
+    int pop() {
+        int value = peek();
+        outgoing.pop();
+        return value;
     }
-    return true;
+
+    int peek() {
+        if (outgoing.empty()) {
+            while (!incoming.empty()) {
+                outgoing.push(incoming.top());
+                incoming.pop();
+            }
+        }
+        if (outgoing.empty()) {
+            throw std::underflow_error("Queue is empty");
+        }
+        return outgoing.top();
+    }
+
+    bool empty() const { return incoming.empty() && outgoing.empty(); }
+
+private:
+    std::stack<int> incoming;
+    std::stack<int> outgoing;
+};
+```
+
+| Operation | `incoming`, top first | `outgoing`, top first | Returned |
+|---|---|---|---|
+| `push(4)` | `4` | Empty | |
+| `push(7)` | `7, 4` | Empty | |
+| `peek()` | Empty | `4, 7` | `4` |
+| `push(9)` | `9` | `4, 7` | |
+| `pop()` | `9` | `7` | `4` |
+| `pop()` | `9` | Empty | `7` |
+| `pop()` | Empty | Empty | `9` |
+
+One `peek()` or `pop()` can take `O(n)` when it triggers a batch transfer. Across a sequence, each value enters each stack at most once, so the amortized time per operation is `O(1)`.
+
+### Sort a queue without extra space (slides)
+
+> Sort the queue into ascending order using constant extra space and the queue operations.
+
+Remember how many values are in the unsorted prefix. Rotate all `n` values once and record a minimum's index within that prefix. The rotation restores the order. During a second pass, re-enqueue every value except that occurrence of the minimum. Append the saved minimum at the end, extending the sorted suffix. The slides use the queue's length in both passes and mix the course names with `std::queue` names. The code below uses `size()`, `push()` and `pop()` consistently.
+
+```cpp
+#include <cstddef>
+#include <queue>
+
+void sortQueue(std::queue<int>& q) {
+    const std::size_t n = q.size();
+    for (std::size_t unsorted = n; unsorted > 0; --unsorted) {
+        std::size_t minIndex = 0;
+        int minValue = q.front();
+        for (std::size_t i = 0; i < n; ++i) {
+            int value = q.front();
+            q.pop();
+            if (i < unsorted && value <= minValue) {
+                minIndex = i;
+                minValue = value;
+            }
+            q.push(value);
+        }
+        for (std::size_t i = 0; i < n; ++i) {
+            int value = q.front();
+            q.pop();
+            if (i != minIndex) {
+                q.push(value);
+            }
+        }
+        q.push(minValue);
+    }
 }
 ```
 
-`1 2 3 2 1` → true, `1 2 3` → false.
+| Pass | Minimum in prefix | Queue from front to rear | Sorted suffix |
+|---|---:|---|---|
+| Start | | `11, 5, 4, 21` | Empty |
+| 1 | 4 | `11, 5, 21, 4` | `4` |
+| 2 | 5 | `11, 21, 4, 5` | `4, 5` |
+| 3 | 11 | `21, 4, 5, 11` | `4, 5, 11` |
+| 4 | 21 | `4, 5, 11, 21` | `4, 5, 11, 21` |
+
+The slides' `main` input `30, 11, 15, 4` gives `4, 11, 15, 30`. If the minimum occurs more than once, `<=` records its last occurrence in the prefix for this pass. Matching by index moves exactly one value.
+
+### Dota2 Senate (LeetCode 649)
+
+> Given a nonempty recurring turn order of Radiant (`R`) and Dire (`D`) senators, determine which party wins when each senator can remove one opponent from future turns.
+
+Store the two parties' pending turn indices separately. Compare the queue fronts to see who acts next. That senator removes the opponent with the earliest pending turn, preventing the next chance for the opposing party to act. Put the surviving senator back at index `oldIndex + n` to schedule the next round. Each comparison removes one senator, so there are at most `n - 1` comparisons. [LeetCode 649](https://leetcode.com/problems/dota2-senate/)
+
+```cpp
+#include <queue>
+#include <string>
+
+std::string predictPartyVictory(const std::string& senate) {
+    std::queue<int> radiant;
+    std::queue<int> dire;
+    const int n = static_cast<int>(senate.size());
+    for (int i = 0; i < n; ++i) {
+        if (senate[i] == 'R') {
+            radiant.push(i);
+        } else {
+            dire.push(i);
+        }
+    }
+
+    while (!radiant.empty() && !dire.empty()) {
+        const int r = radiant.front();
+        const int d = dire.front();
+        radiant.pop();
+        dire.pop();
+        if (r < d) {
+            radiant.push(r + n);
+        } else {
+            dire.push(d + n);
+        }
+    }
+    return radiant.empty() ? "Dire" : "Radiant";
+}
+```
+
+| Step for `RDDR` | Radiant turns | Dire turns | Senator requeued |
+|---|---|---|---|
+| Start | `0, 3` | `1, 2` | |
+| Compare `0` and `1` | `3, 4` | `2` | Radiant `0` at `4` |
+| Compare `3` and `2` | `4` | `6` | Dire `2` at `6` |
+| Compare `4` and `6` | `8` | Empty | Radiant `4` at `8` |
+
+`RDDR` returns `Radiant`. An index at least `n` represents a later turn in the same cyclic order, so it waits behind any earlier turn still pending.
 
 > [!tip] How to trace these by hand
-> Write the queue horizontally, front on the left, and redraw it after **every** operation. For an array queue add three columns: `front`, `rear`, `count`. For a combined problem, draw the stack next to it as a vertical column. Then check the edge cases: empty queue, a single element, a full array queue, and wrap-around (`rear` going from `MaxSize - 1` to `0`).
+> Write queue values front to rear. For a circular array draw the physical slots too, and track `front`, `rear` and `count` after each operation. For a linked queue draw both end pointers, especially when you go from one node to zero and back. On rotation problems, fix the number of values in the pass before you start moving them.
 
 ---
 
 ## Cheat sheet
 
-- `std::queue`: `push` (rear), `front` (read), `pop` (remove front, returns nothing), `back`, `empty`, `size`. Check `empty()` before `front`/`pop`.
-- **Rotate**: `q.push(q.front()); q.pop();` × `size` visits every element and leaves the queue as it was.
-- **Circular queue**: `head` + `count`; next free slot `(head + count) % cap`; rear `(head + count - 1) % cap`.
-- **Reverse**: queue → stack → queue. **First k**: k through a stack, then rotate `size - k`.
-- **Sort, no extra space**: find min of the unsorted part, rotate it to the rear; O(n²).
-- **Stack from one queue**: push, then rotate `size - 1`.
-- **Josephus**: rotate k − 1, pop one, repeat.
-- **BFS**: queue of states, mark visited when enqueued; first arrival = shortest path.
+- **Read before removal.** `int value = q.front(); q.pop();` preserves the value for the next operation.
+- **Rotate exactly one pass.** Repeat `q.push(q.front()); q.pop();` exactly `q.size()` times to restore the starting order.
+- **Turn order around with a stack.** Repeat `s.push(q.front()); q.pop();` until the queue is empty. The last transferred value comes out of the stack first.
+- **Evict a prefix.** Use `while (!q.empty() && q.front() < cutoff) { q.pop(); }` when timestamps arrive in increasing order.
+- **Count live values.** `count == 0` and `count == MaxSize` tell apart equal indices in the circular array.

@@ -4,11 +4,11 @@
 // Catches wikilinks to lectures that don't exist, which the remark plugin turns into links anyway.
 // Run after `npm run build`:  node scripts/check-links.mjs   (or `npm run check:links` in site/)
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, dirname, relative, posix } from 'node:path';
+import { join, dirname, relative, posix, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
-const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = process.env.CHECK_ROOT ? resolvePath(process.env.CHECK_ROOT) : join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'site/dist');
 if (!existsSync(dist)) {
   console.error('site/dist not found: run `npm run build` first.');

@@ -64,6 +64,7 @@ describe('check-content', () => {
     it('fails when the file name and lecture number disagree', () => {
       const r = check(repo({ 'CS1/Quizzes/lecture-2.json': { lecture: 1, questions: [] } }));
       expect(r.out).toContain('"lecture": 1 doesn\'t match the file name');
+      expect(r.code).toBe(1);
     });
   });
 
@@ -99,11 +100,13 @@ describe('check-content', () => {
     it('fails on a note without a lecture number', () => {
       const r = check(repo({ 'CS1/Notes/Lecture 1 - Topic.md': '# No frontmatter\n' }));
       expect(r.out).toContain('frontmatter has no numeric `lecture:`');
+      expect(r.code).toBe(1);
     });
 
     it('fails when a note’s file name and frontmatter disagree', () => {
       const r = check(repo({ 'CS1/Notes/Lecture 1 - Topic.md': '---\nlecture: 2\n---\n' }));
       expect(r.out).toContain('file says lecture 1, frontmatter says 2');
+      expect(r.code).toBe(1);
     });
 
     const withNote = (body: string) =>
@@ -128,6 +131,7 @@ describe('check-content', () => {
       ['the frontmatter source field', ''],
       ['a plain mention', 'See the lecture PDF in class.'],
       ['a link to a lecture page', '[[Lecture 2 - Arrays]] and [notes](/cs1/lectures/2/)'],
+      ['an unclosed delimiter on an earlier line', 'arr[0](<x\nMentions slides.pdf later.\n[[unclosed\nAlso doc.pdf'],
     ])('allows %s', (_, body) => {
       expect(withNote(body).code).toBe(0);
     });
@@ -135,6 +139,7 @@ describe('check-content', () => {
     it('fails on an empty FAQ answer', () => {
       const r = check(repo({ 'CS1/FAQ/lecture-1.json': { lecture: 1, items: [{ topic: 'T', q: 'Why?', a: ' ' }] } }));
       expect(r.out).toContain('empty q, a or topic');
+      expect(r.code).toBe(1);
     });
   });
 
@@ -142,21 +147,25 @@ describe('check-content', () => {
     it('fails on a lecture that is not in COURSES', () => {
       const r = check(repo(lecture('CS1', 2)));
       expect(r.out).toContain('lecture 2 has no CS1 entry in site/src/lib/courses.ts');
+      expect(r.code).toBe(1);
     });
 
     it('fails on a course folder that is not in COURSES', () => {
       const r = check(repo(lecture('MA1', 1)));
       expect(r.out).toContain('MA1/ has course content but no entry in COURSES');
+      expect(r.code).toBe(1);
     });
 
     it('fails on a registered course without a folder', () => {
       const r = check(repo({}, [...CS, { code: 'XX9', lectures: [] }]));
       expect(r.out).toContain('XX9 has no XX9/ folder');
+      expect(r.code).toBe(1);
     });
 
     it('fails on lectures out of order', () => {
       const r = check(repo(lecture('CS1', 2), [{ code: 'CS1', lectures: [2, 1] }]));
       expect(r.out).toContain('lectures are not in ascending order');
+      expect(r.code).toBe(1);
     });
   });
 

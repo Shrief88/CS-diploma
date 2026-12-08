@@ -6,17 +6,17 @@
 // warning instead of an error, for a deliberate rewrite of a lecture's quiz.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, dirname, resolve, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
-const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = process.env.CHECK_ROOT ? resolve(process.env.CHECK_ROOT) : join(dirname(fileURLToPath(import.meta.url)), '..');
 const coursesTs = join(root, 'site/src/lib/courses.ts');
 if (!existsSync(coursesTs)) {
   console.error(`Can't find site/src/lib/courses.ts under ${root}.`);
   process.exit(2);
 }
-const { COURSES } = await import(coursesTs);
+const { COURSES } = await import(pathToFileURL(coursesTs).href);
 
 const errors = [];
 const warnings = [];
@@ -78,7 +78,7 @@ for (const c of COURSES) {
       else if (Number(fileNum[1]) !== num) err(`${rel}: file says lecture ${fileNum[1]}, frontmatter says ${num}`);
       if (!listed.includes(num)) err(`${rel}: lecture ${num} has no ${c.code} entry in site/src/lib/courses.ts`);
       // Markdown links/images whose target is a PDF/docx, and Obsidian [[...pdf]] links or ![[...]] embeds.
-      if (/\]\(\s*(<[^>]*|[^)\s]*)\.(pdf|docx)\b|\[\[[^\]|#]*\.(pdf|docx)\b/i.test(text))
+      if (/\]\(\s*(<[^>\n]*|[^)\s]*)\.(pdf|docx)\b|\[\[[^\]|#\n]*\.(pdf|docx)\b/i.test(text))
         err(`${rel}: links to a PDF/docx (course material must not be published)`);
       if (folder === 'Notes') {
         if (s.notes.has(num)) err(`${c.code}: two notes claim lecture ${num}`);
@@ -150,7 +150,8 @@ const walk = (dir) => {
     if (name === 'node_modules' || name === '.astro') continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(pdf|docx)$/i.test(name)) err(`${p.slice(root.length + 1)}: course PDFs/docx must never be in site/`);
+    else if (/\.(pdf|docx)$/i.test(name))
+      err(`${relative(root, p).split('\\').join('/')}: course PDFs/docx must never be in site/`);
   }
 };
 walk(join(root, 'site'));

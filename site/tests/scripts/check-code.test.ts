@@ -105,12 +105,20 @@ describe.skipIf(!hasCompiler)('check-code', () => {
     it('--changed checks only lectures changed since HEAD', () => {
       const root = twoLectures();
       commitAll(root);
-      expect(check(root, ['--changed']).out).toContain('No lecture content changed');
+      const clean = check(root, ['--changed']);
+      expect(clean.out).toContain('No lecture content changed');
+      expect(clean.code).toBe(0);
 
       writeFile(root, 'CS1/Notes/Lecture 2 - Topic.md', '---\nlecture: 2\n---\n\n' + cpp('int main() { return 1; }'));
       const r = check(root, ['--changed']);
       expect(r.out).toContain('Code checks (CS1 2,');
       expect(r.code).toBe(0);
+    });
+
+    it('--changed checks everything when there is no git HEAD', () => {
+      const r = check(twoLectures(), ['--changed']);
+      expect(r.out).toContain('Code checks (all lectures,');
+      expect(r.code).toBe(1);
     });
   });
 });

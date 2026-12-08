@@ -40,8 +40,6 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 
 test.beforeEach(async ({ page }) => {
   await page.goto(URL);
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
 });
 
 test('grades each question type and saves the answers', async ({ page }) => {
@@ -53,7 +51,7 @@ test('grades each question type and saves the answers', async ({ page }) => {
   await expect(verdict(item(page, tf))).toHaveText('Not quite.');
   await expect(item(page, tf).locator('.choice.right')).toHaveAttribute('data-index', String(rightIndex(tf)));
 
-  // Typed output ignores case and spacing.
+  // Typed output ignores spacing (and case; unit-tested in src/lib/quiz.test.ts).
   const messy = `  ${out.accept![0].toUpperCase().replace(/ /g, '   ')} `;
   await answer(page, out, true, messy);
   await expect(verdict(item(page, out))).toHaveText('Correct.');

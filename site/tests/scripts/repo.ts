@@ -2,7 +2,7 @@
 // (via CHECK_ROOT), so the checks themselves are tested end to end.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { devNull, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll } from 'vitest';
 
@@ -69,22 +69,26 @@ export function writeFile(root: string, rel: string, body: string | object) {
   writeFileSync(p, typeof body === 'string' ? body : JSON.stringify(body, null, 2));
 }
 
+const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+
 /** Commits everything in the sample repo, so checks that compare with HEAD have a HEAD. */
 export function commitAll(root: string) {
+  const env = { ...cleanEnv(), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
   const git = (...a: string[]) =>
-    execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', ...a], {
-      cwd: root,
-      stdio: 'ignore',
-    });
+    execFileSync(
+      'git',
+      ['-c', 'user.name=test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...a],
+      { cwd: root, env, stdio: 'ignore' },
+    );
   git('init', '-q');
   git('add', '-A');
-  git('commit', '-q', '-m', 'sample');
+  git('commit', '-q', '--no-verify', '-m', 'sample');
 }
 
 /** Runs scripts/<script> against the sample repo. */
 export function run(script: string, root: string, args: string[] = []) {
   const r = spawnSync(process.execPath, [join(scripts, script), ...args], {
-    env: { ...process.env, CHECK_ROOT: root },
+    env: { ...cleanEnv(), CHECK_ROOT: root },
     encoding: 'utf8',
     timeout: 60_000,
   });

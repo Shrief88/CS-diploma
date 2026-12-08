@@ -43,13 +43,15 @@ describe('callouts', () => {
     ['hint', 'tip'],
     ['caution', 'warning'],
     ['bug', 'danger'],
-    ['made-up', 'note'],
     ['whatever', 'note'],
   ])('maps [!%s] to %s', async (raw, type) => {
     const html = await render(`> [!${raw}] Title\n> Body`);
-    // \w+ stops at "-", so "[!made-up]" is not a callout at all.
-    if (raw === 'made-up') expect(html).not.toContain('class="callout');
-    else expect(html).toContain(`class="callout callout-${type}" data-callout="${type}"`);
+    expect(html).toContain(`class="callout callout-${type}" data-callout="${type}"`);
+  });
+
+  it('does not treat hyphenated [!made-up] as a callout', async () => {
+    const html = await render('> [!made-up] Title\n> Body');
+    expect(html).not.toContain('class="callout');
   });
 
   it('uses the type as the title when none is given', async () => {
@@ -131,6 +133,16 @@ describe('mermaid', () => {
 
   it('still highlights other code', async () => {
     expect(await render('```cpp\nint x;\n```')).toContain('class="astro-code');
+  });
+});
+
+describe('shiki contrast', () => {
+  it('adjusts low-contrast Shiki token colors for WCAG AA', async () => {
+    const html = await render('```cpp\n// note\nint x = 1;\n```');
+    expect(html).toContain('color:#CB3745');
+    expect(html).toContain('color:#67707A');
+    expect(html).toContain('--shiki-dark:#7F878F');
+    expect(html).not.toMatch(/color:#D73A49|color:#6A737D|--shiki-dark:#6A737D/i);
   });
 });
 

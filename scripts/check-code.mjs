@@ -18,14 +18,14 @@
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { tmpdir, availableParallelism } from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const run = promisify(execFile);
 // CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
-const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
-const { COURSES } = await import(join(root, 'site/src/lib/courses.ts'));
+const root = process.env.CHECK_ROOT ? resolve(process.env.CHECK_ROOT) : join(dirname(fileURLToPath(import.meta.url)), '..');
+const { COURSES } = await import(pathToFileURL(join(root, 'site/src/lib/courses.ts')).href);
 
 const flags = new Set(['--changed', '--verbose']);
 const argv = process.argv.slice(2);

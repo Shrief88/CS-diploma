@@ -28,9 +28,9 @@ Site URLs: `/` lists courses, `/<c>/` is a course (code lowercased), `/<c>/lectu
 - Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. Code blocks in them are highlighted in the course's `lang`. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them (per course and lecture). Ids are `l<n>-<slug>`; practice sheet ones are `l<n>-s<q>-<slug>`.
 - **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
 - A new lecture, or a new course, needs an entry in `COURSES` in `site/src/lib/courses.ts`, or it won't appear on the site. `/new-lecture <course> <n>` does the whole job (entry, note, quiz, FAQ, checks) and also sets up a new course.
-- Validate content changes with `cd site && npm run check && npm run check:code && npm run build && npm run check:links`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing; when rewriting a lecture on purpose, pass `--allow-removed-ids` so the delete and the rewrite go in one commit), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
+- Validate content changes with `cd site && npm run check && npm test && npm run check:code && npm run build && npm run check:links`. `check` runs `scripts/check-content.mjs [course n]`: quiz ids removed since HEAD (run before committing; when rewriting a lecture on purpose, pass `--allow-removed-ids` so the delete and the rewrite go in one commit), mcq answer range, sheet tag format, `COURSES` entries and unregistered course folders, no PDF/docx in `site/`. CI runs it too.
 - `npm run check:code [-- course n | -- --changed]` (`scripts/check-code.mjs`, needs clang++ or g++) compiles and runs each quiz `output` question's `code` and fails if the output isn't in `accept`; questions whose code needs a lecture class or an earlier question are skipped (`--verbose` lists them). It also compiles every ```` ```cpp ```` block with `int main` in Notes and ProblemSolving (retrying with the page's earlier blocks in front). A block that includes a local header is skipped; put `<!-- check-code: skip -->` above any other block that can't compile on its own. `npm run check:links` (after `build`) fails on internal links or `#anchors` in `site/dist` that don't exist.
-- The pre-commit hook in `.githooks/` runs `check`, `check:code --changed`, `build` and `check:links` (enable once per clone: `git config core.hooksPath .githooks`). `ALLOW_REMOVED_IDS=1 git commit` passes `--allow-removed-ids`.
+- The pre-commit hook in `.githooks/` runs `check`, `test`, `check:code --changed`, `build` and `check:links` (enable once per clone: `git config core.hooksPath .githooks`). `ALLOW_REMOVED_IDS=1 git commit` passes `--allow-removed-ids`.
 
 ## Git
 
@@ -40,7 +40,13 @@ Conventional commits with a scope, for example `docs(cs505-lecture-2): ...`, `fe
 
 Run npm scripts from `site/`. Needs Node >= 22.23.4 (CI uses 24). `npm run check -- cs505 6` also requires CS505 lecture 6 to be complete.
 
-There is no test suite or linter. `npm run build` is the main check: it validates every content file against the Zod schemas in `site/src/content.config.ts`, and `npm run check` covers what the schemas can't.
+`npm run build` is the main content check: it validates every content file against the Zod schemas in `site/src/content.config.ts`, and `npm run check` covers what the schemas can't. There is no linter.
+
+Tests cover the site's code, not the content:
+
+- `npm test` (Vitest, `vitest.config.ts`): unit tests next to the code, as `src/**/*.test.ts`. `src/plugins/markdown.test.ts` renders Markdown through `src/plugins/markdown.mjs`, the same config `astro.config.mjs` uses. Runs in the pre-commit hook and CI.
+- `npm run test:e2e` (Playwright, `playwright.config.ts`, tests in `e2e/`): browser tests against the built site, so run `npm run build` first. It serves on port 4327, and Astro allows one `astro preview` per project, so stop any other (`npx astro preview stop`). First local run needs `npx playwright install chromium`. CI only.
+- Logic in a page `<script>` goes in `src/lib/` as pure functions (no DOM) with unit tests; the page keeps only the DOM wiring (see `src/lib/quiz.ts`). Browser tests read answers from the content JSON rather than hard-coding them.
 
 ## Lighthouse
 

@@ -45,6 +45,13 @@ export async function lecturePaths(has?: (l: LectureStatus) => unknown) {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** True if a rendered Markdown entry contains a Mermaid diagram block. */
+export function hasMermaid(entry?: { body?: string; rendered?: { html?: string } }): boolean {
+  if (!entry) return false;
+  if (entry.rendered?.html) return entry.rendered.html.includes('<pre class="mermaid">');
+  return /^\s*(?:>\s*)*`{3,}mermaid\b/m.test(entry.body ?? '');
+}
+
 /** Minimal inline formatter for quiz/FAQ strings: `code` and **bold**. */
 export function inlineMd(s: string): string {
   return esc(s)

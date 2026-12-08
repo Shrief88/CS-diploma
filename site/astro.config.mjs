@@ -9,6 +9,9 @@ import rehypeScrollableTables from './src/plugins/rehype-scrollable-tables.mjs';
 export default defineConfig({
   // The CSS is small (~13 KB raw), so inlining it beats a render-blocking request.
   build: { inlineStylesheets: 'always' },
+  vite: {
+    build: { sourcemap: true },
+  },
   markdown: {
     // Mermaid must run before Shiki sees the code block.
     remarkPlugins: [remarkMermaid, remarkCallouts, remarkWikilinks],

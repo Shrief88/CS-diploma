@@ -1,11 +1,14 @@
 ---
 // Article body + sticky "On this page" TOC, shared by the Notes and Problem solving pages.
+import MermaidScript from './MermaidScript.astro';
+
 interface Props {
   Content: any;
   toc: { slug: string; text: string }[];
   cta?: { href: string; label: string };
+  hasMermaid?: boolean;
 }
-const { Content, toc, cta } = Astro.props;
+const { Content, toc, cta, hasMermaid = false } = Astro.props;
 ---
 
 <div class="wrap layout">
@@ -29,6 +32,7 @@ const { Content, toc, cta } = Astro.props;
     <Content />
   </article>
 </div>
+{hasMermaid && <MermaidScript />}
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc li a')];
   const targets = links

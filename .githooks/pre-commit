@@ -1,0 +1,50 @@
+#!/bin/sh
+# Runs the CI checks before every commit: content checks, code checks (only for lectures changed
+# since HEAD), the site build, and the built site's internal links.
+# Enabled by: git config core.hooksPath .githooks
+#
+# Rewriting a lecture on purpose (quiz ids removed)?  ALLOW_REMOVED_IDS=1 git commit ...
+# Skip the hook entirely (not recommended):           git commit --no-verify
+#
+# Note: the checks read the working tree, not only the staged files.
+
+# GUI git clients (VS Code, etc.) may not have Homebrew on PATH.
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+cd "$(git rev-parse --show-toplevel)/site" || exit 1
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "pre-commit: npm not found, can't run checks. Use --no-verify to commit anyway." >&2
+  exit 1
+fi
+
+if [ ! -d node_modules ]; then
+  echo "pre-commit: site/node_modules missing. Run 'npm ci' in site/ first." >&2
+  exit 1
+fi
+
+fail() {
+  echo "pre-commit: $1, commit aborted." >&2
+  exit 1
+}
+
+check_args=""
+[ "$ALLOW_REMOVED_IDS" = "1" ] && check_args="-- --allow-removed-ids"
+
+echo "pre-commit: npm run check"
+# shellcheck disable=SC2086
+npm run --silent check $check_args || fail "content checks failed"
+
+echo "pre-commit: npm run check:code (changed lectures)"
+npm run --silent check:code -- --changed || fail "code checks failed"
+
+echo "pre-commit: npm run build"
+if ! log=$(npm run --silent build 2>&1); then
+  echo "$log" | tail -40 >&2
+  fail "site build failed"
+fi
+
+echo "pre-commit: npm run check:links"
+npm run --silent check:links || fail "broken links in the built site"
+
+echo "pre-commit: all checks passed."

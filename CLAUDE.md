@@ -44,7 +44,7 @@ Run npm scripts from `site/`. Needs Node >= 22.23.4 (CI uses 24). `npm run check
 
 Tests cover the site's code, not the content:
 
-- `npm test` (Vitest, `vitest.config.ts`): unit tests next to the code, as `src/**/*.test.ts`. `src/plugins/markdown.test.ts` renders Markdown through `src/plugins/markdown.mjs`, the same config `astro.config.mjs` uses. Runs in the pre-commit hook and CI.
+- `npm test` (Vitest, `vitest.config.ts`): unit tests next to the code, as `src/**/*.test.ts`. `src/plugins/markdown.test.ts` renders Markdown through `src/plugins/markdown.mjs`, the same config `astro.config.mjs` uses. `tests/scripts/` runs the real `scripts/check-*.mjs` against sample repos built in a temp folder (`CHECK_ROOT` points a script at another repo; the `check-code` tests skip without a C++ compiler). When you change a check script, add a case there. Runs in the pre-commit hook and CI.
 - `npm run test:e2e` (Playwright, `playwright.config.ts`, tests in `e2e/`): browser tests against the built site, so run `npm run build` first. It serves on port 4327, and Astro allows one `astro preview` per project, so stop any other (`npx astro preview stop`). First local run needs `npx playwright install chromium`. CI only.
 - Logic in a page `<script>` goes in `src/lib/` as pure functions (no DOM) with unit tests; the page keeps only the DOM wiring (see `src/lib/quiz.ts`). Browser tests read answers from the content JSON rather than hard-coding them.
 

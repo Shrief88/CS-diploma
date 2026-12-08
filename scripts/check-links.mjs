@@ -7,7 +7,8 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
+const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'site/dist');
 if (!existsSync(dist)) {
   console.error('site/dist not found: run `npm run build` first.');

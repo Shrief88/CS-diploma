@@ -23,7 +23,8 @@ import { tmpdir, availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const run = promisify(execFile);
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
+const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const { COURSES } = await import(join(root, 'site/src/lib/courses.ts'));
 
 const flags = new Set(['--changed', '--verbose']);

@@ -9,7 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// CHECK_ROOT points the check at another repo (the tests in site/tests/scripts use sample repos).
+const root = process.env.CHECK_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const coursesTs = join(root, 'site/src/lib/courses.ts');
 if (!existsSync(coursesTs)) {
   console.error(`Can't find site/src/lib/courses.ts under ${root}.`);

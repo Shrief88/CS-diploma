@@ -8,3 +8,7 @@
 
 # Lighthouse reports (lighthouse skill)
 .audits/
+
+# Playwright output (npm run test:e2e)
+site/test-results/
+site/playwright-report/

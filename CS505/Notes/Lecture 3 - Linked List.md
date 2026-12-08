@@ -1,234 +1,329 @@
 ---
-tags: [cs505, cpp, linked-list, pointers, dynamic-memory, templates, data-structures]
+tags: [cs505, cpp, linked-list, nodes, pointers, templates]
 course: "CS505"
 lecture: 3
-date: 2026-11-29
-source: "Lecture 3 Linked List .pdf"
+date: 2026-12-07
+source: "Lecture 3 Linked List.pdf"
 ---
 # Lecture 3: Linked List
 
 > [!summary] One-line version
-> A linked list is a chain of heap-allocated nodes, each holding data and a pointer to the next node. Every operation is pointer surgery, so the **order of your assignments** matters: relink the new node first, then the old one, or you lose the rest of the list.
+> A linked list is a chain of dynamically allocated nodes. Each node holds its data and a `next` pointer to the node after it, `head` points to the first node, and the last node's `next` is `nullptr`. Every insertion and deletion is a few pointer assignments, and **the order of those assignments decides whether you keep the rest of the list or lose it**.
 
-Previous: [[Lecture 2 - Elementary Data Structures]] · Next: [[Lecture 4 - Stack]]
+Previous: [[Lecture 2 - Elementary Data Structures]] · Next: [[Lecture 4 - Stack]] · Problem solving: [[Lecture 3 - Problem Solving]]
 
 > [!info] Where the material comes from
-> Sections 1 to 7 follow the slides. Section 8 comes from the course practice sheet (questions 11 to 15). The slides write `NULL`; these notes write `nullptr`, which means the same thing here.
+> The sections follow the slides. The practice sheet's questions 11 to 15 are worked on [[Lecture 3 - Problem Solving]]. The slides implement only some of the `List` class's member functions and leave the rest as further study; the other bodies in section 8 are ours, written to the slides' specifications. The `tail` pointer (section 4) and the doubly linked insert and delete (section 5) are also ours, because the practice sheet uses them.
+> Corrections: the title slide says "Lecture 2"; the `elType` struct on the node slide is missing a `;` after `int count`; and the "Deleting a non-head node" slide's text says `cursor` points to the node being deleted, while its code deletes the node *after* `cursor` (section 4 explains it).
+> The slides write `NULL`; these notes write `nullptr`. The deleted copy operations in `List.h` are ours (section 7). In `List.h` the `#include "List.cpp"` line is moved inside the include guard (section 7).
 
 ---
 
-## 1. The idea
+## 1. The linked list idea
 
-Think of children's pop beads: you connect them into a chain, and you can move beads around and reconnect the chain. A linked list does the same with **dynamically allocated structures joined by pointers**.
+Think of children's pop beads: each bead clicks into the next one to make a chain, and you can pull the chain apart and reconnect it somewhere else. A linked list does the same with structs allocated by `new` (see [[Lecture 2 - Elementary Data Structures]]): each node's `next` points to the following node.
+
+Each element of the list is a **node**. A node holds a data element `e` and a pointer `next` to the following node.
+
+- `head` points to the first node.
+- The last node's `next` is `nullptr`. That is how you know the list ends.
+- A `cursor` points to the **current node**. In a singly linked list it can only move one way: forward, with `cursor = cursor->next`.
 
 ```mermaid
 flowchart LR
-    head["head"] --> A["hat | 2"] --> B["top | 3"] --> N["nullptr"]
+    head([head]) --> A["10 | next"] --> B["20 | next"] --> C["30 | next"] --> D["40 | next"] --> N([nullptr])
+    cursor([cursor]) -.-> C
 ```
 
-- The first node is pointed to by `head`.
-- Each node has a data element and a `next` pointer to the following node.
-- The last node's `next` is `nullptr`.
-- A **cursor** points to the current node. It can only move forward (`cursor = cursor->next`), which is how you traverse the list.
+Each node is a separate allocation, so the nodes need not be next to each other in memory and there is no index: to reach the fourth node you start at `head` and follow `next` three times. In exchange, you can add or remove a node anywhere without shifting the other elements.
 
-> [!tip] Array vs linked list
-> An array is one contiguous block, so `a[i]` is instant but growing means allocate, copy, delete (Lecture 2). A list grows one node at a time and inserting or deleting in the middle moves no data, but you must walk from `head` to reach a position.
+| | Array | Linked list |
+|---|---|---|
+| Reach element `i` | Directly, `a[i]` | Follow `next` `i` times from `head` |
+| Size | Fixed per allocation; growing means copying | Grows one node at a time with `new` |
+| Insert or delete in the middle | Shift every later element | Change two or three pointers |
+| Extra memory | None | One `next` pointer per node |
 
 ---
 
-## 2. Defining a node
+## 2. Specifying the node structure
 
-Suppose each node holds a dictionary word and how many times it occurs:
+The slides' example stores a dictionary word and the number of times it occurs in a document. The data part is one struct, and the node wraps it together with the link:
 
 ```cpp
-struct elType {          // the data element
-    std::string word;
-    int count;
-};
+struct elType          // the data element
+{ string word; int count; };
 
-struct node {            // the node
-    elType e;
-    node* next;          // address of the next node
-};
+struct node            // the node structure
+{ elType e; node *next; };
 
-node *p, *q;             // pointers to nodes
+node *p, *q;           // pointers to nodes of type node
 ```
 
-Through a `node*` you reach `p->e.word`, `p->e.count` and `p->next`.
+`node` refers to itself: its `next` member is a `node*`. That is allowed because a pointer to a type can be declared before the type is complete; a member of type `node` itself could not.
 
-### Allocate, fill, connect
+Through `p` you reach three fields: `p->e.word` (a `string`), `p->e.count` (an `int`) and `p->next` (an address).
+
+> [!danger] A missing semicolon stops compilation
+> The slide writes `{ string word;  int count};`, which does not compile: the last member declaration still needs `;` before the `}`. Write `{ string word; int count; };`.
+
+---
+
+## 3. Allocating, initializing and connecting nodes
+
+`new node` allocates one node and returns its address. The slides then fill the data parts by copying whole `elType` values in:
 
 ```cpp
-p = new node;                       // two nodes on the heap
+p = new node;
 q = new node;
 
-elType el1{"hat", 2}, el2{"top", 3};
-p->e = el1;
-q->e = el2;
-
-p->next = q;                        // hat -> top
-q->next = nullptr;                  // top is the last node
+elType el1, el2;
+el1.word = "hat"; el1.count = 2;
+el2.word = "top"; el2.count = 3;
+p->e = el1;   q->e = el2;
 ```
 
-> [!warning] Always set `next`
-> `new node` leaves `next` uninitialized (the slide shows it as `?`). A node you forget to link holds garbage, and walking into it is undefined behaviour. Give it a value (`nullptr` or the next node) immediately.
-
----
-
-## 3. The five basic operations
-
-```mermaid
-flowchart LR
-    I1["insert at head"] --- I2["insert after a node"] --- I3["insert at end"] --- D1["delete head"] --- D2["delete non-head"]
-```
-
-### Insert at the head
+At this point both `next` fields are **uninitialized**: they hold garbage, not `nullptr`. To chain the two nodes, store `q`'s address in `p`'s `next`, and mark `q` as the last node:
 
 ```cpp
-p = new node;
-p->e = el;
-p->next = head;     // 1. new node points at the old first node
-head = p;           // 2. head now points at the new node
+p->next = q;
+q->next = nullptr;
 ```
 
 ```mermaid
 flowchart LR
-    head["head"] --> N["if | 4 (new)"] --> A["hat | 2"] --> B["top | 3"] --> X["nullptr"]
+    p([p]) --> H["hat | 2 | next"] --> T["top | 3 | nullptr"]
+    q([q]) --> T
 ```
 
-> [!danger] Order matters
-> If you wrote `head = p;` first, the old `head` is overwritten and nothing points at `hat` any more: the whole old list is leaked. **Link the new node to the list first, then move `head`.**
-
-This also works on an empty list: `head` is `nullptr`, so the new node's `next` is `nullptr` and it becomes the only node.
-
-### Insert after a given node (the cursor)
-
-```cpp
-p = new node;
-p->e = el;
-p->next = cursor->next;   // 1. new node takes over cursor's successor
-cursor->next = p;         // 2. cursor now points at the new node
-```
-
-Same rule: **steal the successor first**, then redirect the cursor. Swapping the two lines makes `p->next` point at `p` itself and loses the tail of the list.
-
-### Insert at the end
-
-```cpp
-p = new node;
-p->e = el;
-p->next = nullptr;
-cursor->next = p;         // cursor must be on the last node
-```
-
-To get `cursor` to the last node you walk until `cursor->next == nullptr`. Keeping a `tail` pointer avoids that walk (see section 8).
-
-### Delete the head
-
-> [!note] "Delete the head" means delete the node `head` points to
-> `head` is only a pointer variable; the node lives on the heap. You never delete `head` itself. You **move** it to the next node, and `delete` the old first node.
-
-```cpp
-cursor = head;
-head = head->next;        // skip the first node
-delete cursor;            // then free it
-```
-
-Move `head` **before** `delete`; after `delete` you can no longer read `->next`.
-
-### Delete a non-head node
-
-You need the node's **predecessor**, because that is the node whose `next` changes. With the predecessor in `cursor`:
-
-```cpp
-node* q = cursor->next;        // the node to delete
-cursor->next = q->next;        // unlink: bypass q
-delete q;
-```
-
-> [!tip] Why singly linked deletion needs the predecessor
-> A node only knows its successor. To remove node X you must change the pointer that *points at* X, and the only way to find it is to have kept the previous node. That is exactly why the slides track a `prev` pointer.
+> [!danger] An unset `next` is not the end of the list
+> `new node` does not set `next` to `nullptr`; its value is indeterminate. A loop that walks until `nullptr` reads it, which is undefined behaviour, often a crash. Set `next` on every node you create, or give the struct a default: `node *next = nullptr;`.
 
 ---
 
-## 4. Variants
+## 4. Basic linked list operations
 
-| Variant | What changes | Key fact |
-|---|---|---|
-| **Circular** | the last node points back to the first | `tail->next == head`; there is no `nullptr`, so traversal stops when you return to the start |
-| **Doubly linked** | each node has `next` **and** `back` (also called `prev`) | move both ways: `cursor = cursor->next;` / `cursor = cursor->back;` |
-| **Circular doubly linked** | both of the above | `head->back == tail` and `tail->next == head` |
-| **2-D list** | nodes carry links in two dimensions | a grid of linked nodes (shown only as a diagram in the slides) |
+The slides cover five operations. In each diagram on the slides the steps are numbered, and the numbers are the order that matters.
 
-```mermaid
-flowchart LR
-    A["A"] <--> B["B"] <--> C["C"] <--> D["D"]
-    D <--> A
+### Insertion at the head
+
+```cpp
+elType el;
+el.word = "if"; el.count = 4;
+p = new node;        // 1. create the node
+p->e = el;
+p->next = head;      // 2. new node points to the old first node
+head = p;            // 3. head points to the new node
 ```
 
-> [!warning] Circular traversal
-> `while (p != nullptr)` never ends on a circular list. Use a `do { ... p = p->next; } while (p != head);` loop instead.
+Step 2 must come before step 3. If you set `head = p` first, `p->next = head` makes the node point to itself and the old list is unreachable. The same code works on an empty list: `head` is `nullptr`, so the new node's `next` becomes `nullptr`.
 
-Doubly linked lists cost more per node (an extra pointer) and every insert or delete updates **more links**, but deleting a node no longer needs a separate `prev`: the node itself knows its predecessor.
+### Insertion after a given node
 
----
+`cursor` points to the node to insert after (`hat` on the slide):
 
-## 5. The List ADT
+```cpp
+el.word = "the"; el.count = 5;
+p = new node;              // 1
+p->e = el;
+p->next = cursor->next;    // 2. new node points to cursor's successor
+cursor->next = p;          // 3. cursor's node points to the new node
+```
 
-The slides build an **ordered linked list class** `List` as a template, so the key and data types are chosen by the user. A node holds a `key`, a `data` field and `next`. Searching is by **key**, and the list is kept ascending on the key.
+| Step | `cursor->next` | `p->next` | List |
+|---|---|---|---|
+| Start | `top` | unset | if → hat → top |
+| 2 | `top` | `top` | if → hat → top (the new node is not linked yet) |
+| 3 | `the` | `top` | if → hat → the → top |
 
-Three private pointers describe the state:
+> [!danger] Swap steps 2 and 3 and you lose the rest of the list
+> If you run `cursor->next = p;` first, then `p->next = cursor->next;` sets `p->next = p`. The new node points to itself, and every node after `cursor` is unreachable: a leak, and an infinite loop for any traversal.
 
-| Pointer | Meaning |
+### Insertion at the end
+
+`cursor` must point to the last node first (you walk there from `head`):
+
+```cpp
+p = new node;          // 1
+p->e = el;
+p->next = nullptr;     // 2. the new node is the new last node
+cursor->next = p;      // 3. the old last node points to it
+```
+
+Finding the last node takes a walk through the whole list, which is O(n). That is why many lists also keep a `tail` pointer (below).
+
+### Deleting the head node
+
+```cpp
+cursor = head;          // 1. remember the first node
+head = head->next;      // 2. head moves to the second node
+delete cursor;          // 3. free the old first node
+```
+
+You need the extra pointer: after step 2 nothing else points to the old first node, so without `cursor` you could not free it.
+
+### Deleting a non-head node
+
+To delete a node in a singly linked list you must change its **predecessor's** `next`, because nothing points back. The slide's code keeps `cursor` on the predecessor (`hat`) and deletes the node after it (`the`). The slide's text says something different ("cursor points to node, prev points to predecessor node"), which is the `List` class's convention from section 8: there `cursor` is the node to delete, `prev` is its predecessor, and the bypass is `prev->next = cursor->next`. Both need a pointer to the node **before** the one you delete. (The slide also writes `Cursor` and `Delete` with capitals, which C++ would reject.)
+
+```cpp
+node *q;
+q = cursor->next;          // 1. q is the node to delete
+cursor->next = q->next;    // 2. bypass it
+delete q;                  // 3. free it
+```
+
+### Keeping a tail pointer
+
+The slides' list tracks only `head`. The practice sheet also tracks `tail`, a pointer to the last node. It makes appending O(1), but every operation that changes the first or last node must now keep both pointers right:
+
+| Operation | Extra work for `tail` |
 |---|---|
-| `head` | the first node |
-| `cursor` | the **current** node (empty = `nullptr`) |
-| `prev` | the node just before `cursor` (needed for deletion and `insertBefore`) |
+| Insert into an empty list | `head = tail = p;` |
+| Append | `p->next = nullptr; tail->next = p; tail = p;` |
+| Insert at the head of a non-empty list | none |
+| Delete the last node | `tail` moves to its predecessor (`nullptr` if the list is now empty) |
+| Delete the only node | `head = tail = nullptr;` |
+
+To remove the first node that holds a key, walk with two pointers, `prev` one step behind `node`. When the loop stops, `prev == nullptr` means the match is the head (so `head` moves), and `node == tail` means `tail` moves back to `prev`. [[Lecture 3 - Problem Solving]] works this out as Q12.
+
+> [!question]- Trace it: what changes when you append F(14) to E → A → D → C?
+> `F->next = nullptr`, `C->next = F` and `tail = F`. `head` does not change. The list is E → A → D → C → F.
+
+---
+
+## 5. Circular, doubly linked and 2-D lists
+
+### Circular linked list
+
+In a circular list the last node points back to the first, so `tail->next == head` instead of `nullptr`. You can reach every node from any node, but a traversal can no longer stop at `nullptr`; it stops when it comes back to where it started.
 
 ```mermaid
 flowchart LR
-    head["head"] --> N1["key | data"] --> N2["key | data"] --> N3["key | data"] --> Z["nullptr"]
-    prev["prev"] -.-> N1
-    cursor["cursor"] -.-> N2
+    head([head]) --> A[A] --> B[B] --> C[C] --> D[D]
+    D --> A
+    tail([tail]) --> D
 ```
 
-### Operations and what happens to the current position
+### Doubly linked list
 
-| Group | Operation | Effect |
-|---|---|---|
-| Setup / checks | `List()` | empty list: `head`, `cursor`, `prev` all `nullptr` |
-| | `listIsEmpty()` | `head == nullptr` |
-| | `curIsEmpty()` | no current node |
-| | `toFirst()` | `cursor = head`; stays empty on an empty list |
-| | `atFirst()` | true if current is first (or both are empty) |
-| Traversal | `advance()` | `prev = cursor; cursor = cursor->next`; current must be non-empty |
-| | `toEnd()` | current becomes the tail |
-| | `atEnd()` | true if current is the tail (or both empty) |
-| | `listSize()` | count the nodes |
-| Data | `retrieveData(d)` / `updateData(d)` | read / overwrite the current node's data |
-| Insert | `insertFirst(k, d)` | new node at head; **becomes current** |
-| | `insertAfter(k, d)` | after current; **current unchanged** (slides) |
-| | `insertBefore(k, d)` | before current; **current becomes the new node** |
-| | `insertEnd(k, d)` | at the end; **current becomes the new node** |
-| | `orderInsert(k, d)` | keeps keys ascending |
-| Delete | `deleteNode()` | delete current; current becomes the **next** node (empty if it was last) |
-| | `deleteFirst()` | delete head; current becomes the next node (empty if it was the only node) |
-| | `deleteEnd()` | delete last; current becomes **empty** |
-| | `makeListEmpty()` | free every node |
-| Other | `search(k)` | found: cursor on that node, `true`. Not found: current becomes empty, `false` |
-| | `traverse()` | print every key and data |
-
-> [!warning] The slides and the practice sheet differ on one rule
-> The slides say `insertAfter` **does not** change the current position. The practice sheet (question 14) states "insertion moves current to the new node". When you answer sheet-style trace questions, use the rules the question states. See section 8.
-
-### Class declaration (shape)
+Each node has two links: `next` to its successor and `back` to its predecessor. The cursor can now move both ways:
 
 ```cpp
+cursor = cursor->next;   // advance
+cursor = cursor->back;   // move back
+```
+
+Because each node knows its predecessor, you can delete the node `cursor` points to without walking from `head` to find the one before it. The cost is one more pointer per node, and every insertion or deletion must update links in both directions.
+
+> [!note] `back` and `prev`
+> The slides name the backward link `back`. The practice sheet calls it `prev`. They are the same field. Don't confuse it with the `List` class's `prev` member in section 6, which is a separate pointer to the node before `cursor` in a singly linked list.
+
+These link updates are ours (the slides only show the picture). To delete a node `x` that has a node on each side, connect its two neighbours to each other, then free it:
+
+```cpp
+x->back->next = x->next;
+x->next->back = x->back;
+delete x;
+```
+
+In a linear (non-circular) doubly linked list the end nodes are missing a neighbour: when `x` is the first node, set `head = x->next` instead of the first line; when it is the last node, skip the second line (and move `tail` back if you track one).
+
+To insert node `n` between `a` and `b` (where `a->next == b`), set the new node's own links first, then the two neighbours':
+
+```cpp
+n->back = a;
+n->next = b;
+a->next = n;
+b->back = n;
+```
+
+### Circular doubly linked list
+
+Combine both: the last node's `next` is the first node and the first node's `back` is the last node. There is no `nullptr` anywhere, so as long as the list has at least two nodes, the two lines above work for every node, including the first and last. If you delete the node `head` points to, move `head` to its successor first; if it was the only node, set `head = nullptr` instead.
+
+```mermaid
+flowchart LR
+    A[A] <--> B[B] <--> C[C] <--> D[D]
+    D <-->|"D.next = A, A.back = D"| A
+```
+
+### 2-D list
+
+A node can have four links (left, right, up, down) so that nodes form a grid of rows and columns. The slides show only the picture; it is used, for example, for sparse matrices where only the non-zero cells exist as nodes.
+
+---
+
+## 6. The List ADT
+
+The slides build a class `List` whose objects are linked lists of dynamically allocated nodes.
+
+- A node has a **key** of type `keyType`, a **data** field of type `dataType`, and a link `next`. You search by content: by key.
+- The list is kept **ordered** on the key field (by `orderInsert`).
+- The class has three pointers: `head` (the first node), `cursor` (the current node) and `prev` (the node before `cursor`).
+
+```mermaid
+flowchart LR
+    head([head]) --> A[First] --> B["node"] --> C[Current] --> D[Last] --> N([nullptr])
+    prev([prev]) -.-> B
+    cursor([cursor]) -.-> C
+```
+
+`prev` exists because the list is singly linked: to delete the current node or insert before it, you need the node before it, and you cannot walk backwards to find it.
+
+The slides use this notation: `head`, `cursor`, `prev`, `pnew` (a new node), `d` (a data value), `k` (a key), `b` (a boolean), `L` (a length).
+
+### The operations
+
+"The current position is empty" means `cursor` is `nullptr`.
+
+| Operation | What it does |
+|---|---|
+| constructor | Create an empty list. |
+| `listIsEmpty → b` | True if the list has no nodes. |
+| `curIsEmpty → b` | True if the current position is empty. |
+| `toFirst` | Make the first node current (still empty if the list is empty). |
+| `atFirst → b` | True if the current node is the first, or if the list and the current position are both empty. |
+| `advance` | Move to the next node. Assumes the current position is not empty. |
+| `toEnd` | Make the last node current (still empty if the list is empty). |
+| `atEnd → b` | True if the current node is the last, or if the list and the current position are both empty. |
+| `listSize → L` | Number of nodes. |
+| `updateData(d)` | Replace the current node's data. Assumes a current node. |
+| `retrieveData → d` | Return the current node's data. Assumes a current node. |
+| `insertFirst(k, d)` | Insert at the head; the new node becomes current. |
+| `insertAfter(k, d)` | Insert after the current node; the current position **does not change**. Assumes a current node. |
+| `insertBefore(k, d)` | Insert before the current node; the new node becomes current. |
+| `insertEnd(k, d)` | Insert at the end; the new node becomes current. |
+| `deleteNode` | Delete the current node; the next node becomes current (empty if it was the last). Assumes a current node. |
+| `deleteFirst` | Delete the first node; the next node becomes current (empty if it was the only node). |
+| `deleteEnd` | Delete the last node; the current position becomes empty. |
+| `makeListEmpty` | Delete every node. |
+| `search(k) → b` | If a node has key `k`, make it current and return true; otherwise return false and the current position becomes empty. |
+| `orderInsert(k, d)` | Insert so the keys stay in ascending order. |
+| `traverse` | Print every node's key and data. |
+
+> [!warning] The practice sheet's cursor rules are different
+> Sheet Q14 defines its own rules: its `insertAfter` moves current to the new node (the slides' version leaves current where it was), and its `deleteHead` clears current only if current was the deleted node (the slides' `deleteFirst` moves current to the next node). When a question states its own rules, follow the question; otherwise use the slides' table.
+
+---
+
+## 7. The List class declaration
+
+`List` is a **class template** with two type parameters, so the key and data can be any types (for example `List<int, string>`). The header declares the public member functions, then hides the node class and the pointers in the private part:
+
+```cpp
+// File: List.h
+#ifndef LIST_H
+#define LIST_H
+
 template <class keyType, class dataType>
-class List {
+class List
+{
 public:
-    List();                         // empty list
-    ~List();                        // calls makeListEmpty()
+    List();                     // create an empty list
+    ~List();                    // destructor
+    List(const List &) = delete;             // ours: no copying
+    List &operator=(const List &) = delete;  // ours: no copying
     bool listIsEmpty() const;
     bool curIsEmpty() const;
     void toFirst();
@@ -237,288 +332,305 @@ public:
     void toEnd();
     bool atEnd() const;
     int  listSize() const;
-    void updateData(const dataType&);
-    void retrieveData(dataType&) const;
-    void insertFirst (const keyType&, const dataType&);
-    void insertAfter (const keyType&, const dataType&);
-    void insertBefore(const keyType&, const dataType&);
-    void insertEnd   (const keyType&, const dataType&);
+    void updateData(const dataType &);
+    void retrieveData(dataType &) const;
+    void insertFirst(const keyType &, const dataType &);
+    void insertAfter(const keyType &, const dataType &);
+    void insertBefore(const keyType &, const dataType &);
+    void insertEnd(const keyType &, const dataType &);
     void deleteNode();
     void deleteFirst();
     void deleteEnd();
     void makeListEmpty();
-    bool search(const keyType&);
-    void orderInsert(const keyType&, const dataType&);
+    bool search(const keyType &);
+    void orderInsert(const keyType &, const dataType &);
     void traverse();
+
 private:
-    class node {                    // hidden from the user
+    class node                  // hidden from the user
+    {
     public:
         keyType  key;
         dataType data;
-        node*    next;
+        node    *next;
     };
-    typedef node* NodePointer;
+
+    typedef node *NodePointer;
     NodePointer head, cursor, prev;
 };
+
+#include "List.cpp"   // the slides put this after #endif
+
+#endif // LIST_H
 ```
 
-The node class lives in the **private** part: users of the list never see nodes, only the operations. That is the ADT idea from [[Lecture 2 - Elementary Data Structures]] applied to a real structure. Because it is a template class, the implementation is `#include`d at the end of the header.
+Three details:
+
+- `node` is declared **inside** `List`'s private part, so code that uses a `List` cannot create or touch nodes directly. Its members are public only to `List`'s own functions.
+- `typedef node *NodePointer;` gives the pointer type a name. Modern C++ writes the same thing as `using NodePointer = node*;`.
+- `#include "List.cpp"` sits at the bottom of the header. A template's member functions must be visible wherever the template is used, so the implementation file is pulled into the header instead of being compiled on its own. The slides place it after `#endif`; here it is moved inside the include guard, so including `List.h` twice doesn't define the member functions twice.
+
+`retrieveData` returns the data through a reference parameter, `void retrieveData(dataType &) const`, rather than as a return value.
+
+The two `= delete` lines are ours. Without them, copying a `List` copies only the three pointers, so two objects share the same nodes, and when the first one's destructor frees them the second is left with dangling pointers. Deleting the copy operations makes the compiler reject a copy.
+
+"Any types" has limits: the insert functions run `new node` and then assign `key` and `data`, so both types need a default constructor and assignment; `search` and `orderInsert` compare keys with `!=` and `<=`; and `traverse` prints both with `<<`.
 
 ---
 
-## 6. Implementation walkthrough
+## 8. Implementing the List class
+
+Each member function defined outside the class repeats the template header and qualifies its name with `List<keyType, dataType>::`.
+
+### From the slides
+
+`List.cpp` starts with `#include <iostream>`, which `traverse` needs.
 
 ```cpp
 template <class keyType, class dataType>
-List<keyType, dataType>::List() {
-    head = NULL; cursor = NULL; prev = NULL;
+List<keyType, dataType>::List()
+{
+    head = nullptr; cursor = nullptr; prev = nullptr;
 }
 
 template <class keyType, class dataType>
-List<keyType, dataType>::~List() {
-    makeListEmpty();                 // free every node
+List<keyType, dataType>::~List()
+{
+    makeListEmpty();
 }
 
 template <class keyType, class dataType>
-bool List<keyType, dataType>::listIsEmpty() const {
-    return head == NULL;
+bool List<keyType, dataType>::listIsEmpty() const
+{
+    return head == nullptr;
 }
 
 template <class keyType, class dataType>
-void List<keyType, dataType>::toFirst() {
-    cursor = head; prev = NULL;      // empty list: cursor stays empty
+void List<keyType, dataType>::toFirst()
+{
+    cursor = head; prev = nullptr;
 }
 
 template <class keyType, class dataType>
-void List<keyType, dataType>::advance() {
-    prev = cursor;                   // remember where we were
+void List<keyType, dataType>::advance()   // assumes cursor != nullptr
+{
+    prev = cursor;
     cursor = cursor->next;
 }
-```
 
-```cpp
 template <class keyType, class dataType>
-void List<keyType, dataType>::toEnd() {
+void List<keyType, dataType>::toEnd()
+{
     toFirst();
     if (!listIsEmpty())
-        while (cursor->next != NULL)
-            advance();               // stop ON the last node
+        while (cursor->next != nullptr)
+            advance();
 }
 
 template <class keyType, class dataType>
-int List<keyType, dataType>::listSize() const {
+int List<keyType, dataType>::listSize() const
+{
     NodePointer q = head;
     int count = 0;
-    while (q != NULL) {
+    while (q != nullptr) {
         count++;
         q = q->next;
     }
     return count;
 }
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::insertFirst(const keyType &k, const dataType &d)
+{
+    NodePointer pnew = new node;
+    pnew->key = k; pnew->data = d;
+    pnew->next = head;
+    head = pnew;
+    cursor = head;
+    prev = nullptr;
+}
 ```
+
+`advance()` saves the old `cursor` in `prev` before moving `cursor` to the next node, so `prev` is the node before `cursor` (and the last node once `cursor` runs off the end). `toEnd` checks `listIsEmpty()` first because `cursor->next` on an empty list would dereference `nullptr`. `listSize` uses its own pointer `q` so it can be `const`: it doesn't move `cursor`.
+
+> [!question]- Trace it: `toEnd()` on 5 → 8 → 2
+> | Step | `prev` | `cursor` |
+> |---|---|---|
+> | `toFirst()` | `nullptr` | 5 |
+> | 5's `next` is not `nullptr`: `advance()` | 5 | 8 |
+> | 8's `next` is not `nullptr`: `advance()` | 8 | 2 |
+> | 2's `next` is `nullptr`: stop | 8 | 2 |
+
+### The rest (ours)
+
+The slides leave these as further study. Each follows the specification in section 6.
 
 ```cpp
 template <class keyType, class dataType>
-void List<keyType, dataType>::insertFirst(const keyType& k, const dataType& d) {
+bool List<keyType, dataType>::curIsEmpty() const
+{
+    return cursor == nullptr;
+}
+
+template <class keyType, class dataType>
+bool List<keyType, dataType>::atFirst() const
+{
+    return cursor == head;                 // also true when both are nullptr
+}
+
+template <class keyType, class dataType>
+bool List<keyType, dataType>::atEnd() const
+{
+    if (cursor == nullptr) return head == nullptr;
+    return cursor->next == nullptr;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::updateData(const dataType &d)
+{
+    cursor->data = d;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::retrieveData(dataType &d) const
+{
+    d = cursor->data;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::insertAfter(const keyType &k, const dataType &d)
+{
     NodePointer pnew = new node;
     pnew->key = k; pnew->data = d;
-    pnew->next = head;               // link first ...
-    head = pnew;                     // ... then move head
-    cursor = head;                   // the new node becomes current
-    prev = NULL;
+    pnew->next = cursor->next;
+    cursor->next = pnew;                   // cursor and prev stay put
 }
-```
 
-Things to notice:
-
-- `toEnd` stops at `cursor->next == NULL` so `cursor` finishes **on** the last node (not past it), and `prev` follows one step behind through `advance`.
-- `listSize` uses a **local** pointer `q`, so counting doesn't disturb `cursor` or `prev`. It is `const` because it changes nothing.
-- The destructor delegates to `makeListEmpty`. Without it, every node leaks when the list goes out of scope.
-
-> [!tip] Further study (from the slides)
-> Check the remaining operations, and the array-based implementation of a linked list (next "pointers" stored as array indices).
-
----
-
-## 7. Pitfalls
-
-### Debug this
-
-```cpp
-void insertAfterCursor(node* cursor, node* p) {
-    cursor->next = p;
-    p->next = cursor->next;   // BUG
-}
-```
-
-`cursor->next` was already overwritten with `p`, so `p->next = p`: the node points at itself and the rest of the list is lost. **Fix:** do `p->next = cursor->next;` first, then `cursor->next = p;`.
-
-```cpp
-void deleteHead() {
-    delete head;
-    head = head->next;        // BUG: use after delete
-}
-```
-
-**Fix:** save `head`, move `head` forward, then delete the saved node.
-
-> [!danger] Common linked-list bugs
-> - Wrong assignment order, which loses part of the list.
-> - Using a node after `delete`.
-> - Forgetting to update `head` (inserting or deleting at the front) or `tail` (at the end).
-> - Dereferencing `nullptr`: always test `cursor != nullptr` before `cursor->next`.
-> - Leaking nodes: free every node in the destructor.
-
----
-
-## 8. Practice sheet: `head`, `tail` and `current`
-
-These problems use a singly linked list with `head`, `tail` and sometimes `current`. Keeping a `tail` makes appending O(1), but it is one more pointer you must keep correct.
-
-### Q11: insert and delete, tracking the list pointers
-
-Start: `head → A(4) → B(8) → C(12) → nullptr`, `tail → C`.
-
-| Step | Link changes | List afterwards |
-|---|---|---|
-| insert D(6) after A | `D.next = B`, then `A.next = D` | A → D → B → C |
-| delete B | `D.next = C`, then free B | A → D → C |
-| insert E(2) at head | `E.next = A`, `head = E` | E → A → D → C |
-| append F(14) | `F.next = nullptr`, `C.next = F`, `tail = F` | E → A → D → C → F |
-
-Only the **append** changes `tail`, and only the **head insert** changes `head`.
-
-### Q12: delete the first match
-
-```cpp
-bool removeFirst(int key) {
-    Node* prev = nullptr;
-    Node* node = head;
-    while (node && node->key != key) {   // find it, remembering the predecessor
-        prev = node;
-        node = node->next;
+template <class keyType, class dataType>
+void List<keyType, dataType>::insertBefore(const keyType &k, const dataType &d)
+{
+    if (prev == nullptr) {                 // before the first node
+        insertFirst(k, d);
+        return;
     }
-    if (!node) return false;             // not found
-    if (prev) prev->next = node->next;   // middle or tail
-    else      head = node->next;         // it was the head
-    if (node == tail) tail = prev;       // removed the last node
-    delete node;
-    return true;
+    NodePointer pnew = new node;
+    pnew->key = k; pnew->data = d;
+    pnew->next = cursor;
+    prev->next = pnew;
+    cursor = pnew;                         // prev is still the node before
 }
-```
 
-Trace on `7 → 3 → 7`:
-
-| Call | Result | List | `head` / `tail` |
-|---|---|---|---|
-| `removeFirst(7)` | true | 3 → 7 | 3 / 7 |
-| `removeFirst(7)` | true | 3 | 3 / 3 |
-| `removeFirst(3)` | true | empty | `nullptr` / `nullptr` |
-
-The last call works because removing the only node makes `head = node->next = nullptr` and `tail = prev = nullptr`.
-
-### Q13: ordered insert with duplicates
-
-```cpp
-void orderedInsert(int key) {
-    Node* prev = nullptr;
-    Node* next = head;
-    while (next && next->key <= key) {   // <= : go PAST equal keys
-        prev = next;
-        next = next->next;
+template <class keyType, class dataType>
+void List<keyType, dataType>::insertEnd(const keyType &k, const dataType &d)
+{
+    if (listIsEmpty()) {
+        insertFirst(k, d);
+        return;
     }
-    Node* node = new Node{key, next};
-    if (prev) prev->next = node;
-    else      head = node;
-    if (!next) tail = node;              // inserted at the end
+    toEnd();
+    NodePointer pnew = new node;
+    pnew->key = k; pnew->data = d;
+    pnew->next = nullptr;
+    cursor->next = pnew;
+    prev = cursor;
+    cursor = pnew;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::deleteNode()   // assumes cursor != nullptr
+{
+    NodePointer q = cursor;
+    if (prev == nullptr) head = cursor->next;
+    else prev->next = cursor->next;
+    cursor = cursor->next;                  // nullptr if q was the last node
+    delete q;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::deleteFirst()
+{
+    if (listIsEmpty()) return;
+    toFirst();
+    deleteNode();
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::deleteEnd()
+{
+    if (listIsEmpty()) return;
+    toEnd();
+    deleteNode();                           // leaves cursor == nullptr
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::makeListEmpty()
+{
+    toFirst();
+    while (!listIsEmpty())
+        deleteNode();                       // always deletes the first node
+}
+
+template <class keyType, class dataType>
+bool List<keyType, dataType>::search(const keyType &k)
+{
+    toFirst();
+    while (cursor != nullptr && cursor->key != k)
+        advance();
+    return cursor != nullptr;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::orderInsert(const keyType &k, const dataType &d)
+{
+    toFirst();
+    while (cursor != nullptr && cursor->key <= k)
+        advance();                          // stop at the first larger key
+    if (prev == nullptr) {
+        insertFirst(k, d);
+        return;
+    }
+    NodePointer pnew = new node;
+    pnew->key = k; pnew->data = d;
+    pnew->next = cursor;                    // nullptr when inserting at the end
+    prev->next = pnew;
+    cursor = pnew;
+}
+
+template <class keyType, class dataType>
+void List<keyType, dataType>::traverse()
+{
+    for (NodePointer q = head; q != nullptr; q = q->next)
+        std::cout << q->key << " " << q->data << '\n';
 }
 ```
 
-Starting from `4 → 9a → 9b → 15`:
+`deleteNode` is the "delete a non-head node" step with `prev` as the predecessor, plus the head case. After it, `prev` is still the node before the new `cursor`, so nothing else needs fixing. `deleteFirst`, `deleteEnd` and `makeListEmpty` are all built on it.
 
-1. insert `2`: `2 → 4 → 9a → 9b → 15` (new head)
-2. insert `9c`: `2 → 4 → 9a → 9b → 9c → 15` (after the existing 9s)
-3. insert `20`: `2 → 4 → 9a → 9b → 9c → 15 → 20` (new tail)
+`orderInsert` keeps the list sorted only if it was sorted before: positional inserts such as `insertFirst` can break the order, so a list meant to stay ordered should be built with `orderInsert` alone. It walks until it reaches the first key **larger** than `k`, then inserts between `prev` and `cursor`. Because the loop continues past equal keys (`<=`), a new key goes **after** the keys equal to it, so equal keys keep their insertion order. With `<` it would go before them.
 
-> [!tip] `<=` makes it stable
-> With `<` the new 9 would land **before** the existing 9s. `<=` places it after them, so equal keys stay in insertion order.
-
-### Q14: following `current`
-
-List `10 → 20 → 30`, `head = 10`, `tail = 30`, `current = 20`. The sheet's rules: insertion moves `current` to the new node, `advance()` moves it one forward, `deleteEnd()` clears it, `toEnd()` selects the tail, and `deleteHead()` clears it only if it selected the deleted node.
-
-| Call | List | (head, tail, current) |
+| `orderInsert(6)` on 2 → 5 → 9 | `prev` | `cursor` |
 |---|---|---|
-| `insertAfter(25)` | 10 → 20 → 25 → 30 | (10, 30, 25) |
-| `advance()` | 10 → 20 → 25 → 30 | (10, 30, 30) |
-| `deleteEnd()` | 10 → 20 → 25 | (10, 25, nullptr) |
-| `toEnd()` | 10 → 20 → 25 | (10, 25, 25) |
-| `deleteHead()` | 20 → 25 | (20, 25, 25) |
+| `toFirst()` | `nullptr` | 2 |
+| 2 ≤ 6, `advance()` | 2 | 5 |
+| 5 ≤ 6, `advance()` | 5 | 9 |
+| 9 > 6, stop; link 5 → 6 → 9 | 5 | 6 |
 
-`deleteHead()` leaves `current` alone because it pointed at 25, not at the deleted 10.
-
-### Q15: circular doubly linked list
-
-`A ⇄ B ⇄ C ⇄ D`, circular, `head = A`.
-
-**Delete A, new head B:**
-
-```cpp
-D->next = B;
-B->prev = D;
-head = B;
-delete A;
-```
-
-**Insert X between D and B (head stays B):**
-
-```cpp
-X->prev = D;
-X->next = B;
-D->next = X;
-B->prev = X;
-```
-
-Forward from `head`: B → C → D → X → B. Backward from `head`: B → X → D → C → B.
-
-> [!tip] Rule of thumb
-> Inserting between two neighbours in a doubly linked list always changes **four** links: two on the new node, and one on each neighbour. Set the new node's two links first (they read the neighbours), then fix the neighbours.
-
----
-
-## Quick self-test
-
-> [!question]- Which two lines insert `p` after `cursor`, and in what order?
-> `p->next = cursor->next;` then `cursor->next = p;`. Reversed, `p` points at itself.
-
-> [!question]- Why does deleting a non-head node need its predecessor?
-> The predecessor's `next` is the pointer that must skip the node, and a singly linked node can't find its predecessor.
-
-> [!question]- What does `toEnd()` leave `cursor` pointing at?
-> The last node (it stops when `cursor->next == NULL`).
-
-> [!question]- What makes `orderedInsert` keep duplicates in arrival order?
-> The loop condition `next->key <= key`, so a new equal key goes after the existing ones.
-
-> [!question]- When does `removeFirst` have to update `tail`?
-> When the removed node is the tail (`node == tail`), including the one-node case.
-
-> [!question]- How do you stop a traversal of a circular list?
-> When the pointer returns to `head`; there is no `nullptr`.
+> [!danger] `makeListEmpty` must free the nodes one at a time
+> Writing `head = nullptr;` to "empty" the list leaks every node: they are still allocated and can no longer be reached from `head`. Free each node before you lose the pointer to it, which is what the loop over `deleteNode` does. The destructor calls `makeListEmpty` for the same reason.
 
 ---
 
 ## Cheat sheet
 
-- Node = data + `next`. Last node's `next` is `nullptr`. `head` points at the first node.
-- `new node` → fill data → **set `next`** → link in.
-- Insert after cursor: `p->next = cursor->next;` then `cursor->next = p;`.
-- Insert at head: `p->next = head;` then `head = p;`.
-- Delete head: move `head` first, then `delete` the old one.
-- Delete a middle node: need the predecessor; `prev->next = node->next;` then `delete node;`.
-- Updating `head` / `tail`: head insert or delete changes `head`; append or deleting the last node changes `tail`; one-node list changes both.
-- Circular: `tail->next == head`, loop until you return to `head`.
-- Doubly linked: inserting between neighbours changes four links.
-- `List` class: private `head`, `cursor`, `prev`; destructor calls `makeListEmpty()`.
-- Use a local pointer to traverse so you don't disturb `cursor`.
-- Ordered insert with `<=` is stable for duplicate keys.
+- **Node**: data plus `node *next`. `head` points to the first node; the last node's `next` is `nullptr`. `new node` leaves `next` uninitialized, so set it.
+- **Insert at head**: `p->next = head; head = p;` in that order. Works on an empty list.
+- **Insert after `cursor`**: `p->next = cursor->next; cursor->next = p;` in that order, or the rest of the list is lost.
+- **Insert at end**: `p->next = nullptr; last->next = p;` (with a tail: `tail->next = p; tail = p;`). Finding the last node without a tail is O(n).
+- **Delete head**: `old = head; head = head->next; delete old;`.
+- **Delete a later node**: needs the predecessor: `prev->next = cursor->next; delete cursor;`. With a tail, deleting the last node moves `tail` to `prev`; deleting the only node sets `head = tail = nullptr`.
+- **Circular**: `tail->next == head`; stop a traversal when you return to the start, not at `nullptr`.
+- **Doubly linked**: `next` and `back` (sheet: `prev`). Delete `x` with a node on each side: `x->back->next = x->next; x->next->back = x->back;`. Insert `n` between `a` and `b`: set `n`'s two links, then `a->next = n; b->back = n;`.
+- **List class**: template on `keyType` and `dataType`; private `node` class; pointers `head`, `cursor`, `prev`, with `prev` one node behind `cursor` (`advance`: `prev = cursor; cursor = cursor->next;`).
+- **Cursor rules (slides)**: `insertFirst`, `insertBefore`, `insertEnd` make the new node current; `insertAfter` does not move it; `deleteNode` and `deleteFirst` move to the next node; `deleteEnd` and a failed `search` leave it empty.
+- **orderInsert**: walk while `cursor->key <= k`, then insert between `prev` and `cursor`; equal keys keep their insertion order.
+- **Costs**: insert or delete at the head O(1); reach element `i`, search, `toEnd`, `listSize` O(n); free every node in `makeListEmpty`.

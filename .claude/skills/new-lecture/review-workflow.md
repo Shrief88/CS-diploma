@@ -1,11 +1,11 @@
 # Writer and reviewers
 
-The `new-lecture` and `problem-solving` skills both use this workflow. It runs the same way from a Claude thread or a Codex thread in T3 Code. Skip it when the arguments include `--no-review` (drop the flag before reading the rest of the arguments): then the agent running the skill writes the draft itself and runs the checks.
+The `new-lecture` and `problem-solving` skills both use this workflow. It runs the same way from a Claude thread or a Codex thread in T3 Code. Skip it when the arguments include `--no-review` (drop the flag before reading the rest of the arguments): then the agent running the skill writes the draft itself and runs the checks.Writer
 
 | Role | Model | Provider (`providerInstanceId`) | Effort |
 |---|---|---|---|
-| Writer | GPT-6.2 Astra (`gpt-6.2-astra`) | `codex` | `medium` |
-| Accuracy reviewer | Claude Opus 5.5 (`claude-opus-5-5`) | `claudeAgent` | `high` |
+| Accuracy reviewer | GPT-6.2 Sol (`gpt-6.2-sol`) | `codex` | `high` |
+| Writer | Claude Opus 5.5 (`claude-opus-5-5`) | `claudeAgent` | `medium` |
 | Style reviewer | GPT-6.2 Sol (`gpt-6.2-sol`) | `codex` | `medium` |
 
 To change who does what, or how hard each one thinks, edit this table only. For a single run, the arguments can override a role's effort with `--effort <role>=<level>` (roles: `writer`, `accuracy`, `style`; for example `--effort accuracy=max`); drop these flags before reading the rest of the arguments.

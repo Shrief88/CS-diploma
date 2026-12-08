@@ -76,7 +76,9 @@ for (const c of COURSES) {
       if (!fileNum) warn(`${rel}: name doesn't follow "Lecture <n> - <Title>.md"`);
       else if (Number(fileNum[1]) !== num) err(`${rel}: file says lecture ${fileNum[1]}, frontmatter says ${num}`);
       if (!listed.includes(num)) err(`${rel}: lecture ${num} has no ${c.code} entry in site/src/lib/courses.ts`);
-      if (/\.(pdf|docx)\]\(/i.test(text)) err(`${rel}: links to a PDF/docx (course material must not be published)`);
+      // Markdown links/images whose target is a PDF/docx, and Obsidian [[...pdf]] links or ![[...]] embeds.
+      if (/\]\(\s*(<[^>]*|[^)\s]*)\.(pdf|docx)\b|\[\[[^\]|#]*\.(pdf|docx)\b/i.test(text))
+        err(`${rel}: links to a PDF/docx (course material must not be published)`);
       if (folder === 'Notes') {
         if (s.notes.has(num)) err(`${c.code}: two notes claim lecture ${num}`);
         s.notes.add(num);

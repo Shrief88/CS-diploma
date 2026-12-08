@@ -50,10 +50,10 @@ let only = null;
 if (courseArg) only = new Set([`${courseArg.toUpperCase()} ${Number(nArg)}`]);
 if (argv.includes('--changed')) {
   const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-  let paths;
+  let paths = null;
   try { paths = [...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')]; }
-  catch { paths = []; only = null; } // no HEAD yet: check everything
-  if (paths.length || only) {
+  catch {} // no HEAD yet: check everything
+  if (paths) {
     only = new Set();
     for (const p of paths) {
       const m = p.match(/^([^/]+)\/(?:Quizzes\/lecture-(\d+)\.json|(?:Notes|ProblemSolving)\/Lecture (\d+) - )/);

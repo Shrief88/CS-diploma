@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the CI checks before every commit: content checks, unit tests, code checks (only for lectures
+# Runs the CI checks before every commit: content checks, unit tests, type checks, code checks (only for lectures
 # changed since HEAD), the site build, and the built site's internal links. The Playwright browser
 # tests (npm run test:e2e) run in CI only.
 # Enabled by: git config core.hooksPath .githooks
@@ -38,6 +38,9 @@ npm run --silent check $check_args || fail "content checks failed"
 
 echo "pre-commit: npm test"
 npm run --silent test || fail "unit tests failed"
+
+echo "pre-commit: npm run typecheck"
+npm run --silent typecheck || fail "type errors"
 
 echo "pre-commit: npm run check:code (changed lectures)"
 npm run --silent check:code -- --changed || fail "code checks failed"

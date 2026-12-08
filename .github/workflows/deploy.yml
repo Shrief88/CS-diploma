@@ -39,6 +39,9 @@ jobs:
       # Unit tests (Vitest): quiz logic, lib helpers, the markdown plugins.
       - run: npm test
 
+      # Types in .astro and .ts files (astro check), e.g. a course `lang` Shiki doesn't know.
+      - run: npm run typecheck
+
       # Content checks the schema can't express (ids, answer ranges, no PDFs in site/).
       - run: npm run check
 

@@ -1,12 +1,11 @@
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { markdownConfig } from './markdown.mjs';
 import remarkMermaid from './remark-mermaid.mjs';
 
-type Renderer = Awaited<ReturnType<typeof createMarkdownProcessor>>;
+type Renderer = Awaited<ReturnType<typeof markdownConfig.processor.createRenderer>>;
 let processor: Renderer;
 beforeAll(async () => {
-  processor = await createMarkdownProcessor(markdownConfig);
+  processor = await markdownConfig.processor.createRenderer(markdownConfig);
 });
 
 /** Renders Markdown with the site's pipeline, as if it were a file at `path` (default: a CS505 note). */
@@ -16,7 +15,7 @@ const render = async (md: string, path = '/repo/CS505/Notes/Lecture 1 - Pointers
 describe('pipeline order', () => {
   // site/CLAUDE.md: mermaid must run first so Shiki never highlights diagrams.
   it('runs remark-mermaid first', () => {
-    expect(markdownConfig.remarkPlugins[0]).toBe(remarkMermaid);
+    expect(markdownConfig.processor.options.remarkPlugins[0]).toBe(remarkMermaid);
   });
 });
 

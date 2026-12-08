@@ -10,7 +10,7 @@ Add a lecture from `$ARGUMENTS` (a course code such as `CS505`, a lecture number
 
 Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts` (e.g. `CS505`).
 
-**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two others review accuracy and style in parallel (scope in step 8). Read it before step 1.
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style in parallel (scope in step 8). Read it before step 1.
 
 ## 1. Gather the sources
 

@@ -8,7 +8,7 @@ argument-hint: <course> <n> [extra problems or focus] [--no-review] [--effort <r
 
 Write (or extend) the problem solving page for a lecture from `$ARGUMENTS`: the first word is the course code (e.g. `CS505`), the second the lecture number; anything after that is a focus or a list of problems the user wants included. If only a number is given and `COURSES` has exactly one course, use it; otherwise ask. Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts`. The page shows on the site as the lecture's "Problem solving" tab. The vault is the source of truth; never write content inside `site/`.
 
-**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](../new-lecture/review-workflow.md): one model writes, then two others review accuracy and style in parallel (scope in step 6). Read it before step 1.
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style in parallel (scope in step 6). Read it before step 1.
 
 ## 1. Gather context
 
@@ -57,7 +57,7 @@ Then report: the file created or changed, the sheet questions worked (or that no
 
 ## 6. Review scope
 
-For [review-workflow.md](../new-lecture/review-workflow.md), the draft is the problems and sheet answers this run added or changed, plus the note's nav line if it changed.
+For [review-workflow.md](review-workflow.md), the draft is the problems and sheet answers this run added or changed, plus the note's nav line if it changed.
 
 - Accuracy: each solution is correct and compiles, the traces match the code, the time and extra space in the patterns table are right, the sheet answers match the answer guide, and every problem uses the structure exactly as the lecture note defines it.
 - Style: the page follows [problem-template.md](problem-template.md) and the writing style it points to in `../new-lecture/note-template.md`.

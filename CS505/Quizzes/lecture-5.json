@@ -2,280 +2,436 @@
   "lecture": 5,
   "questions": [
     {
-      "id": "l5-arrival-order",
+      "id": "l5-fifo",
       "type": "mcq",
-      "topic": "FIFO order",
-      "prompt": "You enqueue `3`, `8`, and `5` into an empty queue. Which value does the first dequeue give you?",
+      "topic": "Queue basics",
+      "prompt": "You enqueue `1`, `2` and `3` into an empty queue, in that order. Which value does the first dequeue return?",
       "options": [
-        "`5`",
         "`3`",
-        "`8`"
-      ],
-      "answer": 1,
-      "explanation": "`3` joined first. Enqueue puts later values behind it, so it stays at the front until the first dequeue."
-    },
-    {
-      "id": "l5-interleaved-service",
-      "type": "output",
-      "topic": "FIFO order",
-      "prompt": "Starting empty, you enqueue `6` and `9`, dequeue once, enqueue `2`, and dequeue twice. Give all the values removed in order.",
-      "accept": [
-        "6 9 2",
-        "6,9,2",
-        "[6,9,2]"
-      ],
-      "explanation": "The first removal leaves `9` waiting. Enqueue puts `2` behind `9`, so the two remaining removals give you `9` and then `2`."
-    },
-    {
-      "id": "l5-reuse-consumed-slots",
-      "type": "mcq",
-      "topic": "Circular array",
-      "prompt": "You have reached the last array index and there are free slots before `front`. What does the circular representation let you do?",
-      "options": [
-        "Shift the remaining values right",
-        "Double the allocation on every enqueue",
-        "Wrap the next write index to `0`",
-        "Move `front` backward when enqueueing"
+        "`2`",
+        "`1`",
+        "It depends on whether the queue uses an array or a linked list"
       ],
       "answer": 2,
-      "explanation": "The modulo update sends the index back to `0` after the last slot, so you can reuse earlier slots without shifting live elements."
+      "explanation": "A queue is first in, first out: elements join at the rear and leave from the front. `1` arrived first, so it is at the front and leaves first. Both implementations give the same order, because FIFO is part of the ADT, not of the storage. A stack would return `3`."
     },
     {
-      "id": "l5-next-write-wrap",
-      "type": "output",
-      "topic": "Circular array",
-      "prompt": "A queue has capacity `5` and its next write index `rear` is `4`. If one enqueue succeeds, what is the new value of `rear`?",
-      "accept": [
-        "0"
-      ],
-      "explanation": "You write at index `4` and compute `(4 + 1) % 5`, which gives `0`."
-    },
-    {
-      "id": "l5-equal-indices-two-states",
+      "id": "l5-ends",
       "type": "truefalse",
-      "topic": "Circular array",
-      "prompt": "In `Queuet`, `front == rear` can hold when the queue is full.",
-      "answer": true,
-      "explanation": "When all slots are occupied, the next write index has wrapped back to the front. `count == MaxSize` distinguishes this state from `count == 0`."
+      "topic": "Queue basics",
+      "prompt": "In a queue, enqueue and dequeue both happen at the rear.",
+      "answer": false,
+      "explanation": "Enqueue adds at the **rear** and dequeue removes at the **front**, the opposite end. Using one end for both is a stack (last in, first out)."
     },
     {
-      "id": "l5-buffer-service-order",
+      "id": "l5-uses",
       "type": "mcq",
-      "topic": "Applications",
-      "prompt": "A device sends bytes faster than you can read them. What does the FIFO buffer preserve?",
+      "topic": "Queue basics",
+      "prompt": "Which of these tasks is **not** a natural fit for a queue?",
       "options": [
-        "The arrival order of the unread bytes",
-        "The order of the bytes by numerical value",
-        "Only the most recent byte",
-        "The timing gaps between arrivals"
+        "Holding keystrokes until a program reads them",
+        "Undoing the most recent edit in a text editor",
+        "Sending print jobs to a printer in the order they arrived",
+        "Simulating customers waiting at a bank counter"
       ],
-      "answer": 0,
-      "explanation": "Each byte joins the rear. Reading the front gives you the oldest unread byte, even if several arrived before you could read any."
+      "answer": 1,
+      "explanation": "Undo must handle the **most recent** edit first, which is last in, first out: a stack. Keystroke buffering, print jobs and waiting lines all handle the oldest item first, which is first in, first out: a queue."
     },
     {
-      "id": "l5-peek-or-remove",
+      "id": "l5-adt-dequeue",
       "type": "mcq",
-      "topic": "Queue ADT",
-      "prompt": "You need to see which request will run next and leave it waiting. Which operation should you call?",
+      "topic": "Queue basics",
+      "prompt": "A course queue holds `7, 3, 9` (front to rear). What is true after this code?",
+      "code": "int x;\nq.dequeue(x);",
       "options": [
-        "`queueLength()`",
-        "`dequeue(el)`",
-        "`queueIsFull()`",
-        "`queueFront(el)`"
+        "`x` is `9` and the queue is `7, 3`",
+        "`x` is `7` and the queue is still `7, 3, 9`",
+        "`x` is `3` and the queue is `7, 9`",
+        "`x` is `7` and the queue is `3, 9`"
       ],
       "answer": 3,
-      "explanation": "`queueFront(el)` writes the front value into `el` and preserves the queue. A call to `dequeue(el)` would remove the request."
+      "explanation": "`dequeue(x)` copies the front element into the reference parameter `x` and then removes it. The front is `7`, so `x` becomes `7` and `3` is the new front. Only `queueFront(x)` would leave the queue unchanged."
     },
     {
-      "id": "l5-peek-length-trace",
-      "type": "output",
-      "topic": "Queue ADT",
-      "prompt": "The queue begins with `12, 4` from front to rear. What does this snippet print?",
-      "code": "int v;\nq.queueFront(v);\nstd::cout << v << \" \" << q.queueLength();\nq.dequeue(v);\nstd::cout << \" \" << v << \" \" << q.queueLength();",
-      "accept": [
-        "12 2 12 1",
-        "12,2,12,1"
-      ],
-      "explanation": "The first call reads `12` and leaves length `2`. Dequeue then returns the same `12` and reduces the length to `1`."
-    },
-    {
-      "id": "l5-length-and-capacity",
+      "id": "l5-front-twice",
       "type": "truefalse",
-      "topic": "Array queue",
-      "prompt": "Calling `Queuet<int> q(8);` constructs a queue whose length is initially `8`.",
-      "answer": false,
-      "explanation": "`8` is the number of available array slots. `count`, which is returned by `queueLength()`, starts at zero."
+      "topic": "Queue basics",
+      "prompt": "Calling `queueFront(x)` twice in a row on the same nonempty queue gives the same `x` both times.",
+      "answer": true,
+      "explanation": "`queueFront` copies the front element into `x` without removing it, so the queue doesn't change between the calls and the second call reads the same element. Two successful `dequeue` calls (the queue needs at least two elements) would remove two successive entries instead, which may still hold equal values."
     },
     {
-      "id": "l5-before-advance-write",
+      "id": "l5-drift",
       "type": "mcq",
-      "topic": "Array queue",
-      "prompt": "When you enqueue into `Queuet` and there is capacity, which sequence uses `rear` correctly?",
+      "topic": "Circular array",
+      "prompt": "A queue in a plain array keeps two indices that only ever increase: `front` and `rear`. Why does it waste space?",
       "options": [
-        "Advance `rear`, then write at `rear`",
-        "Write at `front`, then advance `rear`",
-        "Write at `rear`, then advance `rear`",
-        "Advance `front`, then write at `rear`"
-      ],
-      "answer": 2,
-      "explanation": "`rear` already points to the next write slot. The modulo step is for the following enqueue."
-    },
-    {
-      "id": "l5-full-after-reuse",
-      "type": "output",
-      "topic": "Array queue",
-      "prompt": "What is printed when `Queuet<int>` runs this code?",
-      "code": "Queuet<int> q(3);\nint v;\nq.enqueue(10);\nq.enqueue(20);\nq.dequeue(v);\nq.enqueue(30);\nq.enqueue(40);\nwhile (!q.queueIsEmpty()) {\n    q.dequeue(v);\n    std::cout << v << \" \";\n}",
-      "accept": [
-        "20 30 40",
-        "20,30,40",
-        "[20,30,40]"
-      ],
-      "explanation": "After removing `10`, the next two writes use indices `2` and `0`. The dequeue traversal starts at index `1`, so it reads `20`, `30`, then `40`."
-    },
-    {
-      "id": "l5-copy-wrapped-slots",
-      "type": "mcq",
-      "topic": "Array queue",
-      "prompt": "A queue with capacity `5` has `front == 4` and `count == 3`. Which indices hold the live values, in FIFO order?",
-      "options": [
-        "`4, 3, 2`",
-        "`4, 0, 1`",
-        "`0, 1, 2`",
-        "`0, 1, 4`"
+        "Each enqueue has to shift every element already in the queue one slot to the right to make room",
+        "Slots freed by dequeues are never reused, so `rear` reaches the end of the array while slots at the start are free",
+        "The array must be twice the queue's capacity so that `front` and `rear` never point at the same slot",
+        "Both indices start at the last slot, so the first slot is never used"
       ],
       "answer": 1,
-      "explanation": "You start copying at `front` and advance modulo `5` after each value. The order wraps from index `4` to index `0`."
+      "explanation": "Each dequeue moves `front` forward and leaves a dead slot behind it. After enough operations, `rear` passes the last index and enqueues fail, even though the slots before `front` are empty. The circular array fixes this by wrapping both indices back to 0."
     },
     {
-      "id": "l5-allocated-copy-independence",
+      "id": "l5-wrap-mod",
+      "type": "output",
+      "topic": "Circular array",
+      "prompt": "What does this print?",
+      "code": "int MaxSize = 7;\nint rear = 4;\nfor (int k = 0; k < 4; k++) {\n    rear = (rear + 1) % MaxSize;\n    cout << rear << \" \";\n}",
+      "accept": [
+        "5 6 0 1",
+        "5,6,0,1"
+      ],
+      "explanation": "`(4 + 1) % 7` is `5` and `(5 + 1) % 7` is `6`. Then `(6 + 1) % 7` is `0`: the index wraps from the last slot back to the first. The last step gives `1`."
+    },
+    {
+      "id": "l5-wrap-slots",
+      "type": "mcq",
+      "topic": "Circular array",
+      "prompt": "A circular array queue has `MaxSize = 6`, `front = 4` and `count = 3`. Which slots hold the elements, front to rear, and what is `rear` (the next free slot)?",
+      "options": [
+        "Slots `4, 5, 6`, and `rear = 7`",
+        "Slots `2, 3, 4`, and `rear = 5`",
+        "Slots `4, 5, 0`, and `rear = 1`",
+        "Slots `4, 5, 0`, and `rear = 0`"
+      ],
+      "answer": 2,
+      "explanation": "Starting at `front = 4` and moving forward with wrap-around, the three elements are in slots 4, 5 and `(5 + 1) % 6 = 0`. `rear` is the slot after the last element: `(0 + 1) % 6 = 1`, which equals `(front + count) % MaxSize`. Slot 6 doesn't exist in a 6-slot array."
+    },
+    {
+      "id": "l5-slide-ring",
+      "type": "truefalse",
+      "topic": "Circular array",
+      "prompt": "In a circular array of 8 slots, the elements sit in slots 3 to 7, with `front = 3` and `rear = 0`. The next enqueue writes into slot 0.",
+      "answer": true,
+      "explanation": "`rear` is the next free slot. The last element is in slot 7, and `(7 + 1) % 8 = 0`, so the next element goes into slot 0 and `rear` moves to 1. The slot index wraps; nothing is shifted."
+    },
+    {
+      "id": "l5-front-eq-rear",
       "type": "truefalse",
       "topic": "Array queue",
-      "prompt": "Two `Queuet` objects can share the same array pointer after copying because their `front` and `rear` indices are separate.",
+      "prompt": "In `Queuet`, `front == rear` means the queue is empty.",
       "answer": false,
-      "explanation": "Either object could overwrite a slot the other still uses, and both destructors would free the same array. Each copy needs its own allocation."
+      "explanation": "`front == rear` holds both when the queue is empty and when it is full: filling every slot makes `rear` wrap all the way around to `front`. That is why `Queuet` keeps `count`: it is empty when `count == 0` and full when `count == MaxSize`."
     },
     {
-      "id": "l5-first-linked-enqueue",
+      "id": "l5-full-test",
       "type": "mcq",
-      "topic": "Linked queue",
-      "prompt": "You enqueue `7` into an empty `QueueL`. What do `front` and `rear` point to afterward?",
+      "topic": "Array queue",
+      "prompt": "How does `Queuet::queueIsFull` decide that the queue is full?",
       "options": [
-        "Both point to the new node",
-        "Only `rear` points to the new node",
-        "Only `front` points to the new node",
-        "Both remain `nullptr`"
-      ],
-      "answer": 0,
-      "explanation": "The new node is both the oldest and the newest value. It is the only node, so its `next` is `nullptr`."
-    },
-    {
-      "id": "l5-append-link-order",
-      "type": "mcq",
-      "topic": "Linked queue",
-      "prompt": "You append a node to a nonempty `QueueL`. Which link changes before `rear` moves?",
-      "options": [
-        "The new node's `next` points to the old rear",
-        "The old front's `next` always points to the new node",
-        "The new node's `next` points to the front",
-        "The old rear's `next` points to the new node"
+        "`front == rear`",
+        "`rear == MaxSize - 1`",
+        "`(rear + 1) % MaxSize == front`",
+        "`count == MaxSize`"
       ],
       "answer": 3,
-      "explanation": "The old rear must keep a path to the new node. Once the link is set, `rear` can move to the new end of the list."
+      "explanation": "The class keeps `count`, so the queue is full exactly when every slot holds an element. `front == rear` is also true when the queue is empty. `rear == MaxSize - 1` ignores wrap-around. `(rear + 1) % MaxSize == front` is the test for a different design that keeps no `count` and leaves one slot unused."
     },
     {
-      "id": "l5-last-node-detach",
+      "id": "l5-arr-trace",
       "type": "mcq",
-      "topic": "Linked queue",
-      "prompt": "After you advance `front` to `nullptr` and delete the only node, what should you do with `rear`?",
+      "topic": "Array queue",
+      "prompt": "After `Queuet<int> q(3);`, you run `enqueue(1)`, `enqueue(2)`, `enqueue(3)`, `dequeue(x)`, `enqueue(4)`. What are `front`, `rear` and `count`?",
       "options": [
-        "Point it at the deleted node's `next` field",
-        "Keep its previous address",
-        "Set it to `nullptr`",
-        "Allocate a replacement node"
+        "`front = 1`, `rear = 1`, `count = 3`",
+        "`front = 1`, `rear = 4`, `count = 3`",
+        "`front = 0`, `rear = 1`, `count = 3`",
+        "`front = 1`, `rear = 0`, `count = 2`"
       ],
-      "answer": 2,
-      "explanation": "The old address now refers to freed memory. Setting `rear` to `nullptr` gives an empty queue two null end pointers."
+      "answer": 0,
+      "explanation": "The three enqueues fill slots 0, 1 and 2, and `rear` wraps to `(2 + 1) % 3 = 0`. The dequeue sets `x = 1` and moves `front` to 1. `enqueue(4)` writes into slot 0, moves `rear` to 1 and brings `count` back to 3. The queue, front to rear, is `2, 3, 4`."
     },
     {
-      "id": "l5-linked-drain-refill",
-      "type": "output",
-      "topic": "Linked queue",
-      "prompt": "What does this use of `QueueL<int>` print?",
-      "code": "QueueL<int> q;\nint v;\nq.enqueue(3);\nq.dequeue(v);\nstd::cout << v << \" \";\nq.enqueue(9);\nq.dequeue(v);\nstd::cout << v << \" \" << q.queueLength();",
-      "accept": [
-        "3 9 0",
-        "3,9,0"
-      ],
-      "explanation": "The first dequeue empties the list. Enqueue sets both ends to the new node, so the next dequeue returns `9` and leaves length `0`."
-    },
-    {
-      "id": "l5-rear-no-walk",
-      "type": "truefalse",
-      "topic": "Linked queue",
-      "prompt": "With a stored `rear` pointer, `QueueL` can append without traversing the nodes.",
-      "answer": true,
-      "explanation": "`rear` already addresses the last node. You set its `next` to the new node and move `rear`, regardless of the length."
-    },
-    {
-      "id": "l5-stack-transfer-trace",
-      "type": "output",
-      "topic": "Queue algorithms",
-      "prompt": "You dequeue `2, 7, 5` onto a stack and then enqueue the values as you pop them. Give the resulting queue from front to rear.",
-      "accept": [
-        "5 7 2",
-        "5,7,2",
-        "[5,7,2]"
-      ],
-      "explanation": "`5` is pushed last and pops first. It becomes the front as you rebuild the queue, followed by `7` and `2`."
-    },
-    {
-      "id": "l5-library-pop-result",
+      "id": "l5-enq-order",
       "type": "mcq",
-      "topic": "Queue algorithms",
-      "prompt": "Which pair of lines correctly dequeues into a variable from a nonempty `std::queue<int> q`?",
+      "topic": "Array queue",
+      "prompt": "Why does `Queuet::enqueue` run `queue[rear] = v;` **before** advancing `rear` and `count`?",
       "options": [
-        "`int x = q.pop();` then `q.front();`",
-        "`int x = q.front();` then `q.pop();`",
-        "`q.pop();` then `int x = q.front();`",
-        "`int x = q.back();` then `q.pop();`"
+        "The `%` operator only works on an index that has already been written",
+        "If copying `v` throws, `rear` and `count` haven't changed, so the queue is left as it was",
+        "So that `rear` ends up pointing at the last element written instead of at the next free slot after it",
+        "Advancing first would make `enqueue` O(n)"
       ],
       "answer": 1,
-      "explanation": "`front()` reads the oldest value. `pop()` removes it and returns `void`, so you save the value first."
+      "explanation": "Copying a `Type` such as `string` can throw. Storing first means a failed copy leaves `rear` and `count` untouched, so the queue doesn't count a slot that holds no new element. `rear` still ends at the next free slot, and the order doesn't change the O(1) cost."
     },
     {
-      "id": "l5-first-sort-pass",
-      "type": "output",
-      "topic": "Queue algorithms",
-      "prompt": "The queue starts as `9, 2, 6, 1`. Give the queue from front to rear after the first complete pass that moves a minimum to the rear.",
-      "accept": [
-        "9 2 6 1",
-        "9,2,6,1",
-        "[9,2,6,1]"
-      ],
-      "explanation": "`1` is already the last element. Moving it to the rear leaves the visible order unchanged and marks that slot as the start of the sorted suffix."
+      "id": "l5-dequeue-erase",
+      "type": "truefalse",
+      "topic": "Array queue",
+      "prompt": "After `dequeue(x)` on a `Queuet`, the old front value is erased from the array.",
+      "answer": false,
+      "explanation": "`dequeue` copies the front into `x` and moves `front` forward; it doesn't touch the slot. The old value stays there until a later enqueue wraps around and overwrites it. It is no longer part of the queue because only the `count` slots from `front` onward count."
     },
     {
-      "id": "l5-exclude-sorted-suffix",
+      "id": "l5-copy",
       "type": "mcq",
-      "topic": "Queue algorithms",
-      "prompt": "During queue sorting, why does the next minimum search ignore the sorted suffix?",
+      "topic": "Array queue",
+      "prompt": "If `Queuet` used the compiler's default copy constructor, what would `Queuet<int> b = a;` do?",
       "options": [
-        "It would otherwise change the queue's capacity",
-        "A suffix can never be rotated through the front",
-        "The suffix stores minima that have already been placed",
-        "The prefix is already in increasing order"
+        "Copy the `queue` pointer, so `a` and `b` share one array and both destructors free it",
+        "Allocate a new array of `MaxSize` slots and copy the live elements into it, starting at `front`",
+        "Copy the elements but reset `front` and `rear` to 0",
+        "Fail to compile, because `Queuet` owns heap memory"
+      ],
+      "answer": 0,
+      "explanation": "The default copy copies each member, and for `queue` that means the address, not the array. Both objects then point at one array, a change through one shows in the other, and the second destructor frees memory that is already freed. That is why `Queuet` writes its own copy constructor and copy assignment."
+    },
+    {
+      "id": "l5-copy-count",
+      "type": "truefalse",
+      "topic": "Array queue",
+      "prompt": "`Queuet`'s copy constructor only needs to copy the `count` elements starting at `front`, not all `MaxSize` slots.",
+      "answer": true,
+      "explanation": "Only the slots from `front` onward, wrapping with `% MaxSize`, for `count` steps hold elements of the queue; the rest are free. Copying those `count` elements into the same slots and copying `front`, `rear` and `count` gives an equal queue."
+    },
+    {
+      "id": "l5-capacity",
+      "type": "truefalse",
+      "topic": "Array queue",
+      "prompt": "`Queuet<int> q(0);` creates a queue that is empty and full at the same time.",
+      "answer": false,
+      "explanation": "In these notes the constructor throws `std::invalid_argument` when the capacity is 0 or less. The class relies on `MaxSize` being positive: a zero-size array queue could never hold an element, and every `% MaxSize` that moves `front` or `rear` is only valid when `MaxSize` isn't 0. Rejecting it in the constructor keeps that rule true for every object."
+    },
+    {
+      "id": "l5-arr-cost",
+      "type": "mcq",
+      "topic": "Array queue",
+      "prompt": "What do `enqueue` and `dequeue` cost on a circular array queue of `n` elements?",
+      "options": [
+        "`enqueue` O(1), `dequeue` O(n), because the other elements shift forward",
+        "Both O(n), because the index has to wrap around",
+        "Both O(1)",
+        "Both O(log n)"
       ],
       "answer": 2,
-      "explanation": "The suffix contains values already selected on earlier passes. You still rotate through them to restore the order, while choosing the next minimum only from the prefix."
+      "explanation": "Each individual queue operation reads or writes at most one slot, updates one index with `% MaxSize` and changes `count`, a fixed amount of work however long the queue is (assuming copying one element takes constant time). Nothing is shifted: wrapping the index replaces the shifting a plain array would need."
     },
     {
-      "id": "l5-constant-sort-workspace",
+      "id": "l5-link-ends",
+      "type": "mcq",
+      "topic": "Linked queue",
+      "prompt": "Why does a linked queue put the **front** at the head of the list and the **rear** at the last node?",
+      "options": [
+        "The head node is the only one that can store an element",
+        "Enqueuing at the head would need a `prev` pointer in every node",
+        "It doesn't matter: either way around, both enqueue and dequeue are O(1) in a singly linked list",
+        "Deleting the head and appending after the last node are O(1); deleting the last node needs its predecessor, O(n)"
+      ],
+      "answer": 3,
+      "explanation": "A dequeue deletes a node and an enqueue inserts one. In a singly linked list, deleting the head and appending after a known last node each change a fixed number of pointers. Deleting the last node means walking from the head to find the node before it. So the end you delete from (the front) must be the head."
+    },
+    {
+      "id": "l5-link-empty-enq",
+      "type": "mcq",
+      "topic": "Linked queue",
+      "prompt": "The slides' first enqueue picture runs these two lines with no empty test. What happens on an empty queue, where `front` and `rear` are `nullptr`?",
+      "code": "rear->next = pnew;\nrear = pnew;",
+      "options": [
+        "`rear->next` dereferences a null pointer, which is undefined behavior",
+        "The new node becomes both `front` and `rear`, as it should for a queue with one element",
+        "Nothing happens, because `rear->next` on `nullptr` is ignored",
+        "The node is added, but `count` stays at 0"
+      ],
+      "answer": 0,
+      "explanation": "On an empty queue `rear` is `nullptr`, and `rear->next` follows it, which is undefined behavior and usually a crash. Even if it didn't crash, `front` would still be `nullptr`. The slides' full `enqueue` checks `queueIsEmpty()` first and sets `front = pnew` in that case."
+    },
+    {
+      "id": "l5-link-trace",
+      "type": "mcq",
+      "topic": "Linked queue",
+      "prompt": "On an empty `QueueL<int>`, you call `enqueue(1)`, `enqueue(2)`, `dequeue(x)`, `enqueue(3)`, `dequeue(x)`. What is `x`, and where do `front` and `rear` point?",
+      "options": [
+        "`x = 3`; `front` and `rear` are `nullptr`",
+        "`x = 2`; `front` and `rear` both point to node `3`",
+        "`x = 1`; `front` points to node `2`, `rear` to node `3`",
+        "`x = 2`; `front` points to node `3`, `rear` to node `2`"
+      ],
+      "answer": 1,
+      "explanation": "After the two enqueues the list is `1 → 2`. The first dequeue gives `x = 1` and leaves node `2` as both front and rear. `enqueue(3)` links node `2` to node `3` and moves `rear` there. The second dequeue gives `x = 2` and moves `front` to node `3`, the only node left."
+    },
+    {
+      "id": "l5-rear-reset",
       "type": "truefalse",
-      "topic": "Queue algorithms",
-      "prompt": "The slide sort uses `O(n²)` time and `O(1)` extra space for `n` values.",
+      "topic": "Linked queue",
+      "prompt": "In these notes' `QueueL::dequeue`, removing the only node sets both `front` and `rear` to `nullptr`.",
       "answer": true,
-      "explanation": "Each selected minimum takes two passes over the queue. You repeat that for `n` minima and store only a fixed number of counters and values."
+      "explanation": "`front = front->next;` makes `front` `nullptr`, and the extra line `if (front == nullptr) rear = nullptr;` clears `rear` too. The slides leave `rear` holding the deleted node's address, a dangling pointer that any code reading `rear` on an empty queue would follow into freed memory."
+    },
+    {
+      "id": "l5-link-full",
+      "type": "truefalse",
+      "topic": "Linked queue",
+      "prompt": "`QueueL` needs a `queueIsFull` test because a linked queue is full at 128 nodes.",
+      "answer": false,
+      "explanation": "The default of 128 is the array queue's capacity. A linked queue allocates one node per enqueue and has no fixed capacity, so the slides' `QueueL` header has no `queueIsFull`. An enqueue fails only if `new` runs out of memory or copying the element throws."
+    },
+    {
+      "id": "l5-link-copy",
+      "type": "mcq",
+      "topic": "Linked queue",
+      "prompt": "Why do these notes declare `QueueL`'s copy constructor and copy assignment with `= delete`?",
+      "options": [
+        "Templates can't have copy constructors",
+        "So that copying a queue moves its nodes into the new object instead of sharing them",
+        "Default copies would share the nodes between two queues, and both destructors would delete them",
+        "A linked queue copies itself automatically when it is passed by value"
+      ],
+      "answer": 2,
+      "explanation": "The compiler's default copy copies each member, which for `front` and `rear` means the addresses. The two objects would then share every node, and each destructor would delete them, freeing the same memory twice. `= delete` turns `QueueL<int> b = a;` and `b = a;` into compile errors instead."
+    },
+    {
+      "id": "l5-array-vs-linked",
+      "type": "mcq",
+      "topic": "Linked queue",
+      "prompt": "Which statement about the two queue implementations is true?",
+      "options": [
+        "The array queue's `dequeue` is O(n), the linked queue's is O(1)",
+        "The linked queue's `enqueue` walks the list from `front` to find the last node every time",
+        "The array queue grows automatically when it is full",
+        "The linked queue uses more memory per element but has no fixed capacity"
+      ],
+      "answer": 3,
+      "explanation": "Each node stores a `next` pointer on top of the element, but nodes are allocated one at a time, so the queue grows as needed. Both versions do `enqueue` and `dequeue` in O(1): the circular array wraps its indices, and the linked queue keeps a `rear` pointer. The array queue throws when it is full."
+    },
+    {
+      "id": "l5-std-trace",
+      "type": "output",
+      "topic": "std::queue",
+      "prompt": "What does this print?",
+      "code": "queue<int> q;\nq.push(4);\nq.push(9);\nq.push(2);\ncout << q.front() << \" \";\nq.pop();\nq.push(7);\ncout << q.front() << \" \" << q.back() << \" \" << q.size();",
+      "accept": [
+        "4 9 7 3",
+        "4,9,7,3"
+      ],
+      "explanation": "`std::queue`'s `push` adds at the rear, so the queue is `4, 9, 2` and `front()` prints `4`. `pop()` removes `4`, and `push(7)` gives `9, 2, 7`. Now `front()` is `9`, `back()` (the rear) is `7`, and there are `3` elements."
+    },
+    {
+      "id": "l5-std-dequeue",
+      "type": "mcq",
+      "topic": "std::queue",
+      "prompt": "Which line removes the front of a `std::queue<int> q` and keeps its value in `x`?",
+      "options": [
+        "`int x = q.front(); q.pop();`",
+        "`int x = q.pop();`",
+        "`int x; q.dequeue(x);`",
+        "`int x = q.back(); q.pop();`"
+      ],
+      "answer": 0,
+      "explanation": "`std::queue`'s `pop()` removes the front but returns nothing, so you read the value with `front()` first. It has no `dequeue` member (that is the course ADT's name), and `back()` reads the rear element, not the one `pop()` removes."
+    },
+    {
+      "id": "l5-std-empty",
+      "type": "truefalse",
+      "topic": "std::queue",
+      "prompt": "Calling `q.front()` on an empty `std::queue` throws `std::underflow_error`.",
+      "answer": false,
+      "explanation": "`std::queue` doesn't check: `front()`, `back()` or `pop()` on an empty queue is undefined behavior, so the program may crash or carry on with garbage. Only the course classes in these notes throw `underflow_error`. Test `q.empty()` first."
+    },
+    {
+      "id": "l5-rev-output",
+      "type": "output",
+      "topic": "Reversing a queue",
+      "prompt": "What does this print?",
+      "code": "void reverseQueue(queue<int> & q) {\n    stack<int> s;\n    while (!q.empty()) {\n        s.push(q.front());\n        q.pop();\n    }\n    while (!s.empty()) {\n        q.push(s.top());\n        s.pop();\n    }\n}\n\nqueue<int> q;\nfor (int v = 1; v <= 4; v++)\n    q.push(v);\nreverseQueue(q);\nq.push(9);\nwhile (!q.empty()) {\n    cout << q.front() << \" \";\n    q.pop();\n}",
+      "accept": [
+        "4 3 2 1 9",
+        "4,3,2,1,9"
+      ],
+      "explanation": "The first loop moves `1, 2, 3, 4` onto the stack, leaving `4` on top. The second loop pops `4`, `3`, `2`, `1` and enqueues them in that order, so the queue is `4, 3, 2, 1`. `push(9)` then adds `9` at the rear."
+    },
+    {
+      "id": "l5-rev-why",
+      "type": "mcq",
+      "topic": "Reversing a queue",
+      "prompt": "Why can't you reverse a queue by dequeuing each element and enqueuing it again on the same queue?",
+      "options": [
+        "FIFO brings the elements back in the same order, so the queue is unchanged",
+        "Enqueuing on a queue you are dequeuing from is undefined behavior",
+        "It does reverse the queue, but it takes O(n²) time instead of O(n)",
+        "The last element is lost"
+      ],
+      "answer": 0,
+      "explanation": "A queue is first in, first out, so elements leave in the order they joined and rejoin in that same order. After a full rotation the queue is exactly as it started. Reversing with rotations alone is possible but takes O(n²) work; the slides reverse in O(n) time by passing the elements through a last in, first out structure, a stack."
+    },
+    {
+      "id": "l5-rev-cost",
+      "type": "mcq",
+      "topic": "Reversing a queue",
+      "prompt": "What do `reverseQueue`'s time and extra space grow like for a queue of `n` elements?",
+      "options": [
+        "O(n²) time and O(1) extra space",
+        "O(n) time and O(1) extra space",
+        "O(1) time and O(n) extra space",
+        "O(n) time and O(n) extra space"
+      ],
+      "answer": 3,
+      "explanation": "Each element is moved twice, once onto the stack and once back into the queue, so the time is O(n). After the first loop the stack holds all `n` elements, so the extra space is O(n) too."
+    },
+    {
+      "id": "l5-minindex",
+      "type": "output",
+      "topic": "Sorting a queue",
+      "prompt": "This is the slides' `minIndex` (with `push` and `pop`). What does this print?",
+      "code": "int minIndex(queue<int> & q, int sortedIndex) {\n    int min_index = -1;\n    int min_val = INT_MAX;\n    int n = q.size();\n    for (int i = 0; i < n; i++) {\n        int curr = q.front();\n        q.pop();\n        if (curr <= min_val && i <= sortedIndex) {\n            min_index = i;\n            min_val = curr;\n        }\n        q.push(curr);\n    }\n    return min_index;\n}\n\nqueue<int> q;\nq.push(8);\nq.push(5);\nq.push(9);\nq.push(1);\ncout << minIndex(q, 2) << \" \";\nwhile (!q.empty()) {\n    cout << q.front() << \" \";\n    q.pop();\n}",
+      "accept": [
+        "1 8 5 9 1",
+        "1,8,5,9,1"
+      ],
+      "explanation": "`minIndex(q, 2)` only considers positions 0 to 2, holding `8`, `5` and `9`, so it returns `1`, the position of `5`. The `1` at position 3 is skipped. Each element is dequeued and enqueued right back, so after one full cycle the queue is unchanged: `8 5 9 1`."
+    },
+    {
+      "id": "l5-sorted-index",
+      "type": "mcq",
+      "topic": "Sorting a queue",
+      "prompt": "In the call `minIndex(q, sortedIndex)`, what does `sortedIndex` mean?",
+      "options": [
+        "The number of elements already sorted",
+        "The position of the smallest element that `minIndex` has found so far",
+        "The last position of the unsorted part; positions after it are already sorted",
+        "The first position of the sorted part"
+      ],
+      "answer": 2,
+      "explanation": "`sortQueue` passes `n - 1 - sorted`, where `sorted` counts the rounds already done. The unsorted part is positions `0` to `n - 1 - sorted`, and `minIndex` only considers positions `i <= sortedIndex`. Despite its name, it marks the end of the unsorted part. The sorted part starts one position later."
+    },
+    {
+      "id": "l5-sort-rounds",
+      "type": "mcq",
+      "topic": "Sorting a queue",
+      "prompt": "You call `sortQueue` on the queue `7, 2, 9, 4` (front to rear). What is the queue after round 1 and after round 2?",
+      "options": [
+        "`2, 7, 9, 4`, then `2, 4, 7, 9`",
+        "`7, 9, 4, 2`, then `9, 4, 2, 7`",
+        "`2, 7, 9, 4`, then `2, 4, 9, 7`",
+        "`7, 9, 4, 2`, then `7, 9, 2, 4`"
+      ],
+      "answer": 3,
+      "explanation": "Round 1 searches all four positions, finds `2` at position 1 and moves it to the rear: `7, 9, 4, 2`. Round 2 searches positions 0 to 2 (`7, 9, 4`), finds `4` and moves it to the rear: `7, 9, 2, 4`. The sorted part grows at the rear (`2`, then `2, 4`); the front only becomes sorted after the last round."
+    },
+    {
+      "id": "l5-sort-cond",
+      "type": "truefalse",
+      "topic": "Sorting a queue",
+      "prompt": "If `minIndex` dropped the test `i <= sortedIndex`, `sortQueue` would still sort the queue, just more slowly.",
+      "answer": false,
+      "explanation": "Without the test, every round finds the overall minimum. After round 1 that element is already at the rear, so every later round moves it to the rear again and nothing else changes. The queue stays unsorted."
+    },
+    {
+      "id": "l5-sort-cost",
+      "type": "mcq",
+      "topic": "Sorting a queue",
+      "prompt": "What are the time and extra space of `sortQueue` on `n` elements?",
+      "options": [
+        "O(n²) time and O(1) extra space",
+        "O(n) time and O(1) extra space",
+        "O(n²) time and O(n) extra space",
+        "O(n log n) time and O(n) extra space"
+      ],
+      "answer": 0,
+      "explanation": "There are `n` rounds, and each one cycles the queue twice (once in `minIndex`, once in `insertMinToRear`), which is about `2n` dequeues and `2n` enqueues. That gives O(n²) time. The extra space is a few `int` variables, however long the queue is, which is what \"no extra space\" asks for."
     }
   ]
 }

@@ -2,75 +2,97 @@
   "lecture": 5,
   "items": [
     {
-      "topic": "Queue ADT",
-      "q": "Which end do I read after several enqueues?",
-      "a": "Read the `front`, where the oldest waiting value sits. Each enqueue joins the rear, so adding a new value preserves the relative order of everything already waiting."
+      "topic": "Basics",
+      "q": "What is the difference between a queue and a stack?",
+      "a": "Both are lists you can only change at the ends, but they use different ends. A queue adds at the rear and removes at the front, so the oldest element leaves first (FIFO). A stack pushes and pops at the same end, the top, so the newest element leaves first (LIFO). Add `1, 2, 3` and remove one: a queue gives `1`, a stack gives `3`."
     },
     {
-      "topic": "Queue ADT",
-      "q": "Why do `dequeue` and `queueFront` take `Type&`?",
-      "a": "They write the value to a variable you pass by reference. `dequeue(v)` also removes the value. `queueFront(v)` leaves the length and front position unchanged."
+      "topic": "Basics",
+      "q": "Why does the course's `dequeue` take a reference parameter instead of returning the value?",
+      "a": "The ADT is written as `dequeue(el)`: you pass a variable, and `dequeue` copies the front element into it and then removes it. `queueFront(el)` works the same way without removing anything, just like Lecture 4's `pop(el)` and `stackTop(el)`. `std::queue` splits the job differently: `front()` returns the value and `pop()` only removes it.",
+      "code": "int x;\nq.dequeue(x);        // course ADT: x gets the old front\n\nint y = sq.front();  // std::queue: read first\nsq.pop();            // then remove; pop() returns nothing"
     },
     {
-      "topic": "Queue ADT",
-      "q": "What happens if I call either front operation on an empty queue?",
-      "a": "There is no value to read. The linked slides print a message, and the note implementations throw `std::underflow_error`. Check `queueIsEmpty()` when the queue may be empty."
+      "topic": "Circular array",
+      "q": "What exactly do `front` and `rear` hold in `Queuet`?",
+      "a": "`front` is the slot of the front element, the next one to leave. `rear` is the next free slot, one past the last element, which is where the next enqueue writes. That is why `enqueue` writes `queue[rear]` and then advances `rear`. Some books let `rear` hold the last element instead; then an enqueue advances `rear` first and writes after. Both work, but a trace only makes sense once you know which convention the code uses."
     },
     {
-      "topic": "Array queue",
-      "q": "Does a dynamic array mean `Queuet` grows when it fills up?",
-      "a": "The capacity stays fixed after construction. The constructor allocates the array at run time. `queueIsFull()` is true when `count == MaxSize`. The notes' `void enqueue(Type)` throws when full. The Boolean version on the enqueue slide reports that case with `false`."
-    },
-    {
-      "topic": "Array queue",
-      "q": "Does `rear` point to the last element or the next slot?",
-      "a": "Check the implementation. The `Queuet` code writes at `rear`, then advances it. In `QueueL`, `rear` points to the last occupied node so you can link the new node from it."
+      "topic": "Circular array",
+      "q": "Could I write the wrap-around with an `if` instead of `%`?",
+      "a": "Yes. Both lines below give the same next index: add 1, and if that passes the last index, go back to 0. `%` does it in one expression, and the `if` version avoids a division. What matters is that every place that moves `front` or `rear` wraps the same way.",
+      "code": "rear = (rear + 1) % MaxSize;\n\n// same result:\nrear = rear + 1;\nif (rear == MaxSize)\n    rear = 0;"
     },
     {
       "topic": "Array queue",
-      "q": "How can `front` and `rear` be equal when the queue is full?",
-      "a": "The write index can wrap around to the front after filling all the slots. It also equals the front in an empty queue. Compare `count` with `MaxSize` and `0` to tell those states apart."
+      "q": "Why does `Queuet` need `count` when it already has `front` and `rear`?",
+      "a": "Because `front == rear` in two different states. An empty queue starts with both at 0. A full queue reaches the same picture: after `MaxSize` enqueues, `rear` has wrapped all the way around to `front`. `count` tells them apart: empty is `count == 0`, full is `count == MaxSize`. The other common fix keeps no `count` and never fills the last free slot, so full becomes `(rear + 1) % MaxSize == front` and the array holds at most `MaxSize - 1` elements."
     },
     {
       "topic": "Array queue",
-      "q": "Do I have to clear or shift a slot after dequeuing?",
-      "a": "You can leave the value in the slot until it is reused. Read its value, advance `front` circularly, and decrement `count`. The slot is now outside the live range. Enqueue can overwrite it once `rear` reaches it again."
+      "q": "How do I print a `Queuet` without emptying it?",
+      "a": "Dequeuing until the queue is empty destroys it. Inside the class you can walk the `count` live slots instead, starting at `front` and stepping one slot at a time with `% MaxSize`. Stepping an index, rather than computing `(front + k) % MaxSize`, keeps every sum at most `MaxSize`, so it can't overflow an `int`. This member function is ours, not the slides': declare `void print() const;` in `Queuet`'s public section and add `#include <iostream>` to `Queuet.cpp`. Outside the class, copy the queue first (`Queuet` has a copy constructor) and dequeue the copy.",
+      "code": "// in Queuet.h, public section:\nvoid print() const;\n\n// in Queuet.cpp (needs #include <iostream>):\ntemplate <class Type>\nvoid Queuet<Type>::print() const\n{\n    int idx = front;\n    for (int k = 0; k < count; k++) {\n        std::cout << queue[idx] << \" \";\n        idx = (idx + 1) % MaxSize;   // next slot, wrapping\n    }\n    std::cout << std::endl;\n}"
     },
     {
       "topic": "Array queue",
-      "q": "Why does the copy loop start at `front`?",
-      "a": "Live values can sit at the end of the array and continue at index `0`. Copy `count` slots in circular order beginning at `front` so every live value is copied into independent storage."
+      "q": "Does `dequeue` delete the element from the array?",
+      "a": "No. It copies `queue[front]` into the parameter, moves `front` forward and lowers `count`. The value stays in its slot until a later enqueue wraps around and overwrites it, but it is no longer part of the queue: only the `count` slots starting at `front` are. Nothing is freed either; the whole array is freed once, in the destructor."
+    },
+    {
+      "topic": "Array queue",
+      "q": "What is wrong with the slides' copy constructor?",
+      "a": "It belongs to a different class (`Queue`, with `Length`, `Size` and an `int` array) and allocates `Length` slots but copies `Size` of them. If `Length` is the number of elements and `Size` the capacity, any queue that isn't full is copied past the end of the new array. A correct copy allocates the full capacity and copies the live elements, as `Queuet`'s does with `: Queuet(other.MaxSize)`.",
+      "code": "Array = new int[Length];           // slides: Length slots\nfor (int i = 0; i < Size; i++)    // ...but Size copies\n    Array[i] = other.Array[i];"
     },
     {
       "topic": "Linked queue",
-      "q": "What makes the first enqueue different?",
-      "a": "An empty queue has no old rear to link from. Point `front` and `rear` at the new node. On later enqueues, set the old rear's `next` before you move `rear`."
+      "q": "Why does a linked queue need a `rear` pointer at all?",
+      "a": "Without it, an enqueue would have to walk from `front` to the last node every time, which is O(n), as appending without a `tail` is in Lecture 3. With `rear`, the enqueue links the new node straight after the last one in O(1). The cost is bookkeeping: every operation that changes the last node must update `rear`, including the dequeue that removes the only node."
     },
     {
       "topic": "Linked queue",
-      "q": "Why reset `rear` after deleting the last node?",
-      "a": "Both end pointers referred to that node before you deleted it. Advancing `front` sets it to `nullptr`. Reset `rear` as well so it does not retain the address of freed memory."
+      "q": "Why put the front at the head and not the other way around?",
+      "a": "A dequeue deletes a node. Deleting the head of a singly linked list is O(1), but deleting the last node needs the node before it, and finding that means walking the whole list. If the front were the last node, every dequeue would be O(n). Inserting at either end is O(1) when you have a pointer to it, so the enqueue end can be the tail."
     },
     {
       "topic": "Linked queue",
-      "q": "What does a saved `rear` pointer buy you?",
-      "a": "You can append directly using `rear->next` in `O(1)` time. With just the front pointer, finding the last node would take a traversal."
+      "q": "The slides' `dequeue` never touches `rear`. Is that a bug?",
+      "a": "It leaves a trap. After the last node is deleted, `front` is `nullptr` but `rear` still holds the freed node's address. The slides' code gets away with it because the next `enqueue` tests `queueIsEmpty()` and overwrites `rear` before using it. Any code that reads `rear` on an empty queue, or an `enqueue` written without that test, would use freed memory. Resetting `rear` keeps the rule that an empty queue has both pointers `nullptr`.",
+      "code": "front = front->next;\ndelete cursor;\nif (front == nullptr)   // the last node is gone\n    rear = nullptr;"
     },
     {
-      "topic": "Queue algorithms",
-      "q": "How do I translate dequeue to `std::queue`?",
-      "a": "Check that `q` has an element. Read `q.front()` into a variable before calling `q.pop()`, which removes the value and returns `void`.",
-      "code": "if (!q.empty()) {\n    int value = q.front();\n    q.pop();\n}"
+      "topic": "Linked queue",
+      "q": "Why does `QueueL` delete its copy operations while `Queuet` writes them?",
+      "a": "Both classes own heap memory, so the compiler's default copy (which copies pointers) would make two objects share it and free it twice. `Queuet`'s slides declare a copy constructor, so these notes write it and add the matching copy assignment. `QueueL`'s slides declare none, so these notes forbid copying with `= delete`. Passing an existing `QueueL` by value then fails to compile, so pass it by reference (`QueueL<int> & q`, or `const QueueL<int> & q` when the function only reads it)."
     },
     {
-      "topic": "Queue algorithms",
-      "q": "Why does a stack reverse the queue even though both loops read one end at a time?",
-      "a": "The first loop pushes the original queue from oldest to newest, placing the newest value on top. The second loop pops that value first and gives it the front position in the rebuilt queue."
+      "topic": "std::queue",
+      "q": "Why does `std::queue` call its enqueue `push`?",
+      "a": "The standard library uses `push` and `pop` for every container adapter. On a `std::queue`, `push` adds at the rear and `pop` removes the front; on a `std::stack`, both use the top. So `push` means enqueue only on a queue. `std::queue` has no `enqueue` or `dequeue` members, which is why the sorting slides' `q.enqueue(30)` doesn't compile.",
+      "code": "queue<int> q;\nq.push(1);  // enqueue at the rear\nq.push(2);\nq.pop();    // dequeue: removes 1, returns nothing\nq.front();  // 2"
     },
     {
-      "topic": "Queue algorithms",
-      "q": "Why rotate the whole queue when finding the next minimum?",
-      "a": "Rotating each element once brings every value back to its original position. Compare values only while the front comes from the unsorted prefix. The saved minimum index then still identifies the right value in the next pass."
+      "topic": "Problems",
+      "q": "Why does dequeuing and enqueuing every element leave the queue unchanged?",
+      "a": "FIFO keeps the order: the element at the front leaves first and rejoins at the rear, behind everything else. After `n` such moves, every element has gone around once and they are back in their original order. The sorting functions use this cycling to look at each position `i` without extra storage.",
+      "code": "int n = q.size();\nfor (int i = 0; i < n; i++) {\n    int curr = q.front();   // element at position i\n    q.pop();\n    q.push(curr);           // back to the rear\n}"
+    },
+    {
+      "topic": "Problems",
+      "q": "Can I reverse a queue without an explicit stack?",
+      "a": "Yes, with recursion: take the front out, reverse the rest, then enqueue the old front at the rear. The values wait in the function calls, so the run-time stack from Lecture 4 does the stack's job. It still uses O(n) extra space, one call per element, and a very long queue can overflow the run-time stack.",
+      "code": "void reverseRec(queue<int> & q)\n{\n    if (q.empty()) return;      // nothing left to reverse\n    int x = q.front();\n    q.pop();                    // take the front out\n    reverseRec(q);              // reverse the rest\n    q.push(x);                  // the old front goes to the rear\n}"
+    },
+    {
+      "topic": "Problems",
+      "q": "The sort is supposed to use no extra space, yet it has several variables. Is that allowed?",
+      "a": "Yes. \"No extra space\" means no storage that grows with the queue: no second queue, stack or array. `sortQueue` and its helpers use a fixed handful of variables (`sorted`, `n`, `i`, `curr`, `min_val`, `min_index`) whatever the queue's length, which is O(1) extra space. Reversing with a stack, by contrast, needs O(n)."
+    },
+    {
+      "topic": "Problems",
+      "q": "Does `minIndex` need `curr <= min_val`, or would `curr < min_val` work?",
+      "a": "For values below `INT_MAX`, both sort correctly. They only differ when the minimum appears more than once in the unsorted part: `<=` picks the last of the equal values and `<` picks the first, and either way the other copy is picked in a later round. `INT_MAX` itself is where they differ. `min_val` starts at `INT_MAX` and `min_index` at `-1`, so if every element in the unsorted part is `INT_MAX` (which happens in some round of any queue that contains `INT_MAX`, since smaller values are moved out first), `curr < min_val` is never true and `minIndex` returns `-1`. `insertMinToRear` then holds no element aside and pushes an extra `0`, which corrupts the queue. `<=` accepts `INT_MAX <= INT_MAX`, so it also handles a queue containing `INT_MAX`. With `<` you would have to start `min_val` and `min_index` from the first element instead. The test `i <= sortedIndex` matters too: it stops the search at the end of the unsorted part."
     }
   ]
 }

@@ -2,28 +2,54 @@
 Note template for every lecture in every course.
 
 How to use it: copy the skeleton below, fill in each <placeholder>, and delete
-every HTML comment. The comments say what goes in each part; they are not part
-of the note. Keep the section order and the fixed section names.
+the template's HTML comments (keep any check-code skip comments; see Code
+below). The comments say what goes in each part; they are not part of the note.
+Keep the section order and the fixed section names.
 
-What the note is for: it explains the lecture and ends with a cheat sheet.
-Testing is the quiz's job, points of confusion are the FAQ's, and worked
-problems, including the practice sheet's answers, are the Problem solving
-page's. Don't add a self-test, FAQ-style, "Pitfalls" or "Practice sheet"
-section to the note. When a sheet question relies on a rule the slides don't
-give, explain that rule in the topic section it belongs to.
+What the note is for: it teaches the lecture from scratch so a first-time
+learner can understand it without opening the slides, and ends with a cheat
+sheet. Testing is the quiz's job, follow-up Q&A and common confusions are the
+FAQ's, and sheet answers plus classic applied problems are the Problem solving
+page's. Don't add a separate self-test, FAQ-style, "Pitfalls" or "Practice
+sheet" section to the note. Never strip core "why?" explanations, concrete
+failure demos, or worked traces of the lecture's own algorithms out of the note
+just because the FAQ or Problem solving page covers related questions: keep
+them inside the topic sections where they belong. When a sheet question relies
+on a rule the slides don't give, explain that rule in the topic section it
+belongs to.
 
 Length: there is no target. Each section is as long as its slides' content
 needs, and a short lecture makes a short note. Explain in your own words;
 keep the slides' code where it is the subject.
 
-Writing style (also applies to the quiz and FAQ strings):
+Writing style (also applies to the quiz, FAQ, and Problem solving pages):
+  - Teach like a clear human instructor, not a language-standard spec.
   - Use the course's terms exactly as the slides do (enqueue, front, rear)
-    and keep them the same throughout.
+    and keep them the same throughout. Use American English spelling
+    consistently (behavior, neighbor, initialize).
+  - Skip unnecessary standard-version trivia (C++11/C++14/C++17 history) and
+    unexplained jargon (such as lvalue or indeterminate value) unless the
+    text explains them.
   - Be concrete: say "the loop stops when cursor is nullptr" instead of
     "the loop handles the end case".
   - No filler openers ("It is important to note...", "Let's dive into..."),
     no em dashes, and no inflated words ("crucial", "robust", "leverage").
   - Address the reader as "you". No exclamation marks.
+
+Pedagogy (for the note):
+  - Keep one main idea per paragraph so dense concepts have breathing room.
+  - Motivate before mechanics (problem before solution): when introducing a
+    structure or trick (pointers, circular array, head-as-top, prev pointer),
+    show in 2 to 3 lines why the naive approach fails or costs more.
+  - Make every example self-contained. Never refer to variables, numbers or
+    bugs from a slide without showing the minimal snippet right there, and
+    never summarize a multi-step lecture algorithm (such as infix-to-postfix,
+    base conversion, or queue sorting) in prose without a worked trace or full
+    code.
+  - Connect back to earlier lectures when it explains a design choice (for
+    example, why a linked stack uses the head instead of the tail).
+  - Keep error-handling conventions consistent across examples, or explain
+    why an example differs.
 
 Callouts. Use only these, each for one job:
   [!summary]    only the one-line version at the top
@@ -32,16 +58,24 @@ Callouts. Use only these, each for one job:
   [!note]       a clarification: what a slide's term or naming means
   [!warning]    a mistake students commonly make, or a place where the
                 slides and the practice sheet disagree (say which rule to use)
-  [!danger]     code that breaks (crash, leak, undefined behaviour, wrong
+  [!danger]     code that breaks (crash, leak, undefined behavior, wrong
                 result), including bugs in the slides
   [!question]-  a folded inline check ("Trace it", "What does this print?"),
                 with the answer inside. At most one per section.
-At most two callouts per section, so they stand out.
+At most two callouts per section (and at most one [!question]-), so they stand
+out. Across a typical lecture, aim for 1 to 2 [!tip] callouts (mental models,
+analogies, or "why this trick works") and 2 to 3 folded [!question]- checks
+("Trace it") in core sections, scaling with lecture length (skip trace checks
+if a lecture has nothing to trace), rather than relying only on [!warning] and
+[!danger] boxes.
 
 Code: fence it in the course's language (```cpp, ```python, ...). Say when
 code is ours rather than the slides' (for example member function bodies
 the slides only declare). Use the language's modern form (for C++ write
-nullptr; mention once in the info box if the slides write NULL).
+nullptr; mention once in the info box if the slides write NULL). Put
+<!-- check-code: skip --> on the line above any ```cpp block with int main()
+that is intentionally non-compiling (such as a failure demo), since
+scripts/check-code.mjs compiles every int main() block in Notes.
 
 Diagrams: ```mermaid for structures and pointer links (flowchart LR) and
 for flows between states.
@@ -84,10 +118,12 @@ Previous: [[Lecture <n-1> - <Title>]] · Problem solving: [[Lecture <n> - Proble
 ## 1. <First topic, in the slides' order>
 
 <!-- Each topic section follows this pattern; skip a step that doesn't apply:
-     1. The idea in plain words, one to three short paragraphs.
-     2. A diagram or a code block that shows it.
-     3. A worked example or a trace table.
-     4. One or two callouts at most (see the list above).
+     1. Why it exists (problem before solution) and the idea in plain words,
+        one main idea per short paragraph.
+     2. A diagram or a self-contained code block that shows it.
+     3. A worked example or a trace table (required for multi-step algorithms).
+     4. One or two callouts at most (mix [!tip] intuition and folded
+        [!question]- trace checks with [!warning]/[!danger] where they help).
      Use ### subsections only for distinct parts, such as one per operation.
      A comparison between two things (array vs linked, X vs Y) is a table. -->
 
@@ -101,14 +137,20 @@ Previous: [[Lecture <n-1> - <Title>]] · Problem solving: [[Lecture <n> - Proble
 |---|---|---|
 | <...> | <...> | <...> |
 
-> [!warning] <Short title naming the mistake>
-> <What goes wrong and how to avoid it.>
+> [!tip] <Short title for the intuition or analogy>
+> <The mental model or why this trick works.>
+
+> [!question]- Trace it: <short concrete check>
+> <Worked answer in 1 to 3 lines or a small table.>
 
 ---
 
 ## <k>. <Last topic>
 
 <...>
+
+> [!warning] <Short title naming the mistake>
+> <What goes wrong and how to avoid it.>
 
 ---
 

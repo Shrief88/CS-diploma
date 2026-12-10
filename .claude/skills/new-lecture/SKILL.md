@@ -10,18 +10,18 @@ Add a lecture from `$ARGUMENTS` (a course code such as `CS505`, a lecture number
 
 Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts` (e.g. `CS505`).
 
-**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style in parallel (scope in step 8). Read it before step 1.
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style & pedagogy in parallel (scope in step 8). Read it before step 1.
 
 ## 1. Gather the sources
 
-1. **Slides.** Find the PDF in `<C>/Lectures/` for lecture `<n>`. Read the whole PDF with the Read tool (in page ranges of 20 or fewer). If there is no PDF for this lecture, stop and ask the user for the material.
+1. **Slides.** Find the PDF in `<C>/Lectures/` for lecture `<n>`. If there is no PDF for this lecture, stop and ask the user for the material. Read the whole PDF with a tool that shows pages visually when available (Claude's `Read` tool in page ranges of 20 or fewer, or Antigravity's `read_file`), so diagrams and pasted code screenshots count. Otherwise (for example, on Codex), extract the full deck to stdout with `pdftotext "<pdf>" -` (pages are separated by form-feeds `\f`; verify the total with `pdfinfo`), create a fresh scratch directory with `mktemp -d /tmp/slide-XXXXXX`, selectively render only pages with diagrams, sparse/image-only content, or jumbled layout (`pdftoppm -png -r 120 -f <p> -l <p> "<pdf>" "$tmp/slide"`), and inspect those PNGs. If `pdftoppm` cannot run or `/tmp` is not writable in the sandbox, verify from `pdftotext` and explicitly report which diagram slides could not be visually checked.
 2. **Practice sheet.** For each `.docx` in `<C>/Sheet/` (a course may have none), convert it to text:
    ```bash
    textutil -convert txt -stdout "<C>/Sheet/<file>.docx"
    ```
    The sheet is split by headings like `Lecture 4 Stacks`, with numbered questions under each, and the answer guide repeats the same headings further down. Take the questions under the heading for lecture `<n>` **and** their answers from the guide. The file name hints at the range covered (`Lectures 1-4`), but trust the headings inside. If no sheet covers this lecture, say so in the note (see below) and carry on.
 3. **Title.** Use the title from the arguments, otherwise the slides' title. It becomes the lecture's title in `COURSES` and the note's file name.
-4. **Template.** Read [note-template.md](note-template.md) in full. It defines the note's structure, the callouts, and the writing style that the note, quiz and FAQ all follow. Don't use earlier lectures as a guide to structure or length. Open the previous lecture's note only for its file name (for the nav line) and for the terms it already uses, so the two lectures stay consistent.
+4. **Template.** Read [note-template.md](note-template.md) in full. It defines the note's structure, callouts, note pedagogy, and the shared writing style that the note, quiz and FAQ all follow. Don't use earlier lectures as a guide to structure or length. Open the previous lecture's note only for its file name (for the nav line) and for the terms it already uses, so the two lectures stay consistent.
 
 Never copy the PDF or docx anywhere, never link to them, and never paste slides verbatim at length: explain in our own words, keeping the slides' code where it is the subject.
 
@@ -35,9 +35,7 @@ Also update the previous lecture's note: its nav line (`Previous: ... · Next: .
 
 ## 3. Write the note: `<C>/Notes/Lecture <n> - <Title>.md`
 
-Copy the skeleton in [note-template.md](note-template.md), fill in every placeholder, and delete its HTML comments. Keep its section order and fixed section names: the summary, nav line and "Where the material comes from" callout at the top, numbered topic sections in the slides' order, and `Cheat sheet` last. The practice sheet's answers don't go in the note (step 6). The frontmatter's `lecture` number is what joins the note to the site, not the file name.
-
-The note explains the lecture. Don't add a self-test, FAQ, "Pitfalls" or "Practice sheet" section: testing belongs in the quiz, points of confusion in the FAQ, and worked problems and sheet answers on the Problem solving page.
+Follow [note-template.md](note-template.md) for the note's structure, pedagogy, callouts, writing style, and what belongs in the note versus the quiz, FAQ, and Problem solving page. The practice sheet's answers go on the Problem solving page (step 6), not here. The frontmatter's `lecture` number is what joins the note to the site, not the file name.
 
 ## 4. Write the quiz: `<C>/Quizzes/lecture-<n>.json`
 
@@ -62,7 +60,7 @@ Size it by coverage, not to a number: at least one question for every topic sect
 { "lecture": <n>, "items": [ { "topic": "...", "q": "...", "a": "...", "code": "optional code" } ] }
 ```
 
-One item for each real point of confusion: the questions a student actually gets stuck on (why does this work, what's the difference between X and Y, common bugs, what the exam might ask). Don't pad; a short lecture may need around 8 items and a heavy one around 20. Same string rules and writing style as the quiz. Group by a few topics (`"Basics"`, `"Implementation"`, ...), and include sheet-related confusions if the sheet covers the lecture.
+One item for each real point of confusion: the follow-up questions a student gets stuck on or looks up quickly (why does this work, what's the difference between X and Y, edge cases, common bugs, what the exam might ask). Overlap with concepts explained in the note is fine; the FAQ is a quick Q&A reference, never a reason to leave core explanations out of the note. Don't pad; a short lecture may need around 8 items and a heavy one around 20. Same string rules and writing style as the quiz: write natural, direct explanations (avoid clipped spec-sheet lines) and include a short `"code"` snippet whenever a confusion involves syntax, pointer order, or a common bug. Group by a few topics (`"Basics"`, `"Implementation"`, ...), and include sheet-related confusions if the sheet covers the lecture.
 
 ## 6. Write the sheet answers: `<C>/ProblemSolving/Lecture <n> - Problem Solving.md`
 
@@ -76,18 +74,19 @@ From the repo root:
 
 ```bash
 node scripts/check-content.mjs <C> <n>
-cd site && npm run build
+node scripts/check-code.mjs <C> <n>
+cd site && npm run build && npm run check:links
 ```
 
 **Rewriting a lecture:** if the user deleted this lecture's old content to have it rewritten (its quiz is still in `HEAD` but gone from the working tree), add `--allow-removed-ids` to the first command. The old quiz ids then show as a warning instead of failing the check. Never fix that failure by renaming new questions to old ids or by adding the old questions back. Without that deletion, an id removed since `HEAD` is a real failure: fix it.
 
-`scripts/check-content.mjs` catches what the schema doesn't: the `COURSES` entry (and a course folder that isn't registered), frontmatter and JSON `lecture` numbers, duplicate or badly prefixed ids, mcq `answer` out of range, empty `accept`, the sheet suffix format, quiz ids that existed in `HEAD` but are now gone (any course or lecture), and PDFs or docx files inside `site/`. The build validates every file against the Zod schemas and renders the Markdown.
+`scripts/check-content.mjs` catches what the schema doesn't: the `COURSES` entry (and a course folder that isn't registered), frontmatter and JSON `lecture` numbers, duplicate or badly prefixed ids, mcq `answer` out of range, empty `accept`, the sheet suffix format, quiz ids that existed in `HEAD` but are now gone (any course or lecture), and PDFs or docx files inside `site/`. `scripts/check-code.mjs` compiles and runs standalone quiz `output` snippets against `accept` and compiles every ```` ```cpp ```` block with `int main` in Notes and ProblemSolving (see `Code` in [note-template.md](note-template.md) for skipping intentional failure demos). `npm run build` validates every file against the Zod schemas and renders the Markdown, and `npm run check:links` catches broken internal links or `#anchors` in `site/dist`.
 
-Fix every failure and rerun both until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).
+Fix every failure and rerun all checks until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).
 
 ## 8. Review scope
 
 For [review-workflow.md](review-workflow.md), the draft is everything this lecture adds: the note, the quiz, the FAQ, the `COURSES` entry, and the practice sheet answers on the Problem solving page.
 
-- Accuracy: every quiz answer is correct (the mcq `answer` index, the `truefalse` value, the `output` `accept` list) and its explanation supports it; FAQ answers and their code match the slides and the sheet's answer guide; the sheet answers are right.
-- Style: the note follows [note-template.md](note-template.md); the quiz and FAQ follow its writing style and the rules in steps 4 and 5; the sheet answers follow step 6.
+- Accuracy: checks facts, examples, traces, code, and complexity claims against the slides and practice sheet; verifies that no slide topic, diagram, or worked algorithm was dropped; checks that every quiz answer (the mcq `answer` index, the `truefalse` value, the `output` `accept` list) and its explanation are right, FAQ answers and code match the slides and sheet guide, and sheet answers are right; flags when an issue is a gap or conflict in the source rather than an error in the draft.
+- Style & pedagogy: checks the note against [note-template.md](note-template.md) (structure, section names, callouts, code formatting, shared writing style, and note pedagogy, especially whether a first-time learner can follow the note without opening the slides); checks the quiz and FAQ against the shared writing style and steps 4 and 5; checks the sheet answers against [../problem-solving/problem-template.md](../problem-solving/problem-template.md) and step 6. Rewrites keep the technical meaning.

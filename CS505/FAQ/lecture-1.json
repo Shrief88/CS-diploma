@@ -2,59 +2,128 @@
   "lecture": 1,
   "items": [
     {
-      "topic": "Addresses and targets",
-      "q": "Why does printing `p` give a different result from printing `*p` for an `int*`?",
-      "a": "The pointer holds an address. Dereferencing a valid pointer reads the integer at that address. The address shown can vary between runs even when the integer stays the same."
+      "topic": "Basics",
+      "q": "Why does `*` mean two different things?",
+      "a": "In a declaration, `*` is part of the type: `int* p` says `p` is a pointer to `int`. In an expression, `*p` follows the pointer to its target. Look at where the star appears: after a type name it declares, in front of an existing pointer it dereferences.",
+      "code": "int* p = &x;  // declaration: p is a pointer\n*p = 5;       // expression: write to x through p"
     },
     {
-      "topic": "Addresses and targets",
-      "q": "If `q = p` copies the pointer, why does a later write through `q` show up through `p`?",
-      "a": "The copy gives each pointer the same target. Writing through either changes that one object. If you later assign `q = &b`, only `q` moves to the new target."
+      "topic": "Basics",
+      "q": "Should I write `int* p` or `int *p`?",
+      "a": "The compiler treats them the same, because spacing doesn't change a declaration. What matters is that the `*` binds to each name, so `int* p, q;` still makes `q` a plain `int`. Pick one style and declare one pointer per line.",
+      "code": "int* p, q;          // q is an int\nint* first = nullptr;\nint* second = nullptr;"
     },
     {
-      "topic": "Addresses and targets",
-      "q": "Can `transfer` move units between distinct counters with equal balances?",
-      "a": "Yes, if both pointers are valid and the source can cover the positive amount. Compare addresses with `from != to` to check that the transfer involves two different counters."
+      "topic": "Basics",
+      "q": "How do I tell whether a line changes the pointer or the target?",
+      "a": "If the left side is the pointer's name (`p = ...`), the pointer gets a new address and points somewhere else. If the left side starts with `*` (`*p = ...`) or uses `->`, the target object changes and the pointer still points to the same place. On paper: the first moves an arrow, the second changes a number in a box.",
+      "code": "p = &b;   // p now points to b\n*p = 99;  // b becomes 99"
     },
     {
-      "topic": "Array arithmetic",
-      "q": "Why can I subtract two pointers without dividing by the size of an integer?",
-      "a": "Subtraction within one array already measures elements. If `q` points at index 4 and `p` at index 1, `q - p` is 3 for any element size."
+      "topic": "Basics",
+      "q": "Why does printing `p` show a different number every run?",
+      "a": "`p` holds an address, and where the system places a variable can change from one run to the next. That's why the notes use made-up addresses like `0x1000`. The values you reach through `*p` are what your program controls, so trace those instead."
     },
     {
-      "topic": "Array arithmetic",
-      "q": "How do I include the final element without reading one past the array?",
-      "a": "Use the address just after the final element as the stopping pointer. Check the cursor against it before each read. After the last increment the comparison ends the loop."
+      "topic": "Basics",
+      "q": "What is `&p` used for?",
+      "a": "`&p` is the address of the pointer object itself, a pointer to a pointer (type `int**` for an `int* p`). This lecture only prints it to show that a pointer is an object with its own place in memory. To let a function change the caller's pointer, the course uses a reference to a pointer, `int*&`, instead."
     },
     {
-      "topic": "Functions and lifetime",
-      "q": "Why can a function change my integer but fail to reset my pointer?",
-      "a": "With an `int*` parameter the function receives a copy of the address. Writing through the copy reaches your integer. To redirect your pointer using assignment to the parameter, declare the parameter as `int*&`."
+      "topic": "Null and dangling",
+      "q": "What is the difference between a null pointer and a dangling pointer?",
+      "a": "A null pointer holds `nullptr` on purpose to say \"no object\", and you can test for it. A dangling pointer holds the address of an object whose lifetime has ended, such as a local variable of a function that returned. It is not null, and nothing about the pointer says its target is gone, so no test on the pointer, including `if (p)`, can detect it."
     },
     {
-      "topic": "Functions and lifetime",
-      "q": "Why can a function return its local pointer variable `best` in the maximum search?",
-      "a": "The return copies the address held in `best`. That address identifies an element in the caller’s array, which survives the call. Returning the address of a local maximum value would instead leave a dangling pointer."
+      "topic": "Null and dangling",
+      "q": "What actually happens if I dereference `nullptr`?",
+      "a": "It is undefined behavior: the language makes no promise. On most systems the program crashes immediately, which is why you test with `if (p)` before writing `*p` whenever the pointer can be null.",
+      "code": "int* p = nullptr;\nif (p) std::cout << *p;  // safe: skipped when p is null"
     },
     {
-      "topic": "Functions and lifetime",
-      "q": "Will setting one dangling pointer to `nullptr` clear the others?",
-      "a": "Each pointer has its own stored value. Resetting one changes only that variable. Track the target’s lifetime before accessing it through any alias."
+      "topic": "Null and dangling",
+      "q": "My program printed the right value through a dangling pointer. Is it fine?",
+      "a": "No. The dead object's memory may still hold the old bits for a moment, so the read can look correct, but nothing guarantees it. Another function call can reuse that memory and the same line then prints garbage. Code with undefined behavior can pass a test and still be wrong."
     },
     {
-      "topic": "Object members",
-      "q": "Why does `*p.gpa` fail when `p->gpa` works?",
-      "a": "Dot binds before unary `*`, so the compiler first tries to select a field on the pointer itself. Write `(*p).gpa` to select the field on the object after dereferencing."
+      "topic": "Arrays",
+      "q": "Why does `p + 1` move 4 bytes instead of 1?",
+      "a": "Pointer arithmetic counts elements of the pointed-to type. For an `int*`, one element is `sizeof(int)` bytes, which is often 4. The compiler multiplies for you, so inside an array `p + 1` is the next element, whatever its size. From the last element, `p + 1` is the one-past position, which you may hold and compare but not dereference. Going beyond one past is undefined behavior."
     },
     {
-      "topic": "Templates",
-      "q": "Why does the same calculator method sometimes return 2 and sometimes 2.5?",
-      "a": "Instantiating the template determines the operand types. For operands 5 and 2, integer division produces 2. For 5.0 and 2.0, double division produces 2.5."
+      "topic": "Arrays",
+      "q": "What's the difference between `*(p + 1)` and `*p + 1`?",
+      "a": "`*(p + 1)` moves to the next element and reads it. `*p + 1` reads the current element and adds 1 to the value. `*` binds before `+`, so the parentheses decide which happens first. `p[1]` is another way to write `*(p + 1)`.",
+      "code": "int a[] = {10, 20, 30};\nint* p = a;\n// *(p + 1) == 20, *p + 1 == 11"
     },
     {
-      "topic": "Ownership",
-      "q": "Does taking the address of a local object make my pointer responsible for releasing it?",
-      "a": "Taking an address gives you access during the object’s lifetime. An ordinary local object reaches the end of its lifetime at scope exit. For a dynamically allocated object created with `std::make_unique`, the unique owner deletes it when the owner goes out of scope."
+      "topic": "Arrays",
+      "q": "Why is `a + 3` allowed for a 3-element array but `*(a + 3)` is not?",
+      "a": "C++ lets a pointer stand one past the last element so loops have a place to stop. You may hold, compare and subtract that pointer. There is no element there, so reading or writing through it is undefined behavior. Going further, to `a + 4`, is already invalid even without a read."
+    },
+    {
+      "topic": "Arrays",
+      "q": "How do I make a pointer loop include the last element?",
+      "a": "Compare against one past the last element you want. To visit `p` through `q` inclusive, stop at `q + 1`. Stopping at `q` skips the last element, and `it <= q` works but the course style is `!=` against a one-past pointer.",
+      "code": "for (int* it = p; it != q + 1; ++it) sum += *it;"
+    },
+    {
+      "topic": "Arrays",
+      "q": "Can I subtract any two pointers?",
+      "a": "Only pointers into the same array (including its one-past position). The result counts elements, as a signed `std::ptrdiff_t`. Two unrelated variables have no defined distance, even though both have addresses."
+    },
+    {
+      "topic": "Functions",
+      "q": "If C++ passes by value, how does `set100(&x)` change `x`?",
+      "a": "The function receives a copy of the address. The copy is a different pointer object, but it holds the same address, so `*p = 100` writes into the caller's `x`. Passing by value copies the pointer, not the integer it points to.",
+      "code": "void set100(int* p) { if (p) *p = 100; }\n\nint x = 0;\nset100(&x);  // p is a copy of &x\n// x is now 100"
+    },
+    {
+      "topic": "Functions",
+      "q": "Why didn't `p = target;` inside my function move the caller's pointer?",
+      "a": "The parameter `int* p` is a copy. Assigning to it moves only the copy, which disappears when the function returns. If the function must change where the caller's pointer points, take it as `int*& p`.",
+      "code": "void move(int*& p, int* target) {\n    p = target;  // moves the caller's pointer\n}"
+    },
+    {
+      "topic": "Functions",
+      "q": "When should a parameter be `int*` and when `int&`?",
+      "a": "Use `int&` when the function always needs a real object: the call is just `f(n)` and there is no null case to handle. Use `int*` when \"no object\" is a valid input, because the caller can pass `nullptr`. Then check `if (p)` before writing through it.",
+      "code": "void byReference(int& x) { ++x; }\nvoid byPointer(int* p) { if (p) ++(*p); }\n\nbyReference(n);      // always a real object\nbyPointer(&n);       // pass the address\nbyPointer(nullptr);  // allowed: no object"
+    },
+    {
+      "topic": "Functions",
+      "q": "Why is returning `&local` wrong if the code compiles?",
+      "a": "An ordinary local variable is destroyed when the function returns, so the caller gets a dangling pointer. Compilers usually warn but don't stop you. Return the value itself, or the address of something the caller owns, like an element of an array the caller passed in.",
+      "code": "double* badSalary() {\n    double salary = 26.48;\n    return &salary;  // dangling\n}"
+    },
+    {
+      "topic": "Functions",
+      "q": "In `findMax`, why keep a pointer to the best element instead of its value?",
+      "a": "The caller wants to change the maximum inside the original array. A value is a copy, and a pointer to a local copy dangles. A pointer to the element points into the caller's array, so `*m = 0` changes the array itself. The strict `>` keeps the first maximum on ties.",
+      "code": "int* best = first;\nfor (int* it = first + 1; it != first + n; ++it)\n    if (*it > *best) best = it;  // keep a pointer, not a value\nreturn best;  // points into the caller's array"
+    },
+    {
+      "topic": "Structs and templates",
+      "q": "When do I use `.` and when `->`?",
+      "a": "Use `.` when you have an object (`student.gpa`) and `->` when you have a pointer to one (`p->gpa`). `p->gpa` is shorthand for `(*p).gpa`. Writing `*p.gpa` fails because `.` binds before `*`.",
+      "code": "Student* p = &student;\np->gpa = 3.7;     // same as (*p).gpa = 3.7\n// *p.gpa = 3.7;  // error"
+    },
+    {
+      "topic": "Structs and templates",
+      "q": "In `transfer`, does `from == to` compare the two counters' values?",
+      "a": "No. Comparing pointers compares addresses. For two live counters, `from == to` is true only when both point to the same object. Two null pointers also compare equal, which is why `transfer` rejects null first. To compare the values you would write `from->value == to->value`.",
+      "code": "Counter a{5}, b{5};\nCounter* from = &a;\nCounter* to = &b;\n// from == to                 false: different objects\n// from->value == to->value   true: both hold 5"
+    },
+    {
+      "topic": "Structs and templates",
+      "q": "Why does `Calculator<int>(5, 2).divide()` give 2?",
+      "a": "The template uses the operators of `T`. With `T = int`, `5 / 2` is integer division, which drops the fractional part. With `T = double` the same code gives 2.5. The class doesn't check for a zero divisor, so the caller must."
+    },
+    {
+      "topic": "Structs and templates",
+      "q": "Do I need `unique_ptr` for this course?",
+      "a": "The slides present it as an extension. The data structures in this course use raw pointers (plain pointers like `int*`) with `new` and `delete` so you can see every step. In your own code, `std::make_unique<int>(42)` returns a `std::unique_ptr<int>`, the object's only owner, which frees it automatically when it goes out of scope. That saves you from leaks and from deleting the same object twice, which is undefined behavior.",
+      "code": "#include <memory>\n\nauto p = std::make_unique<int>(42);  // std::unique_ptr<int>\nstd::cout << *p;  // 42\n// no delete: freed when p goes out of scope"
     }
   ]
 }

@@ -2,90 +2,107 @@
   "lecture": 4,
   "items": [
     {
-      "topic": "Stack ADT",
-      "q": "How do I tell whether to use a stack for a sequence of operations?",
-      "a": "Ask which pending item you need next. Undo, for example, removes the latest edit first. A stack gives you that order because you push and pop at the same end."
+      "topic": "Basics",
+      "q": "What is the difference between a stack and a queue?",
+      "a": "Both are lists you can only change at the ends, but they use different ends. A stack pushes and pops at the same end, the top, so the newest element leaves first (LIFO). A queue adds at the rear and removes at the front, so the oldest element leaves first (FIFO). Push `1, 2, 3` and remove one: a stack gives `3`, a queue gives `1`."
     },
     {
-      "topic": "Stack ADT",
-      "q": "Why do I see both `pop(out)` and `pop()` in the slides?",
-      "a": "The declared course classes write the removed value to the output reference `out`. A separate demo uses a version that returns the removed value. The practice sheet uses a third signature, `bool pop(int& out)`, which returns whether the call succeeded and writes the value through `out`."
+      "topic": "Basics",
+      "q": "Why does the course's `pop` take a reference parameter instead of returning the value?",
+      "a": "The ADT is written as `pop(el)`: you pass a variable and `pop` copies the top element into it, then removes it. This keeps one style for `pop` and `stackTop`, and leaves the return type free. The practice sheet uses that return value for a `bool` that says whether the pop worked. The slides' usage example writes `integer_stack.pop()` as if it returned the value, which doesn't match the declaration `void pop(Type &)`.",
+      "code": "int x;\ns.pop(x);         // course ADT: x gets the old top\n\nint y = t.top();  // std::stack: read first\nt.pop();          // then remove; pop() returns nothing"
     },
     {
-      "topic": "Stack ADT",
-      "q": "Can I check `out` to tell if a sheet pop succeeded?",
-      "a": "Check the returned `bool`. On failure `out` keeps its previous value, which might also be the value you would get from a successful call. The sheet's `peek` follows the same status rule and leaves the top in place."
+      "topic": "Basics",
+      "q": "Should a pop on an empty stack throw, return `false`, or print a message?",
+      "a": "Any of them is fine as long as the function stops before it reads a top that doesn't exist. The note's classes throw `std::underflow_error` (Lecture 5 uses the same convention for queues). The practice sheet's `bool pop(int& out)` returns `false` and leaves `out` unchanged. Printing a message alone is the risky one: the slides' `push` prints \"Stack is full\" and then writes past the array anyway. Follow whatever signature the question gives you."
+    },
+    {
+      "topic": "Basics",
+      "q": "Are `stackTop`, `peek` and `top` the same thing?",
+      "a": "Yes. All three read the top element without removing it. The slides call it `stackTop(el)`, the practice sheet calls it `peek(out)`, and `std::stack` calls it `top()`. Instead of writing into a parameter, `top()` returns a reference to the top element, which you can copy into a variable: `int x = s.top();`."
+    },
+    {
+      "topic": "Basics",
+      "q": "Do I have to check `empty()` before using `std::stack`?",
+      "a": "Yes, whenever the stack could be empty. `std::stack` doesn't check for you: `top()` or `pop()` on an empty stack is undefined behavior, not an exception. The note's `Stackt` and `StackL` check and throw, but `std::stack` doesn't.",
+      "code": "if (!s.empty()) {\n    int x = s.top();\n    s.pop();\n}"
     },
     {
       "topic": "Array stack",
-      "q": "Why does an empty array stack start with `top = -1`?",
-      "a": "Here `top` is the index of the last occupied slot. Setting it to `-1` lets the first push place an item at index `0`. With this convention, `top + 1` gives the number of items."
+      "q": "Why does `top` start at `-1` and not `0`?",
+      "a": "In `Stackt`, `top` is the index of the element that is on top. Index `0` is a real slot: `top == 0` means one element, stored in `stack[0]`. An empty stack has no top element, so `top` needs a value that isn't a valid index, and `-1` is the one just below the first slot. That is why `push` stores into `stack[top + 1]` and only then moves `top` up (so a store that throws leaves the stack unchanged), and why the full test is `top == MaxSize - 1`.",
+      "code": "stack[top + 1] = v;   // store in the first free slot\n++top;                // now the new element counts"
     },
     {
       "topic": "Array stack",
-      "q": "Why is the stack full at `MaxSize - 1`?",
-      "a": "That is the last valid array index. The next push would index `MaxSize`, outside the array, so the full branch must return before writing."
+      "q": "`pop` doesn't erase the value from the array. Is that a bug?",
+      "a": "No. Only slots `0` to `top` belong to the stack, so once `top` moves down, the old value is outside the stack and nothing in the ADT can read it. The next `push` overwrites that slot. Erasing it would cost time and change nothing you can observe through the stack's operations. One side effect: the object in that slot stays alive until it is overwritten or the array is destroyed. For an `int` that doesn't matter, but for a type that holds a resource, such as a `std::shared_ptr`, the resource isn't released at the pop."
     },
     {
       "topic": "Array stack",
-      "q": "Why can an old number still appear in the array after a pop?",
-      "a": "Pop moves the top index down. Any slot above the new top is outside the live stack. The next push can overwrite the old value."
+      "q": "Why does `Stackt.h` include `Stackt.cpp`?",
+      "a": "A template isn't compiled until it is used with a type, such as `Stackt<int>`, and at that point the compiler needs the member definitions, not just the declarations. Including the `.cpp` at the end of the header puts the definitions wherever the header goes, so you don't compile `Stackt.cpp` separately. Put the line inside the include guard, so that including the header twice doesn't define the functions twice. Lecture 3 uses the same layout for `List.h`."
+    },
+    {
+      "topic": "Array stack",
+      "q": "What if I need more elements than `MaxSize`?",
+      "a": "`Stackt` can't grow: once it is full, `push` throws. The slides choose the capacity when the stack is built. One fix, not in the slides, is to allocate a bigger array (for example, twice the size), copy the elements over, delete the old array and continue. A linked stack avoids the question, and `std::stack` grows on its own."
+    },
+    {
+      "topic": "Array stack",
+      "q": "Why does `Stackt` get a copy constructor while `StackL` deletes its copy operations?",
+      "a": "Both classes own heap memory, so a compiler-generated copy, which copies the pointer, would make two objects share it and free it twice. The slides declare a copy constructor for `Stackt`, so the note writes one that allocates a new array and copies the elements. They declare none for `StackL`, so the note deletes the copy operations: copying then fails to compile instead of crashing at run time.",
+      "code": "Stackt<int> a;\na.push(1);\nStackt<int> b = a;   // fine: b has its own array\n\nStackL<int> c;\nStackL<int> d = c;   // compile error: copying is deleted"
     },
     {
       "topic": "Linked stack",
-      "q": "Why does the linked stack use the head as the top?",
-      "a": "The head already gives you direct access to both the top node and its successor. Removing the tail of a singly linked list would require finding its predecessor."
+      "q": "Why can't I write `top = top->next; delete top;` to pop a linked stack?",
+      "a": "After the first line, nothing points at the old top any more, so it leaks. With two or more nodes, `top` now points at the second node, and `delete top;` frees it while `top` still points at it. With one node, `top` becomes `nullptr` and `delete nullptr` does nothing, but the old node still leaks. Writing `delete top;` first is wrong too, because `top->next` is then read from freed memory. Save the old node in another pointer, advance `top`, then delete the saved node.",
+      "code": "node* cursor = top;   // remember the old top\ntop = top->next;      // advance\ndelete cursor;        // free the old top"
     },
     {
       "topic": "Linked stack",
-      "q": "Why save the old top in a separate pointer during pop?",
-      "a": "You need the old node's `next` link to advance `top`, and you still need the old node's address so you can delete it. Deleting it first makes reading that link invalid.",
-      "code": "NodePointer cursor = top;\ntop = top->next;\ndelete cursor;"
+      "q": "Is `top = new node{v, top};` really the same as the two-line push?",
+      "a": "Yes. The right side is evaluated before the assignment: `new` builds a node with `e = v` and `next` equal to the current `top`, and only then is its address stored in `top`. It is also safe if `new` fails, because the exception is thrown before `top` changes. The braces fill the members in declaration order: the slides' `node` has public members `e` and `next` and no constructor of its own, so `node{v, top}` sets `e` to `v` and `next` to `top`.",
+      "code": "node* pnew = new node{v, nullptr};   // two-line push\npnew->next = top;\ntop = pnew;\n\ntop = new node{v, top};              // one line, same result"
     },
     {
       "topic": "Linked stack",
-      "q": "What makes a linked stack run out of room?",
-      "a": "The slide class `StackL` has no fixed capacity. Each push allocates another node, so an allocation can fail if the program runs out of memory."
+      "q": "Does a linked stack use more memory than an array stack?",
+      "a": "Per element, yes: each node stores a `next` pointer next to the element, and each `new` has some bookkeeping overhead. But an array stack allocates all `MaxSize` slots up front, even when only a few are used. So the linked stack uses less memory when the stack is usually much smaller than its capacity, and more when the array is nearly full."
     },
     {
-      "topic": "Enclosure symbols",
-      "q": "Why do matching counts miss the error in `([)]`?",
-      "a": "When the scan reaches `)`, the most recent unmatched opener is `[`. Each closer must match the top opener, and the stack must be empty at the end."
+      "topic": "Applications",
+      "q": "In postfix evaluation, why is the first value popped the right operand?",
+      "a": "Operands are pushed in the order they appear, so the right operand is pushed after the left one and sits on top. For `8 2 -`, the stack is `8, 2`, the first pop gives `2` and the second gives `8`, and the result is `8 - 2 = 6`. The order only matters for `-` and `/`, which is why the mistake is easy to miss.",
+      "code": "int right = s.top(); s.pop();   // popped first\nint left = s.top(); s.pop();\ns.push(left - right);"
     },
     {
-      "topic": "Enclosure symbols",
-      "q": "What if I finish scanning without ever finding a mismatched closer?",
-      "a": "Check the stack once more. An input such as `{[` has no mismatched closer, but both openers are still waiting on the stack."
+      "topic": "Applications",
+      "q": "How do I evaluate postfix with numbers longer than one digit?",
+      "a": "Separate the tokens with spaces and read whole tokens instead of single characters. In the note, `istringstream` splits the string at spaces and `stoi` turns a token such as `\"18\"` into the number 18. Reading one character at a time would treat `18` as the two operands `1` and `8`.",
+      "code": "istringstream in(\"18 6 2 / -\");\nstring token;\nwhile (in >> token) {                // \"18\", \"6\", \"2\", \"/\", \"-\"\n    if (token == \"+\" || token == \"-\" || token == \"*\" || token == \"/\")\n        { /* pop two, apply, push */ }\n    else\n        s.push(stoi(token));          // \"18\" -> 18\n}"
     },
     {
-      "topic": "Expressions",
-      "q": "Which value goes on the left of a postfix subtraction or division?",
-      "a": "The second value you pop is the left operand. With `8 3 -` you pop `3`, then `8`, and push the result of `8 - 3`."
+      "topic": "Applications",
+      "q": "In infix to postfix, why does an operator pop operators of equal precedence?",
+      "a": "So that operators of the same level work left to right. In `A - B + C`, when `+` arrives, `-` is popped first, giving `A B - C +`, which means `(A - B) + C`. If equal precedence stayed on the stack, you would get `A B C + -`, which means `A - (B + C)` and gives a different answer."
     },
     {
-      "topic": "Expressions",
-      "q": "How do I tell whether a postfix minus sign is part of a number?",
-      "a": "Read whole tokens. A token containing only `-` is an operator. A token like `-12` is a number and gets pushed as one value."
+      "topic": "Applications",
+      "q": "What are the ways a bracket check can fail?",
+      "a": "Three: a closing symbol that pops the wrong kind of opener (`( ]`), a closing symbol that finds the stack empty (`a )`), and opening symbols still on the stack after the last character (`( ( a )`). A correct program has to test all three. Forgetting the final empty check is the usual mistake: `((a)` then looks balanced."
     },
     {
-      "topic": "Expressions",
-      "q": "Why does infix conversion pop an operator of equal precedence?",
-      "a": "The four operators in the lecture are left-associative, so the earlier one must go to the output first. For `A-B-C`, emitting the first subtraction before pushing the second produces `A B - C -`."
+      "topic": "Applications",
+      "q": "Why does the backtracking stack end up holding the path?",
+      "a": "A room is pushed when you move into it and popped when you back out of it as a dead end. So at any moment the stack holds exactly the rooms between the entrance and where you stand, in order. When the exit is pushed, the stack from bottom to top is a path. It is not necessarily the shortest path, only the first one the search completes."
     },
     {
-      "topic": "Backtracking",
-      "q": "Why mark a maze cell visited as soon as I push it?",
-      "a": "That records the discovery before you explore its neighbors, including any neighbor that points back to the cell. Keep the mark after a pop so you do not reenter a branch you already explored."
-    },
-    {
-      "topic": "Backtracking",
-      "q": "Can I use the slide maze's direction order for the practice sheet?",
-      "a": "Use the order stated in the question. Q20 starts with right, then down, left and up. Trying down before right changes which branch you explore first and changes the required trace."
-    },
-    {
-      "topic": "Base conversion",
-      "q": "Why do I push hexadecimal remainders and then pop them?",
-      "a": "The first remainder represents the least significant digit. Popping reverses the order, so you write the most significant digit first. If the input is zero, return `0` directly."
+      "topic": "Applications",
+      "q": "Why does `toHex` use `do ... while` instead of `while`?",
+      "a": "For `n = 0`, a `while (n > 0)` loop would never run, push nothing and return an empty string. `do ... while` runs the body once before testing, so it pushes the digit `0` and returns `\"0\"`. For any positive `n` both loops behave the same."
     }
   ]
 }

@@ -2,12 +2,13 @@
 Problem solving page template for every lecture in every course.
 
 How to use it: copy the skeleton below, fill in each <placeholder>, and delete
-every HTML comment. Keep the section order and the fixed section names.
+the template's HTML comments (keep any check-code skip comments; see Code
+below). Keep the section order and the fixed section names.
 
 What the page is for: worked solutions to problems that use this lecture's
 structure, and the worked answers to the course practice sheet's questions
-for this lecture. Explaining the structure is the note's job, testing is the quiz's,
-and points of confusion are the FAQ's. Don't re-teach the lecture here; link
+for this lecture. Explaining the structure is the note's job, testing is the
+quiz's, and follow-up Q&A is the FAQ's. Don't re-teach the lecture here; link
 to the note when a solution relies on something it explains.
 
 Length: there is no target. The page holds as many problems as the topic
@@ -20,14 +21,17 @@ Writing style: follow the "Writing style" rules in
 Callouts. Use only these, each for one job:
   [!tip]        a recurring trick or a way to see the solution
   [!warning]    a mistake students commonly make in this problem
-  [!danger]     code that breaks (crash, leak, undefined behaviour, wrong
+  [!danger]     code that breaks (crash, leak, undefined behavior, wrong
                 result): the classic bug for this problem
 At most two callouts in the patterns section and one per problem.
 
 Code: complete and runnable in the course's language (```cpp, ```python,
 ...), with short comments only on the non-obvious lines. Check emptiness
 before reading a top or front, free what you allocate, and use the language's
-modern form (nullptr in C++). Compile any solution you aren't certain of.
+modern form (nullptr in C++). Compile any solution you aren't certain of. Put
+<!-- check-code: skip --> on the line above any ```cpp block with int main()
+that is intentionally non-compiling, since scripts/check-code.mjs compiles
+every int main() block.
 
 Traces: a table with one row per step and one column per variable or
 structure that changes.
@@ -140,7 +144,7 @@ link the note's section instead of re-teaching it.>
 ## Cheat sheet
 
 <!-- The recurring idioms only, one bullet each, with the code line that
-     carries the idea: the trick a student should recognise and reuse
+     carries the idea: the trick a student should recognize and reuse
      (e.g. "Rotate: q.push(q.front()); q.pop(); size times leaves the queue
      unchanged"). Not one bullet per problem: the patterns table already
      lists every problem. -->

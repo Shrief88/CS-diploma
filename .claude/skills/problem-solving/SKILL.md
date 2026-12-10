@@ -14,7 +14,7 @@ Write (or extend) the problem solving page for a lecture from `$ARGUMENTS`: the 
 
 1. **Lecture.** The lecture must already exist: an entry in the course's `lectures` in `COURSES` (`site/src/lib/courses.ts`) and a note `<C>/Notes/Lecture <n> - <Title>.md`. If either is missing, stop and suggest `/new-lecture <C> <n>` first.
 2. **Read the note** fully. The problems must use the structure exactly as the lecture defines it (class names, member functions, the ADT's operations), and every problem the slides or the note already work through should appear here too, marked `(slides)` in its heading.
-3. **Slides.** Skim the lecture's PDF in `<C>/Lectures/` (match on the number; read with the Read tool, 20 pages or fewer per call) for any exercises or example problems the note left out.
+3. **Slides.** Skim the lecture's PDF in `<C>/Lectures/` (match on the number; follow the PDF reading rule in step 1.1 of [../new-lecture/SKILL.md](../new-lecture/SKILL.md)) for any exercises or example problems the note left out.
 4. **Practice sheet.** Check `<C>/Sheet/*.docx`, if any (`textutil -convert txt -stdout "<C>/Sheet/<file>.docx"`). Take every question under the lecture's heading and its answer from the answer guide further down. They all go in the page's `Practice sheet` section, tracing questions included. If the page already has that section (`/new-lecture` writes it), check it against the sheet and fill in any missing question instead of rewriting it.
 5. **Existing page.** If `<C>/ProblemSolving/Lecture <n> - Problem Solving.md` exists, read it: you are extending it. Keep every existing section and heading text (the site builds "On this page" anchors from headings), add new problems in a sensible place, add their rows to the patterns table, and add a cheat sheet bullet only if a problem brings a new idiom.
 6. **Template.** Read [problem-template.md](problem-template.md) in full. It defines the page's structure, the heading tags, the callouts and the code rules, and points to the shared writing style. Don't use other problem solving pages as a guide to structure or length. Open them only to see which problems they already solve, so you can link instead of repeating.
@@ -34,9 +34,9 @@ Don't pick problems that need structures the course hasn't reached yet (check th
 
 ## 3. Write the page: `<C>/ProblemSolving/Lecture <n> - Problem Solving.md`
 
-Copy the skeleton in [problem-template.md](problem-template.md), fill in every placeholder, and delete its HTML comments. Keep its section order and fixed section names: the optional `Which <structure> to use in your answer`, `Practice sheet` (only if the sheet covers the lecture), then `Problem patterns` (one table row per problem, with time and extra space), `Problems` with one `###` per problem, the `How to trace these by hand` tip, and `Cheat sheet` (recurring idioms only, not one bullet per problem). The frontmatter's `lecture` number is what joins the page to the site, not the file name.
+Follow [problem-template.md](problem-template.md) for the page's structure, section order and names, heading tags, callouts, trace tables, and code rules. The frontmatter's `lecture` number is what joins the page to the site, not the file name.
 
-Test any solution you are not certain of by compiling it in the scratchpad with a small `main` (for C++, `clang++ -std=c++17`).
+Test any solution you are not certain of by compiling it in a fresh scratch directory under `/tmp` (outside the repo, e.g. `mktemp -d /tmp/ps-XXXXXX`) with a small `main` (for C++, `clang++ -std=c++17`).
 
 ## 4. Link it from the note
 
@@ -47,11 +47,12 @@ The note's nav line (line 13 or so, `Previous: ... · Next: ...`) should end wit
 From the repo root:
 
 ```bash
-node scripts/check-content.mjs
-cd site && npm run build
+node scripts/check-content.mjs <C> <n>
+node scripts/check-code.mjs <C> <n>
+cd site && npm run build && npm run check:links
 ```
 
-The build validates the frontmatter (`lecture` must be a number) and renders the callouts, wikilinks and mermaid blocks; confirm `dist/<c>/lectures/<n>/problem-solving/index.html` was generated (course lowercased). Fix every failure and rerun until both pass.
+`scripts/check-content.mjs` validates course registration and frontmatter; `scripts/check-code.mjs` compiles every ```` ```cpp ```` block with `int main` on the page (see `Code` in [problem-template.md](problem-template.md) for skipping intentional failure demos); `npm run build` validates schemas and renders callouts, wikilinks, and mermaid blocks (confirm `dist/<c>/lectures/<n>/problem-solving/index.html` was generated, course lowercased); and `npm run check:links` catches broken internal links or `#anchors`. Fix every failure and rerun all checks until they pass.
 
 Then report: the file created or changed, the sheet questions worked (or that none cover the lecture), the problems added (marking which came from the slides), and any solution you compiled to verify. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): add problem solving` (or `extend problem solving`), e.g. `docs(cs505-lecture-5): ...`.
 
@@ -59,5 +60,5 @@ Then report: the file created or changed, the sheet questions worked (or that no
 
 For [review-workflow.md](review-workflow.md), the draft is the problems and sheet answers this run added or changed, plus the note's nav line if it changed.
 
-- Accuracy: each solution is correct and compiles, the traces match the code, the time and extra space in the patterns table are right, the sheet answers match the answer guide, and every problem uses the structure exactly as the lecture note defines it.
-- Style: the page follows [problem-template.md](problem-template.md) and the writing style it points to in `../new-lecture/note-template.md`.
+- Accuracy: compiles and runs each new solution in a scratch directory under `/tmp` on the page's example input and on edge cases (empty, one element, full, or wrap-around where they apply); checks traces step by step against the code, the time and extra space in the patterns table, the sheet answers against the answer guide, and that every problem uses the structure exactly as the lecture note defines it; flags when an issue is a gap or conflict in the source rather than an error in the draft.
+- Style: checks the added or changed sections against [problem-template.md](problem-template.md), the shared writing style in [../new-lecture/note-template.md](../new-lecture/note-template.md), and steps 1.5, 2, and 4 (section order and names, heading tags, patterns table order, callouts, code formatting, trace tables, idioms-only cheat sheet, no padding or near-duplicate variations, no structures from future lectures, preserving existing sections/headings when extending, nav-line format if changed, and writing style). Rewrites keep the technical meaning.

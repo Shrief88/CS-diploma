@@ -3,108 +3,127 @@
   "items": [
     {
       "topic": "Basics",
-      "q": "Why use a linked list if an array can already store the same values?",
-      "a": "A linked list grows one node at a time and lets you insert or delete next to a node you already hold by changing two or three pointers. An array has a fixed size per allocation and must shift elements to insert in the middle. The price is that a list has no index: reaching the n-th node (counting the first as 1) means following `next` n - 1 times from `head`."
+      "q": "If an array reaches any element in one step, why use a linked list at all?",
+      "a": "Because the two are cheap at different things. An array has a fixed size per block, so growing it means copying every element into a bigger block, and inserting near the front shifts every later element. A linked list grows one node at a time and inserts or deletes next to a node you already point to by changing two pointers. You pay for that with access by position: reaching the fifth node means following `next` four times from `head`."
     },
     {
       "topic": "Basics",
-      "q": "Is `head` a node?",
-      "a": "No. `head` is a pointer variable that holds the address of the first node, or `nullptr` when the list is empty. Deleting the first node changes what `head` points to; it doesn't delete `head`."
+      "q": "Why are nodes created with `new` instead of as local variables?",
+      "a": "A local variable is destroyed when its function returns, but a list's nodes must outlive the function that adds them, and you don't know how many there will be until the program runs. `new` puts the node on the heap, where it stays until you `delete` it. A pointer to a local node becomes a dangling pointer as soon as the function ends.",
+      "code": "struct node {\n    int e;         // an int element, to keep it short\n    node* next;\n};\n\nnode* makeBad(int v) {\n    node n;            // local: destroyed at return\n    n.e = v;\n    n.next = nullptr;\n    return &n;         // dangling pointer\n}\n\nnode* makeGood(int v) {\n    node* p = new node;  // lives until delete\n    p->e = v;\n    p->next = nullptr;\n    return p;\n}"
     },
     {
-      "topic": "Nodes",
-      "q": "Why can a node contain `node *next` when `node` isn't fully declared yet?",
-      "a": "C++ lets you declare a pointer to `node` while `node` is still incomplete, so `next` can be a member of `node`. Storing a `node` by value would require another `node` inside it, with no end."
+      "topic": "Basics",
+      "q": "How can `struct node` contain a `node*` when `node` isn't finished yet?",
+      "a": "C++ allows a pointer to a struct that is still being declared, because storing an address doesn't need the full layout of the thing it points to. So the compiler can reserve room for `next` before `node` is complete. What you can't do is put a whole `node` inside a `node`: that node would contain another node, which contains another, so its size would be infinite.",
+      "code": "struct node {\n    elType e;\n    node* next;   // fine: a pointer\n    // node other;  // error: a node inside a node\n};"
     },
     {
-      "topic": "Nodes",
-      "q": "I created a node with `new node`. Why does my traversal crash?",
-      "a": "In the slides' struct, `new node` leaves `next` uninitialized. A traversal reads that field to decide where to go, so the result is undefined behaviour, often a crash. Set `next` on every new node before you traverse, or give the member a default.",
-      "code": "struct node {\n    elType e;\n    node *next = nullptr;   // default for every new node\n};"
+      "topic": "Basics",
+      "q": "What's the difference between `p->next = q` and `p = q`?",
+      "a": "`p->next = q` changes the list: it writes `q`'s address into the `next` field of the node `p` points to, so that node now links to `q`'s node. `p = q` changes only the variable `p`: afterwards `p` points to the same node as `q`, and no node's links change.",
+      "code": "p->next = q;   // node at p now links to node at q\np = q;         // p is now another name for q's node"
     },
     {
-      "topic": "Insertion",
-      "q": "Why does the order of the two assignments in insert-after matter?",
-      "a": "`p->next = cursor->next` has to read the successor before `cursor->next = p` overwrites it. Reverse them and the second line reads `p` back, so `p->next = p`: the new node points to itself and every node after `cursor` is lost. The same rule holds at the head: `p->next = head;` before `head = p;`.",
-      "code": "p->next = cursor->next;   // 1. grab the successor\ncursor->next = p;         // 2. then relink"
+      "topic": "Basics",
+      "q": "Why can't I write `cursor++` to move to the next node?",
+      "a": "`cursor++` moves the pointer to the next address in memory, which works for array elements because they sit side by side. Nodes are allocated separately and can be anywhere on the heap, so the only record of where the next node is lives in the `next` field. Use `cursor = cursor->next;`."
     },
     {
-      "topic": "Insertion",
-      "q": "Do I need a special case to insert at the head of an empty list?",
-      "a": "No. With `head == nullptr`, `p->next = head` sets the new node's `next` to `nullptr`, and `head = p` makes it the only node. You do need a special case for inserting at the end of an empty list without a tail, because there is no last node to link from. If you track `tail`, set it too: `head = tail = p`."
+      "topic": "Basics",
+      "q": "Why does a traversal test `cursor != nullptr` and not `cursor->next != nullptr`?",
+      "a": "It depends on where you want to stop. `cursor != nullptr` lets the loop body run on every node, including the last, and is the test for visiting or counting all nodes. `cursor->next != nullptr` stops **on** the last node, which is what you want before appending. That second form dereferences `cursor`, so it needs a nonempty list.",
+      "code": "// assuming node stores an int field e\nfor (node* cursor = head; cursor != nullptr; cursor = cursor->next)\n    cout << cursor->e << \" \";       // visits every node\n\nnode* last = head;                    // assumes head != nullptr\nwhile (last->next != nullptr)\n    last = last->next;                // stops on the last node"
     },
     {
-      "topic": "Deletion",
-      "q": "Why can't I delete a node in a singly linked list using only a pointer to that node?",
-      "a": "Deleting means the node before it must skip over it, and a singly linked node has no link back to its predecessor. You need a pointer to the predecessor, which is why the slides' code keeps `cursor` on the node before the one it deletes, and why the `List` class keeps `prev` one step behind `cursor`."
+      "topic": "Insert and delete",
+      "q": "Does the order of the two assignments matter when I insert a node?",
+      "a": "Yes. Set the new node's `next` first, while the old link still holds the successor's address, then redirect the old link to the new node. In the other order, the old link is overwritten before you copy it, so the new node ends up pointing to itself and the rest of the list is lost.",
+      "code": "p->next = cursor->next;   // 1. new node points to the successor\ncursor->next = p;         // 2. predecessor points to the new node\n\n// Wrong order:\ncursor->next = p;\np->next = cursor->next;   // p->next == p, successor lost"
     },
     {
-      "topic": "Deletion",
-      "q": "On the \"deleting a non-head node\" slide, which node does `cursor` point to?",
-      "a": "The predecessor. The code runs `q = cursor->next`, bypasses `q` and deletes it, so `cursor` must be the node before the one removed. The text box on that slide describes the `List` class's convention instead (`cursor` on the node to delete, `prev` before it). Both need a pointer to the node before."
+      "topic": "Insert and delete",
+      "q": "Why do I need an extra pointer to delete a node?",
+      "a": "Once you relink the list around a node, nothing in the list points to it anymore. If you didn't save its address first, you can't `delete` it and the memory leaks. And if you `delete` it before reading its `next`, you are reading freed memory. Save it, relink, then delete.",
+      "code": "node* old = head;    // save\nhead = head->next;   // relink\ndelete old;          // free"
     },
     {
-      "topic": "Deletion",
-      "q": "Isn't `cursor->next = cursor->next->next;` enough to delete a node?",
-      "a": "It unlinks the node but never frees it, and you no longer have its address, so the memory leaks. Save the node in a pointer, bypass it, then `delete` it. Also don't use a pointer after `delete`: it is dangling.",
-      "code": "node *q = cursor->next;\ncursor->next = q->next;\ndelete q;"
+      "topic": "Insert and delete",
+      "q": "How do I delete a node in a singly linked list when I only know its value?",
+      "a": "Walk from `head` with two pointers: `cursor` on the node you're checking and `prev` one step behind. When `cursor` finds the value, `prev` is its predecessor. If `prev` is still `nullptr`, the node is the head, so move `head`; otherwise set `prev->next = cursor->next`. Then `delete cursor`.",
+      "code": "// assuming node stores an int field e\nnode* prev = nullptr;\nnode* cursor = head;\nwhile (cursor != nullptr && cursor->e != value) {\n    prev = cursor;\n    cursor = cursor->next;\n}\nif (cursor != nullptr) {\n    if (prev == nullptr) head = cursor->next;\n    else prev->next = cursor->next;\n    delete cursor;\n}"
     },
     {
-      "topic": "Head and tail",
-      "q": "When do I have to update `tail`?",
-      "a": "Whenever the last node changes. Appending sets `tail` to the new node. Inserting into an empty list sets both `head` and `tail`. Deleting the last node moves `tail` to its predecessor, and deleting the only node sets both pointers to `nullptr`. Inserting or deleting in the middle, or at the head of a list with more than one node, leaves `tail` alone. (Practice sheet Q11, Q12)"
+      "topic": "Insert and delete",
+      "q": "Which cases should I test every insert and delete against?",
+      "a": "An empty list, a one-node list, the first node, the last node, and a value that isn't there. Most linked list bugs are one of these: dereferencing `head` when it is `nullptr`, forgetting to move `head` when the first node changes, or forgetting `tail` when the last node changes. A one-node list is both cases at once, so removing its node must set both `head` and `tail` to `nullptr`."
     },
     {
-      "topic": "Head and tail",
-      "q": "In `removeFirst`, why test `node == tail` separately from `prev == nullptr`?",
-      "a": "They answer different questions. `prev == nullptr` means the match is the first node, so `head` must move. `node == tail` means it is the last node, so `tail` must move back to `prev`. In a one-node list both are true, and the two tests together set `head` and `tail` to `nullptr`. (Practice sheet Q12)"
+      "topic": "Insert and delete",
+      "q": "When does a `tail` pointer have to change?",
+      "a": "Whenever the last node changes: appending (the new node becomes the tail), inserting into an empty list (the new node is head and tail), and deleting the last node (its predecessor becomes the tail, or `nullptr` if the list is now empty). Inserting at the head or in the middle of a nonempty list never touches `tail`.",
+      "code": "// appending\np->next = nullptr;\nif (head == nullptr) head = p;\nelse tail->next = p;\ntail = p;\n\n// deleting node cursor, with prev before it\nif (cursor == tail) tail = prev;"
     },
     {
-      "topic": "Head and tail",
-      "q": "In ordered insertion, should the loop use `<` or `<=`?",
-      "a": "It decides where a duplicate key goes. With `<=` the walk passes every node with an equal key, so the new node goes after them and equal keys stay in insertion order. Practice sheet Q13 asks for that, so 9c lands after 9b. With `<` the new node goes before the first equal key."
+      "topic": "Insert and delete",
+      "q": "In the slides' \"Deleting a non-head node\" code, which node is deleted?",
+      "a": "The node **after** `cursor`. The code sets `q = cursor->next`, makes `cursor`'s node skip `q`, and deletes `q`, so `cursor` is the predecessor. The slide's caption says `cursor` points to the node being deleted, which doesn't match its code; go by the code. The slide also writes `Cursor` and `Delete` with capitals, which don't compile.",
+      "code": "node *q;\nq = cursor->next;\ncursor->next = q->next;\ndelete q;"
     },
     {
-      "topic": "List variants",
-      "q": "How do I loop over a circular list without running forever?",
-      "a": "No `next` is `nullptr`, so stop when you come back to the starting node. A `do`-`while` visits the first node before it checks the condition, which is what you want. Check for an empty list first.",
-      "code": "if (head != nullptr) {\n    node *q = head;\n    do {\n        cout << q->e.word << \" \";\n        q = q->next;\n    } while (q != head);\n}"
+      "topic": "Circular and doubly linked",
+      "q": "How do I traverse a circular list without looping forever?",
+      "a": "A circular list has no `nullptr` to stop at, so stop when you get back to the starting node. A `do`-`while` loop visits the first node before it tests, and an `if` around it handles the empty list.",
+      "code": "// assuming node stores an int field e\nif (head != nullptr) {\n    node* cursor = head;\n    do {\n        cout << cursor->e << \" \";\n        cursor = cursor->next;\n    } while (cursor != head);\n}"
     },
     {
-      "topic": "List variants",
-      "q": "In a circular doubly linked list, what do I change to delete the node `head` points to?",
-      "a": "Link its neighbours to each other, move `head` to another node, then free it. For A in A, B, C, D: `D->next = B; B->prev = D; head = B; delete A;`. If you forget to move `head`, it dangles. If the list had one node, the neighbours are the node itself, so set `head = nullptr` instead. (Practice sheet Q15)"
+      "topic": "Circular and doubly linked",
+      "q": "When is a doubly linked list worth the extra pointer?",
+      "a": "When you need to move backward, or to delete a node you have a pointer to without walking from `head` to find its predecessor. A doubly linked node knows its predecessor through `back`. The cost is one more pointer per node, and every insert and delete has to fix both directions."
     },
     {
-      "topic": "List variants",
-      "q": "Is the doubly linked list's `back` the same as the `List` class's `prev`?",
-      "a": "No. `back` (the practice sheet calls it `prev`) is a field inside each node of a doubly linked list. The `List` class's `prev` is a single member pointer that follows `cursor` one node behind in a singly linked list. One is stored per node, the other once per list."
+      "topic": "Circular and doubly linked",
+      "q": "The slides call the backward link `back` and the practice sheet calls it `prev`. Is that the same thing? And is it the `List` class's `prev`?",
+      "a": "The sheet's `prev` field and the slides' `back` field are the same link: a field inside each node of a doubly linked list that points to the previous node. The `List` class's `prev` is different. It is one member of the list object, a pointer that trails one step behind `cursor` in a **singly** linked list, and the nodes themselves have no backward link."
     },
     {
-      "topic": "List ADT",
-      "q": "Does `insertAfter` move the current position?",
-      "a": "In the slides' `List` ADT, no: it inserts after the current node and leaves `cursor` where it was. `insertFirst`, `insertBefore` and `insertEnd` make the new node current. Practice sheet Q14 defines its own `insertAfter` that does move `current` to the new node; on that question, follow its rules."
+      "topic": "Circular and doubly linked",
+      "q": "Which links change when I insert into or delete from a doubly linked list?",
+      "a": "Inserting `X` between `A` and `B` sets four links: `X`'s two links, then `A->next` and `B->back`. Deleting `N` sets two: its predecessor's `next` and its successor's `back`. In a circular doubly linked list every node has both neighbors, so this works anywhere, with two cases to check first. On a one-node circular list (`N->next == N`), the node is its own neighbor: set `head = nullptr`, then delete it. Otherwise, if you delete the node `head` points to, move `head` to another node before unlinking.",
+      "code": "// insert X between A and B\nX->back = A;\nX->next = B;\nA->next = X;\nB->back = X;\n\n// delete N from a circular doubly linked list\nif (N->next == N) {     // the only node\n    head = nullptr;\n    delete N;\n} else {\n    if (N == head) head = N->next;\n    N->back->next = N->next;\n    N->next->back = N->back;\n    delete N;\n}"
     },
     {
-      "topic": "List ADT",
+      "topic": "List class",
       "q": "What does \"the current position is empty\" mean?",
-      "a": "`cursor` is `nullptr`: no node is current. It happens after `deleteEnd`, after `deleteNode` on the last node, after a failed `search`, and in an empty list. Operations that \"assume the current position is nonempty\", such as `advance` and `retrieveData`, dereference `cursor`, so check `curIsEmpty()` before calling them."
+      "a": "It means there is no current node: `cursor` is `nullptr`. That happens in an empty list, after `deleteEnd`, after deleting the last node with `deleteNode`, after advancing past the last node, and after a `search` that finds nothing. Operations that assume a nonempty current position, such as `advance`, `retrieveData` and `updateData`, would dereference `nullptr`, so check `curIsEmpty()` first."
     },
     {
       "topic": "List class",
-      "q": "Why is the implementation file included at the bottom of `List.h`?",
-      "a": "`List` is a template. The compiler only produces `List<int, string>` where it is used, and it needs the member function bodies at that point. Including `List.cpp` from the header makes the bodies visible everywhere `List.h` is included. Don't also compile `List.cpp` on its own, or you get duplicate definitions or errors."
+      "q": "How does `prev` stay one step behind `cursor` in the `List` class?",
+      "a": "Every function that moves `cursor` keeps `prev` pointing to the node before `cursor`: `prev` is `nullptr` at the head or in an empty list, and points to the last node when `cursor` walks off the end of a nonempty list (such as after a failed `search`). `toFirst` sets `cursor = head` and `prev = nullptr`, because the first node has no predecessor. `advance` copies `cursor` into `prev` before moving `cursor` forward. `insertFirst` sets `prev = nullptr`. Some functions leave `prev` in place because it is still right: `insertBefore` puts the new node just after `prev` and makes it current, and `deleteNode` moves `cursor` to the node after the deleted one, which now follows `prev`. If you write a new member function that moves `cursor`, it has to keep this up too.",
+      "code": "void toFirst() { cursor = head; prev = nullptr; }\nvoid advance() { prev = cursor; cursor = cursor->next; }"
     },
     {
       "topic": "List class",
-      "q": "Why does every member function start with `template <class keyType, class dataType>`?",
-      "a": "A member function defined outside a class template is itself a template, so it needs the template header and the full class name `List<keyType, dataType>::` before its name.",
-      "code": "template <class keyType, class dataType>\nbool List<keyType, dataType>::listIsEmpty() const\n{\n    return head == nullptr;\n}"
+      "q": "Why does `List.h` include `List.cpp` at the end?",
+      "a": "`List` is a class template, so the compiler generates each version, such as `List<int, string>`, from the member definitions at the point where you use it. Those definitions must be visible in every file that uses the template. Including `List.cpp` from the header does that, and you don't compile `List.cpp` on its own. Keep that `#include` inside the include guard so a second `#include \"List.h\"` doesn't define every member function twice."
     },
     {
       "topic": "List class",
-      "q": "Why does the destructor call `makeListEmpty()`?",
-      "a": "The nodes were allocated with `new`, and the `List` object holds the only pointers to them. When the object is destroyed those pointers disappear, so the destructor must free every node first. Setting `head` to `nullptr` instead would leak them all."
+      "q": "Why does `retrieveData` take a parameter instead of returning the data?",
+      "a": "The slides declare `void retrieveData(dataType &) const;`, so the data comes back through the reference parameter: you pass a variable, and the function copies the current node's data into it. Returning a `dataType` would work just as well; this is the slides' choice of style.",
+      "code": "string d;\nwords.retrieveData(d);   // d now holds the current node's data"
+    },
+    {
+      "topic": "List class",
+      "q": "The slides and practice sheet Q14 disagree on where the current position goes. Which do I use?",
+      "a": "Use the rules the question states. The slides' `insertAfter` keeps the current position, and their `deleteFirst` moves it to the new first node. Sheet Q14 says insertion moves current to the new node and `deleteHead` clears current only if it pointed at the deleted node. Both are valid specs for a list with a current pointer; when a question doesn't state rules, use the slides'."
+    },
+    {
+      "topic": "List class",
+      "q": "Why does `orderedInsert` use `<=` and not `<` to find its place?",
+      "a": "`<=` walks past nodes whose key equals the new key, so the new node goes after them. Equal keys then stay in the order they arrived, which practice sheet Q13 asks for. With `<`, the walk stops at the first equal key and the new node goes in front of it. Both keep the list sorted.",
+      "code": "while (next != nullptr && next->key <= key) {   // past equal keys\n    prev = next;\n    next = next->next;\n}"
     }
   ]
 }

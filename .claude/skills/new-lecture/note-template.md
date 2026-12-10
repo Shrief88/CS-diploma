@@ -60,8 +60,10 @@ Callouts. Use only these, each for one job:
                 slides and the practice sheet disagree (say which rule to use)
   [!danger]     code that breaks (crash, leak, undefined behavior, wrong
                 result), including bugs in the slides
-  [!question]-  a folded inline check ("Trace it", "What does this print?"),
-                with the answer inside. At most one per section.
+  [!question]-  a folded inline check ("Trace it", "What does this print?").
+                Put any code snippet above the callout, state the exact
+                question in the callout title, and put only the worked answer
+                inside so expanding doesn't spoil it. At most one per section.
 At most two callouts per section (and at most one [!question]-), so they stand
 out. Across a typical lecture, aim for 1 to 2 [!tip] callouts (mental models,
 analogies, or "why this trick works") and 2 to 3 folded [!question]- checks
@@ -140,8 +142,12 @@ Previous: [[Lecture <n-1> - <Title>]] · Problem solving: [[Lecture <n> - Proble
 > [!tip] <Short title for the intuition or analogy>
 > <The mental model or why this trick works.>
 
-> [!question]- Trace it: <short concrete check>
-> <Worked answer in 1 to 3 lines or a small table.>
+```<lang>
+<short snippet to trace, if needed>
+```
+
+> [!question]- Trace it: <exact question to answer>
+> <Worked answer only, in 1 to 3 lines or a small table.>
 
 ---
 

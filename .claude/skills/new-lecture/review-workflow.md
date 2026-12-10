@@ -46,4 +46,8 @@ Start both reviewers before waiting for either. Give each the draft paths from t
 
 ## 3. Revise and check
 
-The writer applies the supported findings (when the writer was delegated, start a new writer task with the findings, the draft paths, and [SKILL.md](SKILL.md) so it has the templates and step 7 checks), then reruns all checks from step 7 of [SKILL.md](SKILL.md) until they pass. The orchestrator then gives the skill's report plus: which reviews ran, the fixes made, and any finding left unresolved and why.
+The writer applies the supported findings (when the writer was delegated, start a new writer task with the findings, the draft paths, and [SKILL.md](SKILL.md) so it has the templates and step 7 checks), then reruns all checks from step 7 of [SKILL.md](SKILL.md) until they pass.
+
+**Conditional re-check (capped at 1 round):** stop here when Pass 1 had no high-severity findings and the revision only made localized wording, diagram, or minor quiz/FAQ fixes. Run **one targeted re-check** (only for the affected reviewer, as a fresh read-only agent/delegate task with the updated files and the fixes to verify) if Pass 1 had a high-severity finding that triggered a substantive rewrite (such as a wrong algorithm, broken trace, memory/UB bug, or dropped slide topic) or if the revision rewrote a whole section or added new non-trivial code or traces. Apply any supported follow-up fixes, rerun all checks, and stop after that round (report any remaining disagreement as unresolved).
+
+The orchestrator then gives the skill's report plus: which reviews ran, the fixes made, and any finding left unresolved and why.

@@ -13,9 +13,7 @@ source: "Lecture 4 Stack.pdf"
 Previous: [[Lecture 3 - Linked List]] · Next: [[Lecture 5 - Queue]] · Problem solving: [[Lecture 4 - Problem Solving]]
 
 > [!info] Where the material comes from
-> The sections follow the slides. The practice sheet's questions 16 to 20 are worked on [[Lecture 4 - Problem Solving]].
-> Ours: the member function bodies the slides declare but don't write (the array stack's `pop`, `stackTop`, copy constructor and destructor, and all of `StackL`), the copy assignment operator in `Stackt`, the two deleted copy operations in `StackL`, the exceptions on a full or empty stack, section 6 on `std::stack`, and the C++ programs and traces in sections 7 to 11. The slides list decimal to hexadecimal and infix to postfix as self study and give no algorithm for them; sections 9 and 10 fill that in.
-> Slide errors corrected: the header slides name the class `Stackt` with members `stack`, `MaxSize`, `stackIsEmpty` and `stackIsFull`, but the code slides call it `Stack` with `st`, `SIZE`, `isEmpty` and `isFull`. These notes use the header's names. The constructor slide's `Stack<T>::Stack()` only initializes `top` and leaves the array allocation that the header's `Stackt(int)` implies unexplained, `push` keeps writing after it prints "Stack is full" (section 4), the usage example calls `pop()` as if it returned a value although it is declared `void pop(Type &)`, and the postfix algorithm says to use a stack of characters, which can't hold multi-digit or negative results such as `-15` as digit characters (section 8). The linked push slide's "before" picture already labels the new node "TOP", although `top` only moves to it in the last step (section 5). The headers also place their `#include "...cpp"` line after `#endif`; here it is inside the guard.
+> The sections follow the slides, with the practice sheet's questions 16 to 20 worked on [[Lecture 4 - Problem Solving]]. Missing `Stackt` and `StackL` method bodies, `std::stack` (section 6), and the slides' self-study algorithms (sections 9 and 10) are filled in and marked where they appear; slide bugs and naming mismatches are fixed and noted in place.
 
 ---
 

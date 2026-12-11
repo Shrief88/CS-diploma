@@ -107,13 +107,18 @@ Previous: [[Lecture <n-1> - <Title>]] · Problem solving: [[Lecture <n> - Proble
      next lecture adds " · Next: [[...]]" after "Previous" when it is
      written. -->
 
+<!-- Keep this box to one short paragraph (2 to 3 sentences, roughly 40 to 65
+     words). State slide alignment, practice sheet coverage (or none), a
+     one-line summary of major additions, and any note-wide convention (e.g.
+     `nullptr` for `NULL`). Don't itemize individual helper methods, traces,
+     footer typos or slide bugs here: mark additions and explain slide fixes
+     inline in the sections where they appear. -->
 > [!info] Where the material comes from
-> The sections follow the slides. <The practice sheet's questions <a> to
-> <b> are worked on [[Lecture <n> - Problem Solving]]. | This lecture has
-> **no practice sheet questions**.>
-> <What code is ours.> <Slide errors corrected, and where.>
-> <Language conventions, e.g. "The slides write `NULL`; these notes write
-> `nullptr`.">
+> The sections follow the slides<, with the practice sheet's questions <a> to
+> <b> worked on [[Lecture <n> - Problem Solving]]. | ; this lecture has **no
+> practice sheet questions**.> <One-line summary of major additions, noting
+> that additions and slide fixes are marked in place.> <Optional note-wide
+> convention, e.g. "The slides write `NULL`; these notes write `nullptr`.">
 
 ---
 

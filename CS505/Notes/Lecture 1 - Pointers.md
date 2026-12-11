@@ -13,7 +13,7 @@ source: "Lecture 1 Pointers.pdf"
 Next: [[Lecture 2 - Elementary Data Structures]] · Problem solving: [[Lecture 1 - Problem Solving]]
 
 > [!info] Where the material comes from
-> The sections follow the slides: pointer basics, arrays and pointer arithmetic, functions and lifetimes, then structs, classes and templates. The practice sheet's questions 1 to 5 are worked on [[Lecture 1 - Problem Solving]]. The `main` functions around the slides' snippets are ours, so every example runs on its own. The `a[i]` and `*(a + i)` equivalence and the `if (p)` test are explained here because the sheet relies on them.
+> The sections follow the slides, with the practice sheet's questions 1 to 5 worked on [[Lecture 1 - Problem Solving]]. Complete `main` functions and a couple of rules the sheet relies on (`a[i]` as `*(a + i)` and `if (p)`) are added so every example runs on its own.
 
 ---
 

@@ -13,10 +13,7 @@ source: "Lecture 3 Linked List.pdf"
 Previous: [[Lecture 2 - Elementary Data Structures]] · Next: [[Lecture 4 - Stack]] · Problem solving: [[Lecture 3 - Problem Solving]]
 
 > [!info] Where the material comes from
-> The sections follow the slides. The practice sheet's questions 11 to 15 are worked on [[Lecture 3 - Problem Solving]].
-> Ours: the `main` functions that make the slides' snippets run, the `tail` pointer in section 3 (the slides draw `tail` only on the circular list, but the sheet uses it on ordinary lists), the doubly linked insert and delete in section 5, and the bodies of the `List` operations the slides declare but don't implement (section 7). The slides stop after `insertFirst` with "check the rest of the list operations"; section 7 writes them out. Also ours in section 7: the two deleted copy operations in `List.h`, the empty-list checks in `insertAfter` and `deleteFirst`, and building each node in one step with `new node{k, d, next}`.
-> Slide errors corrected: the title slide says "Lecture 2". The "Deleting a non-head node" slide says `cursor` points to the node being deleted, but its code deletes the node *after* `cursor`, and it writes `Cursor` and `Delete` with capitals, which don't compile. Section 4 follows the code. Section 7 also moves the header's `#include "List.cpp"` inside the include guard.
-> The slides write `NULL`; these notes write `nullptr`. The last slide lists an array-based implementation of linked lists as further study; the slides don't cover it.
+> The sections follow the slides, with the practice sheet's questions 11 to 15 worked on [[Lecture 3 - Problem Solving]]. Missing `List` method bodies, doubly linked insert and delete, and runnable `main` wrappers are filled in and marked where they appear; slide errors are fixed and noted in place. The slides write `NULL`; these notes write `nullptr`.
 
 ---
 

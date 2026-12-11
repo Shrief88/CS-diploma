@@ -13,9 +13,7 @@ source: "Lecture 2 Elementary Data Structures.pdf"
 Previous: [[Lecture 1 - Pointers]] · Next: [[Lecture 3 - Linked List]] · Problem solving: [[Lecture 2 - Problem Solving]]
 
 > [!info] Where the material comes from
-> The sections follow the slides. The practice sheet's questions 6 to 10 are worked on [[Lecture 2 - Problem Solving]]; questions 9 and 10 use the classes and class templates explained in [[Lecture 1 - Pointers]]. The `main` functions around the slides' snippets are ours, so every example runs on its own, and so is the `IntStack` sketch in section 2.
-> Also ours, because the practice sheet relies on them: the tie rule in section 3, the partially filled array in section 6, `delete` on a null pointer in section 10, and size versus capacity and stale pointers after a resize in section 12. The slides' last check asks "When should you prefer `std::vector`?" without showing it; section 12 answers it.
-> Gaps in the slides: the title slide's footer says "Lecture 01". The roadmap's last item is linked lists, stacks, queues and trees, but the deck only previews them (a stack trace on slide 6 and the overview of common structures on slide 7), then jumps from slide 41 to slide 51 without that section. Linked lists start in [[Lecture 3 - Linked List]], stacks in [[Lecture 4 - Stack]] and queues in [[Lecture 5 - Queue]].
+> The sections follow the slides, with the practice sheet's questions 6 to 10 worked on [[Lecture 2 - Problem Solving]]. Complete `main` functions, a few topics the sheet relies on (such as partially filled arrays and size versus capacity), and the `std::vector` answer in section 12 are added so the note stands on its own.
 
 ---
 

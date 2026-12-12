@@ -9,5 +9,7 @@
 # Lighthouse reports (lighthouse skill)
 .audits/
 
-# Course lecture slides (copyrighted course material)
-**/Lectures/
+# Course slides and practice sheets (copyrighted course material)
+/*/Lectures/
+/*/Sheet/
+/*/Sheets/

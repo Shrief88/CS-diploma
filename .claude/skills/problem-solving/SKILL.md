@@ -1,14 +1,14 @@
 ---
 name: problem-solving
-description: Write or extend a lecture's Problem solving page (the practice sheet's worked answers and classic problems with worked solutions) in any course. Use when the user asks for problem solving or practice problems for lecture N, or runs /problem-solving.
-argument-hint: <course> <n> [extra problems or focus] [--no-review] [--effort <role>=<level>]
+description: Write or extend a lecture's Problem solving page (the practice sheet's worked answers, classic problems with worked solutions, and Egyptian Arabic translation) in any course. Use when the user asks for problem solving or practice problems for lecture N, or runs /problem-solving.
+argument-hint: <course> <n> [extra problems or focus] [--no-review] [--no-arabic] [--effort <role>=<level>]
 ---
 
 # Problem solving page
 
-Write (or extend) the problem solving page for a lecture from `$ARGUMENTS`: the first word is the course code (e.g. `CS505`), the second the lecture number; anything after that is a focus or a list of problems the user wants included. If only a number is given and `COURSES` has exactly one course, use it; otherwise ask. Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts`. The page shows on the site as the lecture's "Problem solving" tab. The vault is the source of truth; never write content inside `site/`.
+Write (or extend) the problem solving page for a lecture from `$ARGUMENTS` (strip any `--no-review`, `--no-arabic`, and `--effort <role>=<level>` flags first): the first word is the course code (e.g. `CS505`), the second the lecture number; anything after that is a focus or a list of problems the user wants included. If only a number is given and `COURSES` has exactly one course, use it; otherwise ask. Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts`. The page shows on the site as the lecture's "Problem solving" tab, and—unless `--no-arabic` is passed—its Egyptian Arabic counterpart is created or extended via [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) once the English content is finalized. The vault is the source of truth; never write content inside `site/`.
 
-**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style in parallel (scope in step 6). Read it before step 1.
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes the English draft, two reviewers check accuracy and style in parallel (scope in step 7), and after English revisions settle, the Arabic phase runs through [../translate-arabic/review-workflow.md](../translate-arabic/review-workflow.md) (unless `--no-arabic`). Read it before step 1.
 
 ## 1. Gather context
 
@@ -40,7 +40,7 @@ Test any solution you are not certain of by compiling it in a fresh scratch dire
 
 ## 4. Link it from the note
 
-The note's nav line (line 13 or so, `Previous: ... · Next: ...`) should end with `· Problem solving: [[Lecture <n> - Problem Solving]]` if it doesn't already. That wikilink renders as a link to `/<c>/lectures/<n>/problem-solving/` (course lowercased).
+The note's nav line (line 13 or so, `Previous: ... · Next: ...`) should end with `· Problem solving: [[Lecture <n> - Problem Solving]]` if it doesn't already. That wikilink renders as a link to `/<c>/lectures/<n>/problem-solving/` (course lowercased). If the lecture already has an Arabic note (`<C>/Notes/ar/Lecture <n> - <Title> (ar).md`), append `· حل المسائل: [[Lecture <n> - Problem Solving]]` to its nav line too (if missing) and refresh its `source_hash` (`node scripts/source-hash.mjs <C> <n>`) so `check-content.mjs` doesn't report it as stale.
 
 ## 5. Run the checks
 
@@ -52,13 +52,22 @@ node scripts/check-code.mjs <C> <n>
 cd site && npm run build && npm run check:links
 ```
 
-`scripts/check-content.mjs` validates course registration and frontmatter; `scripts/check-code.mjs` compiles every ```` ```cpp ```` block with `int main` on the page (see `Code` in [problem-template.md](problem-template.md) for skipping intentional failure demos); `npm run build` validates schemas and renders callouts, wikilinks, and mermaid blocks (confirm `dist/<c>/lectures/<n>/problem-solving/index.html` was generated, course lowercased); and `npm run check:links` catches broken internal links or `#anchors`. Fix every failure and rerun all checks until they pass.
+`scripts/check-content.mjs` validates course registration and frontmatter; `scripts/check-code.mjs` compiles every ```` ```cpp ```` block with `int main` on the page (see `Code` in [problem-template.md](problem-template.md) for skipping intentional failure demos); `npm run build` validates schemas and renders callouts, wikilinks, and mermaid blocks (confirm `dist/<c>/lectures/<n>/problem-solving/index.html` was generated, course lowercased); and `npm run check:links` catches broken internal links or `#anchors`. Fix every failure and rerun all checks until they pass. If extending an existing page edited a fenced code or Mermaid block that already exists in `<C>/ProblemSolving/ar/Lecture <n> - Problem Solving (ar).md`, `check-content.mjs` will report a fenced-block mismatch on that `ar/` file: when `--no-arabic` is passed, copy the updated code block verbatim into the `ar/` file so checks stay green (without rewriting Arabic prose); otherwise let step 6 (Arabic translation) update the `ar/` file rather than reverting the English fix or prematurely translating prose.
 
-Then report: the file created or changed, the sheet questions worked (or that none cover the lecture), the problems added (marking which came from the slides), and any solution you compiled to verify. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): add problem solving` (or `extend problem solving`), e.g. `docs(cs505-lecture-5): ...`.
+After step 6 (Arabic translation, unless `--no-arabic`), report: the files created or changed (English and Arabic, or note `--no-arabic`), the sheet questions worked (or that none cover the lecture), the problems added (marking which came from the slides), any solution you compiled to verify, and any new terms added to `ARABIC.md`. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): add problem solving` (or `extend problem solving`), e.g. `docs(cs505-lecture-5): ...` (including any `ARABIC.md` change in the same commit).
 
-## 6. Review scope
+## 6. Translate to Egyptian Arabic
 
-For [review-workflow.md](review-workflow.md), the draft is the problems and sheet answers this run added or changed, plus the note's nav line if it changed.
+Skip this step only if the arguments include `--no-arabic`.
+
+Translate or extend `<C>/ProblemSolving/ar/Lecture <n> - Problem Solving (ar).md` from the finalized English Problem solving page by following [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) scoped to `problem-solving` for `<C> <n>` (preserving any already-translated sections such as `Practice sheet` when extending):
+
+- **With reviews (default):** do not translate during the initial English draft. Wait until the English review and revisions settle (step 4 of [review-workflow.md](review-workflow.md)), then run [../translate-arabic/review-workflow.md](../translate-arabic/review-workflow.md) for `<C> <n> problem-solving`.
+- **With `--no-review` (and without `--no-arabic`):** after step 5's checks pass, follow [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) directly for `<C> <n> problem-solving` (without Arabic review) and rerun its checks (step 6 of `translate-arabic`).
+
+## 7. Review scope
+
+For [review-workflow.md](review-workflow.md), the English draft is the problems and sheet answers this run added or changed, plus the note's nav line if it changed. (The Arabic review scope is defined in step 7 of [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md).)
 
 - Accuracy: compiles and runs each new solution in a scratch directory under `/tmp` on the page's example input and on edge cases (empty, one element, full, or wrap-around where they apply); checks traces step by step against the code, the time and extra space in the patterns table, the sheet answers against the answer guide, and that every problem uses the structure exactly as the lecture note defines it; flags when an issue is a gap or conflict in the source rather than an error in the draft.
 - Style: checks the added or changed sections against [problem-template.md](problem-template.md), the shared writing style in [../new-lecture/note-template.md](../new-lecture/note-template.md), and steps 1.5, 2, and 4 (section order and names, heading tags, patterns table order, callouts, code formatting, trace tables, idioms-only cheat sheet, no padding or near-duplicate variations, no structures from future lectures, preserving existing sections/headings when extending, nav-line format if changed, and writing style). Rewrites keep the technical meaning.

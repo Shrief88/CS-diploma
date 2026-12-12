@@ -1,16 +1,16 @@
 ---
 name: new-lecture
-description: Add a new lecture to a course (note, quiz, FAQ, practice sheet answers, site entry) from its slides and practice sheet, or start a new course with its first lecture. Use when the user says "add lecture N", "new lecture" or "new course", or runs /new-lecture.
-argument-hint: <course> <n> [title] [--no-review] [--effort <role>=<level>]
+description: Add a new lecture to a course (note, quiz, FAQ, practice sheet answers, Egyptian Arabic translations, site entry) from its slides and practice sheet, or start a new course with its first lecture. Use when the user says "add lecture N", "new lecture" or "new course", or runs /new-lecture.
+argument-hint: <course> <n> [title] [--no-review] [--no-arabic] [--effort <role>=<level>]
 ---
 
 # New lecture
 
-Add a lecture from `$ARGUMENTS` (a course code such as `CS505`, a lecture number, optionally a title): the note, the quiz and the FAQ, the practice sheet's worked answers on the Problem solving page, plus its entry in the site's course list. If only a number is given and there is exactly one course in `COURSES`, use that course; otherwise ask. The vault is the source of truth; never write content inside `site/`.
+Add a lecture from `$ARGUMENTS` (strip any `--no-review`, `--no-arabic`, and `--effort <role>=<level>` flags first; the remaining arguments are a course code such as `CS505`, a lecture number, and optionally a title): the note, the quiz and the FAQ, the practice sheet's worked answers on the Problem solving page, its entry in the site's course list, and—unless `--no-arabic` is passed—its Egyptian Arabic translations (via [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) once the English content is finalized). If only a number is given and there is exactly one course in `COURSES`, use that course; otherwise ask. The vault is the source of truth; never write content inside `site/`.
 
 Below, `<C>` is the course folder at the repo root, spelled exactly as its `code` in `site/src/lib/courses.ts` (e.g. `CS505`).
 
-**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes, then two reviewers check accuracy and style & pedagogy in parallel (scope in step 8). Read it before step 1.
+**Writer and reviewers.** Unless the arguments include `--no-review`, run this skill through [review-workflow.md](review-workflow.md): one model writes the English draft, two reviewers check accuracy and style & pedagogy in parallel (scope in step 9), and after English revisions settle, the Arabic phase runs through [../translate-arabic/review-workflow.md](../translate-arabic/review-workflow.md) (unless `--no-arabic`). Read it before step 1.
 
 ## 1. Gather the sources
 
@@ -29,9 +29,9 @@ Never copy the PDF or docx anywhere, never link to them, and never paste slides 
 
 Add `{ n: <n>, title: '<Title>' }` to the course's `lectures` in `COURSES` (`site/src/lib/courses.ts`), in number order. Without it the lecture does not appear on the site.
 
-**New course:** if `<C>` isn't in `COURSES` yet, ask the user for the code, title and language if the slides don't make them clear. Then add an entry (`code`, `title`, a one-sentence `description`, `lang` (the Shiki language for quiz/FAQ code, e.g. `cpp`, `python`, `java`), `lectures`) and create `<C>/` with `Notes/`, `Quizzes/`, `FAQ/`, `ProblemSolving/` and, if the user has them, `Lectures/` and `Sheet/`. Copy `CS505/.obsidian/` to `<C>/.obsidian/` so the course opens as its own Obsidian vault. The course appears at `/<code lowercased>/`.
+**New course:** if `<C>` isn't in `COURSES` yet, ask the user for the code, title and language if the slides don't make them clear. Then add an entry (`code`, `title`, a one-sentence `description`, `lang` (the Shiki language for quiz/FAQ code, e.g. `cpp`, `python`, `java`), `lectures`) and create `<C>/` with `Notes/`, `Notes/ar/`, `Quizzes/`, `FAQ/`, `ProblemSolving/`, `ProblemSolving/ar/` and, if the user has them, `Lectures/` and `Sheet/`. Copy `CS505/.obsidian/` to `<C>/.obsidian/` so the course opens as its own Obsidian vault. The course appears at `/<code lowercased>/`.
 
-Also update the previous lecture's note: its nav line (`Previous: ... · Next: ...`) should gain `Next: [[Lecture <n> - <Title>]]`.
+Also update the previous lecture's note: its nav line (`Previous: ... · Next: ...`) should gain `Next: [[Lecture <n> - <Title>]]`. If the previous lecture has an Arabic note (`<C>/Notes/ar/Lecture <n-1> - <PrevTitle> (ar).md`), add `اللي بعدها: [[Lecture <n> - <Title>]]` to its nav line too and refresh its `source_hash` (`node scripts/source-hash.mjs <C> <n-1>`) so `check-content.mjs` doesn't report it as stale.
 
 ## 3. Write the note: `<C>/Notes/Lecture <n> - <Title>.md`
 
@@ -78,15 +78,24 @@ node scripts/check-code.mjs <C> <n>
 cd site && npm run build && npm run check:links
 ```
 
-**Rewriting a lecture:** if the user deleted this lecture's old content to have it rewritten (its quiz is still in `HEAD` but gone from the working tree), add `--allow-removed-ids` to the first command. The old quiz ids then show as a warning instead of failing the check. Never fix that failure by renaming new questions to old ids or by adding the old questions back. Without that deletion, an id removed since `HEAD` is a real failure: fix it.
+**Rewriting a lecture:** if the user deleted this lecture's old content to have it rewritten (its quiz is still in `HEAD` but gone from the working tree), add `--allow-removed-ids` to the first command. The old quiz ids then show as a warning instead of failing the check. Never fix that failure by renaming new questions to old ids or by adding the old questions back. Without that deletion, an id removed since `HEAD` is a real failure: fix it. If old `Notes/ar/` or `ProblemSolving/ar/` files for this lecture are still on disk and `check-content.mjs` flags a fenced-block mismatch against the rewritten English files, leave them for step 8 (Arabic translation) to replace rather than reverting English changes—or update/remove the stale `ar/` files when `--no-arabic` is passed.
 
 `scripts/check-content.mjs` catches what the schema doesn't: the `COURSES` entry (and a course folder that isn't registered), frontmatter and JSON `lecture` numbers, duplicate or badly prefixed ids, mcq `answer` out of range, empty `accept`, the sheet suffix format, quiz ids that existed in `HEAD` but are now gone (any course or lecture), and PDFs or docx files inside `site/`. `scripts/check-code.mjs` compiles and runs standalone quiz `output` snippets against `accept` and compiles every ```` ```cpp ```` block with `int main` in Notes and ProblemSolving (see `Code` in [note-template.md](note-template.md) for skipping intentional failure demos). `npm run build` validates every file against the Zod schemas and renders the Markdown, and `npm run check:links` catches broken internal links or `#anchors` in `site/dist`.
 
-Fix every failure and rerun all checks until they pass. Then report: files created or changed, question and FAQ counts, which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` change in the same commit).
+Fix every failure and rerun all checks until they pass. After step 8 (Arabic translation, unless `--no-arabic`), report: files created or changed (English and Arabic), question and FAQ counts (including Arabic translation counts, or note `--no-arabic`), which sheet questions were used in the quiz and worked on the Problem solving page (or that none cover the lecture), any new terms added to `ARABIC.md`, that `/problem-solving <C> <n>` can add the classic problems, and anything in the slides you corrected or had to fill in. Don't commit unless asked; if asked, use `docs(<c>-lecture-<n>): ...` with the course lowercased, e.g. `docs(cs505-lecture-6): ...` (plus the `site/src/lib/courses.ts` and `ARABIC.md` changes in the same commit).
 
-## 8. Review scope
+## 8. Translate to Egyptian Arabic
 
-For [review-workflow.md](review-workflow.md), the draft is everything this lecture adds: the note, the quiz, the FAQ, the `COURSES` entry, and the practice sheet answers on the Problem solving page.
+Skip this step only if the arguments include `--no-arabic`.
+
+Translate the lecture's finalized English content (note, quiz explanations, FAQ items, and the Problem solving sheet answers if step 6 wrote them) by following [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) for `<C> <n>`:
+
+- **With reviews (default):** do not translate during the initial English draft. Wait until the English review and revisions settle (step 4 of [review-workflow.md](review-workflow.md)), then run [../translate-arabic/review-workflow.md](../translate-arabic/review-workflow.md) on the finalized English files.
+- **With `--no-review` (and without `--no-arabic`):** after step 7's checks pass, follow [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md) directly (without Arabic review) and rerun its checks (step 6 of `translate-arabic`).
+
+## 9. Review scope
+
+For [review-workflow.md](review-workflow.md), the English draft is everything steps 1–6 add: the note, the quiz, the FAQ, the `COURSES` entry, and the practice sheet answers on the Problem solving page. (The Arabic review scope is defined in step 7 of [../translate-arabic/SKILL.md](../translate-arabic/SKILL.md).)
 
 - Accuracy: checks facts, examples, traces, code, and complexity claims against the slides and practice sheet; verifies that no slide topic, diagram, or worked algorithm was dropped; checks that every quiz answer (the mcq `answer` index, the `truefalse` value, the `output` `accept` list) and its explanation are right, FAQ answers and code match the slides and sheet guide, and sheet answers are right; flags when an issue is a gap or conflict in the source rather than an error in the draft.
 - Style & pedagogy: checks the note against [note-template.md](note-template.md) (structure, section names, callouts, code formatting, shared writing style, and note pedagogy, especially whether a first-time learner can follow the note without opening the slides); checks the quiz and FAQ against the shared writing style and steps 4 and 5; checks the sheet answers against [../problem-solving/problem-template.md](../problem-solving/problem-template.md) and step 6. Rewrites keep the technical meaning.

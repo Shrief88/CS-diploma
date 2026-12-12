@@ -13,7 +13,8 @@
         "The shelves and catalog of a library"
       ],
       "answer": 2,
-      "explanation": "An algorithm is a sequence of instructions that stops and solves a problem. Storing numbers and arranging shelves describe how data is organized, which is a data structure; a memory address is just a location."
+      "explanation": "An algorithm is a sequence of instructions that stops and solves a problem. Storing numbers and arranging shelves describe how data is organized, which is a data structure; a memory address is just a location.",
+      "explanation_ar": "الـ algorithm هو سلسلة تعليمات بتنتهي وبتحلّ مشكلة. تخزين الأرقام وترتيب الرفوف بيوصفوا طريقة تنظيم البيانات، ودي data structure. أما الـ address فهو مجرد مكان في الـ memory."
     },
     {
       "id": "l2-adt-no-representation",
@@ -21,7 +22,8 @@
       "topic": "ADT and algorithms",
       "prompt": "A stack ADT specifies whether the stack is stored in an array or in linked nodes.",
       "answer": false,
-      "explanation": "An ADT lists the operations (`push`, `pop`, `top`) and what they do, without committing to a representation. The same stack ADT can be implemented with an array or with linked nodes, and code that only uses the operations works with either."
+      "explanation": "An ADT lists the operations (`push`, `pop`, `top`) and what they do, without committing to a representation. The same stack ADT can be implemented with an array or with linked nodes, and code that only uses the operations works with either.",
+      "explanation_ar": "الـ ADT بيحدّد العمليات (`push` و`pop` و`top`) وكل واحدة بتعمل إيه، من غير ما يلزمك بطريقة معيّنة لتمثيل البيانات. تقدر تنفّذ نفس الـ ADT بتاع الـ stack بـ array أو بـ nodes مربوطة ببعض، والكود اللي بيستخدم العمليات بس هيشتغل مع الاتنين."
     },
     {
       "id": "l2-adt-operation",
@@ -34,7 +36,8 @@
         "A CPU instruction"
       ],
       "answer": 1,
-      "explanation": "`push` describes what a stack can do for its user, which is exactly what an ADT defines. Heap addresses and CPU instructions are details of how a program runs, not operations of a data type."
+      "explanation": "`push` describes what a stack can do for its user, which is exactly what an ADT defines. Heap addresses and CPU instructions are details of how a program runs, not operations of a data type.",
+      "explanation_ar": "الـ `push` بتوصف حاجة الـ stack تقدر تعملها للمستخدم، وده بالظبط اللي الـ ADT بيحدّده. عناوين الـ heap وتعليمات الـ CPU تفاصيل تخصّ إزاي البرنامج بيشتغل، مش عمليات بيقدّمها data type."
     },
     {
       "id": "l2-adt-stack-trace",
@@ -48,7 +51,8 @@
         "`[]`, and both were removed"
       ],
       "answer": 0,
-      "explanation": "A stack removes the most recently pushed element. After the two pushes it holds `[3, 7]` (7 on top), so `pop()` removes 7 and leaves `[3]`. You can answer without knowing how the stack is stored, which is the point of an ADT."
+      "explanation": "A stack removes the most recently pushed element. After the two pushes it holds `[3, 7]` (7 on top), so `pop()` removes 7 and leaves `[3]`. You can answer without knowing how the stack is stored, which is the point of an ADT.",
+      "explanation_ar": "الـ stack بتشيل آخر عنصر دخل. بعد الإضافتين هيبقى فيها `[3, 7]` والـ 7 فوق، فـ `pop()` هتشيل 7 وتسيب `[3]`. تقدر تجاوب من غير ما تعرف الـ stack متخزّنة إزاي، ودي فكرة الـ ADT."
     },
     {
       "id": "l2-common-structures",
@@ -62,7 +66,8 @@
         "Graph"
       ],
       "answer": 1,
-      "explanation": "A queue serves elements in the order they arrived. A stack is last in, first out; a binary tree arranges nodes in a hierarchy; a graph is vertices joined by edges."
+      "explanation": "A queue serves elements in the order they arrived. A stack is last in, first out; a binary tree arranges nodes in a hierarchy; a graph is vertices joined by edges.",
+      "explanation_ar": "الـ queue بتخدم العناصر بترتيب وصولها. في الـ stack آخر واحد يدخل هو أول واحد يخرج، والـ binary tree بترتّب الـ nodes بشكل هرمي، والـ graph عبارة عن vertices متوصّلة ببعض عن طريق edges."
     },
     {
       "id": "l2-s10-larger",
@@ -74,7 +79,8 @@
         "8 4.75 8 4.75",
         "8,4.75,8,4.75"
       ],
-      "explanation": "`larger()` returns the bigger value, whichever slot it is in, so swapping changes the stored order, (8, 3) to (3, 8) and (2.5, 4.75) to (4.75, 2.5), but not the result. Each `Pair<T>` is a separate class made from one template, and `int` and `double` both support the `<`, copying and assignment it uses."
+      "explanation": "`larger()` returns the bigger value, whichever slot it is in, so swapping changes the stored order, (8, 3) to (3, 8) and (2.5, 4.75) to (4.75, 2.5), but not the result. Each `Pair<T>` is a separate class made from one template, and `int` and `double` both support the `<`, copying and assignment it uses.",
+      "explanation_ar": "الـ `larger()` بترجّع القيمة الأكبر أيًا كان مكانها، فالتبديل بيغيّر ترتيب القيم المتخزّنة من `(8, 3)` لـ `(3, 8)` ومن `(2.5, 4.75)` لـ `(4.75, 2.5)`، بس النتيجة بتفضل زي ما هي. كل `Pair<T>` هو class لوحده طالع من نفس الـ template، والـ `int` والـ `double` الاتنين بيدعموا المقارنة بـ `<` والنسخ والـ assignment اللي بيستخدمهم."
     },
     {
       "id": "l2-s10-equal",
@@ -82,7 +88,8 @@
       "topic": "ADT and algorithms",
       "prompt": "With `Pair` from the previous question, when both values are equal, `larger()` returns the first one. (Practice sheet Q10)",
       "answer": true,
-      "explanation": "`first < second` is false when the values are equal, so `first < second ? second : first` picks `first`, as the sheet requires. The template needs `T` to support `<` on `const` values (inside `larger() const`), copying, and copy assignment (for `swapValues()`)."
+      "explanation": "`first < second` is false when the values are equal, so `first < second ? second : first` picks `first`, as the sheet requires. The template needs `T` to support `<` on `const` values (inside `larger() const`), copying, and copy assignment (for `swapValues()`).",
+      "explanation_ar": "لما القيمتين يبقوا متساويين، الشرط `first < second` بيطلع false، فـ `first < second ? second : first` بيختار `first` زي ما الـ sheet طالب. الـ template محتاج إن `T` يدعم المقارنة بـ `<` بين قيم من نوع `const` (جوّه `larger() const`)، والنسخ، والـ copy assignment (عشان `swapValues()`)."
     },
     {
       "id": "l2-max-running",
@@ -94,7 +101,8 @@
         "3 6 6",
         "3,6,6"
       ],
-      "explanation": "The running maximum starts at 3. Reading 1 leaves it at 3, reading 6 raises it to 6, and reading 4 leaves it at 6. The print runs once per loop pass, so three values appear: 3 6 6."
+      "explanation": "The running maximum starts at 3. Reading 1 leaves it at 3, reading 6 raises it to 6, and reading 4 leaves it at 6. The print runs once per loop pass, so three values appear: 3 6 6.",
+      "explanation_ar": "أكبر قيمة شفناها لحد دلوقتي بتبدأ بـ 3. لما نقرا 1 بتفضل 3، ولما نقرا 6 بتزيد لـ 6، ولما نقرا 4 بتفضل 6. الطباعة بتحصل مرة في كل لفة من الـ loop، فبتظهر 3 قيم: `3 6 6`."
     },
     {
       "id": "l2-max-start-zero",
@@ -105,7 +113,8 @@
       "accept": [
         "0"
       ],
-      "explanation": "No element is greater than 0, so `maximum` never changes and the program prints 0, a value that isn't in the array. Starting at `a[0]` (here -5) avoids this: the answer would correctly be -2."
+      "explanation": "No element is greater than 0, so `maximum` never changes and the program prints 0, a value that isn't in the array. Starting at `a[0]` (here -5) avoids this: the answer would correctly be -2.",
+      "explanation_ar": "مفيش عنصر أكبر من 0، فـ `maximum` مش بيتغيّر والبرنامج بيطبع 0، ودي قيمة مش موجودة في الـ array. لو بدأنا بـ `a[0]` (هنا `-5`) هنتفادى المشكلة دي والإجابة هتطلع `-2`، وده الصح."
     },
     {
       "id": "l2-max-first-index",
@@ -116,7 +125,8 @@
       "accept": [
         "1"
       ],
-      "explanation": "At `i = 1`, 9 > 4, so `best` becomes 1. At `i = 3`, 9 > 9 is false, so the strict comparison keeps index 1. With `>=` the loop would move to index 3, the last maximum."
+      "explanation": "At `i = 1`, 9 > 4, so `best` becomes 1. At `i = 3`, 9 > 9 is false, so the strict comparison keeps index 1. With `>=` the loop would move to index 3, the last maximum.",
+      "explanation_ar": "لما `i = 1`، الـ 9 أكبر من 4، فـ `best` بيبقى 1. لما `i = 3`، الـ 9 مش أكبر من 9، فالمقارنة الصارمة بتخلّينا نحتفظ بالـ index رقم 1. لو استخدمنا `>=`، الـ loop هتنقلنا للـ index رقم 3، آخر مكان فيه أكبر قيمة."
     },
     {
       "id": "l2-logical-error",
@@ -129,7 +139,8 @@
         "Linker error"
       ],
       "answer": 0,
-      "explanation": "A syntax error stops compilation and a linker error stops the build, but this program built and ran. It produced a wrong answer, which is a logical error, found only by comparing the output with the expected result."
+      "explanation": "A syntax error stops compilation and a linker error stops the build, but this program built and ran. It produced a wrong answer, which is a logical error, found only by comparing the output with the expected result.",
+      "explanation_ar": "الـ syntax error بيوقّف الـ compilation والـ linker error بيوقّف الـ build، بس البرنامج ده اتبنى واشتغل. طلّع إجابة غلط، وده logical error مش هتكتشفه إلا لما تقارن الـ output بالنتيجة المتوقّعة."
     },
     {
       "id": "l2-sum-from-zero",
@@ -140,7 +151,8 @@
       "accept": [
         "12"
       ],
-      "explanation": "The sum starts at 0 and adds each element: 2, then 6, then 12. Unlike the maximum, a sum starts at 0 and loops from index 0, because adding to 0 changes nothing."
+      "explanation": "The sum starts at 0 and adds each element: 2, then 6, then 12. Unlike the maximum, a sum starts at 0 and loops from index 0, because adding to 0 changes nothing.",
+      "explanation_ar": "المجموع بيبدأ بـ 0 وبنضيف كل عنصر، فبيبقى 2 وبعدها 6 وبعدها 12. عكس ما بنعمل مع أكبر قيمة، في الجمع بنبدأ بـ 0 والـ loop بتبدأ من الـ index رقم 0، عشان إضافة الصفر لأي قيمة مش بتغيّرها."
     },
     {
       "id": "l2-runtime-allocation",
@@ -153,7 +165,8 @@
         "`int a[3];`"
       ],
       "answer": 1,
-      "explanation": "`new` allocates dynamic storage during execution and returns the new object's address. `int x = 3;` and `int a[3];` are ordinary declarations whose size is fixed in the code."
+      "explanation": "`new` allocates dynamic storage during execution and returns the new object's address. `int x = 3;` and `int a[3];` are ordinary declarations whose size is fixed in the code.",
+      "explanation_ar": "الـ `new` بتحجز dynamic storage وقت التشغيل وبترجّع الـ address بتاع الـ object الجديد. أما `int x = 3;` و`int a[3];` فدول declarations عادية الحجم فيها ثابت في الكود."
     },
     {
       "id": "l2-size-after-input",
@@ -167,7 +180,8 @@
         "`int scores[];`"
       ],
       "answer": 0,
-      "explanation": "`new int[n]` takes its size at run time, which is what dynamic allocation is for. `int scores[n];` with a runtime `n` is only a compiler extension, `int scores[5];` has a fixed capacity, and `int scores[];` doesn't compile without an initializer."
+      "explanation": "`new int[n]` takes its size at run time, which is what dynamic allocation is for. `int scores[n];` with a runtime `n` is only a compiler extension, `int scores[5];` has a fixed capacity, and `int scores[];` doesn't compile without an initializer.",
+      "explanation_ar": "في `new int[n]` الحجم بيتحدّد وقت التشغيل، وده الهدف من الـ dynamic allocation. كتابة `int scores[n];` لما `n` بيتحدّد وقت التشغيل دي مجرد extension في بعض الـ compilers. الـ `int scores[5];` ليها capacity ثابتة، والـ compiler مش هيقبل `int scores[];` من غير initializer."
     },
     {
       "id": "l2-automatic-storage",
@@ -175,7 +189,8 @@
       "topic": "Static arrays",
       "prompt": "A local array `int a[3];` declared inside a function is released automatically when the function returns.",
       "answer": true,
-      "explanation": "An ordinary local array has automatic storage: it is destroyed when its scope ends, with no `delete`. Only memory from `new` must be released by hand, by whichever code owns its address."
+      "explanation": "An ordinary local array has automatic storage: it is destroyed when its scope ends, with no `delete`. Only memory from `new` must be released by hand, by whichever code owns its address.",
+      "explanation_ar": "الـ local array العادية ليها automatic storage، يعني بتتحذف لما الـ scope بتاعها يخلص من غير `delete`. بس الـ memory المحجوزة بـ `new` هي اللي لازم الكود اللي بيملك عنوانها يحرّرها بإيده."
     },
     {
       "id": "l2-quick-check",
@@ -186,7 +201,8 @@
       "accept": [
         "13"
       ],
-      "explanation": "`a[0]` is 5 and `a[1]` is 8, so `a[2]` is overwritten with 13. The old value 3 is gone."
+      "explanation": "`a[0]` is 5 and `a[1]` is 8, so `a[2]` is overwritten with 13. The old value 3 is gone.",
+      "explanation_ar": "قيمة `a[0]` هي 5 وقيمة `a[1]` هي 8، فبنكتب 13 في `a[2]` مكان القيمة القديمة 3، وكده الـ 3 راحت."
     },
     {
       "id": "l2-valid-indices",
@@ -200,7 +216,8 @@
         "`0` to `n - 1`"
       ],
       "answer": 3,
-      "explanation": "The first element is at index 0, so the last of `n` elements is at `n - 1`. `a[n]` is one past the end, and C++ doesn't stop you from using it: reading or writing it is undefined behavior."
+      "explanation": "The first element is at index 0, so the last of `n` elements is at `n - 1`. `a[n]` is one past the end, and C++ doesn't stop you from using it: reading or writing it is undefined behavior.",
+      "explanation_ar": "أول عنصر عند الـ index رقم 0، فلو عندك `n` عنصر، آخر واحد عند `n - 1`. الـ `a[n]` بعد النهاية بمكان واحد، ولغة C++ مش بتمنعك تستخدمه، بس القراءة منه أو الكتابة فيه undefined behavior."
     },
     {
       "id": "l2-partial-count",
@@ -212,7 +229,8 @@
         "8 2",
         "8,2"
       ],
-      "explanation": "Each `scores[count++] = x` writes at the old `count`, then adds 1, so the array holds 6, 3, 8 and `count` is 3. `--count` subtracts first, giving 2, then reads `scores[2]`, which is 8."
+      "explanation": "Each `scores[count++] = x` writes at the old `count`, then adds 1, so the array holds 6, 3, 8 and `count` is 3. `--count` subtracts first, giving 2, then reads `scores[2]`, which is 8.",
+      "explanation_ar": "كل مرة `scores[count++] = x` بيكتب عند القيمة القديمة لـ `count` وبعد كده بيزوّد 1، فبيبقى في الـ array القيم 6 و3 و8 وبتبقى قيمة `count` هي 3. الـ `--count` بينقص الأول فبنوصل لـ 2، وبعد كده بنقرا `scores[2]` اللي قيمته 8."
     },
     {
       "id": "l2-s9-fifth-add",
@@ -227,7 +245,8 @@
         "`false`, and `[]`"
       ],
       "answer": 2,
-      "explanation": "After four adds `count` is 4, the capacity. `add` checks `count == 4` before writing anything, returns `false`, and leaves the log unchanged."
+      "explanation": "After four adds `count` is 4, the capacity. `add` checks `count == 4` before writing anything, returns `false`, and leaves the log unchanged.",
+      "explanation_ar": "بعد 4 إضافات، `count` بيبقى 4، ودي الـ capacity. الـ `add` بتختبر `count == 4` قبل ما تكتب أي حاجة، فبترجّع `false` وبتسيب السجل زي ما هو."
     },
     {
       "id": "l2-s9-final",
@@ -241,7 +260,8 @@
         "8 then 5; the log holds `[6, 7]`"
       ],
       "answer": 0,
-      "explanation": "`removed = scores[--count]` takes the last element: 5 (count 3), then 8 (count 2). `add(7)` writes at index 2, so the log is `[6, 3, 7]`. Every call succeeds, so each returns `true`."
+      "explanation": "`removed = scores[--count]` takes the last element: 5 (count 3), then 8 (count 2). `add(7)` writes at index 2, so the log is `[6, 3, 7]`. Every call succeeds, so each returns `true`.",
+      "explanation_ar": "الـ `removed = scores[--count]` بياخد آخر عنصر، الأول 5 (العدّاد بقى 3) وبعدها 8 (العدّاد بقى 2). الـ `add(7)` بتكتب عند الـ index رقم 2، فالسجل بيبقى `[6, 3, 7]`. كل الاستدعاءات بتنجح، فكل واحد بيرجّع `true`."
     },
     {
       "id": "l2-const-param",
@@ -254,7 +274,8 @@
         "Passing `n`"
       ],
       "answer": 0,
-      "explanation": "`const` makes the elements read-only through `a`: `a[0] = 1;` won't compile, while reading `a[0]` is fine. Use it whenever a function only reads the array."
+      "explanation": "`const` makes the elements read-only through `a`: `a[0] = 1;` won't compile, while reading `a[0]` is fine. Use it whenever a function only reads the array.",
+      "explanation_ar": "الـ `const` بتخلّي العناصر للقراءة بس عن طريق `a`، فالـ compiler مش هيقبل `a[0] = 1;`، إنما قراءة `a[0]` عادي. استخدمها كل ما الـ function تكون بتقرا الـ array بس."
     },
     {
       "id": "l2-sizeof-param",
@@ -262,7 +283,8 @@
       "topic": "Static arrays",
       "prompt": "Inside `void f(int a[])`, the expression `sizeof(a)` gives the size of the whole array that was passed.",
       "answer": false,
-      "explanation": "An array parameter is adjusted to a pointer, so `sizeof(a)` is the size of an address (usually 8 bytes), whatever the array's length. That is why functions take the length as a separate parameter."
+      "explanation": "An array parameter is adjusted to a pointer, so `sizeof(a)` is the size of an address (usually 8 bytes), whatever the array's length. That is why functions take the length as a separate parameter.",
+      "explanation_ar": "لما الـ parameter يبقى array، بيتحوّل لـ pointer، فـ `sizeof(a)` بيدّيك حجم الـ address (عادةً 8 bytes) مهما كان طول الـ array. عشان كده الـ functions بتاخد الطول في parameter لوحده."
     },
     {
       "id": "l2-param-modifies",
@@ -274,7 +296,8 @@
         "2 6",
         "2,6"
       ],
-      "explanation": "The function gets the address of the caller's array, not a copy, so its writes change `a` itself: `{2, 4, 6}`. Printing `a[0]` and `a[2]` gives 2 and 6."
+      "explanation": "The function gets the address of the caller's array, not a copy, so its writes change `a` itself: `{2, 4, 6}`. Printing `a[0]` and `a[2]` gives 2 and 6.",
+      "explanation_ar": "الـ function بتاخد الـ address بتاع الـ array بتاعة الـ caller، مش نسخة منها، فكتابتها بتغيّر `a` نفسها وبتبقى `{2, 4, 6}`. لما نطبع `a[0]` و`a[2]` بيطلع 2 و6."
     },
     {
       "id": "l2-2d-row-sum",
@@ -285,7 +308,8 @@
       "accept": [
         "15"
       ],
-      "explanation": "The row index stays at 1 while the column goes from 0 to 2, so the loop adds the second row: 4 + 5 + 6 = 15."
+      "explanation": "The row index stays at 1 while the column goes from 0 to 2, so the loop adds the second row: 4 + 5 + 6 = 15.",
+      "explanation_ar": "الـ index بتاع الصف بيفضل 1 والعمود بيتغيّر من 0 لـ 2، فالـ loop بتجمع الصف التاني: `4 + 5 + 6 = 15`."
     },
     {
       "id": "l2-row-major-offset",
@@ -299,7 +323,8 @@
         "5"
       ],
       "answer": 2,
-      "explanation": "Element `[r][c]` is at offset `r * COLS + c`. Here that is `1 * 3 + 1 = 4`: skip the three elements of row 0, then one more."
+      "explanation": "Element `[r][c]` is at offset `r * COLS + c`. Here that is `1 * 3 + 1 = 4`: skip the three elements of row 0, then one more.",
+      "explanation_ar": "العنصر `[r][c]` موجود عند الـ offset اللي قيمته `r * COLS + c`. هنا الحسبة `1 * 3 + 1 = 4`، يعني بنعدّي التلات عناصر بتوع الصف رقم 0 وبعدهم عنصر كمان."
     },
     {
       "id": "l2-2d-param-valid",
@@ -312,7 +337,8 @@
         "`void f(int a[2][])`"
       ],
       "answer": 1,
-      "explanation": "Only the first dimension may be left empty. The column count must be given, because the function computes `r * 3 + c` to find `a[r][c]`."
+      "explanation": "Only the first dimension may be left empty. The column count must be given, because the function computes `r * 3 + c` to find `a[r][c]`.",
+      "explanation_ar": "البُعد الأول بس هو اللي ينفع نسيبه فاضي. لازم نحدّد عدد الأعمدة عشان الـ function بتحسب `r * 3 + c` عشان تلاقي `a[r][c]`."
     },
     {
       "id": "l2-2d-header",
@@ -326,7 +352,8 @@
         "`void show(const int a, int rows);`"
       ],
       "answer": 0,
-      "explanation": "The column count 4 must be in the type, the row count is passed separately, and `const` makes the elements read-only. You call it as `show(a, 2);`."
+      "explanation": "The column count 4 must be in the type, the row count is passed separately, and `const` makes the elements read-only. You call it as `show(a, 2);`.",
+      "explanation_ar": "عدد الأعمدة اللي هو 4 لازم يبقى جزء من الـ type، وعدد الصفوف بنبعته لوحده، والـ `const` بتخلّي العناصر للقراءة بس. بتنادي الـ function كده: `show(a, 2);`."
     },
     {
       "id": "l2-s6-trace",
@@ -337,7 +364,8 @@
       "accept": [
         "0"
       ],
-      "explanation": "The row sums are 3, 3 and 2. Row 0 is taken first because `best == -1`. Row 1's sum 3 is not greater than 3, so the strict `>` keeps index 0, and row 2's 2 is smaller. `static_cast<long long>` widens the sum so adding three large `int`s can't overflow."
+      "explanation": "The row sums are 3, 3 and 2. Row 0 is taken first because `best == -1`. Row 1's sum 3 is not greater than 3, so the strict `>` keeps index 0, and row 2's 2 is smaller. `static_cast<long long>` widens the sum so adding three large `int`s can't overflow.",
+      "explanation_ar": "مجاميع الصفوف هي 3 و3 و2. بناخد الصف رقم 0 الأول عشان `best == -1`. مجموع الصف رقم 1 هو 3، وده مش أكبر من 3، فالمقارنة بـ `>` بتخلّينا نحتفظ بالـ index رقم 0، ومجموع الصف رقم 2 هو 2 وده أصغر. الـ `static_cast<long long>` بيوسّع مدى القيم اللي المجموع يقدر يشيلها عشان جمع 3 قيم كبيرة من النوع `int` ميعملش overflow."
     },
     {
       "id": "l2-s6-no-rows",
@@ -351,7 +379,8 @@
         "It crashes; the first sum reads `a[0][0]`, which doesn't exist when there are no rows"
       ],
       "answer": 1,
-      "explanation": "With 0 rows the loop body never runs and `best` stays -1, the required answer. `best == -1` also means the first row is always accepted, even if every sum is negative, the same reason the maximum starts at `a[0]` instead of 0."
+      "explanation": "With 0 rows the loop body never runs and `best` stays -1, the required answer. `best == -1` also means the first row is always accepted, even if every sum is negative, the same reason the maximum starts at `a[0]` instead of 0.",
+      "explanation_ar": "لو عدد الصفوف 0، جسم الـ loop مش بيتنفّذ خالص و`best` بيفضل `-1`، ودي الإجابة المطلوبة. الشرط `best == -1` كمان بيضمن إننا دايمًا نقبل أول صف، حتى لو كل المجاميع سالبة، وده نفس السبب اللي بيخلّينا نبدأ أكبر قيمة بـ `a[0]` بدل 0."
     },
     {
       "id": "l2-address-of",
@@ -365,7 +394,8 @@
         "A copy of `x`"
       ],
       "answer": 1,
-      "explanation": "In an expression, `&` before a variable is the address-of operator: it gives where `x` lives in memory, not what it holds."
+      "explanation": "In an expression, `&` before a variable is the address-of operator: it gives where `x` lives in memory, not what it holds.",
+      "explanation_ar": "في الـ expression، لما `&` تيجي قبل variable بتبقى الـ address-of operator، يعني بتدّيك مكان `x` في الـ memory، مش القيمة اللي شايلها."
     },
     {
       "id": "l2-pointer-trace",
@@ -376,7 +406,8 @@
       "accept": [
         "7"
       ],
-      "explanation": "`*p` reads `a` (4), adds 3, and stores 7 back through `*p`, which is `a`. The pointer still points to `a`; only `a`'s value changed."
+      "explanation": "`*p` reads `a` (4), adds 3, and stores 7 back through `*p`, which is `a`. The pointer still points to `a`; only `a`'s value changed.",
+      "explanation_ar": "الـ `*p` بيقرا `a` (قيمته 4)، وبنزوّد 3 ونخزّن 7 عن طريق `*p`، يعني في `a`. الـ pointer لسه بيشاور على `a`، وقيمة `a` بس هي اللي اتغيّرت."
     },
     {
       "id": "l2-star-declaration",
@@ -384,7 +415,8 @@
       "topic": "Pointers and heap",
       "prompt": "In the declaration `int* p;`, the `*` dereferences `p`.",
       "answer": false,
-      "explanation": "In a declaration, `*` is part of the type: `p` is a pointer to `int`. In an expression such as `*p = 20;`, `*` dereferences. Dereference only once `p` points to a valid object."
+      "explanation": "In a declaration, `*` is part of the type: `p` is a pointer to `int`. In an expression such as `*p = 20;`, `*` dereferences. Dereference only once `p` points to a valid object.",
+      "explanation_ar": "في الـ declaration، الـ `*` جزء من الـ type، يعني `p` هو pointer لـ `int`. في expression زي `*p = 20;`، الـ `*` بتعمل dereference. متعملش dereference إلا لما `p` يبقى بيشاور على object صالح للاستخدام."
     },
     {
       "id": "l2-must-release",
@@ -397,7 +429,8 @@
         "The integer literal `6`"
       ],
       "answer": 1,
-      "explanation": "A `new` object lives on the heap until someone deletes it, so the program owns it and must release it. A local `int` is released automatically when its scope ends, and a literal isn't an object you allocate."
+      "explanation": "A `new` object lives on the heap until someone deletes it, so the program owns it and must release it. A local `int` is released automatically when its scope ends, and a literal isn't an object you allocate.",
+      "explanation_ar": "الـ object اللي بتعمله بـ `new` بيفضل على الـ heap لحد ما حد يحذفه، فالبرنامج بيملكه ولازم يحرّره. الـ `int` المحلّي بيتحرّر تلقائي لما الـ scope بتاعه يخلص، والـ literal مش object إنت بتحجزه."
     },
     {
       "id": "l2-scope-not-lifetime",
@@ -406,7 +439,8 @@
       "prompt": "When the only pointer to a `new` object goes out of scope, the object is deleted automatically.",
       "code": "void f() {\n    int* p = new int(5);\n}  // p is gone; the int is not",
       "answer": false,
-      "explanation": "The pointer variable dies at the end of its scope, but the heap object it pointed to doesn't: scope and storage duration are different things. Here `f` neither deletes the `int` nor hands its address to another owner (for example by returning `p`), so the object can never be deleted. That is a memory leak."
+      "explanation": "The pointer variable dies at the end of its scope, but the heap object it pointed to doesn't: scope and storage duration are different things. Here `f` neither deletes the `int` nor hands its address to another owner (for example by returning `p`), so the object can never be deleted. That is a memory leak.",
+      "explanation_ar": "الـ pointer نفسه بينتهي مع نهاية الـ scope بتاعه، بس الـ object اللي كان بيشاور عليه على الـ heap بيفضل موجود، عشان الـ scope والـ storage duration حاجتين مختلفتين. هنا `f` لا حذفت الـ `int` ولا سلّمت عنوانه لمالك تاني (زي إنها ترجّع `p`)، فمبقاش ينفع نحذف الـ object خالص. ده memory leak."
     },
     {
       "id": "l2-delete-array-form",
@@ -419,7 +453,8 @@
         "`delete p;`"
       ],
       "answer": 0,
-      "explanation": "Memory from `new T[n]` is released with `delete[]`. Plain `delete` is for a single object from `new T`, and `free` pairs with C allocation functions such as `malloc`. Mixing them is undefined behavior."
+      "explanation": "Memory from `new T[n]` is released with `delete[]`. Plain `delete` is for a single object from `new T`, and `free` pairs with C allocation functions such as `malloc`. Mixing them is undefined behavior.",
+      "explanation_ar": "الـ memory اللي اتحجزت بـ `new T[n]` بنحرّرها بـ `delete[]`. الـ `delete` العادية لـ object واحد اتحجز بـ `new T`، والـ `free` بتستخدمها مع functions الحجز في لغة C زي `malloc`. الخلط بينهم undefined behavior."
     },
     {
       "id": "l2-read-after-delete",
@@ -433,7 +468,8 @@
         "No, it is a use after free"
       ],
       "answer": 2,
-      "explanation": "`delete p;` destroys the `int`, but `p` still holds its old address, so `p` now dangles: it isn't null, yet the object it points to is gone. Reading `*p` is a use after free, which may seem to work, print garbage or crash. Read the value before deleting."
+      "explanation": "`delete p;` destroys the `int`, but `p` still holds its old address, so `p` now dangles: it isn't null, yet the object it points to is gone. Reading `*p` is a use after free, which may seem to work, print garbage or crash. Read the value before deleting.",
+      "explanation_ar": "الـ `delete p;` بتحذف الـ `int`، بس `p` لسه شايل عنوانه القديم، فـ `p` دلوقتي بقى dangling. هو مش null، بس الـ object اللي بيشاور عليه مبقاش موجود. قراءة `*p` كده use after free، وممكن يبان إن البرنامج شغّال أو يطبع قيم ملهاش معنى أو يقع. اقرا القيمة قبل الحذف."
     },
     {
       "id": "l2-debug-fixed",
@@ -444,7 +480,8 @@
       "accept": [
         "14"
       ],
-      "explanation": "`*z = *h + *z` stores 9 + 5 = 14 in the int that `z` points to. Printing before `delete z;` is the fix; the original printed `*z` after the delete, which is a use after free."
+      "explanation": "`*z = *h + *z` stores 9 + 5 = 14 in the int that `z` points to. Printing before `delete z;` is the fix; the original printed `*z` after the delete, which is a use after free.",
+      "explanation_ar": "الـ `*z = *h + *z` بيخزّن ناتج `9 + 5 = 14` في العدد الصحيح اللي `z` بيشاور عليه. الحل إنك تطبع قبل `delete z;`، عشان الكود الأصلي كان بيطبع `*z` بعد الحذف وده use after free."
     },
     {
       "id": "l2-delete-null",
@@ -452,7 +489,8 @@
       "topic": "Pointers and heap",
       "prompt": "If `p` is `nullptr`, `delete p;` does nothing.",
       "answer": true,
-      "explanation": "Deleting a null pointer is defined to do nothing. That is why setting `p = nullptr;` after `delete p;` helps: an accidental second delete becomes harmless instead of a double delete."
+      "explanation": "Deleting a null pointer is defined to do nothing. That is why setting `p = nullptr;` after `delete p;` helps: an accidental second delete becomes harmless instead of a double delete.",
+      "explanation_ar": "حسب قواعد اللغة، حذف null pointer مش بيعمل حاجة. عشان كده بتفيدك خطوة `p = nullptr;` بعد `delete p;`، عشان لو حذفت تاني بالغلط مش هيحصل ضرر بدل ما يحصل double delete."
     },
     {
       "id": "l2-new-n-ints",
@@ -465,7 +503,8 @@
         "`new int[n]`"
       ],
       "answer": 2,
-      "explanation": "`new int[n]` allocates an array of `n` ints at run time and, when `n > 0`, returns the address of the first one. `new int` creates a single int, and `int x = n` is an ordinary variable."
+      "explanation": "`new int[n]` allocates an array of `n` ints at run time and, when `n > 0`, returns the address of the first one. `new int` creates a single int, and `int x = n` is an ordinary variable.",
+      "explanation_ar": "الـ `new int[n]` بتحجز وقت التشغيل array فيها `n` عدد صحيح، ولو `n > 0` بترجّع عنوان أول واحد. الـ `new int` بتعمل عدد صحيح واحد، و`int x = n` ده variable عادي."
     },
     {
       "id": "l2-new-array-init",
@@ -477,7 +516,8 @@
         "4 0",
         "4,0"
       ],
-      "explanation": "The listed values fill the first slots (`a[0] = 2`, `a[1] = 4`) and the remaining slots are set to zero, so `a[3]` is 0."
+      "explanation": "The listed values fill the first slots (`a[0] = 2`, `a[1] = 4`) and the remaining slots are set to zero, so `a[3]` is 0.",
+      "explanation_ar": "بنملأ أول الأماكن بالقيم المكتوبة (`a[0] = 2` و`a[1] = 4`)، وباقي الأماكن بتاخد صفر، فعشان كده `a[3]` قيمته 0."
     },
     {
       "id": "l2-grow-in-place",
@@ -485,7 +525,8 @@
       "topic": "Dynamic arrays and resizing",
       "prompt": "Once `int* a = new int[n];` has run, the array can be made longer in place.",
       "answer": false,
-      "explanation": "The block has exactly `n` slots, and the memory after it may belong to something else. Growing means allocating a new, larger block and copying the elements into it."
+      "explanation": "The block has exactly `n` slots, and the memory after it may belong to something else. Growing means allocating a new, larger block and copying the elements into it.",
+      "explanation_ar": "الـ block فيه بالظبط `n` مكان، والـ memory اللي بعده ممكن تخصّ حاجة تانية. عشان تكبّر الـ array لازم تحجز block جديد أكبر وتنسخ العناصر فيه."
     },
     {
       "id": "l2-copy-before-delete",
@@ -498,7 +539,8 @@
         "Setting the old pointer to the new array"
       ],
       "answer": 0,
-      "explanation": "After `delete[]` the old elements are gone, so they must be copied first. Pointing the old pointer at the new block comes **after** the delete; doing it before loses the old block's only address."
+      "explanation": "After `delete[]` the old elements are gone, so they must be copied first. Pointing the old pointer at the new block comes **after** the delete; doing it before loses the old block's only address.",
+      "explanation_ar": "بعد `delete[]` العناصر القديمة بتختفي، فلازم تنسخها الأول. بتخلّي الـ pointer القديم يشاور على الـ block الجديد **بعد** الحذف، عشان لو عملت كده قبله هتضيّع النسخة الوحيدة من عنوان الـ block القديم."
     },
     {
       "id": "l2-resize-output",
@@ -510,7 +552,8 @@
         "3 5 7 0 0 0",
         "3,5,7,0,0,0"
       ],
-      "explanation": "`new int[newSize]{}` starts all six slots at zero. The loop copies 3, 5, 7 into the first three, the old block is released, and `a` now points to the new block."
+      "explanation": "`new int[newSize]{}` starts all six slots at zero. The loop copies 3, 5, 7 into the first three, the old block is released, and `a` now points to the new block.",
+      "explanation_ar": "الـ `new int[newSize]{}` بتحطّ صفر في كل مكان من الستة. الـ loop بتنسخ 3 و5 و7 في أول 3 أماكن، والـ block القديم بيتحرّر، و`a` دلوقتي بيشاور على الـ block الجديد."
     },
     {
       "id": "l2-resize-wrong-order",
@@ -525,7 +568,8 @@
         "It fails to compile"
       ],
       "answer": 1,
-      "explanation": "After `a = bigger;` both pointers hold the new block's address, so `delete[] a;` releases the new block, leaving `a` and `bigger` dangling. The old block's address is lost, so it leaks. Delete the old block first, then reassign."
+      "explanation": "After `a = bigger;` both pointers hold the new block's address, so `delete[] a;` releases the new block, leaving `a` and `bigger` dangling. The old block's address is lost, so it leaks. Delete the old block first, then reassign.",
+      "explanation_ar": "بعد `a = bigger;`، الاتنين pointers شايلين عنوان الـ block الجديد، فـ `delete[] a;` بتحرّر الـ block الجديد وبتسيب `a` و`bigger` الاتنين dangling. عنوان الـ block القديم ضاع فبيحصل memory leak. احذف القديم الأول وبعد كده غيّر قيمة الـ pointer."
     },
     {
       "id": "l2-extend-pointer-ref",
@@ -539,7 +583,8 @@
         "So the function can replace the caller's pointer with the new block's address"
       ],
       "answer": 3,
-      "explanation": "With a plain `int*`, `a = b;` would change only the function's copy, and the caller would keep the address the function just deleted. `int*&` makes `a` another name for the caller's pointer. A plain `int*` already lets the function read the elements without copying them, and `new[]` and `delete[]` work on any pointer."
+      "explanation": "With a plain `int*`, `a = b;` would change only the function's copy, and the caller would keep the address the function just deleted. `int*&` makes `a` another name for the caller's pointer. A plain `int*` already lets the function read the elements without copying them, and `new[]` and `delete[]` work on any pointer.",
+      "explanation_ar": "لو استخدمت `int*` عادي، التعليمة `a = b;` هتغيّر نسخة الـ function بس والـ caller هيفضل شايل عنوان الـ block اللي الـ function لسه حاذفاه. الـ `int*&` بيخلّي `a` اسم تاني للـ pointer بتاع الـ caller. الـ `int*` العادي أصلًا بيسمح للـ function تقرا العناصر من غير ما تنسخها، و`new[]` و`delete[]` بيشتغلوا مع أي pointer."
     },
     {
       "id": "l2-extend-trace",
@@ -551,7 +596,8 @@
         "4 5 0 0 4",
         "4,5,0,0,4"
       ],
-      "explanation": "`newSize` is 4 and `b` starts as `{0, 0, 0, 0}`. The loop copies 4 and 5, the old block is deleted, and both the caller's `a` and `size` are updated through the references. The loop prints `4 5 0 0`, then `size` is 4."
+      "explanation": "`newSize` is 4 and `b` starts as `{0, 0, 0, 0}`. The loop copies 4 and 5, the old block is deleted, and both the caller's `a` and `size` are updated through the references. The loop prints `4 5 0 0`, then `size` is 4.",
+      "explanation_ar": "قيمة `newSize` هي 4 و`b` بيبدأ بـ `{0, 0, 0, 0}`. الـ loop بتنسخ 4 و5، والـ block القديم بيتحذف، وقيم `a` و`size` عند الـ caller بتتحدّث عن طريق الـ references. الـ loop بتطبع `4 5 0 0`، وبعد كده بتتطبع قيمة `size` وهي 4."
     },
     {
       "id": "l2-extend-from-zero",
@@ -559,7 +605,8 @@
       "topic": "Dynamic arrays and resizing",
       "prompt": "Using the `extendArray` from the previous question, calling it with `size` equal to 0 gives an array with room for one element.",
       "answer": false,
-      "explanation": "`newSize` is `0 * 2 = 0`, so the array stays empty however often you call it. A function that may start empty needs a special case, such as growing 0 to 1."
+      "explanation": "`newSize` is `0 * 2 = 0`, so the array stays empty however often you call it. A function that may start empty needs a special case, such as growing 0 to 1.",
+      "explanation_ar": "قيمة `newSize` هي `0 * 2 = 0`، فالـ array بتفضل فاضية مهما ناديت الـ function. لو الـ function ممكن تبدأ بـ array فاضية، لازم تعالج الحالة دي لوحدها، زي إنك تكبّر من 0 لـ 1."
     },
     {
       "id": "l2-prefer-vector",
@@ -573,7 +620,8 @@
         "Never in real code, since `std::vector` doesn't release its memory automatically"
       ],
       "answer": 2,
-      "explanation": "`std::vector` keeps a size and a capacity, grows itself with `push_back` (copying only when it is full, not on every append), knows its length and releases its memory automatically, so it does the allocate, copy, delete steps for you. This course writes them by hand so you can see every step."
+      "explanation": "`std::vector` keeps a size and a capacity, grows itself with `push_back` (copying only when it is full, not on every append), knows its length and releases its memory automatically, so it does the allocate, copy, delete steps for you. This course writes them by hand so you can see every step.",
+      "explanation_ar": "الـ `std::vector` بيحتفظ بالـ size والـ capacity، وبيكبّر نفسه مع `push_back` (بينسخ بس لما يبقى مليان، مش مع كل إضافة)، وبيعرف طوله وبيحرّر الـ memory بتاعته تلقائي، فكده بيعملك خطوات الحجز والنسخ والحذف. في الكورس ده بنكتبهم بإيدينا عشان تشوف كل خطوة."
     },
     {
       "id": "l2-s7-from-zero",
@@ -587,7 +635,8 @@
         "Crash, because `data` is null"
       ],
       "answer": 1,
-      "explanation": "Doubling 0 gives 0, so the array could never grow. The sheet asks for `capacity == 0 ? 1 : capacity * 2`. `data` may be null then, and `delete[] data;` on a null pointer does nothing, so no special case is needed for the delete."
+      "explanation": "Doubling 0 gives 0, so the array could never grow. The sheet asks for `capacity == 0 ? 1 : capacity * 2`. `data` may be null then, and `delete[] data;` on a null pointer does nothing, so no special case is needed for the delete.",
+      "explanation_ar": "ضعف الصفر صفر، فالـ array مش هتكبر أبدًا. الـ sheet طالب `capacity == 0 ? 1 : capacity * 2`. ساعتها `data` ممكن يبقى null، و`delete[] data;` مع null pointer مش بتعمل حاجة، فمش محتاجين حالة خاصة للحذف."
     },
     {
       "id": "l2-s7-trace",
@@ -601,7 +650,8 @@
         "size 4, capacity 6, `{8, 1, 6, 4}`"
       ],
       "answer": 3,
-      "explanation": "Growing doubles only the capacity, to 6, and copies the 3 elements; size stays 3. Appending 4 writes `data[3]` and size becomes 4. The 2 unused slots are not elements, so the stored elements are `{8, 1, 6, 4}`."
+      "explanation": "Growing doubles only the capacity, to 6, and copies the 3 elements; size stays 3. Appending 4 writes `data[3]` and size becomes 4. The 2 unused slots are not elements, so the stored elements are `{8, 1, 6, 4}`.",
+      "explanation_ar": "التكبير بيضاعف الـ capacity بس فبتبقى 6، وبينسخ التلات عناصر، والـ size بيفضل 3. لما نضيف 4 بنكتب في `data[3]` والـ size بيبقى 4. المكانين اللي مش مستخدمين مبيتحسبوش عناصر، فالعناصر المتخزّنة هي `{8, 1, 6, 4}`."
     },
     {
       "id": "l2-s8-shrink-bugs",
@@ -616,7 +666,8 @@
         "The loop's `i <= 3` writes `smaller[3]` past the end, and the parameter should be `int* a`"
       ],
       "answer": 2,
-      "explanation": "`smaller` has indices 0 to 2, so `i <= 3` writes one past its end; the loop must use `i < 3`. The old block came from `new int[4]`, so it must be released with `delete[]`. `int*&` is correct, because the caller's pointer must move to the new block, and `new int[3]` is the size the caller asked for."
+      "explanation": "`smaller` has indices 0 to 2, so `i <= 3` writes one past its end; the loop must use `i < 3`. The old block came from `new int[4]`, so it must be released with `delete[]`. `int*&` is correct, because the caller's pointer must move to the new block, and `new int[3]` is the size the caller asked for.",
+      "explanation_ar": "الـ indices بتاعة `smaller` من 0 لـ 2، فالشرط `i <= 3` بيخلّينا نكتب بعد النهاية بمكان واحد، ولازم الـ loop تستخدم `i < 3`. الـ block القديم اتحجز بـ `new int[4]` فلازم نحرّره بـ `delete[]`. استخدام `int*&` صح عشان الـ pointer بتاع الـ caller لازم يتحرّك للـ block الجديد، و`new int[3]` بتحجز الحجم اللي الـ caller طلبه."
     },
     {
       "id": "l2-s8-middle",
@@ -630,7 +681,8 @@
         "Call `delete[] middle;`, then read 6"
       ],
       "answer": 1,
-      "explanation": "`middle` pointed into the old block, which `shrink` deleted, so it dangles. Recomputing it from the updated `a` gives the new block's index 2, which holds 6. The caller then ends with `delete[] a;`."
+      "explanation": "`middle` pointed into the old block, which `shrink` deleted, so it dangles. Recomputing it from the updated `a` gives the new block's index 2, which holds 6. The caller then ends with `delete[] a;`.",
+      "explanation_ar": "الـ `middle` كان بيشاور جوّه الـ block القديم اللي `shrink` حذفته، فبقى dangling. لما نحسبه تاني من `a` بعد التحديث بيوصّلنا للـ index رقم 2 في الـ block الجديد، وفيه 6. بعد كده الـ caller بيخلّص بـ `delete[] a;`."
     }
   ]
 }

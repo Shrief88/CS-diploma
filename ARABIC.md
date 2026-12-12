@@ -19,6 +19,11 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | Feminine | Masculine |
 | --- | --- |
 | array, loop, function, queue, stack, list (and linked list) | pointer, object, node, address, reference, variable, template, class, element, index |
+| data structure, binary tree, interface | algorithm, ADT, implementation, graph, vector, type, string, size, position |
+| capacity, storage duration, memory | storage, heap, block, allocation, resize, offset, leak, overflow, free store |
+| data, method | field, member, key, parameter, argument, caller, constructor, destructor, scope |
+| slide | sheet (including practice sheet), standard, header, compiler, code, extension |
+| | expression, operator, literal, input, output, maximum, log, error |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

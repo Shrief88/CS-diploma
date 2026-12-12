@@ -6,36 +6,36 @@
       "q": "What's the difference between an ADT and a data structure?",
       "a": "An ADT is the promise: which operations exist and what each one does, such as `push`, `pop` and `top` for a stack. A data structure is one way to keep that promise in memory, such as an array with a count or a chain of linked nodes. One ADT can have several data structures behind it, and code written against the ADT works with any of them.",
       "q_ar": "إيه الفرق بين الـ ADT والـ data structure؟",
-      "a_ar": "الـ ADT هو الاتفاق على العمليات المتاحة وكل واحدة بتعمل إيه، زي `push` و`pop` و`top` في الـ stack. الـ data structure دي طريقة ننفّذ بيها الاتفاق ده في الـ memory، زي array معاها عدّاد أو سلسلة من الـ nodes المربوطة ببعض. ممكن ننفّذ نفس الـ ADT بأكتر من data structure، والكود المكتوب على أساس الـ ADT هيشتغل مع أي واحدة فيهم."
+      "a_ar": "الـ ADT هو الاتفاق على العمليات الموجودة وكل واحدة بتعمل إيه، زي `push` و`pop` و`top` في الـ stack. والـ data structure هي طريقة تنفذ بيها الاتفاق ده في الـ memory، زي array معاها counter، أو سلسلة من الـ nodes المربوطة ببعض. ممكن تعمل implement لنفس الـ ADT بأكتر من data structure، والكود المكتوب على أساس الـ ADT هيشتغل مع أي واحدة فيهم."
     },
     {
       "topic": "Basics",
       "q": "Why does the maximum start at `a[0]` instead of 0?",
       "a": "Starting at 0 assumes some element is at least 0. For `{-5, -2, -9}` nothing beats 0, so the answer comes out as 0, which isn't in the array. Starting at `a[0]` uses a real element, so the answer is always one of the values. The cost is that the array must not be empty, so check `n >= 1` first or return a special value as the practice sheet's `bestRow` does with -1.",
       "q_ar": "ليه بنبدأ أكبر قيمة بـ `a[0]` بدل 0؟",
-      "a_ar": "لما تبدأ بـ 0، إنت بتفترض إن فيه element واحد على الأقل قيمته 0 أو أكتر. في `{-5, -2, -9}` مفيش حاجة أكبر من 0، فالإجابة هتطلع 0 مع إنه مش موجود في الـ array. لما تبدأ بـ `a[0]`، بتبدأ بعنصر موجود فعلًا، فالإجابة دايمًا هتبقى واحدة من القيم. بس كده لازم الـ array متبقاش فاضية، فاتأكد الأول إن `n >= 1` أو رجّع قيمة مخصوص لو فاضية، زي ما `bestRow` في الـ practice sheet بترجّع `-1`.",
+      "a_ar": "لما تبدأ بـ 0، انت بتفترض إن فيه element واحد على الأقل قيمته 0 أو أكتر. في `{-5, -2, -9}` مفيش حاجة أكبر من 0، فالإجابة هتطلع 0 مع إنه مش موجود في الـ array. لما تبدأ بـ `a[0]`، بتبدأ بـ element موجود فعلًا، فالإجابة دايمًا هتبقى واحدة من القيم. بس كده لازم الـ array متبقاش فاضية، فاتأكد الأول إن `n >= 1`، أو رجّع قيمة مخصوص لو فاضية، زي ما `bestRow` في الـ practice sheet بترجّع `-1`.",
       "code": "int maximum = a[0];          // a real element\nfor (int i = 1; i < n; ++i)  // a[0] is already counted\n    if (a[i] > maximum) maximum = a[i];"
     },
     {
       "topic": "Basics",
       "q": "Should I use `>` or `>=` when looking for the largest element?",
       "a": "For the value it doesn't matter. For the position it does: `>` keeps the first occurrence of the maximum, because an equal value never replaces it, while `>=` moves to the last occurrence. When a question says \"on ties, return the first\", use `>`.",
-      "q_ar": "أستخدم `>` ولا `>=` وأنا بدوّر على أكبر عنصر؟",
-      "a_ar": "لو عايز القيمة مش هتفرق. لو عايز مكانها هتفرق، عشان `>` بتحتفظ بأول مكان ظهرت فيه أكبر قيمة، عشان القيمة المساوية ليها مش بتحلّ محلّها. أما `>=` فبتنقلك لآخر مكان ظهرت فيه. لو السؤال بيقول \"في حالة التعادل رجّع الأول\"، استخدم `>`."
+      "q_ar": "أستخدم `>` ولا `>=` وأنا بدوّر على أكبر element؟",
+      "a_ar": "لو عايز القيمة مش هتفرق. لو عايز مكانها هتفرق: `>` بتحتفظ بأول مكان ظهرت فيه أكبر قيمة، عشان القيمة اللي تساويها مش بتاخد مكانها. أما `>=` فبتنقلك لآخر مكان ظهرت فيه. لو السؤال بيقول \"لو فيه تعادل رجّع الأول\"، استخدم `>`."
     },
     {
       "topic": "Arrays",
       "q": "Why do array indices start at 0?",
       "a": "The index is the distance from the first element. `a[0]` is zero steps from the start, and `a[i]` is `i` elements further on, which is how the computer finds it with one calculation (`a[i]` is `*(a + i)`). So an array of size `n` ends at index `n - 1`.",
       "q_ar": "ليه الـ indices بتاعة الـ array بتبدأ من 0؟",
-      "a_ar": "الـ index هو المسافة من أول عنصر. الـ `a[0]` على بُعد صفر خطوة من البداية، و`a[i]` على بُعد `i` من العناصر. عشان كده الكمبيوتر بيلاقيه بحسبة واحدة (`a[i]` هو `*(a + i)`). فلو طول الـ array هو `n`، آخر index فيها هو `n - 1`."
+      "a_ar": "الـ index هو المسافة من أول element. الـ `a[0]` على بعد صفر خطوة من البداية، و`a[i]` على بعد `i` من الـ elements. عشان كده الكمبيوتر بيلاقيه بحسبة واحدة (`a[i]` هو `*(a + i)`). فلو طول الـ array هو `n`، آخر index فيها هو `n - 1`."
     },
     {
       "topic": "Arrays",
       "q": "What happens if I read `a[5]` in an array of 5 elements?",
       "a": "C++ doesn't check indices, so nothing stops you. It is undefined behavior: you may read whatever bytes sit after the array, overwrite another variable if you write, or crash. The usual cause is a loop with `i <= n` instead of `i < n`.",
-      "q_ar": "إيه اللي يحصل لو قريت `a[5]` في array فيها 5 عناصر؟",
-      "a_ar": "لغة C++ مش بتراجع الـ indices، فمفيش حاجة هتمنعك. ده undefined behavior، ممكن تقرا أي bytes موجودة بعد الـ array، أو لو بتكتب ممكن تكتب فوق variable تاني، أو البرنامج يقع. السبب المعتاد إنك تكتب في الـ loop شرط `i <= n` بدل `i < n`.",
+      "q_ar": "إيه اللي يحصل لو قريت `a[5]` في array فيها 5 elements؟",
+      "a_ar": "الـ C++ مش بتراجع الـ indices، فمفيش حاجة هتمنعك. ده undefined behavior: ممكن تقرا أي bytes موجودة بعد الـ array، أو لو بتكتب ممكن تكتب فوق variable تاني، أو البرنامج يقع. السبب المعتاد إنك تكتب في الـ loop الشرط `i <= n` بدل `i < n`.",
       "code": "int a[5] = {1, 2, 3, 4, 5};\nfor (int i = 0; i <= 5; ++i)  // BUG: i = 5 is past the end\n    std::cout << a[i];"
     },
     {
@@ -43,7 +43,7 @@
       "q": "Why can't I write `int a[n];` when `n` comes from input?",
       "a": "The size of an ordinary array is part of the code, so standard C++ needs it to be a constant. Some compilers accept a runtime size as an extension, but others reject it, and the course doesn't rely on it. Use `new int[n]` and release it with `delete[]`. Check that the input worked and that `n` is positive before allocating.",
       "q_ar": "ليه مينفعش أكتب `int a[n];` لو `n` جاي من الـ input؟",
-      "a_ar": "حجم الـ array العادية جزء من الكود، فلازم يبقى ثابت حسب الـ standard بتاع C++. بعض الـ compilers بتقبل حجم بيتحدّد وقت التشغيل كـ extension، بس غيرها بيرفضه، وإحنا مش بنعتمد عليه في الكورس. استخدم `new int[n]` وحرّر الـ array بـ `delete[]`. قبل الحجز اتأكد إن قراءة الـ input نجحت وإن قيمة `n` موجبة.",
+      "a_ar": "حجم الـ array العادية جزء من الكود، فلازم يبقى ثابت حسب الـ standard بتاع C++. بعض الـ compilers بتقبل حجم بيتحدد وقت التشغيل كـ extension، بس غيرها بيرفضه، واحنا مش بنعتمد عليه في الكورس. استخدم `new int[n]` وحرر الـ array بـ `delete[]`. وقبل الحجز اتأكد إن قراية الـ input نجحت وإن قيمة `n` موجبة.",
       "code": "int n = 0;\nif (std::cin >> n && n > 0) {\n    int* a = new int[n];  // size chosen at run time\n    // ...\n    delete[] a;\n}"
     },
     {
@@ -51,7 +51,7 @@
       "q": "What's the difference between `count++` and `--count` in `a[count++] = x;` and `x = a[--count];`?",
       "a": "`count++` uses the old value, then adds 1, so `a[count++] = x;` writes into the first free slot and then counts it. `--count` subtracts 1 first, then uses the new value, so `x = a[--count];` reads the last stored element and removes it from the used part. Swapping them writes over the last element or reads an unused slot.",
       "q_ar": "إيه الفرق بين `count++` و`--count` في `a[count++] = x;` و`x = a[--count];`؟",
-      "a_ar": "الـ `count++` بيستخدم القيمة القديمة وبعدها بيزوّد 1، فـ `a[count++] = x;` بيكتب في أول مكان فاضي وبعد كده بيحسبه ضمن العناصر. الـ `--count` بينقص 1 الأول وبعد كده بيستخدم القيمة الجديدة، فـ `x = a[--count];` بيقرا آخر عنصر متخزّن وبيشيله من الجزء المستخدم. لو بدّلتهم هتكتب فوق آخر عنصر أو تقرا من مكان مش مستخدم.",
+      "a_ar": "الـ `count++` بيستخدم القيمة القديمة وبعدها بيزوّد 1، فـ `a[count++] = x;` بيكتب في أول مكان فاضي وبعد كده بيحسبه ضمن الـ elements. والـ `--count` بينقص 1 الأول وبعد كده بيستخدم القيمة الجديدة، فـ `x = a[--count];` بيقرا آخر element متخزن وبيشيله من الجزء المستخدم. لو بدلتهم هتكتب فوق آخر element أو تقرا من مكان مش مستخدم.",
       "code": "int a[4];\nint count = 0;\na[count++] = 6;      // a[0] = 6, count = 1\na[count++] = 3;      // a[1] = 3, count = 2\nint x = a[--count];  // count = 1, x = a[1] = 3"
     },
     {
@@ -59,7 +59,7 @@
       "q": "Why can't a function find the length of an array I pass to it?",
       "a": "The array isn't copied. The parameter `int a[]` is really `int* a`, holding only the address of the first element, and an address doesn't say how many elements follow. `sizeof(a)` inside the function measures the pointer, not the array, so `sizeof(a) / sizeof(a[0])` is `sizeof(int*) / sizeof(int)`: 8 / 4 = 2 on a typical 64-bit machine, whatever the array's length. Pass the length as another parameter.",
       "q_ar": "ليه الـ function متقدرش تعرف طول الـ array اللي ببعتهالها؟",
-      "a_ar": "الـ array مش بتتنسخ. الـ parameter المكتوب `int a[]` هو في الحقيقة `int* a`، شايل بس الـ address بتاع أول عنصر، والـ address مش بيقول بعده كام عنصر. جوّه الـ function، التعبير `sizeof(a)` بيقيس حجم الـ pointer مش الـ array، فـ `sizeof(a) / sizeof(a[0])` معناها `sizeof(int*) / sizeof(int)`. على جهاز 64-bit عادي النتيجة `8 / 4 = 2` مهما كان طول الـ array. ابعت الطول في parameter تاني.",
+      "a_ar": "الـ array مش بتتنسخ. الـ parameter المكتوب `int a[]` هو في الحقيقة `int* a`، شايل بس الـ address بتاع أول element، والـ address مش بيقول بعده كام element. جوه الـ function، الـ `sizeof(a)` بيقيس حجم الـ pointer مش الـ array، فـ `sizeof(a) / sizeof(a[0])` معناها `sizeof(int*) / sizeof(int)`. على جهاز 64-bit عادي النتيجة `8 / 4 = 2` مهما كان طول الـ array. ابعت الطول في parameter تاني.",
       "code": "void f(int a[]) {\n    int n = sizeof(a) / sizeof(a[0]);  // wrong: typically 8 / 4 = 2, whatever the array's length\n}"
     },
     {
@@ -67,7 +67,7 @@
       "q": "Why must a 2D array parameter give the column count but not the row count?",
       "a": "A 2D array is stored row after row (row-major), and `a[r][c]` sits `r * COLS + c` elements from the start. To skip `r` rows, the function must know how long a row is, which is the column count. The number of rows only matters for when to stop, and you pass that separately, just like the length of a 1D array.",
       "q_ar": "ليه لازم أكتب عدد الأعمدة في الـ parameter بتاع الـ 2D array ومش لازم أكتب عدد الصفوف؟",
-      "a_ar": "الـ 2D array بتتخزّن صف ورا صف (row-major)، والعنصر `a[r][c]` بيبعد عن البداية بعدد عناصر يساوي `r * COLS + c`. عشان الـ function تعدّي `r` صفوف، لازم تعرف طول الصف، اللي هو عدد الأعمدة. عدد الصفوف بنحتاجه بس عشان نعرف نقف إمتى، وبتبعته لوحده زي طول الـ 1D array بالظبط.",
+      "a_ar": "الـ 2D array بتتخزن صف ورا صف (row-major)، والـ element اللي هو `a[r][c]` بيبعد عن البداية بعدد elements يساوي `r * COLS + c`. عشان الـ function تعدي `r` صفوف، لازم تعرف طول الصف، اللي هو عدد الأعمدة. أما عدد الصفوف فمحتاجه بس عشان تعرف تقف إمتى، وبتبعته لوحده زي طول الـ 1D array بالظبط.",
       "code": "void display(const int a[][3], int rows);  // valid\n// void display(const int a[][], int rows);  // error: no column count"
     },
     {
@@ -75,14 +75,14 @@
       "q": "Is the \"stack\" where local variables live the same as the stack data structure?",
       "a": "No. Ordinary (non-`static`) local variables have automatic storage, and compilers typically keep them in a region of memory called the stack. It gets its name because function calls are added and removed in last in, first out order, but you never call `push` or `pop` on it. The stack ADT from Lecture 4 is a data structure that you build yourself.",
       "q_ar": "هي الـ stack اللي فيها الـ local variables هي نفسها الـ stack اللي بندرسها كـ data structure؟",
-      "a_ar": "لأ. الـ local variables العادية (اللي مش `static`) ليها automatic storage، والـ compilers عادةً بتحطّها في منطقة في الـ memory اسمها الـ stack. اتسمّت كده عشان آخر استدعاء لـ function بيدخل هو أول واحد بيخرج، بس إنت مش بتنادي عليها `push` ولا `pop`. أما الـ stack اللي بندرسها كـ ADT في المحاضرة 4 فدي data structure إنت بتبنيها بنفسك."
+      "a_ar": "لأ. الـ local variables العادية (اللي مش `static`) ليها automatic storage، والـ compilers عادةً بتحطها في منطقة في الـ memory اسمها الـ stack. اتسمت كده عشان آخر call لـ function بتدخل هي أول واحدة بتخرج، بس انت مش بتنادي عليها `push` ولا `pop`. أما الـ stack اللي بندرسها كـ ADT في المحاضرة 4 فدي data structure انت بتبنيها بنفسك."
     },
     {
       "topic": "Heap memory",
       "q": "What's the difference between scope and storage duration?",
       "a": "Scope is where in the code a name can be used. Storage duration is how long the object exists. For an ordinary local `int`, which has automatic storage, both end together. For an object from `new`, they don't: the pointer variable goes out of scope at the end of the function, but the heap object stays until `delete`.",
       "q_ar": "إيه الفرق بين الـ scope والـ storage duration؟",
-      "a_ar": "الـ scope هو المكان في الكود اللي ينفع تستخدم فيه الاسم. الـ storage duration هي المدّة اللي الـ object بيفضل موجود فيها. لو عندك `int` محلّي عادي ليه automatic storage، الاتنين بينتهوا سوا. إنما مع object جاي من `new`، الـ pointer بيخرج برّه الـ scope في آخر الـ function، بس الـ object اللي على الـ heap بيفضل موجود لحد ما تعمل `delete`.",
+      "a_ar": "الـ scope هو المكان في الكود اللي ينفع تستخدم فيه الاسم. والـ storage duration هي المدة اللي الـ object بيفضل موجود فيها. لو عندك local variable عادي من نوع `int` ليه automatic storage، الاتنين بينتهوا سوا. إنما مع object جاي من `new`، الـ pointer بيخرج برا الـ scope في آخر الـ function، بس الـ object اللي على الـ heap بيفضل موجود لحد ما تعمل `delete`.",
       "code": "int* make() {\n    int* p = new int(5);  // p's scope: this function\n    return p;             // the int outlives p\n}"
     },
     {
@@ -90,15 +90,15 @@
       "q": "What's the difference between `new int`, `new int(5)` and `new int()`?",
       "a": "All three create one `int` on the heap and return its address. `new int` leaves the value unset, so you must assign it before reading it. `new int(5)` starts it at 5. `new int()` starts it at 0. All three are released with `delete`.",
       "q_ar": "إيه الفرق بين `new int` و`new int(5)` و`new int()`؟",
-      "a_ar": "التلاتة بيعملوا `int` واحد على الـ heap وبيرجّعوا الـ address بتاعه. الـ `new int` بتسيبه من غير قيمة محدّدة، فلازم تدّيله قيمة قبل ما تقراه. الـ `new int(5)` بتخلّي قيمته في البداية 5، والـ `new int()` بتخلّي قيمته في البداية 0. في التلات حالات بتحرّره بـ `delete`.",
+      "a_ar": "التلاتة بيعملوا `int` واحد على الـ heap وبيرجّعوا الـ address بتاعه. الـ `new int` بيسيبه من غير قيمة محددة، فلازم تديله قيمة قبل ما تقراه. والـ `new int(5)` بيخلي قيمته في البداية 5، والـ `new int()` بيخلي قيمته في البداية 0. وفي التلات حالات بتحرره بـ `delete`.",
       "code": "int* a = new int;     // value not set yet\nint* b = new int(5);  // 5\nint* c = new int();   // 0\n*a = 1;\ndelete a;\ndelete b;\ndelete c;"
     },
     {
       "topic": "Heap memory",
       "q": "Why set a pointer to `nullptr` after `delete`?",
       "a": "After `delete p;`, `p` still holds the old address, and nothing about it looks wrong. Setting it to `nullptr` makes the state visible: `if (p)` now reports that nothing is there, and an accidental second `delete p;` is harmless, because deleting a null pointer does nothing. It doesn't help other pointers that hold the same address.",
-      "q_ar": "ليه أخلّي قيمة الـ pointer تساوي `nullptr` بعد `delete`؟",
-      "a_ar": "بعد `delete p;`، الـ `p` لسه شايل الـ address القديم ومش باين عليه إن فيه حاجة غلط. لما تخلّي قيمته `nullptr`، حالته بتبقى واضحة. ساعتها `if (p)` بيقولك إن مفيش حاجة، ولو عملت `delete p;` تاني بالغلط مش هيحصل ضرر، عشان حذف null pointer مش بيعمل حاجة. ده مش بيفيد أي pointers تانيين شايلين نفس الـ address.",
+      "q_ar": "ليه أخلي الـ pointer قيمته `nullptr` بعد `delete`؟",
+      "a_ar": "بعد `delete p;`، الـ `p` لسه شايل الـ address القديم ومش باين عليه إن فيه حاجة غلط. لما تخلي قيمته `nullptr`، حالته بتبقى واضحة: `if (p)` بيقولك إن مفيش حاجة، ولو عملت `delete p;` تاني بالغلط مش هيحصل ضرر، عشان الـ `delete` لـ null pointer مش بيعمل حاجة. بس ده مش بيفيد أي pointers تانيين شايلين نفس الـ address.",
       "code": "delete p;\np = nullptr;\ndelete p;  // fine: deleting nullptr does nothing"
     },
     {
@@ -106,7 +106,7 @@
       "q": "My program reads a pointer after `delete` and still prints the right value. Is that OK?",
       "a": "No. A use after free is undefined behavior: the old bytes may still be there for a while, so the program seems to work, and then it prints garbage or crashes after an unrelated change. A correct result proves nothing. Read the value first, then delete.",
       "q_ar": "البرنامج عندي بيقرا عن طريق pointer بعد `delete` ولسه بيطبع القيمة الصح. كده تمام؟",
-      "a_ar": "لأ. ده use after free، وده undefined behavior. ممكن الـ bytes القديمة تفضل موجودة شوية، فيبان إن البرنامج شغّال، وبعد تعديل ملوش علاقة بالموضوع يطبع قيم ملهاش معنى أو يقع. النتيجة الصح مش دليل على حاجة. اقرا القيمة الأول وبعد كده احذف.",
+      "a_ar": "لأ. ده use after free، وده undefined behavior. ممكن الـ bytes القديمة تفضل موجودة شوية، فيبان إن البرنامج شغال، وبعد تعديل ملوش علاقة بالموضوع يطبع garbage أو يقع. النتيجة الصح مش دليل على حاجة. اقرا القيمة الأول وبعد كده امسح.",
       "code": "int* z = new int(14);\nstd::cout << *z;  // read first\ndelete z;\nz = nullptr;"
     },
     {
@@ -114,7 +114,7 @@
       "q": "What happens if I use `delete` on memory from `new[]`, or `delete[]` on memory from `new`?",
       "a": "Both are undefined behavior, even though they compile. The two forms do different bookkeeping: `delete[]` destroys a whole array, `delete` a single object. Match them by looking at the `new`: square brackets there mean square brackets in the `delete`. `free` is different again; it pairs with C allocation functions such as `malloc` and must never be used on memory from `new` or `new[]`.",
       "q_ar": "إيه اللي يحصل لو استخدمت `delete` مع memory محجوزة بـ `new[]`، أو `delete[]` مع memory محجوزة بـ `new`؟",
-      "a_ar": "الاتنين undefined behavior حتى لو الكود عَدّى من الـ compiler. كل صيغة بتدير عملية الحذف بطريقة مختلفة. الـ `delete[]` بتحذف array كاملة، والـ `delete` بتحذف object واحد. عشان تختار الصح بص على الـ `new`، لو فيها أقواس مربّعة يبقى لازم تحطّ أقواس مربّعة في الـ `delete`. أما `free` فدي حاجة تانية، بتستخدمها مع functions الحجز في لغة C زي `malloc`، ومينفعش أبدًا تستخدمها مع memory محجوزة بـ `new` أو `new[]`.",
+      "a_ar": "الاتنين undefined behavior حتى لو الكود عدى من الـ compiler. كل شكل بيدير المسح بطريقة مختلفة: الـ `delete[]` بيمسح array كاملة، والـ `delete` بيمسح object واحد. عشان تختار الصح بص على الـ `new`: لو فيه أقواس مربعة يبقى لازم تحط أقواس مربعة في الـ `delete`. أما `free` فدي حاجة تانية، بتستخدمها مع functions الحجز بتاعة C زي `malloc`، ومينفعش أبدًا تستخدمها مع memory محجوزة بـ `new` أو `new[]`.",
       "code": "int* one = new int(8);\nint* many = new int[8];\ndelete one;\ndelete[] many;"
     },
     {
@@ -122,7 +122,7 @@
       "q": "What is a memory leak?",
       "a": "Heap memory whose last address you lost before deleting it. Nothing can release it anymore, so it stays reserved until the program ends. The common causes are overwriting the only pointer to a block, and returning from a function without releasing the memory or handing off ownership (such as returning the pointer).",
       "q_ar": "يعني إيه memory leak؟",
-      "a_ar": "يعني حتّة من الـ memory على الـ heap ضيّعت آخر نسخة من عنوانها قبل ما تحرّرها. كده مفيش حاجة تقدر تحرّرها، فبتفضل محجوزة لحد ما البرنامج يخلص. ده بيحصل كتير لما تكتب فوق الـ pointer الوحيد اللي بيشاور على block، أو لما تخرج من function من غير ما تحرّر الـ memory أو تسلّم ملكيّتها لحد تاني (زي إنك ترجّع الـ pointer).",
+      "a_ar": "يعني حتة memory على الـ heap آخر نسخة من الـ address بتاعها ضاعت قبل ما تتحرر. كده مفيش حاجة تقدر تحررها، فبتفضل محجوزة لحد ما البرنامج يخلص. ده بيحصل كتير لما تكتب فوق الـ pointer الوحيد اللي بيشاور على block، أو لما تخرج من function من غير ما تحرر الـ memory أو تسلّم الـ ownership بتاعتها لحد تاني (زي إنك ترجّع الـ pointer).",
       "code": "int* p = new int[100];\np = new int[200];  // the first block's address is lost: leak\ndelete[] p;        // releases only the second block"
     },
     {
@@ -130,14 +130,14 @@
       "q": "Why can't a dynamic array just grow in place?",
       "a": "`new int[n]` reserves a block of exactly `n` slots, and the memory right after it may already hold something else. So growing means allocating a new, larger block somewhere else, copying the elements, deleting the old block and moving the pointer.",
       "q_ar": "ليه الـ dynamic array متقدرش تكبر في مكانها؟",
-      "a_ar": "الـ `new int[n]` بتحجز block فيه بالظبط `n` مكان، والـ memory اللي بعده على طول ممكن يبقى فيها حاجة تانية. عشان تكبّر الـ array بتحجز block جديد أكبر في مكان تاني، وتنسخ العناصر، وتحذف الـ block القديم، وتحرّك الـ pointer للجديد."
+      "a_ar": "الـ `new int[n]` بيحجز block فيه بالظبط `n` مكان، والـ memory اللي بعده على طول ممكن يبقى فيها حاجة تانية. عشان تكبّر الـ array بتحجز block جديد أكبر في مكان تاني، وتنسخ الـ elements، وتمسح الـ block القديم، وتحرّك الـ pointer للجديد."
     },
     {
       "topic": "Resizing",
       "q": "Does the order of the resize steps matter?",
       "a": "Yes. Copy before deleting, because `delete[]` destroys the old elements. Delete before reassigning, because after `a = bigger;` the old block's address is gone and it leaks. Writing `a = bigger;` and then `delete[] a;` is the worst order: it deletes the new block.",
       "q_ar": "ترتيب خطوات الـ resize بيفرق؟",
-      "a_ar": "أيوه. انسخ قبل ما تحذف، عشان `delete[]` بتحذف العناصر القديمة. واحذف قبل ما تغيّر الـ pointer، عشان بعد `a = bigger;` عنوان الـ block القديم بيضيع وبيحصل memory leak. أسوأ ترتيب إنك تكتب `a = bigger;` وبعدها `delete[] a;`، عشان كده بتحذف الـ block الجديد.",
+      "a_ar": "آه. انسخ قبل ما تمسح، عشان `delete[]` بيمسح الـ elements القديمة. وامسح قبل ما تغيّر الـ pointer، عشان بعد `a = bigger;` الـ address بتاع الـ block القديم بيضيع وبيحصل memory leak. وأوحش ترتيب إنك تكتب `a = bigger;` وبعدها `delete[] a;`، عشان كده بتمسح الـ block الجديد.",
       "code": "int* bigger = new int[newSize]{};\nfor (int i = 0; i < oldSize; ++i)\n    bigger[i] = a[i];  // 1. copy\ndelete[] a;            // 2. release the old block\na = bigger;            // 3. move the pointer"
     },
     {
@@ -145,7 +145,7 @@
       "q": "Why does `extendArray` take `int*& a` and not `int* a`?",
       "a": "The function has to change which block the caller's pointer points to. A plain `int*` parameter is a copy, so `a = b;` would move only the copy, and the caller would keep the address the function just deleted. `int*&` makes `a` a second name for the caller's pointer. `size` is an `int&` for the same reason.",
       "q_ar": "ليه `extendArray` بتاخد `int*& a` بدل `int* a`؟",
-      "a_ar": "الـ function لازم تغيّر الـ block اللي الـ pointer بتاع الـ caller بيشاور عليه. لو الـ parameter من نوع `int*` عادي، هيبقى نسخة، فـ `a = b;` هيحرّك النسخة بس والـ caller هيفضل شايل عنوان الـ block اللي الـ function لسه حاذفاه. الـ `int*&` بيخلّي `a` اسم تاني للـ pointer بتاع الـ caller. ولنفس السبب `size` نوعه `int&`.",
+      "a_ar": "الـ function لازم تغيّر الـ block اللي الـ pointer بتاع الـ caller بيشاور عليه. لو الـ parameter من نوع `int*` عادي، هيبقى نسخة، فـ `a = b;` هيحرّك النسخة بس، والـ caller هيفضل شايل الـ address بتاع الـ block اللي الـ function لسه ماسحاه. الـ `int*&` بيخلي `a` اسم تاني للـ pointer بتاع الـ caller. ولنفس السبب `size` من نوع `int&`.",
       "code": "void extendArray(int*& a, int& size);  // both changes reach the caller"
     },
     {
@@ -153,14 +153,14 @@
       "q": "What's the difference between size and capacity?",
       "a": "Capacity is how many slots the block has; size is how many of them hold elements. When appending, you write at index `size` while `size < capacity`, and grow only when an append finds `size == capacity`. Growing changes the capacity and copies just the `size` elements; the size changes only when you append or remove. A helper such as the sheet's `grow` can also be called on a partially filled array, which is why it copies `size` elements, not `capacity`. The slides' `extendArray` uses one number for both, so it treats every slot as an element.",
       "q_ar": "إيه الفرق بين الـ size والـ capacity؟",
-      "a_ar": "الـ capacity هي عدد الأماكن في الـ block، والـ size هو كام مكان فيهم فيه عنصر. لما تضيف في الآخر، بتكتب عند الـ index اللي قيمته `size` طول ما `size < capacity`، ومبتكبّرش الـ array إلا لو جيت تضيف ولقيت `size == capacity`. التكبير بيغيّر الـ capacity وبينسخ بس أول `size` من العناصر، إنما الـ size مش بيتغيّر إلا لما تضيف أو تشيل. ممكن كمان تنادي function مساعدة زي `grow` بتاعة الـ sheet على array جزء منها بس مستخدم، وعشان كده بتنسخ عدد عناصر قدّ `size` مش قدّ `capacity`. أما `extendArray` في الـ slides فبتستخدم رقم واحد للاتنين، فبتعتبر كل مكان فيه عنصر."
+      "a_ar": "الـ capacity هي عدد الأماكن في الـ block، والـ size هو كام مكان فيهم فيه element. لما تضيف في الآخر، بتكتب عند الـ index اللي قيمته `size` طول ما `size < capacity`، ومبتكبّرش الـ array إلا لو جيت تضيف ولقيت `size == capacity`. التكبير بيغيّر الـ capacity وبينسخ بس أول `size` من الـ elements، إنما الـ size مش بيتغيّر إلا لما تضيف أو تشيل. وممكن كمان تنادي function مساعدة زي `grow` بتاعة الـ sheet على array جزء منها بس مستخدم، وعشان كده بتنسخ `size` من الـ elements مش `capacity`. أما `extendArray` في الـ slides فبتستخدم رقم واحد للاتنين، فبتعتبر كل مكان فيه element."
     },
     {
       "topic": "Resizing",
       "q": "I saved a pointer into my array, then resized it. Why does the pointer give garbage?",
       "a": "The resize moved the elements to a new block and deleted the old one. Your saved pointer still holds an address inside the old block, so it dangles, even though you never changed it. After the resize, recompute it from the updated array pointer, but only if its element survived: a shrink can drop it. A `std::vector` behaves the same way when `push_back` reallocates, while an append that fits in the existing capacity moves nothing.",
-      "q_ar": "احتفظت بـ pointer بيشاور جوّه الـ array وبعد كده غيّرت حجمها. ليه بيدّيني قيم ملهاش معنى؟",
-      "a_ar": "الـ resize نقل العناصر لـ block جديد وحذف القديم. الـ pointer اللي احتفظت بيه لسه شايل عنوان جوّه الـ block القديم، فبقى dangling حتى لو إنت مغيّرتوش. بعد الـ resize احسبه من تاني من الـ pointer بتاع الـ array بعد تحديثه، بس بشرط إن العنصر بتاعه يفضل موجود، عشان تصغير الـ array ممكن يشيله. نفس الكلام بيحصل مع `std::vector` لما `push_back` بتحجز block جديد، إنما لو فيه مكان للإضافة جوّه الـ capacity الحالية، مفيش حاجة بتتنقل.",
+      "q_ar": "احتفظت بـ pointer بيشاور جوه الـ array وبعد كده غيّرت حجمها. ليه بيديني garbage؟",
+      "a_ar": "الـ resize نقل الـ elements لـ block جديد ومسح القديم. والـ pointer اللي احتفظت بيه لسه شايل address جوه الـ block القديم، فبقى dangling حتى لو انت مغيّرتوش. بعد الـ resize احسبه من تاني من الـ pointer بتاع الـ array بعد ما اتحدث، بس بشرط إن الـ element بتاعه يفضل موجود، عشان تصغير الـ array ممكن يشيله. ونفس الكلام بيحصل مع `std::vector` لما `push_back` تحجز block جديد، إنما لو فيه مكان للإضافة جوه الـ capacity الحالية، مفيش حاجة بتتنقل.",
       "code": "int* middle = a + 2;\nextendArray(a, size);\nmiddle = a + 2;  // refresh after the resize"
     },
     {
@@ -168,14 +168,14 @@
       "q": "Why double the capacity instead of adding one slot?",
       "a": "Every grow copies all the elements. If each grow added one slot, then once the array was full, every later append would copy the whole array. Doubling makes grows rare: after growing from 4 to 8, the next four appends need no copying at all. When the capacity is 0, doubling gives 0, so start it at 1 in that case.",
       "q_ar": "ليه نضاعف الـ capacity بدل ما نزوّد مكان واحد؟",
-      "a_ar": "كل مرة بنكبّر فيها الـ array بننسخ كل العناصر. لو بنزوّد مكان واحد كل مرة، أول ما الـ array تتملي هنضطر ننسخها كلها مع كل إضافة بعد كده. المضاعفة بتقلّل عدد مرات التكبير. بعد ما نكبّر من 4 لـ 8، الأربع إضافات اللي بعد كده مش هيحتاجوا أي نسخ. لو الـ capacity بصفر، ضعف الصفر صفر، فساعتها ابدأ بـ 1."
+      "a_ar": "كل مرة بتكبّر فيها الـ array بتنسخ كل الـ elements. لو بتزوّد مكان واحد كل مرة، أول ما الـ array تتملي هتضطر تنسخها كلها مع كل إضافة بعد كده. المضاعفة بتقلل عدد مرات التكبير: بعد ما تكبّر من 4 لـ 8، الأربع إضافات اللي بعد كده مش هيحتاجوا أي نسخ. ولو الـ capacity بصفر، ضعف الصفر صفر، فساعتها ابدأ بـ 1."
     },
     {
       "topic": "Resizing",
       "q": "When should I use `std::vector` instead of `new[]`?",
       "a": "In real code, whenever you need an array whose size can change. `std::vector` keeps size and capacity, grows itself on `push_back`, knows its own length with `size()`, and releases its memory automatically. In this course you write the raw version on purpose, so expect exam questions on `new[]`, `delete[]` and resizing by hand.",
       "q_ar": "إمتى أستخدم `std::vector` بدل `new[]`؟",
-      "a_ar": "في الشغل الفعلي، كل ما تحتاج array حجمها ممكن يتغيّر. الـ `std::vector` بيحتفظ بالـ size والـ capacity، وبيكبّر نفسه مع `push_back`، وبيعرف طوله بـ `size()`، وبيحرّر الـ memory بتاعته تلقائي. في الكورس ده إنت بتكتب الخطوات بإيدك عن قصد، فتوقّع أسئلة في الامتحان على `new[]` و`delete[]` وتغيير الحجم بإيدك.",
+      "a_ar": "في الشغل الفعلي، كل ما تحتاج array حجمها ممكن يتغيّر. الـ `std::vector` بيحتفظ بالـ size والـ capacity، وبيكبّر نفسه مع `push_back`، وبيعرف طوله بـ `size()`، وبيحرر الـ memory بتاعته أوتوماتيك. في الكورس ده انت بتكتب الخطوات بإيدك عن قصد، فتوقع أسئلة في الامتحان على `new[]` و`delete[]` وتغيير الحجم بإيدك.",
       "code": "std::vector<int> v = {3, 5, 7};\nv.push_back(9);         // grows when full\nstd::cout << v.size();  // 4"
     }
   ]

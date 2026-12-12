@@ -5,15 +5,15 @@
       "topic": "Basics",
       "q": "If an array reaches any element in one step, why use a linked list at all?",
       "a": "Because the two are cheap at different things. An array has a fixed size per block, so growing it means copying every element into a bigger block, and inserting near the front shifts every later element. A linked list grows one node at a time and inserts or deletes next to a node you already point to by changing two pointers. You pay for that with access by position: reaching the fifth node means following `next` four times from `head`.",
-      "q_ar": "لو الـ array بتوصل لأي عنصر في خطوة واحدة، ليه نستخدم linked list أصلًا؟",
-      "a_ar": "عشان كل واحدة بتوفّر عليك في عمليات مختلفة. حجم كل block في الـ array ثابت، فعشان تكبّرها لازم تنسخ كل عنصر في block أكبر، ولو ضفت قريب من الأول لازم تحرّك كل عنصر بعده. الـ linked list بتكبر بمقدار node واحد في المرة، وبتضيف أو بتمسح جنب node بتشاور عليه أصلًا بتغيير اتنين pointers. في المقابل، الوصول لعنصر بمكانه أغلى: عشان توصل لخامس node لازم تمشي ورا `next` أربع مرات من `head`."
+      "q_ar": "لو الـ array بتوصل لأي element في خطوة واحدة، ليه نستخدم linked list أصلًا؟",
+      "a_ar": "عشان كل واحدة بتوفر عليك في عمليات مختلفة. حجم كل block في الـ array ثابت، فعشان تكبرها لازم تنسخ كل element في block أكبر، ولو ضفت قريب من الأول لازم تحرّك كل element بعده. الـ linked list بتكبر بمقدار node واحد في المرة، وبتضيف أو بتمسح جنب node بتشاور عليه أصلًا بتغيير اتنين pointers. في المقابل، الوصول لـ element بمكانه أغلى: عشان توصل لخامس node لازم تمشي ورا `next` أربع مرات من `head`."
     },
     {
       "topic": "Basics",
       "q": "Why are nodes created with `new` instead of as local variables?",
       "a": "A local variable is destroyed when its function returns, but a list's nodes must outlive the function that adds them, and you don't know how many there will be until the program runs. `new` puts the node on the heap, where it stays until you `delete` it. A pointer to a local node becomes a dangling pointer as soon as the function ends.",
       "q_ar": "ليه بنعمل الـ nodes بـ `new` بدل ما نعملها كـ local variables؟",
-      "a_ar": "الـ local variable بينتهي لما الـ function بتاعته ترجع، إنما الـ nodes بتاعة الـ list لازم تفضل موجودة بعد ما الـ function اللي بتضيفها تخلص، وكمان مش بتعرف عددها غير وقت التشغيل. الـ `new` بتحط الـ node على الـ heap، وبيفضل هناك لحد ما تعمل له `delete`. لو عندك pointer بيشاور على local node، هيبقى dangling pointer أول ما الـ function تخلص.",
+      "a_ar": "الـ local variable بينتهي لما الـ function بتاعته ترجع، إنما الـ nodes بتاعة الـ list لازم تفضل موجودة بعد ما الـ function اللي بتضيفها تخلص، وكمان مش بتعرف عددها غير وقت التشغيل. الـ `new` بيحط الـ node على الـ heap، وبيفضل هناك لحد ما تعمل له `delete`. لو عندك pointer بيشاور على local node، هيبقى dangling pointer أول ما الـ function تخلص.",
       "code": "struct node {\n    int e;         // an int element, to keep it short\n    node* next;\n};\n\nnode* makeBad(int v) {\n    node n;            // local: destroyed at return\n    n.e = v;\n    n.next = nullptr;\n    return &n;         // dangling pointer\n}\n\nnode* makeGood(int v) {\n    node* p = new node;  // lives until delete\n    p->e = v;\n    p->next = nullptr;\n    return p;\n}"
     },
     {
@@ -21,7 +21,7 @@
       "q": "How can `struct node` contain a `node*` when `node` isn't finished yet?",
       "a": "C++ allows a pointer to a struct that is still being declared, because storing an address doesn't need the full layout of the thing it points to. So the compiler can reserve room for `next` before `node` is complete. What you can't do is put a whole `node` inside a `node`: that node would contain another node, which contains another, so its size would be infinite.",
       "q_ar": "إزاي `struct node` يبقى جواه `node*` وتعريف `node` لسه مخلصش؟",
-      "a_ar": "في `C++` ينفع تعمل pointer لـ struct لسه بتعرّفه، عشان تخزين الـ address مش محتاج تعرف شكل الحاجة اللي بيشاور عليها بالكامل. فالـ compiler يقدر يحجز مكان لـ `next` قبل ما تعريف `node` يخلص. اللي مينفعش إنك تحط `node` كامل جوه `node`، عشان الـ node ده هيبقى جواه واحد تاني وجوّه التاني واحد كمان، فالحجم مش هيبقى ليه نهاية.",
+      "a_ar": "في C++ ينفع تعمل pointer لـ struct لسه بتعرّفه، عشان تخزين الـ address مش محتاج تعرف شكل الحاجة اللي بيشاور عليها بالكامل. فالـ compiler يقدر يحجز مكان لـ `next` قبل ما تعريف `node` يخلص. اللي مينفعش إنك تحط `node` كامل جوه `node`، عشان الـ node ده هيبقى جواه واحد تاني وجوه التاني واحد كمان، فالحجم مش هيبقى ليه نهاية.",
       "code": "struct node {\n    elType e;\n    node* next;   // fine: a pointer\n    // node other;  // error: a node inside a node\n};"
     },
     {
@@ -37,22 +37,22 @@
       "q": "Why can't I write `cursor++` to move to the next node?",
       "a": "`cursor++` moves the pointer to the next address in memory, which works for array elements because they sit side by side. Nodes are allocated separately and can be anywhere on the heap, so the only record of where the next node is lives in the `next` field. Use `cursor = cursor->next;`.",
       "q_ar": "ليه مينفعش أكتب `cursor++` عشان أتحرّك للـ node اللي بعده؟",
-      "a_ar": "لما بتكتب `cursor++`، بتحرّك الـ pointer للـ address اللي بعده في الـ memory، وده بينفع مع عناصر الـ array عشان جنب بعض. كل node بيتحجز لوحده وممكن يبقى في أي مكان على الـ heap، فالحاجة الوحيدة اللي مسجّلة مكان الـ node اللي بعده هي الـ field اللي اسمه `next`. استخدم `cursor = cursor->next;`."
+      "a_ar": "لما بتكتب `cursor++`، بتحرّك الـ pointer للـ address اللي بعده في الـ memory، وده بينفع مع الـ elements بتوع الـ array عشان جنب بعض. كل node بيتحجز لوحده وممكن يبقى في أي مكان على الـ heap، فالحاجة الوحيدة اللي مسجلة مكان الـ node اللي بعده هي الـ field اللي اسمه `next`. استخدم `cursor = cursor->next;`."
     },
     {
       "topic": "Basics",
       "q": "Why does a traversal test `cursor != nullptr` and not `cursor->next != nullptr`?",
       "a": "It depends on where you want to stop. `cursor != nullptr` lets the loop body run on every node, including the last, and is the test for visiting or counting all nodes. `cursor->next != nullptr` stops **on** the last node, which is what you want before appending. That second form dereferences `cursor`, so it needs a nonempty list.",
       "q_ar": "ليه وإحنا بنعدّي على الـ list بنختبر `cursor != nullptr` مش `cursor->next != nullptr`؟",
-      "a_ar": "حسب عايز تقف فين. الشرط `cursor != nullptr` بيسمح للكود اللي جوه الـ loop يشتغل على كل node بما فيهم الأخير، فبتستخدمه عشان تعدّي على كل الـ nodes أو تعدّهم. الشرط `cursor->next != nullptr` بيوقّفك **عند** آخر node، وده اللي محتاجه قبل ما تضيف في الآخر. الشرط التاني بيعمل dereference لـ `cursor`، فلازم الـ list متبقاش فاضية.",
+      "a_ar": "حسب عايز تقف فين. الشرط `cursor != nullptr` بيسمح للكود اللي جوه الـ loop يشتغل على كل node بما فيهم الأخير، فبتستخدمه عشان تعدّي على كل الـ nodes أو تعدّهم. الشرط `cursor->next != nullptr` بيوقفك **عند** آخر node، وده اللي محتاجه قبل ما تضيف في الآخر. الشرط التاني بيعمل dereference لـ `cursor`، فلازم الـ list متبقاش فاضية.",
       "code": "// assuming node stores an int field e\nfor (node* cursor = head; cursor != nullptr; cursor = cursor->next)\n    cout << cursor->e << \" \";       // visits every node\n\nnode* last = head;                    // assumes head != nullptr\nwhile (last->next != nullptr)\n    last = last->next;                // stops on the last node"
     },
     {
       "topic": "Insert and delete",
       "q": "Does the order of the two assignments matter when I insert a node?",
       "a": "Yes. Set the new node's `next` first, while the old link still holds the successor's address, then redirect the old link to the new node. In the other order, the old link is overwritten before you copy it, so the new node ends up pointing to itself and the rest of the list is lost.",
-      "q_ar": "هل ترتيب سطرين التعيين بيفرق وأنا بضيف node؟",
-      "a_ar": "أيوه. ظبّط `next` بتاع الـ node الجديد الأول والوصلة القديمة لسه شايلة عنوان اللي بعده، وبعد كده وجّه الوصلة القديمة للـ node الجديد. لو عكست الترتيب، هتكتب فوق قيمة الوصلة القديمة قبل ما تنسخها، فالـ node الجديد هيشاور على نفسه وباقي الـ list هيضيع.",
+      "q_ar": "ترتيب سطرين الـ assignment بيفرق وأنا بضيف node؟",
+      "a_ar": "آه. ظبط `next` بتاع الـ node الجديد الأول والوصلة القديمة لسه شايلة الـ address بتاع اللي بعده، وبعد كده وجّه الوصلة القديمة للـ node الجديد. لو عكست الترتيب، هتكتب فوق قيمة الوصلة القديمة قبل ما تنسخها، فالـ node الجديد هيشاور على نفسه وباقي الـ list هيضيع.",
       "code": "p->next = cursor->next;   // 1. new node points to the successor\ncursor->next = p;         // 2. predecessor points to the new node\n\n// Wrong order:\ncursor->next = p;\np->next = cursor->next;   // p->next == p, successor lost"
     },
     {
@@ -60,7 +60,7 @@
       "q": "Why do I need an extra pointer to delete a node?",
       "a": "Once you relink the list around a node, nothing in the list points to it anymore. If you didn't save its address first, you can't `delete` it and the memory leaks. And if you `delete` it before reading its `next`, you are reading freed memory. Save it, relink, then delete.",
       "q_ar": "ليه محتاج pointer زيادة عشان أمسح node؟",
-      "a_ar": "أول ما توصل الـ list من حوالين الـ node، مفيش حاجة فيها بتفضل تشاور عليه. لو ماحفظتش عنوانه الأول، مش هتعرف تعمل له `delete` وهيحصل memory leak. ولو عملت له `delete` قبل ما تقرا `next` بتاعه، هتبقى بتقرا من memory اتحرّرت. احفظ العنوان، وغيّر الوصلات، وبعد كده امسح.",
+      "a_ar": "أول ما توصل الـ list من حوالين الـ node، مفيش حاجة فيها بتفضل تشاور عليه. لو ماحفظتش الـ address بتاعه الأول، مش هتعرف تعمل له `delete` وهيحصل memory leak. ولو عملت له `delete` قبل ما تقرا `next` بتاعه، هتبقى بتقرا من memory اتحرّرت. احفظ الـ address، وغيّر الوصلات، وبعد كده امسح.",
       "code": "node* old = head;    // save\nhead = head->next;   // relink\ndelete old;          // free"
     },
     {
@@ -68,15 +68,15 @@
       "q": "How do I delete a node in a singly linked list when I only know its value?",
       "a": "Walk from `head` with two pointers: `cursor` on the node you're checking and `prev` one step behind. When `cursor` finds the value, `prev` is its predecessor. If `prev` is still `nullptr`, the node is the head, so move `head`; otherwise set `prev->next = cursor->next`. Then `delete cursor`.",
       "q_ar": "إزاي أمسح node من singly linked list وأنا مش عارف غير قيمته؟",
-      "a_ar": "امشي من `head` باتنين pointers: الـ `cursor` عند الـ node اللي بتفحصه و`prev` وراه بخطوة. لما `cursor` يلاقي القيمة، هيكون `prev` عند اللي قبله. لو قيمة `prev` لسه `nullptr`، يبقى ده أول node فحرّك `head`، غير كده اعمل `prev->next = cursor->next`. وبعد كده نفّذ `delete cursor`.",
+      "a_ar": "امشي من `head` باتنين pointers: الـ `cursor` عند الـ node اللي بتفحصه و`prev` وراه بخطوة. لما `cursor` يلاقي القيمة، هيكون `prev` عند اللي قبله. لو قيمة `prev` لسه `nullptr`، يبقى ده أول node فحرّك `head`، غير كده اعمل `prev->next = cursor->next`. وبعد كده نفذ `delete cursor`.",
       "code": "// assuming node stores an int field e\nnode* prev = nullptr;\nnode* cursor = head;\nwhile (cursor != nullptr && cursor->e != value) {\n    prev = cursor;\n    cursor = cursor->next;\n}\nif (cursor != nullptr) {\n    if (prev == nullptr) head = cursor->next;\n    else prev->next = cursor->next;\n    delete cursor;\n}"
     },
     {
       "topic": "Insert and delete",
       "q": "Which cases should I test every insert and delete against?",
       "a": "An empty list, a one-node list, the first node, the last node, and a value that isn't there. Most linked list bugs are one of these: dereferencing `head` when it is `nullptr`, forgetting to move `head` when the first node changes, or forgetting `tail` when the last node changes. A one-node list is both cases at once, so removing its node must set both `head` and `tail` to `nullptr`.",
-      "q_ar": "إيه الحالات اللي أجرّب عليها كل عملية إضافة ومسح؟",
-      "a_ar": "جرّب list فاضية، وlist فيها node واحد، وأول node، وآخر node، وقيمة مش موجودة. أغلب الـ bugs في الـ linked list بتبقى واحدة من دول: تعمل dereference لـ `head` وقيمته `nullptr`، أو تنسى تحرّك `head` لما أول node يتغيّر، أو تنسى `tail` لما آخر node يتغيّر. لو الـ list فيها node واحد، هو الأول والأخير مع بعض، فلما تشيله لازم تخلّي قيمة `head` و`tail` الاتنين تبقى `nullptr`."
+      "q_ar": "إيه الحالات اللي أجرب عليها كل عملية إضافة ومسح؟",
+      "a_ar": "جرب list فاضية، وlist فيها node واحد، وأول node، وآخر node، وقيمة مش موجودة. أغلب الـ bugs في الـ linked list بتبقى واحدة من دول: تعمل dereference لـ `head` وقيمته `nullptr`، أو تنسى تحرّك `head` لما أول node يتغيّر، أو تنسى `tail` لما آخر node يتغيّر. لو الـ list فيها node واحد، هو الأول والأخير مع بعض، فلما تشيله لازم تخلي قيمة `head` و`tail` الاتنين تبقى `nullptr`."
     },
     {
       "topic": "Insert and delete",
@@ -91,7 +91,7 @@
       "q": "In the slides' \"Deleting a non-head node\" code, which node is deleted?",
       "a": "The node **after** `cursor`. The code sets `q = cursor->next`, makes `cursor`'s node skip `q`, and deletes `q`, so `cursor` is the predecessor. The slide's caption says `cursor` points to the node being deleted, which doesn't match its code; go by the code. The slide also writes `Cursor` and `Delete` with capitals, which don't compile.",
       "q_ar": "في كود مسح node غير الأول في الـ slides، أنهي node هو اللي بيتمسح؟",
-      "a_ar": "الـ node اللي **بعد** `cursor`. الكود بيعمل `q = cursor->next`، وبيخلّي الـ node اللي عنده `cursor` يعدّي من حوالين `q`، وبيمسح `q`، فيبقى `cursor` عند اللي قبله. التعليق في الـ slide بيقول إن `cursor` بيشاور على الـ node اللي هيتمسح، وده مش مطابق للكود، فامشي على الكود. الـ slide كاتبة كمان `Cursor` و`Delete` بحروف كبيرة في الأول، وبالشكل ده الكود مش هيعمل compile.",
+      "a_ar": "الـ node اللي **بعد** `cursor`. الكود بيعمل `q = cursor->next`، وبيخلي الـ node اللي عنده `cursor` يعدّي من حوالين `q`، وبيمسح `q`، فيبقى `cursor` عند اللي قبله. التعليق في الـ slide بيقول إن `cursor` بيشاور على الـ node اللي هيتمسح، وده مش مطابق للكود، فامشي على الكود. الـ slide كاتبة كمان `Cursor` و`Delete` بحروف كبيرة في الأول، وبالشكل ده الكود مش هيعمل compile.",
       "code": "node *q;\nq = cursor->next;\ncursor->next = q->next;\ndelete q;"
     },
     {
@@ -99,7 +99,7 @@
       "q": "How do I traverse a circular list without looping forever?",
       "a": "A circular list has no `nullptr` to stop at, so stop when you get back to the starting node. A `do`-`while` loop visits the first node before it tests, and an `if` around it handles the empty list.",
       "q_ar": "إزاي أعدّي على circular list من غير ما أفضل ألفّ على طول؟",
-      "a_ar": "الـ circular list مفيهاش `nullptr` تقف عندها، فقف لما ترجع للـ node اللي بدأت منه. الـ loop بتاعة `do` و`while` بتعدّي على أول node قبل ما تختبر الشرط، ولو حطّيتها جوه `if` تقدر تتعامل مع حالة الـ list الفاضية.",
+      "a_ar": "الـ circular list مفيهاش `nullptr` تقف عندها، فقف لما ترجع للـ node اللي بدأت منه. الـ loop بتاعة `do` و`while` بتعدّي على أول node قبل ما تختبر الشرط، ولو حطيتها جوه `if` تقدر تتعامل مع حالة الـ list الفاضية.",
       "code": "// assuming node stores an int field e\nif (head != nullptr) {\n    node* cursor = head;\n    do {\n        cout << cursor->e << \" \";\n        cursor = cursor->next;\n    } while (cursor != head);\n}"
     },
     {
@@ -113,7 +113,7 @@
       "topic": "Circular and doubly linked",
       "q": "The slides call the backward link `back` and the practice sheet calls it `prev`. Is that the same thing? And is it the `List` class's `prev`?",
       "a": "The sheet's `prev` field and the slides' `back` field are the same link: a field inside each node of a doubly linked list that points to the previous node. The `List` class's `prev` is different. It is one member of the list object, a pointer that trails one step behind `cursor` in a **singly** linked list, and the nodes themselves have no backward link.",
-      "q_ar": "الـ slides بتسمّي الوصلة اللي لورا `back` والـ practice sheet بيسمّيها `prev`. دول نفس الحاجة؟ وهل دي هي `prev` اللي في الـ class بتاع `List`؟",
+      "q_ar": "الـ slides بتسمي الوصلة اللي لورا `back` والـ practice sheet بيسميها `prev`. دول نفس الحاجة؟ وهل دي هي `prev` اللي في الـ class بتاع `List`؟",
       "a_ar": "الـ field اللي اسمه `prev` في الـ sheet هو نفس الوصلة اللي اسمها `back` في الـ slides: ده field جوه كل node في الـ doubly linked list بيشاور على الـ node اللي قبله. إنما في الـ class بتاع `List`، الـ `prev` مختلف. ده member واحد في الـ object بتاع الـ list، وهو pointer بيمشي ورا `cursor` بخطوة في list من نوع **singly** linked list، والـ nodes نفسها مفيهاش وصلة لورا."
     },
     {
@@ -128,7 +128,7 @@
       "topic": "List class",
       "q": "What does \"the current position is empty\" mean?",
       "a": "It means there is no current node: `cursor` is `nullptr`. That happens in an empty list, after `deleteEnd`, after deleting the last node with `deleteNode`, after advancing past the last node, and after a `search` that finds nothing. Operations that assume a nonempty current position, such as `advance`, `retrieveData` and `updateData`, would dereference `nullptr`, so check `curIsEmpty()` first.",
-      "q_ar": "يعني إيه «المكان الحالي فاضي»؟",
+      "q_ar": "يعني إيه \"المكان الحالي فاضي\"؟",
       "a_ar": "يعني مفيش node حالي، فقيمة `cursor` هي `nullptr`. ده بيحصل في list فاضية، وبعد `deleteEnd`، وبعد ما تمسح آخر node بـ `deleteNode`، وبعد ما تتحرّك لحد ما تعدّي آخر node، وبعد `search` ملقتش حاجة. العمليات اللي بتفترض إن المكان الحالي مش فاضي، زي `advance` و`retrieveData` و`updateData`، هتعمل dereference لـ `nullptr`، فاختبر `curIsEmpty()` الأول."
     },
     {
@@ -136,7 +136,7 @@
       "q": "How does `prev` stay one step behind `cursor` in the `List` class?",
       "a": "Every function that moves `cursor` keeps `prev` pointing to the node before `cursor`: `prev` is `nullptr` at the head or in an empty list, and points to the last node when `cursor` walks off the end of a nonempty list (such as after a failed `search`). `toFirst` sets `cursor = head` and `prev = nullptr`, because the first node has no predecessor. `advance` copies `cursor` into `prev` before moving `cursor` forward. `insertFirst` sets `prev = nullptr`. Some functions leave `prev` in place because it is still right: `insertBefore` puts the new node just after `prev` and makes it current, and `deleteNode` moves `cursor` to the node after the deleted one, which now follows `prev`. If you write a new member function that moves `cursor`, it has to keep this up too.",
       "q_ar": "إزاي `prev` بيفضل ورا `cursor` بخطوة في الـ class بتاع `List`؟",
-      "a_ar": "كل function بتحرّك `cursor` بتخلّي `prev` يفضل بيشاور على الـ node اللي قبل `cursor`: قيمة `prev` بتبقى `nullptr` عند أول node أو في list فاضية، وبيشاور على آخر node لما `cursor` يعدّي آخر الـ list وهي مش فاضية (زي بعد `search` ملقتش حاجة). الـ `toFirst` بتعمل `cursor = head` و`prev = nullptr`، عشان أول node مفيش حاجة قبله. الـ `advance` بتنسخ `cursor` في `prev` قبل ما تحرّك `cursor` لقدّام. الـ `insertFirst` بتعمل `prev = nullptr`. فيه functions بتسيب `prev` مكانه عشان لسه صح: الـ `insertBefore` بتحط الـ node الجديد بعد `prev` على طول وبتخلّيه هو الحالي، والـ `deleteNode` بتنقل `cursor` للـ node اللي بعد اللي اتمسح، وده دلوقتي بقى بعد `prev`. لو كتبت member function جديدة بتحرّك `cursor`، لازم تحافظ على القاعدة دي برضه.",
+      "a_ar": "كل function بتحرّك `cursor` بتخلي `prev` يفضل بيشاور على الـ node اللي قبل `cursor`: قيمة `prev` بتبقى `nullptr` عند أول node أو في list فاضية، وبيشاور على آخر node لما `cursor` يعدّي آخر الـ list وهي مش فاضية (زي بعد `search` ملقتش حاجة). الـ `toFirst` بتعمل `cursor = head` و`prev = nullptr`، عشان أول node مفيش حاجة قبله. الـ `advance` بتنسخ `cursor` في `prev` قبل ما تحرّك `cursor` لقدام. الـ `insertFirst` بتعمل `prev = nullptr`. فيه functions بتسيب `prev` مكانه عشان لسه صح: الـ `insertBefore` بتحط الـ node الجديد بعد `prev` على طول وبتخليه هو الحالي، والـ `deleteNode` بتنقل `cursor` للـ node اللي بعد اللي اتمسح، وده دلوقتي بقى بعد `prev`. لو كتبت member function جديدة بتحرّك `cursor`، لازم تحافظ على القاعدة دي برضه.",
       "code": "void toFirst() { cursor = head; prev = nullptr; }\nvoid advance() { prev = cursor; cursor = cursor->next; }"
     },
     {
@@ -144,14 +144,14 @@
       "q": "Why does `List.h` include `List.cpp` at the end?",
       "a": "`List` is a class template, so the compiler generates each version, such as `List<int, string>`, from the member definitions at the point where you use it. Those definitions must be visible in every file that uses the template. Including `List.cpp` from the header does that, and you don't compile `List.cpp` on its own. Keep that `#include` inside the include guard so a second `#include \"List.h\"` doesn't define every member function twice.",
       "q_ar": "ليه `List.h` بيعمل include لـ `List.cpp` في الآخر؟",
-      "a_ar": "الـ `List` عبارة عن class template، فالـ compiler بيولّد كل نسخة، زي `List<int, string>`، من تعريفات الـ members عند النقطة اللي بتستخدمه فيها. التعريفات دي لازم تبقى ظاهرة في كل ملف بيستخدم الـ template. لما تعمل include لـ `List.cpp` من جوه الـ header بتحقّق ده، ومش بتعمل compile لـ `List.cpp` لوحده. خلّي سطر `#include` ده جوه الـ include guard، عشان لو كتبت `#include \"List.h\"` مرة تانية، كل member function متتعرّفش مرتين."
+      "a_ar": "الـ `List` عبارة عن class template، فالـ compiler بيولّد كل نسخة، زي `List<int, string>`، من تعريفات الـ members عند النقطة اللي بتستخدمه فيها. التعريفات دي لازم تبقى ظاهرة في كل ملف بيستخدم الـ template. لما تعمل include لـ `List.cpp` من جوه الـ header بتحقق ده، ومش بتعمل compile لـ `List.cpp` لوحده. خلي سطر `#include` ده جوه الـ include guard، عشان لو كتبت `#include \"List.h\"` مرة تانية، كل member function متتعرّفش مرتين."
     },
     {
       "topic": "List class",
       "q": "Why does `retrieveData` take a parameter instead of returning the data?",
       "a": "The slides declare `void retrieveData(dataType &) const;`, so the data comes back through the reference parameter: you pass a variable, and the function copies the current node's data into it. Returning a `dataType` would work just as well; this is the slides' choice of style.",
       "q_ar": "ليه `retrieveData` بتاخد parameter بدل ما ترجّع البيانات مباشرةً؟",
-      "a_ar": "الـ slides بتعرّفها بالشكل ده `void retrieveData(dataType &) const;`، فالبيانات بترجع عن طريق الـ parameter اللي من نوع reference: بتبعت variable والـ function بتنسخ فيه بيانات الـ node الحالي. ولو رجّعت قيمة من النوع `dataType` مباشرةً هينفع برضه، دي بس الطريقة اللي الـ slides اختارتها.",
+      "a_ar": "الـ slides بتعرّفها بالشكل ده `void retrieveData(dataType &) const;`، فالبيانات بترجع عن طريق الـ parameter اللي من نوع reference: بتبعت variable والـ function بتنسخ فيه بيانات الـ node الحالي. ولو رجّعت قيمة من نوع `dataType` مباشرةً هينفع برضه، دي بس الطريقة اللي الـ slides اختارتها.",
       "code": "string d;\nwords.retrieveData(d);   // d now holds the current node's data"
     },
     {
@@ -159,14 +159,14 @@
       "q": "The slides and practice sheet Q14 disagree on where the current position goes. Which do I use?",
       "a": "Use the rules the question states. The slides' `insertAfter` keeps the current position, and their `deleteFirst` moves it to the new first node. Sheet Q14 says insertion moves current to the new node and `deleteHead` clears current only if it pointed at the deleted node. Both are valid specs for a list with a current pointer; when a question doesn't state rules, use the slides'.",
       "q_ar": "الـ slides وسؤال Q14 في الـ practice sheet مختلفين في المكان الحالي بيروح فين. أمشي على أنهي قواعد؟",
-      "a_ar": "امشي على القواعد اللي السؤال محدّدها. في الـ slides، الـ `insertAfter` بتسيب المكان الحالي زي ما هو، والـ `deleteFirst` بتنقله لأول node بعد المسح. سؤال Q14 في الـ sheet بيقول إن الإضافة بتنقل المكان الحالي للـ node الجديد، و`deleteHead` مبتفضّيش المكان الحالي إلا لو كان بيشاور على الـ node اللي اتمسح. الاتنين قواعد صحيحة لـ list فيها pointer للمكان الحالي، ولو السؤال محدّدش قواعد امشي على بتاعة الـ slides."
+      "a_ar": "امشي على القواعد اللي السؤال محددها. في الـ slides، الـ `insertAfter` بتسيب المكان الحالي زي ما هو، والـ `deleteFirst` بتنقله لأول node بعد المسح. سؤال Q14 في الـ sheet بيقول إن الإضافة بتنقل المكان الحالي للـ node الجديد، و`deleteHead` مبتفضّيش المكان الحالي إلا لو كان بيشاور على الـ node اللي اتمسح. الاتنين قواعد صحيحة لـ list فيها pointer للمكان الحالي، ولو السؤال محددش قواعد امشي على بتاعة الـ slides."
     },
     {
       "topic": "List class",
       "q": "Why does `orderedInsert` use `<=` and not `<` to find its place?",
       "a": "`<=` walks past nodes whose key equals the new key, so the new node goes after them. Equal keys then stay in the order they arrived, which practice sheet Q13 asks for. With `<`, the walk stops at the first equal key and the new node goes in front of it. Both keep the list sorted.",
       "q_ar": "ليه `orderedInsert` بتستخدم `<=` مش `<` عشان تلاقي مكان الإضافة؟",
-      "a_ar": "الشرط `<=` بيعدّي على الـ nodes اللي الـ key بتاعها بيساوي الـ key الجديد، فالـ node الجديد بيتحط بعدهم. كده الـ keys المتساوية بتفضل بترتيب وصولها، وده المطلوب في سؤال Q13 في الـ practice sheet. لو استخدمنا `<` هنقف عند أول key مساوي للجديد، والـ node الجديد هيتحط قبله. في الحالتين الـ list بتفضل مترتّبة.",
+      "a_ar": "الشرط `<=` بيعدّي على الـ nodes اللي الـ key بتاعها بيساوي الـ key الجديد، فالـ node الجديد بيتحط بعدهم. كده الـ keys المتساوية بتفضل بترتيب وصولها، وده المطلوب في سؤال Q13 في الـ practice sheet. لو استخدمنا `<` هنقف عند أول key مساوي للجديد، والـ node الجديد هيتحط قبله. في الحالتين الـ list بتفضل مترتبة.",
       "code": "while (next != nullptr && next->key <= key) {   // past equal keys\n    prev = next;\n    next = next->next;\n}"
     }
   ]

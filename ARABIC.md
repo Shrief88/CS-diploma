@@ -4,9 +4,12 @@ English is the source of truth. Write Arabic explanations in everyday Egyptian A
 
 ## Spelling and terms
 
-- Use **عشان** for “because” or “so that”, **ده** and **دي** for “this”, **إزاي** for “how”, and **كده** for “like this” or “that way”.
+- Use **عشان** for “because” or “so that”, **ده** and **دي** for “this”, **إزاي** for “how”, **كده** for “like this” or “that way”, **جوه** and **برا** (not **جوّه**/**برّه**), **آه** for “yes”, and **أوتوماتيك** instead of **تلقائي**.
+- Use shaddas (**ّ**) sparingly—only where needed to prevent misreading (such as **بيغيّر**, **بيحرّك**, **بيرجّع**), not on every doubled consonant.
+- Write in natural second-person Egyptian Arabic the way a CS TA explains code on a whiteboard. Avoid textbook MSA phrasing such as **التعليمة** (use **السطر**), **أعلن عن** (use **اعمل declare** or **عرّف**), **تحلّ محلّ** (use **تاخد مكان**), **مقارنة صارمة** (use **مقارنة strict**), **العدد الصحيح** (keep **`int`** or **integer**), **الزوج** (keep **`Pair`** or **pair**), or **من النوع** (use **من نوع**).
 - Use Arabic punctuation in prose, such as **،** and **؟**, including right after a code span (**`4`،**).
-- Keep technical terms in English and use Latin script throughout. Avoid Arabic-script transliterations such as **كيو** for **queue**.
+- Keep technical terms in English and use Latin script throughout—including **address**, **element**, **local**, **valid**, **call**, **trace**, **owner**, **garbage**, and **integer** (avoid translating them to **عنوان**, **عنصر**, **محلّي**, **صالح للاستخدام**, **الاستدعاء**, **مالك**, **عدد صحيح**). Avoid Arabic-script transliterations such as **كيو** for **queue**.
+- Keep recurring headings and labels consistent across lectures: use **`## الـ Cheat sheet`** (not `## ملخّص سريع`) for the final summary section, and **`اعمل trace:`** (not `تتبّع الخطوات:` / `تتبّع بنفسك.` / `تتبّع الكود:`) for trace callouts.
 - Put a space after **الـ**, **والـ**, **لـ**, and **بـ** before an English term or code span. Examples include **الـ queue**, **والـ `rear`**, and **لـ `0`**. Attach a plain **و** directly to what follows, as in **`1` و`2`**.
 - Preserve the spelling and case of identifiers. Put identifiers, calls, and expressions in backticks. Keep Arabic letters and surrounding prose punctuation outside the backticks. For example, write **الـ `rear` بيشاور على آخر node**.
 - Never put two separate English terms or code spans side by side with only a space between them (a multi-word term like **circular array** is fine). In right-to-left text the browser may join them into one left-to-right run, so `4` lands to the right of `rear` and an Arabic reader meets `4` first. Put an Arabic word between them: write **و`rear` قيمته `4`**, not **قيمة `rear` `4`**.
@@ -26,7 +29,7 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | | expression, operator, literal, input, output, maximum, log, error |
 | library, precedence | top, head, operand, token, record, exception, flag, container, resource, signature, copy assignment, push and pop (operations) |
 | cycle | cursor, link, traversal, tail |
-| grid, cell, layer | rear, front, enqueue, dequeue, FIFO, LIFO, container adapter, buffer, event, processor, recursion, selection sort, counter, timestamp, BFS, path, binary number |
+| grid, cell, layer, call, run | rear, front, enqueue, dequeue, FIFO, LIFO, container adapter, buffer, event, processor, recursion, selection sort, counter, timestamp, BFS, path, binary number, statement, trace, owner, integer, assignment, declaration, dereference, pair, `new` and `delete` (operators) |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.
@@ -78,4 +81,4 @@ When a linked queue has one node left, both `front` and `rear` point to it. Afte
 
 **Egyptian Arabic**
 
-لما يفضل node واحد في الـ linked queue، الـ `front` والـ `rear` الاتنين بيشاوروا عليه. بعد ما تشيل الـ node ده، خلي قيمة الاتنين `nullptr` عشان ولا واحد فيهم يفضل شايل عنوانه بعد ما اتمسح من الـ memory.
+لما يفضل node واحد في الـ linked queue، الـ `front` والـ `rear` الاتنين بيشاوروا عليه. بعد ما تشيل الـ node ده، خلي قيمة الاتنين `nullptr` عشان ولا واحد فيهم يفضل شايل الـ address بتاعه بعد ما اتمسح من الـ memory.

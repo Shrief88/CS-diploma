@@ -14,41 +14,41 @@ source_hash: 970ef2fe4ce2
 اللي قبلها: [[Lecture 2 - Elementary Data Structures]] · اللي بعدها: [[Lecture 4 - Stack]] · حل المسائل: [[Lecture 3 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
-> الأقسام ماشية ورا الـ slides، وأسئلة الـ practice sheet من 11 لـ 15 محلولة في [[Lecture 3 - Problem Solving]]. كمّلنا الكود الناقص بتاع الـ methods في `List`، وضفنا الإضافة والمسح في الـ doubly linked list، وحطينا الأمثلة جوه `main` عشان تشتغل. هنوضح كل إضافة في مكانها، وأي غلطة في الـ slides صلّحناها ونبّهنا عليها في مكانها برضه. الـ slides بتكتب `NULL`، وإحنا هنا بنكتب `nullptr`.
+> الأقسام ماشية ورا الـ slides، وأسئلة الـ practice sheet من 11 لـ 15 محلولة في [[Lecture 3 - Problem Solving]]. كملنا الكود الناقص بتاع الـ methods في `List`، وضفنا الإضافة والمسح في الـ doubly linked list، وحطينا الأمثلة جوه `main` عشان تشتغل. هنوضح كل إضافة في مكانها، وأي غلطة في الـ slides صلحناها ونبهنا عليها في مكانها برضه. الـ slides بتكتب `NULL`، وإحنا هنا بنكتب `nullptr`.
 
 ---
 
 ## 1. ليه نستخدم linked list؟
 
-في [[Lecture 2 - Elementary Data Structures]] خزّنّا مجموعة عناصر بالترتيب في array، يعني block واحد في الـ memory والعناصر جنب بعض. الترتيب ده ليه تكلفتين. حجم الـ block بيتحدد أول ما تحجزه، فعشان تكبّره لازم تحجز block أكبر وتنسخ كل حاجة. ولو عايز تضيف عنصر قريب من الأول، لازم تزق كل عنصر بعده مكان واحد لليمين.
+في [[Lecture 2 - Elementary Data Structures]] خزّنا مجموعة elements بالترتيب في array، يعني block واحد في الـ memory والـ elements جنب بعض. الترتيب ده ليه تكلفتين. حجم الـ block بيتحدد أول ما تحجزه، فعشان تكبره لازم تحجز block أكبر وتنسخ كل حاجة. ولو عايز تضيف element قريب من الأول، لازم تزق كل element بعده مكان واحد لليمين.
 
-الـ **linked list** بتوفّر التكلفتين دول عشان مش لازم العناصر تبقى جنب بعض. كل element ليه block صغير لوحده على الـ heap اسمه **node**. وجنب الـ data، كل node بيخزن الـ address بتاع الـ node اللي بعده. الـ addresses دول هما اللي بيحددوا ترتيب الـ list، مش أماكن الـ nodes في الـ memory.
+الـ **linked list** بتوفر التكلفتين دول عشان مش لازم الـ elements تبقى جنب بعض. كل element ليه block صغير لوحده على الـ heap اسمه **node**. وجنب الـ data، كل node بيخزن الـ address بتاع الـ node اللي بعده. الـ addresses دول هما اللي بيحددوا ترتيب الـ list، مش أماكن الـ nodes في الـ memory.
 
 ```mermaid
 flowchart LR
     head([head]) --> A["10"] --> B["20"] --> C["30"] --> D["40"] --> N(["nullptr"])
 ```
 
-الـ slides بتسمّي الأجزاء كده:
+الـ slides بتسمي الأجزاء كده:
 
 - **`head`** ده pointer بيشاور على أول node. هو نفسه مش node، ده اللي بتوصل منه للـ list.
-- كل node فيه عنصر البيانات `e` ومعاه pointer اسمه **`next`** بيشاور على الـ node اللي بعده.
+- كل node فيه data element اسمه `e` ومعاه pointer اسمه **`next`** بيشاور على الـ node اللي بعده.
 - **قيمة `next` في آخر node هي `nullptr`**. كده الـ loop بتعرف إن الـ list خلصت.
-- الـ **`cursor`** ده pointer بيشاور على **الـ node الحالي**. في الـ list دي يقدر يتحرك في اتجاه واحد بس، لقدّام عن طريق `cursor->next`، عشان مثلًا يعدّي على كل node بالترتيب.
+- الـ **`cursor`** ده pointer بيشاور على **الـ node الحالي**. في الـ list دي يقدر يتحرك في اتجاه واحد بس، لقدام عن طريق `cursor->next`، عشان مثلًا يعدّي على كل node بالترتيب.
 
 > [!tip] خرز الأطفال اللي بيشبك في بعضه
-> الـ slides بتشبّه الـ linked list بخرز الأطفال. كل خرزة بتشبك في اللي بعدها، فتقدر تفتح السلسلة من أي حتة وتزوّد خرزة أو تشيل واحدة وتقفلها تاني من غير ما تلمس باقي الخرز. الـ pointers هي اللي بتشبك الخرز في بعضه: لما تغيّر قيمة `next` في node واحد، بتفتح السلسلة أو بتقفلها عند النقطة دي.
+> الـ slides بتشبه الـ linked list بخرز الأطفال. كل خرزة بتشبك في اللي بعدها، فتقدر تفتح السلسلة من أي حتة وتزوّد خرزة أو تشيل واحدة وتقفلها تاني من غير ما تلمس باقي الخرز. الـ pointers هي اللي بتشبك الخرز في بعضه: لما تغيّر قيمة `next` في node واحد، بتفتح السلسلة أو بتقفلها عند النقطة دي.
 
-في المقابل، الوصول لعنصر بمكانه بقى أصعب. الـ array بتوصل للعنصر رقم `i` بحسبة واحدة للـ address، وهي `a[i]`. الـ linked list مفيهاش الاختصار ده: عشان توصل لخامس node، بتبدأ من `head` وتمشي ورا `next` أربع مرات.
+في المقابل، الوصول لـ element بمكانه بقى أصعب. الـ array بتوصل للـ element رقم `i` بحسبة واحدة للـ address، وهي `a[i]`. الـ linked list مفيهاش الاختصار ده: عشان توصل لخامس node، بتبدأ من `head` وتمشي ورا `next` أربع مرات.
 
-الجدول بيقارن التكلفة باستخدام رمزين. **O(1)** معناها إن عدد الخطوات ثابت مهما كان طول المجموعة، و**O(n)** معناها إن الشغل بيزيد مع عدد العناصر `n`.
+الجدول بيقارن التكلفة باستخدام رمزين. **O(1)** معناها إن عدد الخطوات ثابت مهما كان طول المجموعة، و**O(n)** معناها إن الشغل بيزيد مع عدد الـ elements اللي هو `n`.
 
 | | الـ Array (من [[Lecture 2 - Elementary Data Structures]]) | الـ Singly linked list |
 |---|---|---|
-| الترتيب في الـ memory | block واحد، والعناصر جنب بعض | كل node لوحده في أي حتة على الـ heap |
-| الحجم | ثابت لكل block، وعشان تكبّر بتنسخ كل عنصر | بتكبر وبتصغر بمقدار node واحد في المرة |
-| الوصول للعنصر رقم `i` | مباشرةً بـ `a[i]`، بتكلفة O(1) | بتمشي من `head`، بتكلفة O(n) |
-| الإضافة أو المسح في الأول | بتحرّك كل عنصر، بتكلفة O(n) | بتغيّر pointer أو اتنين، بتكلفة O(1) |
+| الترتيب في الـ memory | block واحد، والـ elements جنب بعض | كل node لوحده في أي حتة على الـ heap |
+| الحجم | ثابت لكل block، وعشان تكبر بتنسخ كل element | بتكبر وبتصغر بمقدار node واحد في المرة |
+| الوصول للـ element رقم `i` | مباشرةً بـ `a[i]`، بتكلفة O(1) | بتمشي من `head`، بتكلفة O(n) |
+| الإضافة أو المسح في الأول | بتحرّك كل element، بتكلفة O(n) | بتغيّر pointer أو اتنين، بتكلفة O(1) |
 | الإضافة بعد node بتشاور عليه بالفعل | بتحرّك الباقي، بتكلفة O(n) | بتغيّر اتنين pointers، بتكلفة O(1) |
 | الـ memory الزيادة | مفيش | pointer واحد لكل node |
 
@@ -56,7 +56,7 @@ flowchart LR
 
 ## 2. إزاي تعرّف الـ nodes وتوصّلها ببعض؟
 
-مثال الـ slides بيخزن كلمات من القاموس وعدد مرات ظهور كل كلمة في مستند. عندنا اتنين structs، واحد لعنصر البيانات والتاني للـ node:
+مثال الـ slides بيخزن كلمات من القاموس وعدد مرات ظهور كل كلمة في مستند. عندنا اتنين structs، واحد للـ data element والتاني للـ node:
 
 ```cpp
 struct elType {     // the data element
@@ -72,9 +72,9 @@ struct node {       // the node: one element plus a link
 node *p, *q;        // pointers to nodes
 ```
 
-جوه `node` فيه `node*` مع إن تعريف `node` لسه مخلصش. في `C++` ينفع تعمل pointer لـ struct لسه بتعرّفه، عشان تخزين الـ address مش محتاج تعرف شكل الحاجة اللي بيشاور عليها بالكامل، فالـ compiler يقدر يحجز مكان لـ `next` قبل ما تعريف `node` يخلص. إنما لو `node` جواه `node` كامل، حجمه هيبقى مالوش نهاية، فعشان كده لو حطّيت member من النوع `node` (من غير الـ `*`) الكود مش هيعمل compile.
+جوه `node` فيه `node*` مع إن تعريف `node` لسه مخلصش. في C++ ينفع تعمل pointer لـ struct لسه بتعرّفه، عشان تخزين الـ address مش محتاج تعرف شكل الحاجة اللي بيشاور عليها بالكامل، فالـ compiler يقدر يحجز مكان لـ `next` قبل ما تعريف `node` يخلص. إنما لو `node` جواه `node` كامل، حجمه هيبقى مالوش نهاية، فعشان كده لو حطيت member من نوع `node` (من غير الـ `*`) الكود مش هيعمل compile.
 
-لو عندك pointer اسمه `p` بيشاور على node، يبقى `p->e.word` هو الـ string، و`p->e.count` هو العدد الصحيح، و`p->next` هو الـ address بتاع الـ node اللي بعده. السهم بيوصّلك لـ member عن طريق pointer، وبعد كده النقطة بتوصّلك لـ member جوه `e`، زي ما شفنا في [[Lecture 1 - Pointers]].
+لو عندك pointer اسمه `p` بيشاور على node، يبقى `p->e.word` هو الـ string، و`p->e.count` هو الـ integer، و`p->next` هو الـ address بتاع الـ node اللي بعده. السهم بيوصّلك لـ member عن طريق pointer، وبعد كده النقطة بتوصّلك لـ member جوه `e`، زي ما شفنا في [[Lecture 1 - Pointers]].
 
 دي كل خطوات الـ slides في برنامج واحد: احجز اتنين nodes، واملأ البيانات بتاعتهم، ووصّلهم ببعض.
 
@@ -124,18 +124,18 @@ flowchart LR
     hat -->|"p->next = q"| top
 ```
 
-الـ loop بتاعة `for` دي هي الطريقة المعتادة للـ **traversal**. الـ `cursor` بيبدأ عند أول node، وكل مرة `cursor = cursor->next` بتحرّكه node واحد لقدّام. بعد آخر node، قيمة `cursor` بتبقى `nullptr` والـ loop بتقف. مينفعش تكتب `cursor++`، عشان كده هتروح للـ address اللي بعده في الـ memory، والـ node اللي بعده ممكن يبقى في أي حتة.
+الـ loop بتاعة `for` دي هي الطريقة المعتادة للـ **traversal**. الـ `cursor` بيبدأ عند أول node، وكل مرة `cursor = cursor->next` بيحرّكه node واحد لقدام. بعد آخر node، قيمة `cursor` بتبقى `nullptr` والـ loop بتقف. مينفعش تكتب `cursor++`، عشان كده هتروح للـ address اللي بعده في الـ memory، والـ node اللي بعده ممكن يبقى في أي حتة.
 
-> [!warning] قيمة `next` في الـ node الجديد لسه مش متحددة
-> لما بتكتب `new node`، ده مش بيحدد قيمة `next`، وعشان كده الـ slides بترسم `?` في المكان ده قبل ما توصل الـ nodes ببعض. لو مشيت ورا الـ pointer ده، أو فضلت تلف لحد `nullptr` في list محددتش فيها قيمة `next` في آخر node، ده اسمه undefined behavior. حط قيمة في `next` بتاع كل node جديد (عنوان node تاني أو `nullptr`) قبل ما أي حاجة تمشي على الـ list.
+> [!warning] قيمة `next` في الـ node الجديد بتبقى garbage
+> لما بتكتب `new node`، ده مش بيحدد قيمة `next`، وعشان كده الـ slides بترسم `?` في المكان ده قبل ما توصل الـ nodes ببعض. لو مشيت ورا الـ pointer ده، أو فضلت تلف لحد `nullptr` في list محددتش فيها قيمة `next` في آخر node، ده اسمه undefined behavior. حط قيمة في `next` بتاع كل node جديد (الـ address بتاع node تاني أو `nullptr`) قبل ما أي حاجة تمشي على الـ list.
 
 ---
 
 ## 3. إضافة node
 
-الـ slides بتعرض خمس عمليات أساسية: تلات طرق للإضافة (في الأول، وبعد node معيّن، وفي الآخر) وطريقتين للمسح (مسح أول node، ومسح أي node غير الأول). في القسم ده هنطبّق طرق الإضافة على المثال اللي الـ slides ماشية عليه، وهنبدأ بالـ list دي: `hat 2 → top 3`.
+الـ slides بتعرض خمس عمليات أساسية: تلات طرق للإضافة (في الأول، وبعد node معين، وفي الآخر) وطريقتين للمسح (مسح أول node، ومسح أي node غير الأول). في القسم ده هنطبق طرق الإضافة على المثال اللي الـ slides ماشية عليه، وهنبدأ بالـ list دي: `hat 2 → top 3`.
 
-كل إضافة ليها نفس التلات خطوات، والـ slides مرقّماهم من 1 لـ 3 في الرسومات: اعمل الـ node الجديد، وخلّيه يشاور على اللي بعده، وبعد كده خلّي اللي قبله (أو `head`) يشاور عليه.
+كل إضافة ليها نفس التلات خطوات، والـ slides مرقماهم من 1 لـ 3 في الرسومات: اعمل الـ node الجديد، وخليه يشاور على اللي بعده، وبعد كده خلي اللي قبله (أو `head`) يشاور عليه.
 
 ### الإضافة في الأول
 
@@ -160,7 +160,7 @@ flowchart LR
 
 نفس الكود بيشتغل لو الـ list فاضية. ساعتها قيمة `head` بتبقى `nullptr`، فالخطوة 2 بتخلي `next` بتاع الـ node الجديد قيمته `nullptr`، والخطوة 3 بتخليه الـ node الوحيد.
 
-### الإضافة بعد node معيّن
+### الإضافة بعد node معين
 
 الـ `cursor` بيشاور على الـ node اللي عايزين نضيف بعده. في الـ slides، الـ `cursor` واقف عند `hat 2`، وهنحط `the 5` بين `hat` و`top`:
 
@@ -183,12 +183,12 @@ flowchart LR
     hat -.-> top
 ```
 
-السهم المنقّط هو الوصلة القديمة من `hat` لـ `top`، وهي اللي الخطوة 3 بتستبدلها.
+السهم المنقط هو الوصلة القديمة من `hat` لـ `top`، وهي اللي الخطوة 3 بتستبدلها.
 
 مهما كان طول الـ list، فيه اتنين pointers بس بيتغيّروا، وهما `p->next` و`cursor->next`. دي الإضافة اللي تكلفتها O(1) في جدول القسم 1، وشرطها إن `cursor` يكون واقف أصلًا عند الـ node اللي هنضيف بعده.
 
 > [!tip] وصّل الـ node الجديد باللي بعده الأول
-> الخطوة 2 بتكتب بس في الـ node الجديد، ولسه مفيش حاجة في الـ list بتشاور عليه، فمش ممكن تبوّظ الـ list. الخطوة 3 هي اللي بتغيّر الـ list. بالترتيب ده، الـ address بتاع الـ node اللي بعده بيكون اتحفظ فعلًا في الـ node الجديد قبل ما تكتب فوق قيمة `cursor->next`.
+> الخطوة 2 بتكتب بس في الـ node الجديد، ولسه مفيش حاجة في الـ list بتشاور عليه، فمش ممكن تبوظ الـ list. الخطوة 3 هي اللي بتغيّر الـ list. بالترتيب ده، الـ address بتاع الـ node اللي بعده بيكون اتحفظ فعلًا في الـ node الجديد قبل ما تكتب فوق قيمة `cursor->next`.
 
 ```cpp
 p->e = el;
@@ -246,7 +246,7 @@ tail = p;
 
 ### التلات طرق للإضافة في برنامج واحد
 
-البرنامج ده بيبني الـ list دي `hat 2 → top 3`، وبينفّذ التلات إضافات بترتيب الـ slides، وبيطبع الـ list بعد كل واحدة:
+البرنامج ده بيبني الـ list دي `hat 2 → top 3`، وبينفذ التلات إضافات بترتيب الـ slides، وبيطبع الـ list بعد كل واحدة:
 
 ```cpp
 #include <iostream>
@@ -327,7 +327,7 @@ int main() {
 
 ## 4. مسح node
 
-المسح عكس الإضافة: خلّي الـ list تعدّي من حوالين الـ node، وبعد كده حرّر مكانه بـ `delete` (زي ما شفنا في [[Lecture 2 - Elementary Data Structures]]). عشان تعدّي من حواليه بتغيّر pointer واحد، وهو اللي بيشاور عليه. والـ `next` بتاع الـ node نفسه بيقولك توجّه الـ pointer ده فين دلوقتي.
+المسح عكس الإضافة: خلي الـ list تعدّي من حوالين الـ node، وبعد كده حرّر مكانه بـ `delete` (زي ما شفنا في [[Lecture 2 - Elementary Data Structures]]). عشان تعدّي من حواليه بتغيّر pointer واحد، وهو اللي بيشاور عليه. والـ `next` بتاع الـ node نفسه بيقولك توجه الـ pointer ده فين دلوقتي.
 
 ### مسح أول node
 
@@ -354,7 +354,7 @@ flowchart LR
 > delete head;
 > head = head->next;   // reads a node that was just freed
 > ```
-> بعد `delete head`، الـ memory بتاعة الـ node مبقتش بتاعتك، فقراءة `next` منه بتبقى undefined behavior. ممكن يبان إن الكود شغّال وبعدين يبوظ. احتفظ بعنوان الـ node في pointer تاني، وحرّك `head`، وخلّي `delete` آخر خطوة.
+> بعد `delete head`، الـ memory بتاعة الـ node مبقتش بتاعتك، فقراءة `next` منه بتبقى undefined behavior. ممكن يبان إن الكود شغال وبعدين يبوظ. احتفظ بالـ address بتاع الـ node في pointer تاني، وحرّك `head`، وخلي `delete` آخر خطوة.
 
 ### مسح node غير الأول
 
@@ -447,9 +447,9 @@ int main() {
 }
 ```
 
-الـ parameter من النوع `node*&` هو الـ reference لـ pointer اللي شفناه في [[Lecture 1 - Pointers]]، ومن غيره `head = cursor->next` مش هيحرّك غير النسخة اللي جوه الـ function. والـ parameter من النوع `const string&` برضه reference عشان الكلمة متتنسخش، و`const` بتضمن إن الـ function مش هتغيّرها. شرط الـ loop بيختبر `cursor != nullptr` الأول، فعمرك ما هتقرا `cursor->e.word` عن طريق `nullptr`.
+الـ parameter اللي من نوع `node*&` هو الـ reference لـ pointer اللي شفناه في [[Lecture 1 - Pointers]]، ومن غيره `head = cursor->next` مش هيحرّك غير النسخة اللي جوه الـ function. والـ parameter اللي من نوع `const string&` برضه reference عشان الكلمة متتنسخش، و`const` بتضمن إن الـ function مش هتغيّرها. شرط الـ loop بيختبر `cursor != nullptr` الأول، فعمرك ما هتقرا `cursor->e.word` عن طريق `nullptr`.
 
-| الاستدعاء | وقفنا فين؟ | الفرع اللي اتنفّذ | الـ list بعدها |
+| الـ call | وقفنا فين؟ | الفرع اللي اتنفذ | الـ list بعدها |
 |---|---|---|---|
 | `deleteWord(head, "the")` | `prev` عند hat، و`cursor` عند the | `prev->next = cursor->next` | `if → hat → top` |
 | `deleteWord(head, "if")` | قيمة `prev` هي `nullptr`، و`cursor` عند if | `head = cursor->next` | `hat → top` |
@@ -466,18 +466,18 @@ deleteWord(head, "a");
 print(head);
 ```
 
-> [!question]- تتبّع الكود: إيه اللي `print(head)` بتطبعه، وأنهي فرع اتنفّذ في كل استدعاء؟
-> `c`. في أول استدعاء بنقف و`prev` عند a و`cursor` عند b، فـ `a->next` بيشاور على `c`. في التاني بنقف عند `a` وقيمة `prev` هي `nullptr`، فـ `head` بيتحرّك لـ `c`.
+> [!question]- اعمل trace: إيه اللي `print(head)` بتطبعه، وأنهي فرع اتنفذ في كل call؟
+> `c`. في أول call بنقف و`prev` عند a و`cursor` عند b، فـ `a->next` بيشاور على `c`. في التانية بنقف عند `a` وقيمة `prev` هي `nullptr`، فـ `head` بيتحرّك لـ `c`.
 
 ---
 
 ## 5. الـ circular والـ doubly linked lists
 
-الـ list البسيطة ليها قيدين: الـ cursor مبيتحرّكش غير لقدّام، وآخر node مش بيوصّل لأي حتة. الـ slides بتعرض تلات أشكال بتغيّر الوصلات دي.
+الـ list البسيطة ليها قيدين: الـ cursor مبيتحرّكش غير لقدام، وآخر node مش بيوصّل لأي حتة. الـ slides بتعرض تلات أشكال بتغيّر الوصلات دي.
 
 ### الـ Circular linked list
 
-في الـ **circular list**، الـ `next` بتاع آخر node بيرجع يشاور على أول node بدل `nullptr`، يعني `tail->next == head`. من أي node تقدر توصل لكل الـ nodes التانية لو فضلت ماشي لقدّام، ومن `tail` تقدر توصل لأول node في خطوة واحدة.
+في الـ **circular list**، الـ `next` بتاع آخر node بيرجع يشاور على أول node بدل `nullptr`، يعني `tail->next == head`. من أي node تقدر توصل لكل الـ nodes التانية لو فضلت ماشي لقدام، ومن `tail` تقدر توصل لأول node في خطوة واحدة.
 
 ```mermaid
 flowchart LR
@@ -501,7 +501,7 @@ if (head != nullptr) {
 لو الـ circular list فيها node واحد، الـ `next` بتاعه بيشاور على الـ node نفسه.
 
 > [!danger] الـ loop بشرط `while (cursor != nullptr)` عمرها ما هتقف على circular list
-> الـ loop اللي في القسم 2 مستنية `nullptr` مش موجودة في الـ circular list، فهتفضل تلف على طول. وقّفها لما `cursor` يرجع لـ `head`، واتأكد قبل أول خطوة إن الـ list مش فاضية.
+> الـ loop اللي في القسم 2 مستنية `nullptr` مش موجودة في الـ circular list، فهتفضل تلف على طول. وقفها لما `cursor` يرجع لـ `head`، واتأكد قبل أول خطوة إن الـ list مش فاضية.
 
 ### الـ Doubly linked list
 
@@ -518,9 +518,9 @@ flowchart LR
     C -->|back| B -->|back| A
 ```
 
-الوصلة التانية بتكلّفك pointer زيادة لكل node، ومع كل إضافة أو مسح لازم تظبط ضعف عدد الوصلات. في المقابل، كل node عارف اللي قبله، فتقدر تمسح node لو معاك بس pointer ليه، وتقدر تمشي على الـ list بالعكس. الـ practice sheet بيسمّي الوصلة اللي لورا `prev`، وده نفس الـ field اللي الـ slides بتسمّيه `back`.
+الوصلة التانية بتكلفك pointer زيادة لكل node، ومع كل إضافة أو مسح لازم تظبط ضعف عدد الوصلات. في المقابل، كل node عارف اللي قبله، فتقدر تمسح node لو معاك بس pointer ليه، وتقدر تمشي على الـ list بالعكس. الـ practice sheet بيسمي الوصلة اللي لورا `prev`، وده نفس الـ field اللي الـ slides بتسميه `back`.
 
-الـ slides مش بتورّي الإضافة والمسح في الـ doubly linked list. عشان تضيف `X` بين اتنين جنب بعض، `A` و`B`، ظبّط الوصلتين بتوع الـ node الجديد الأول، وبعد كده الوصلتين اللي بيشاوروا عليه:
+الـ slides مش بتوري الإضافة والمسح في الـ doubly linked list. عشان تضيف `X` بين اتنين جنب بعض، `A` و`B`، ظبط الوصلتين بتوع الـ node الجديد الأول، وبعد كده الوصلتين اللي بيشاوروا عليه:
 
 ```cpp
 X->back = A;
@@ -529,7 +529,7 @@ A->next = X;
 B->back = X;
 ```
 
-عشان تمسح node اسمه `N`، خلّي كل واحد من جيرانه يعدّي من حواليه، وبعد كده حرّر مكانه:
+عشان تمسح node اسمه `N`، خلي كل واحد من جيرانه يعدّي من حواليه، وبعد كده حرّر مكانه:
 
 ```cpp
 N->back->next = N->next;
@@ -537,7 +537,7 @@ N->next->back = N->back;
 delete N;
 ```
 
-اقرا `N->back->next` من الشمال لليمين: `N->back` بيوصّلك للـ node اللي قبل `N`، و`->next` دي الوصلة بتاعته اللي لقدّام، ودلوقتي بقت بتعدّي على طول لـ `N->next`. السطر التاني بيعمل نفس الفكرة مع الـ node اللي بعد `N` والوصلة بتاعته اللي اسمها `back`.
+اقرا `N->back->next` من الشمال لليمين: `N->back` بيوصّلك للـ node اللي قبل `N`، و`->next` دي الوصلة بتاعته اللي لقدام، ودلوقتي بقت بتعدّي على طول لـ `N->next`. السطر التاني بيعمل نفس الفكرة مع الـ node اللي بعد `N` والوصلة بتاعته اللي اسمها `back`.
 
 لو الـ doubly linked list مش دايرة على نفسها، قيمة `back` في أول node وقيمة `next` في آخر node بيبقوا `nullptr`. عشان كده لما تمسح من أي طرف، هتحتاج تختبر الشرط وتحدّث `head` أو `tail` بدل واحد من السطرين دول.
 
@@ -556,7 +556,7 @@ flowchart LR
 
 كل node ليه جارين فعليين، فالأربع سطور بتوع الإضافة اللي فوق بيشتغلوا في أي مكان من غير ما تحتاج تختبر وجود `nullptr`.
 
-في المسح لازم تفرّق الأول بين حالتين. لو الدايرة فيها node واحد، هو نفسه جاره (`node->next == node`)، فالـ list هتفضى: اعمل `head = nullptr`، وبعد كده امسح الـ node. لو الدايرة فيها اتنين nodes أو أكتر، السطرين اللي بيفصلوا الـ node بيشتغلوا في أي مكان، بس لو هتمسح الـ node اللي `head` بيشاور عليه، حرّك `head` لـ node تاني الأول.
+في المسح لازم تفرق الأول بين حالتين. لو الدايرة فيها node واحد، هو نفسه جاره (`node->next == node`)، فالـ list هتفضى: اعمل `head = nullptr`، وبعد كده امسح الـ node. لو الدايرة فيها اتنين nodes أو أكتر، السطرين اللي بيفصلوا الـ node بيشتغلوا في أي مكان، بس لو هتمسح الـ node اللي `head` بيشاور عليه، حرّك `head` لـ node تاني الأول.
 
 ```cpp
 if (node->next == node) {          // the only node in the ring
@@ -571,7 +571,7 @@ if (node->next == node) {          // the only node in the ring
 }
 ```
 
-آخر شكل في الـ slides هو الـ **`2-D list`**، وفيها كل node ليه أربع وصلات (شمال ويمين وفوق وتحت). تقدر تمثّل بيها شبكة زي جدول أغلب خلاياه فاضية، بإنك توصل بس الخلايا اللي فيها بيانات. الـ slides بتعرض الرسمة بس.
+آخر شكل في الـ slides هو الـ **`2-D list`**، وفيها كل node ليه أربع وصلات (شمال ويمين وفوق وتحت). تقدر تمثل بيها شبكة زي جدول أغلب خلاياه فاضية، بإنك توصل بس الخلايا اللي فيها بيانات. الـ slides بتعرض الرسمة بس.
 
 ```mermaid
 flowchart LR
@@ -581,7 +581,7 @@ flowchart LR
     X -->|down| D["node below"]
 ```
 
-دي circular doubly linked list فيها حروف، بنبنيها ونعدّلها بالكود اللي فوق:
+دي circular doubly linked list فيها حروف، بنبنيها ونعدلها بالكود اللي فوق:
 
 ```cpp
 #include <iostream>
@@ -626,21 +626,21 @@ int main() {
 }
 ```
 
-> [!question]- عندك circular doubly linked list بالشكل ده `P ⇄ Q ⇄ R ⇄ S` (و`S` راجع متوصّل بـ `P`). إيه السطرين اللي بيفصلوا `R`، وبعد كده إيه الترتيب لو مشيت لقدّام من `P`؟
-> `Q->next = S` و`S->back = Q` (يعني `R->back->next = R->next` و`R->next->back = R->back`). لو مشيت لقدّام من `P` هتلاقي الترتيب ده: `P → Q → S → P`.
+> [!question]- عندك circular doubly linked list بالشكل ده `P ⇄ Q ⇄ R ⇄ S` (و`S` راجع متوصّل بـ `P`). إيه السطرين اللي بيفصلوا `R`، وبعد كده إيه الترتيب لو مشيت لقدام من `P`؟
+> `Q->next = S` و`S->back = Q` (يعني `R->back->next = R->next` و`R->next->back = R->back`). لو مشيت لقدام من `P` هتلاقي الترتيب ده: `P → Q → S → P`.
 
 ---
 
-## 6. الـ List ADT المرتّبة
+## 6. الـ List ADT المرتبة
 
 دلوقتي الـ slides بتجمع الـ linked list وعملياتها في class اسمه `List`، وكل object منه عبارة عن linked list بنحجز مكان الـ nodes بتاعتها وقت التشغيل. فيه فرقين عن الـ list بتاعة الكلمات في الأقسام من 2 لـ 4:
 
-- كل node فيه field اسمه **`key`** وواحد اسمه **`data`**. البحث بالمحتوى، يعني بتدوّر على الـ node بالـ key بتاعه.
-- الـ list **مترتّبة** تصاعدي حسب الـ key. الـ `orderInsert` بتحط كل node جديد في مكانه، فلو الـ list مترتّبة أصلًا هتفضل مترتّبة. الإضافة حسب المكان (`insertFirst` و`insertAfter` و`insertBefore` و`insertEnd`) مش بتبص على الـ keys، فلو عايز الـ list تفضل مترتّبة، استخدم `orderInsert` أو اختار بنفسك مكان يحافظ على الترتيب.
+- كل node فيه field اسمه **`key`** وواحد اسمه **`data`**. البحث بالمحتوى، يعني بتدور على الـ node بالـ key بتاعه.
+- الـ list **مترتبة** تصاعدي حسب الـ key. الـ `orderInsert` بتحط كل node جديد في مكانه، فلو الـ list مترتبة أصلًا هتفضل مترتبة. الإضافة حسب المكان (`insertFirst` و`insertAfter` و`insertBefore` و`insertEnd`) مش بتبص على الـ keys، فلو عايز الـ list تفضل مترتبة، استخدم `orderInsert` أو اختار بنفسك مكان يحافظ على الترتيب.
 
 ### الـ Data members
 
-كل node فيه `key` من النوع `keyType`، وfield اسمه `data` من النوع `dataType`، ووصلة اسمها `next`. والـ object بتاع الـ list نفسه بيحتفظ بتلاتة pointers:
+كل node فيه `key` من نوع `keyType`، وfield اسمه `data` من نوع `dataType`، ووصلة اسمها `next`. والـ object بتاع الـ list نفسه بيحتفظ بتلاتة pointers:
 
 - `head`، بيشاور على أول node.
 - `cursor`، بيشاور على **الـ node الحالي**.
@@ -653,9 +653,9 @@ flowchart LR
     cursor([cursor]) --> C
 ```
 
-سبب وجود `prev` شفناه في القسم 4. في الـ singly linked list، لما تضيف قبل الـ node الحالي أو تمسحه، بتغيّر قيمة `next` في الـ node اللي قبله. لو الـ list بتخلّي `prev` دايمًا ورا `cursor` بخطوة، مش هتحتاج تبدأ من `head` من جديد عشان تعمل العمليات دي.
+سبب وجود `prev` شفناه في القسم 4. في الـ singly linked list، لما تضيف قبل الـ node الحالي أو تمسحه، بتغيّر قيمة `next` في الـ node اللي قبله. لو الـ list بتخلي `prev` دايمًا ورا `cursor` بخطوة، مش هتحتاج تبدأ من `head` من جديد عشان تعمل العمليات دي.
 
-**المكان الحالي** هو الـ node اللي `cursor` بيشاور عليه. لما قيمة `cursor` تبقى `nullptr`، الـ slides بتقول إن المكان الحالي **فاضي**، يعني مفيش node حالي، زي ما بيحصل لما الـ list تبقى فاضية أو لما تدوّر على حاجة ومتلاقيهاش.
+**المكان الحالي** هو الـ node اللي `cursor` بيشاور عليه. لما قيمة `cursor` تبقى `nullptr`، الـ slides بتقول إن المكان الحالي **فاضي**، يعني مفيش node حالي، زي ما بيحصل لما الـ list تبقى فاضية أو لما تدور على حاجة ومتلاقيهاش.
 
 ### الرموز
 
@@ -667,9 +667,9 @@ flowchart LR
 | `cursor` | pointer للـ node الحالي |
 | `prev` | pointer للـ node اللي قبله |
 | `pnew` | pointer لـ node جديد |
-| `d` | عنصر من نفس نوع البيانات اللي في الـ node |
-| `k` | عنصر من نفس نوع الـ key بتاع الـ node |
-| `b` | قيمة من النوع boolean |
+| `d` | element من نفس نوع الـ data اللي في الـ node |
+| `k` | element من نفس نوع الـ key بتاع الـ node |
+| `b` | قيمة من نوع boolean |
 | `L` | طول الـ list |
 
 سهم زي `listIsEmpty → b` معناه إن العملية بترجّع `b`.
@@ -681,10 +681,10 @@ flowchart LR
 | إنشاء الـ list | بتعمل list فاضية | فاضي |
 | `listIsEmpty → b` | بترجّع true لو مفيش أي nodes في الـ list | زي ما هو |
 | `curIsEmpty → b` | بترجّع true لو المكان الحالي فاضي | زي ما هو |
-| `toFirst` | بتخلّي أول node هو الحالي | أول node، أو فاضي لو الـ list فاضية |
+| `toFirst` | بتخلي أول node هو الحالي | أول node، أو فاضي لو الـ list فاضية |
 | `atFirst → b` | بترجّع true لو الـ node الحالي هو الأول، أو لو الـ list والمكان الحالي الاتنين فاضيين | زي ما هو |
 | `advance` | بتتحرّك للـ node اللي بعده، وبتفترض إن المكان الحالي مش فاضي | الـ node اللي بعده (فاضي بعد آخر node) |
-| `toEnd` | بتخلّي آخر node هو الحالي | آخر node، أو فاضي لو الـ list فاضية |
+| `toEnd` | بتخلي آخر node هو الحالي | آخر node، أو فاضي لو الـ list فاضية |
 | `atEnd → b` | بترجّع true لو الـ node الحالي هو الأخير، أو لو الـ list والمكان الحالي الاتنين فاضيين | زي ما هو |
 | `listSize → L` | بترجّع عدد الـ nodes | زي ما هو |
 | `updateData(d)` | بتحط `d` مكان بيانات الـ node الحالي، وبتفترض إن المكان الحالي مش فاضي | زي ما هو |
@@ -697,14 +697,14 @@ flowchart LR
 | `deleteFirst` | بتمسح أول node، ولو الـ list فاضية مبتعملش حاجة | أول node بعد المسح، أو فاضي لو اللي اتمسح كان الوحيد |
 | `deleteEnd` | بتمسح آخر node | فاضي |
 | `makeListEmpty` | بتمسح كل الـ nodes | فاضي |
-| `search(k) → b` | بتدوّر على الـ node اللي الـ key بتاعه هو `k` | الـ node ده وبترجّع true، أو فاضي وبترجّع false |
-| `orderInsert(k, d)` | بتضيف node قبل أول key أكبر منه، فلو الـ list مترتّبة تصاعدي بتفضل مترتّبة | الـ node الجديد |
+| `search(k) → b` | بتدور على الـ node اللي الـ key بتاعه هو `k` | الـ node ده وبترجّع true، أو فاضي وبترجّع false |
+| `orderInsert(k, d)` | بتضيف node قبل أول key أكبر منه، فلو الـ list مترتبة تصاعدي بتفضل مترتبة | الـ node الجديد |
 | `traverse` | بتطبع الـ key والـ data بتوع كل node | زي ما هو |
 
 الـ list معمولة بـ class template، فتعريف واحد بيشتغل مع أي نوع للـ key والـ data، زي `List<int, string>` أو `List<string, double>` (شرحنا الـ class templates في [[Lecture 1 - Pointers]]).
 
 > [!warning] المكان الحالي هيروح فين؟ ده حسب القواعد المطلوبة
-> في الـ slides، الـ `insertAfter` بتسيب المكان الحالي زي ما هو، والـ `deleteFirst` بتنقله لأول node بعد المسح. في سؤال Q14 من الـ practice sheet، الـ list فيها pointer اسمه `tail` والقواعد مختلفة: الإضافة بتخلّي الـ node الجديد هو الحالي، و`deleteHead` مبتفضّيش المكان الحالي إلا لو كان بيشاور على الـ node اللي اتمسح. الاتنين صح، كل واحد فيهم ليه قواعده. امشي على القواعد اللي السؤال بيحدّدها، ولو محدّدش حاجة امشي على جدول الـ slides.
+> في الـ slides، الـ `insertAfter` بتسيب المكان الحالي زي ما هو، والـ `deleteFirst` بتنقله لأول node بعد المسح. في سؤال Q14 من الـ practice sheet، الـ list فيها pointer اسمه `tail` والقواعد مختلفة: الإضافة بتخلي الـ node الجديد هو الحالي، و`deleteHead` مبتفضّيش المكان الحالي إلا لو كان بيشاور على الـ node اللي اتمسح. الاتنين صح، كل واحد فيهم ليه قواعده. امشي على القواعد اللي السؤال بيحددها، ولو محددش حاجة امشي على جدول الـ slides.
 
 ---
 
@@ -772,16 +772,16 @@ private:
 كام ملاحظة على الـ declaration ده:
 
 - **`template <class keyType, class dataType>`** معناها نفس معنى `template <typename keyType, typename dataType>`، وده الشكل اللي استخدمناه في [[Lecture 1 - Pointers]]. كلمة `class` هنا مش معناها إن الأنواع لازم تكون classes، بدليل إن `List<int, string>` بيشتغل مع إن نوع الـ key هو `int`.
-- **الـ parameters من النوعين `const keyType &` و`const dataType &`** بيمرّروا الـ key والـ data بتوع اللي بينادي الـ function بالـ reference، فقيمة كبيرة زي `string` مش هتتنسخ لمجرد إنك ناديت الـ function، و`const` بتضمن إن الـ function مش هتغيّرها.
+- **الـ parameters اللي من نوع `const keyType &` و`const dataType &`** بيبعتوا الـ key والـ data بتوع الـ caller بالـ reference، فقيمة كبيرة زي `string` مش هتتنسخ لمجرد إنك ناديت الـ function، و`const` بتضمن إن الـ function مش هتغيّرها.
 - **إحنا اللي ضفنا السطرين اللي فيهم `= delete`.** من غيرهم، الـ compiler بيكتب copy constructor وcopy assignment بينسخوا كل member، فالنسخة بتاخد نفس الـ addresses بتاعة `head` و`cursor` و`prev` وبتشارك الأصل في نفس الـ nodes. لما واحد من الـ objects ينتهي، الـ destructor بتاعه بيمسح الـ nodes دول، فالتاني بيفضل بيشاور على memory اتحرّرت، والـ destructor بتاعه بيمسح نفس الـ nodes مرة تانية. لما بنكتب `= delete`، أي محاولة زي `List b = a;` أو `b = a;` بتدي compile error.
-- **`node` ده class جوه الجزء الـ private من `List`.** الكود اللي برّه الـ class ميقدرش يستخدم الاسم `List<...>::node`، فالمستخدم ميقدرش يعمل nodes أو يغيّر الوصلات من ورا الـ list. الـ members بتوعه `public` عشان الـ functions بتاعة `List` نفسها تقدر توصل لـ `key` و`data` و`next` مباشرةً.
-- **`typedef node * NodePointer;`** بيدي `node*` اسم تاني. كده `NodePointer head, cursor, prev;` بتعرّف تلاتة pointers. ولو كتبت `node *head, *cursor, *prev;` يبقى نفس المعنى.
+- **`node` ده class جوه الجزء الـ private من `List`.** الكود اللي برا الـ class ميقدرش يستخدم الاسم `List<...>::node`، فالمستخدم ميقدرش يعمل nodes أو يغيّر الوصلات من ورا الـ list. الـ members بتوعه `public` عشان الـ functions بتاعة `List` نفسها تقدر توصل لـ `key` و`data` و`next` مباشرةً.
+- **`typedef node * NodePointer;`** بيدي `node*` اسم تاني. كده `NodePointer head, cursor, prev;` بيعرّف تلاتة pointers. ولو كتبت `node *head, *cursor, *prev;` يبقى نفس المعنى.
 - **`retrieveData(dataType &)` بترجّع البيانات عن طريق الـ parameter بتاعها.** اللي بيناديها بيبعت variable، والـ function بتنسخ فيه بيانات الـ node الحالي.
-- **`#include "List.cpp"` في آخر الـ header.** الـ compiler محتاج يشوف كود الـ template كله في كل مكان بتستخدمه فيه، عشان يولّد `List<int, string>` وغيره. لما تعمل include لملف الـ `.cpp` من جوه الـ header، تعريفات الـ members بتوصل لكل ملف بيعمل include لـ `List.h`، فمش بتعمل compile لـ `List.cpp` لوحده. الـ slides حاطّة السطر ده بعد `#endif`، وإحنا حطّيناه جوه الـ guard عشان لو كتبت `#include "List.h"` مرة تانية، كل member function متتعرّفش مرتين.
+- **`#include "List.cpp"` في آخر الـ header.** الـ compiler محتاج يشوف كود الـ template كله في كل مكان بتستخدمه فيه، عشان يولّد `List<int, string>` وغيره. لما تعمل include لملف الـ `.cpp` من جوه الـ header، تعريفات الـ members بتوصل لكل ملف بيعمل include لـ `List.h`، فمش بتعمل compile لـ `List.cpp` لوحده. الـ slides حاطة السطر ده بعد `#endif`، وإحنا حطيناه جوه الـ guard عشان لو كتبت `#include "List.h"` مرة تانية، كل member function متتعرّفش مرتين.
 
 ### الـ member functions اللي في الـ slides
 
-كل member function بتعرّفها برّه الـ class بتبدأ بنفس سطر الـ template وبتكتب اسم الـ class بالشكل ده `List<keyType, dataType>::`. الـ constructor بيخلّي قيمة التلاتة pointers تبقى `nullptr`، والـ destructor بيمسح كل node، فكده أي object من `List` بيحرّر مكان الـ nodes بتاعته لما يخرج من الـ scope.
+كل member function بتعرّفها برا الـ class بتبدأ بنفس سطر الـ template وبتكتب اسم الـ class بالشكل ده `List<keyType, dataType>::`. الـ constructor بيخلي قيمة التلاتة pointers تبقى `nullptr`، والـ destructor بيمسح كل node، فكده أي object من `List` بيحرّر مكان الـ nodes بتاعته لما يخرج من الـ scope.
 
 ```cpp
 // File: List.cpp
@@ -819,7 +819,7 @@ void List<keyType, dataType>::toFirst()
 }
 ```
 
-الـ `advance` بتحرّك الاتنين pointers لقدّام بمقدار node واحد، وبتحرّك `prev` الأول عشان يفضل `prev` ورا `cursor` بخطوة. وهي بتقرا `cursor->next`، فعشان كده بتفترض إن المكان الحالي مش فاضي.
+الـ `advance` بتحرّك الاتنين pointers لقدام بمقدار node واحد، وبتحرّك `prev` الأول عشان يفضل `prev` ورا `cursor` بخطوة. وهي بتقرا `cursor->next`، فعشان كده بتفترض إن المكان الحالي مش فاضي.
 
 ```cpp
 template <class keyType, class dataType>
@@ -847,8 +847,8 @@ void List<keyType, dataType>::toEnd()
 
 | الخطوة | `prev` | `cursor` | هل `cursor->next != nullptr`؟ |
 |---|---|---|---|
-| `toFirst()` | `nullptr` | 10 | أيوه |
-| `advance()` | 10 | 20 | أيوه |
+| `toFirst()` | `nullptr` | 10 | آه |
+| `advance()` | 10 | 20 | آه |
 | `advance()` | 20 | 30 | لأ، نقف |
 
 الـ `listSize` بتعدّ بـ pointer خاص بيها اسمه `q`، فمش بتحرّك المكان الحالي، وعشان كده ينفع تبقى `const`:
@@ -869,7 +869,7 @@ int List<keyType, dataType>::listSize() const
 
 الـ `insertFirst` هي نفس الإضافة في الأول اللي شفناها في القسم 3، بس بـ `key` و`data` مكان `e`. الـ node الجديد بيبقى هو الحالي، وبما إنه الأول فقيمة `prev` بتبقى `nullptr`.
 
-الـ slides بتكتب `pnew = new node;` وبعد كده بتحط قيم في `pnew->key` و`pnew->data` و`pnew->next` واحدة واحدة. هنا `new node{k, d, head}` بتبني الـ node في خطوة واحدة، وبتملأ `key` و`data` و`next` بنفس ترتيب تعريفهم في الـ class. الفرق بيبان لو نسخ `k` أو `d` فشل، مثلًا لو `string` ملقاش مكان في الـ memory: طريقة الخطوة الواحدة بتحرّر تلقائيًا مكان الـ node اللي بناؤه مكملش، إنما طريقة الـ slides بتسيب node مفيش حاجة بتشاور عليه.
+الـ slides بتكتب `pnew = new node;` وبعد كده بتحط قيم في `pnew->key` و`pnew->data` و`pnew->next` واحدة واحدة. هنا `new node{k, d, head}` بيبني الـ node في خطوة واحدة، وبيملأ `key` و`data` و`next` بنفس ترتيب تعريفهم في الـ class. الفرق بيبان لو نسخ `k` أو `d` فشل، مثلًا لو `string` ملقاش مكان في الـ memory: طريقة الخطوة الواحدة بتحرّر مكان الـ node اللي بناؤه مكملش أوتوماتيك، إنما طريقة الـ slides بتسيب node مفيش حاجة بتشاور عليه.
 
 ```cpp
 template <class keyType, class dataType>
@@ -887,7 +887,7 @@ void List<keyType, dataType>::insertFirst(const keyType &k, const dataType &d)
 
 ### باقي العمليات
 
-الـ slides بتعرض تعريفات باقي العمليات من غير كود التنفيذ. إحنا اللي كتبنا الكود ده، وماشيين على جدول الـ slides في القسم 6، ومحافظين على قاعدة بتسهّل `insertBefore` و`orderInsert`: **الـ `prev` دايمًا بيشاور على الـ node اللي قبل المكان الحالي**. لو المكان الحالي فاضي عشان `cursor` عدّى آخر الـ list، يبقى `prev` عند آخر node. ولو الـ list فاضية، فقيمة `prev` هي `nullptr`.
+الـ slides بتعرض تعريفات باقي العمليات من غير كود التنفيذ. إحنا اللي كتبنا الكود ده، وماشيين على جدول الـ slides في القسم 6، ومحافظين على قاعدة بتسهل `insertBefore` و`orderInsert`: **الـ `prev` دايمًا بيشاور على الـ node اللي قبل المكان الحالي**. لو المكان الحالي فاضي عشان `cursor` عدّى آخر الـ list، يبقى `prev` عند آخر node. ولو الـ list فاضية، فقيمة `prev` هي `nullptr`.
 
 ```cpp
 template <class keyType, class dataType>
@@ -923,7 +923,7 @@ void List<keyType, dataType>::retrieveData(dataType &d) const
 }
 ```
 
-الـ `insertAfter` هي الإضافة بعد node معيّن من القسم 3، واللي بيحدّد الـ node هنا هو `cursor`. حسب الـ slides، هي مش بتحرّك `cursor`. لو المكان الحالي فاضي، مفيش node نضيف بعده، و`cursor->next` هيعمل dereference لـ `nullptr`، فعشان كده بتضيف في الأول بـ `insertFirst`.
+الـ `insertAfter` هي الإضافة بعد node معين من القسم 3، واللي بيحدد الـ node هنا هو `cursor`. حسب الـ slides، هي مش بتحرّك `cursor`. لو المكان الحالي فاضي، مفيش node نضيف بعده، و`cursor->next` هيعمل dereference لـ `nullptr`، فعشان كده بتضيف في الأول بـ `insertFirst`.
 
 الـ `insertBefore` بتستخدم `prev`. لو هنضيف قبل أول node (قيمة `prev` هي `nullptr`)، يبقى دي `insertFirst`. غير كده الـ node الجديد بيروح بين `prev` و`cursor` وبيبقى هو الحالي. لو `cursor` عدّى الآخر، فقيمة `cursor` هتبقى `nullptr` و`prev` هيبقى عند آخر node، فنفس السطور بتضيف في الآخر.
 
@@ -978,7 +978,7 @@ void List<keyType, dataType>::insertEnd(const keyType &k, const dataType &d)
 
 الـ `deleteNode` بتغيّر `head` أو `prev->next` عشان تعدّي من حوالين الـ node الحالي، وبعد كده بتنقل `cursor` للي بعده. الـ `prev` بيفضل مكانه عشان لسه بيشاور على الـ node اللي قبل المكان الحالي الجديد. العملية دي بتفترض إن المكان الحالي مش فاضي.
 
-الـ `deleteFirst` بترجع فورًا لو الـ list فاضية، عشان ساعتها مفيش `head->next` تقراه. غير كده بتمسح أول node وبتخلّي أول node بعد المسح هو الحالي.
+الـ `deleteFirst` بترجع فورًا لو الـ list فاضية، عشان ساعتها مفيش `head->next` تقراه. غير كده بتمسح أول node وبتخلي أول node بعد المسح هو الحالي.
 
 الـ `deleteEnd` بتستخدم `toEnd` عشان توصل لآخر node واللي قبله، وبتفصل آخر node وبتسيب المكان الحالي فاضي. الـ `makeListEmpty` بتنادي `deleteFirst` لحد ما ميفضلش أي nodes، والـ destructor بيعتمد عليها.
 
@@ -1027,7 +1027,7 @@ void List<keyType, dataType>::makeListEmpty()
 }
 ```
 
-الـ `search` بتمشي باستخدام `toFirst` و`advance` لحد ما تلاقي الـ key أو تعدّي الآخر. لو ملقتوش، قيمة `cursor` في الآخر بتبقى `nullptr` (المكان الحالي فاضي)، زي ما الـ slides طالبة. هي بتفحص كل node، بس لو عارف إن الـ list مترتّبة تصاعدي، ممكن تقف عند أول key أكبر من اللي بتدوّر عليه، وساعتها هتحتاج تفضّي `cursor` بنفسها.
+الـ `search` بتمشي باستخدام `toFirst` و`advance` لحد ما تلاقي الـ key أو تعدّي الآخر. لو ملقتوش، قيمة `cursor` في الآخر بتبقى `nullptr` (المكان الحالي فاضي)، زي ما الـ slides طالبة. هي بتفحص كل node، بس لو عارف إن الـ list مترتبة تصاعدي، ممكن تقف عند أول key أكبر من اللي بتدور عليه، وساعتها هتحتاج تفضّي `cursor` بنفسها.
 
 الـ `orderInsert` بتعدّي كل key أصغر من `k` **أو بيساويه**، وبعد كده بتضيف قبل أول key أكبر منه. استخدام `<=` بيحط الـ key الجديد بعد أي keys مساوية ليه موجودة أصلًا في الـ list، فالـ keys المتساوية بتفضل بترتيب وصولها. دي القاعدة اللي سؤال Q13 في الـ practice sheet طالبها، ولو استخدمنا `<` كان الـ node الجديد هيتحط قبلهم.
 
@@ -1100,19 +1100,19 @@ int main()
 
 ---
 
-## ملخّص سريع
+## الـ Cheat sheet
 
-- **الـ Node**: `struct node { elType e; node* next; };`. الـ `head` بيشاور على أول node، وقيمة `next` في آخر node هي `nullptr`، و`new node` بتسيب `next` من غير قيمة محدّدة لحد ما تدّيله قيمة.
+- **الـ Node**: `struct node { elType e; node* next; };`. الـ `head` بيشاور على أول node، وقيمة `next` في آخر node هي `nullptr`، و`new node` بيسيب `next` من غير قيمة محددة لحد ما تديله قيمة.
 - **المرور على الـ list**: `for (node* cursor = head; cursor != nullptr; cursor = cursor->next)`. متستخدمش `cursor++` أبدًا.
 - **الإضافة في الأول**: `p->next = head; head = p;`. بتنفع مع الـ list الفاضية.
-- **الإضافة بعد `cursor`**: `p->next = cursor->next; cursor->next = p;`. وصّل الـ node الجديد باللي بعده الأول، عشان لو عكست الترتيب هيشاور على نفسه وهتضيّع الباقي.
+- **الإضافة بعد `cursor`**: `p->next = cursor->next; cursor->next = p;`. وصّل الـ node الجديد باللي بعده الأول، عشان لو عكست الترتيب هيشاور على نفسه وهتضيع الباقي.
 - **الإضافة في الآخر**: امشي لحد الـ node اللي قيمة `next` فيه هي `nullptr` بتكلفة O(n)، أو احتفظ بـ `tail` بتكلفة O(1): `p->next = nullptr; if (!head) head = p; else tail->next = p; tail = p;`.
 - **مسح أول node**: `cursor = head; head = head->next; delete cursor;`. اتأكد إن الـ list مش فاضية، ومتقراش `next` أبدًا بعد `delete`.
 - **المسح بعد `cursor`**: `q = cursor->next; cursor->next = q->next; delete q;`. المسح في الـ singly linked list محتاج الـ node السابق: امشي و`prev` ورا `cursor` بخطوة، ولو قيمة `prev` هي `nullptr` يبقى ده أول node. لو بتحتفظ بآخر node، اعمل `if (cursor == tail) tail = prev;`.
 - **الـ Circular list**: `tail->next == head`، وبتعدّي عليها بـ `do { ... } while (cursor != head);`. لو بتختبر الوصول لـ `nullptr` هتفضل تلف على طول.
 - **الـ Doubly linked list** (فيها `back`/`next`، وفي الـ sheet اسمهم `prev`/`next`): ضيف `X` بين `A` و`B` بـ `X->back = A; X->next = B; A->next = X; B->back = X;`. وافصل `N` بـ `N->back->next = N->next; N->next->back = N->back;`.
-- **الـ class اللي اسمه List**: فيه keys وبيانات. الـ `orderInsert` بتحافظ على الترتيب التصاعدي حسب الـ key لو الـ list مترتّبة أصلًا، إنما `insertFirst` و`insertAfter` و`insertBefore` و`insertEnd` مش بيبصّوا على الـ keys. عندك `head` و`cursor` (الـ node الحالي) و`prev` (اللي قبله). الـ `toFirst` بتعمل `cursor = head, prev = nullptr`، والـ `advance` بتعمل `prev = cursor, cursor = cursor->next` وبتفترض إن المكان الحالي مش فاضي.
-- **المكان الحالي بعد كل عملية**: الإضافات بتخلّي الـ node الجديد هو الحالي ما عدا `insertAfter` (بتسيبه زي ما هو، ولو المكان الحالي فاضي بتضيف في الأول). الـ `deleteNode` والـ `deleteFirst` بينقلوه للـ node اللي بعده، والـ `deleteEnd` والـ `search` اللي ملقتش حاجة بيسيبوه فاضي.
+- **الـ class اللي اسمه List**: فيه keys وبيانات. الـ `orderInsert` بتحافظ على الترتيب التصاعدي حسب الـ key لو الـ list مترتبة أصلًا، إنما `insertFirst` و`insertAfter` و`insertBefore` و`insertEnd` مش بيبصوا على الـ keys. عندك `head` و`cursor` (الـ node الحالي) و`prev` (اللي قبله). الـ `toFirst` بتعمل `cursor = head, prev = nullptr`، والـ `advance` بتعمل `prev = cursor, cursor = cursor->next` وبتفترض إن المكان الحالي مش فاضي.
+- **المكان الحالي بعد كل عملية**: الإضافات بتخلي الـ node الجديد هو الحالي ما عدا `insertAfter` (بتسيبه زي ما هو، ولو المكان الحالي فاضي بتضيف في الأول). الـ `deleteNode` والـ `deleteFirst` بينقلوه للـ node اللي بعده، والـ `deleteEnd` والـ `search` اللي ملقتش حاجة بيسيبوه فاضي.
 - **الـ Templates**: ملف `List.h` بيعمل include لـ `List.cpp` عشان كود الـ template لازم يبقى ظاهر في المكان اللي بتستخدمه فيه. الـ destructor بينادي `makeListEmpty()` عشان يحرّر كل node، وعمليات النسخ ممنوعة عشان مفيش اتنين objects من `List` يشتركوا في نفس الـ nodes. الـ `deleteFirst` مبتعملش حاجة لو الـ list فاضية.
 
 | العملية في الـ singly linked list | التكلفة |

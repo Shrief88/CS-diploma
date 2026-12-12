@@ -9,12 +9,12 @@ source_hash: 993f63dadb21
 # المحاضرة 5: الـ Queue
 
 > [!summary] الفكرة في سطر واحد
-> الـ queue دي list بتدخلها الـ elements من طرف اسمه **الـ rear** (عملية **enqueue**) وبتخرج من الطرف التاني اللي اسمه **الـ front** (عملية **dequeue**)، فاللي بيدخل الأول بيخرج الأول (**FIFO**). في الـ queue المبنية على array، بيتحرّك `front` و`rear` لقدّام **وبيلفّوا باستخدام `% MaxSize`** (دي circular array)، فبنستخدم الأماكن اللي فضيت تاني. أما الـ linked queue فبتخلّي `front` عند أول node و`rear` عند آخر واحد. بالعمليات دي بس تقدر تعكس queue (بمساعدة stack) وترتّب queue من غير مساحة إضافية.
+> الـ queue دي list بتدخلها الـ elements من طرف اسمه **الـ rear** (عملية **enqueue**) وبتخرج من الطرف التاني اللي اسمه **الـ front** (عملية **dequeue**)، فاللي بيدخل الأول بيخرج الأول (**FIFO**). في الـ queue المبنية على array، بيتحرك `front` و`rear` لقدام **وبيلفوا باستخدام `% MaxSize`** (دي circular array)، فبنستخدم الأماكن اللي فضيت تاني. أما الـ linked queue فبتخلي `front` عند أول node و`rear` عند آخر واحد. بالعمليات دي بس تقدر تعكس queue (بمساعدة stack) وترتّب queue من غير مساحة إضافية.
 
 اللي قبلها: [[Lecture 4 - Stack]] · حل المسائل: [[Lecture 5 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
-> الأقسام ماشية ورا الـ slides، والمحاضرة دي **ملهاش أسئلة في الـ practice sheet**. كمّلنا الـ methods الناقصة في `Queuet` و`QueueL`، وضفنا شرح `std::queue` (القسم 7) وأمثلة تتبّع محلولة، ووضّحنا كل إضافة في مكانها. صلّحنا كمان أخطاء الـ slides والاختلافات في التسمية ونبّهنا ليها في مكانها. الـ slides بتكتب `NULL` وإحنا هنا بنكتب `nullptr`.
+> الأقسام ماشية ورا الـ slides، والمحاضرة دي **ملهاش أسئلة في الـ practice sheet**. كملنا الـ methods الناقصة في `Queuet` و`QueueL`، وضفنا شرح `std::queue` (القسم 7) وأمثلة trace محلولة، ووضّحنا كل إضافة في مكانها. صلحنا كمان أخطاء الـ slides والاختلافات في التسمية ونبهنا ليها في مكانها. الـ slides بتكتب `NULL` وإحنا هنا بنكتب `nullptr`.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart RL
 |---|---|---|
 | محاكاة طوابير الانتظار | عميل جاي عشان خدمة (شباك بنك أو خزنة دفع) | العميل اللي استنى أكتر واحد بياخد الخدمة |
 | محاكاة الأحداث اللي محتاجة معالجة | كل event أول ما يحصل (طلب أو إشارة) | بنتعامل مع أقدم event لسه مستني |
-| جدولة المهام | مهمة اتبعتت للتنفيذ (طلب طباعة أو برنامج مستني الـ processor) | المهمة اللي وصلت الأول هي اللي عليها الدور تتنفّذ |
+| جدولة المهام | مهمة اتبعتت للتنفيذ (طلب طباعة أو برنامج مستني الـ processor) | المهمة اللي وصلت الأول هي اللي عليها الدور تتنفذ |
 | الـ input/output buffering | الـ data اللي جاية من منتِج (ضغطات مفاتيح أو bytes من قرص أو شبكة) | المستهلك بياخد أقدم data بنفس ترتيب إنتاجها |
 
 أكتر استخدام بتقابله من غير ما تاخد بالك هو الـ buffering. كل ما بتكتب، لوحة المفاتيح بتولّد ضغطات، والبرنامج بيقراها لما يبقى جاهز. في الوقت اللي بينهم الـ queue بتحتفظ بالضغطات، فمفيش حاجة بتضيع وبتخرج بنفس ترتيب كتابتك.
@@ -89,7 +89,7 @@ q.queueFront(x);   // x now holds the new front; the queue is unchanged
 
 ### ليه الـ array العادية بتهدر مساحة؟
 
-أول فكرة عشان تعمل queue على array هي إنك تحتفظ باتنين indices بيتحرّكوا لقدّام بس. الـ `front` هو الـ index بتاع أول element والـ `rear` هو الـ index بتاع المكان الفاضي اللي عليه الدور. الـ enqueue بيكتب عند `rear` وبيزوّده 1، والـ dequeue بيقرا عند `front` وبيزوّده 1. دي الفكرة على array فيها 4 أماكن (القيمة اللي بين قوسين خرجت بالـ dequeue خلاص):
+أول فكرة عشان تعمل queue على array هي إنك تحتفظ باتنين indices بيتحركوا لقدام بس. الـ `front` هو الـ index بتاع أول element والـ `rear` هو الـ index بتاع المكان الفاضي اللي عليه الدور. الـ enqueue بيكتب عند `rear` وبيزوّده 1، والـ dequeue بيقرا عند `front` وبيزوّده 1. دي الفكرة على array فيها 4 أماكن (القيمة اللي بين قوسين خرجت بالـ dequeue خلاص):
 
 | العملية | `front` | `rear` | الأماكن `[0..3]` |
 |---|---|---|---|
@@ -98,11 +98,11 @@ q.queueFront(x);   // x now holds the new front; the queue is unchanged
 | اعمل dequeue مرتين | 2 | 4 | `(10), (20), 30, 40` |
 | `enqueue(50)` | 2 | 4 | مفيش مكان عشان `rear` عدّى آخر index |
 
-الـ queue فيها اتنين elements بس والمكانين 0 و1 فاضيين، ومع كده الـ enqueue بيفشل. كل dequeue بيسيب وراه مكان مبقاش بيتستخدم، فالـ queue بتفضل تتحرّك ناحية آخر الـ array لحد ما تخرج برّه. لو زحزحنا كل element مكان واحد لورا مع كل dequeue هنحلّ المشكلة، بس ساعتها الـ dequeue هيتكلّف O(n)، نفس تكلفة شيل أول element من array في [[Lecture 3 - Linked List]].
+الـ queue فيها اتنين elements بس والمكانين 0 و1 فاضيين، ومع كده الـ enqueue بيفشل. كل dequeue بيسيب وراه مكان مبقاش بيتستخدم، فالـ queue بتفضل تتحرك ناحية آخر الـ array لحد ما تخرج برا. لو زحزحنا كل element مكان واحد لورا مع كل dequeue هنحل المشكلة، بس ساعتها الـ dequeue هيتكلف O(n)، نفس تكلفة شيل أول element من array في [[Lecture 3 - Linked List]].
 
-### نلفّ ونرجع للأول
+### نلف ونرجع للأول
 
-حلّ الـ slides هو **الـ circular array**. اعتبر الـ array حلقة، المكان اللي بعد آخر index فيها هو اللي الـ index بتاعه 0. الـ `front` والـ `rear` لسه بيتحرّكوا لقدّام (مع عقارب الساعة في رسمة الـ slides)، بس لما واحد فيهم يعدّي آخر index بيرجع للبداية. الـ operator بتاع باقي القسمة `%` بيعمل ده في سطر واحد:
+حل الـ slides هو **الـ circular array**. اعتبر الـ array حلقة، المكان اللي بعد آخر index فيها هو اللي الـ index بتاعه 0. الـ `front` والـ `rear` لسه بيتحركوا لقدام (مع عقارب الساعة في رسمة الـ slides)، بس لما واحد فيهم يعدّي آخر index بيرجع للبداية. الـ operator بتاع باقي القسمة `%` بيعمل ده في سطر واحد:
 
 ```cpp
 rear = (rear + 1) % MaxSize;     // to enqueue
@@ -122,23 +122,23 @@ flowchart LR
     s2 --> s3
 ```
 
-لو قريت مع عقارب الساعة من عند `front`، هتلاقي الـ elements في الأماكن 3 و4 و5 و6 و7. الـ enqueue الجاي هيكتب في المكان 0 ويحرّك `rear` لـ 1، والـ dequeue الجاي هيشيل الـ element اللي في المكان 3 ويحرّك `front` لـ 4. الأماكن اللي بتفضى من طرف بنستخدمها تاني من الطرف التاني، فالـ queue عمرها ما بتخرج برّه الـ array.
+لو قريت مع عقارب الساعة من عند `front`، هتلاقي الـ elements في الأماكن 3 و4 و5 و6 و7. الـ enqueue الجاي هيكتب في المكان 0 ويحرّك `rear` لـ 1، والـ dequeue الجاي هيشيل الـ element اللي في المكان 3 ويحرّك `front` لـ 4. الأماكن اللي بتفضى من طرف بنستخدمها تاني من الطرف التاني، فالـ queue عمرها ما بتخرج برا الـ array.
 
-> [!tip] حسبة `% MaxSize` شغّالة زي الساعة
-> على الساعة، بعد 11 بساعة تبقى 12، بس بعد 12 بساعة تبقى 1 مش 13. الـ index في الـ circular array بيعمل كده مع عدد أماكن قدّه `MaxSize`. لما تزوّد 1 بتروح للمكان اللي بعده، وآخر مكان بس هو اللي بيلف ويرجع لـ 0.
+> [!tip] حسبة `% MaxSize` شغالة زي الساعة
+> على الساعة، بعد 11 بساعة تبقى 12، بس بعد 12 بساعة تبقى 1 مش 13. الـ index في الـ circular array بيعمل كده مع عدد أماكن قده `MaxSize`. لما تزوّد 1 بتروح للمكان اللي بعده، وآخر مكان بس هو اللي بيلف ويرجع لـ 0.
 
-> [!question]- تتبّع بنفسك. لو `MaxSize = 5` و`rear = 3`، وضفت تلاتة elements في queue فيها مكان كفاية، هيدخلوا في أنهي أماكن؟ وقيمة `rear` هتبقى كام في الآخر؟
+> [!question]- اعمل trace: لو `MaxSize = 5` و`rear = 3`، وضفت تلاتة elements في queue فيها مكان كفاية، هيدخلوا في أنهي أماكن؟ وقيمة `rear` هتبقى كام في الآخر؟
 > هيدخلوا في الأماكن 3 و4 و0 عشان `(3 + 1) % 5 = 4` و`(4 + 1) % 5 = 0`. بعد التالت هيبقى `rear = (0 + 1) % 5 = 1`.
 
 ---
 
 ## 5. الـ queue المبنية على array (`Queuet`)
 
-أول implementation في الـ slides بيخزن الـ elements في **dynamic array** من [[Lecture 2 - Elementary Data Structures]] وبنستخدمها كـ circular array. الـ constructor بياخد الـ capacity اللي اسمها `MaxSize`، وقيمتها الافتراضية 128. والـ class ده template، فنفس الـ code ينفع مع queue من النوع `int` أو `char` أو `string`.
+أول implementation في الـ slides بيخزن الـ elements في **dynamic array** من [[Lecture 2 - Elementary Data Structures]] وبنستخدمها كـ circular array. الـ constructor بياخد الـ capacity اللي اسمها `MaxSize`، وقيمتها الافتراضية 128. والـ class ده template، فنفس الـ code ينفع مع queue من نوع `int` أو `char` أو `string`.
 
 ### ليه الـ class بيحتفظ بـ `count`؟
 
-الـ `front` والـ `rear` لوحدهم مش بيقدروا يفرّقوا بين queue فاضية وواحدة مليانة. لما تبقى فاضية مفيش حاجة فاصلة بينهم، فبيكون `front == rear`. املا كل الأماكن وهتلاقي `rear` لفّ لفة كاملة ورجع عند `front` تاني، فبرضه `front == rear`. التتبّع اللي تحت بيورّيك الحالتين، متساويين في البداية ومتساويين تاني لما الـ queue تتملي.
+الـ `front` والـ `rear` لوحدهم مش بيقدروا يفرّقوا بين queue فاضية وواحدة مليانة. لما تبقى فاضية مفيش حاجة فاصلة بينهم، فبيكون `front == rear`. املا كل الأماكن وهتلاقي `rear` لف لفة كاملة ورجع عند `front` تاني، فبرضه `front == rear`. الـ trace اللي تحت بيورّيك الحالتين، متساويين في البداية ومتساويين تاني لما الـ queue تتملي.
 
 عشان كده الـ class بيحتفظ كمان بـ `count`، عدد الـ elements:
 
@@ -146,9 +146,9 @@ flowchart LR
 - الـ queue مليانة لو `count == MaxSize`،
 - أول element هو `queue[front]`، والمكان الفاضي اللي عليه الدور هو `queue[rear]`.
 
-(فيه تصميم تاني شائع مبيستخدمش `count` وبيسيب مكان واحد دايمًا من غير استخدام، وساعتها الـ queue بتبقى مليانة لو `(rear + 1) % MaxSize == front`. الـ slides بتحتفظ بـ `count` وده كمان بيخلّي `queueLength` تتكتب في سطر واحد.)
+(فيه تصميم تاني شائع مبيستخدمش `count` وبيسيب مكان واحد دايمًا من غير استخدام، وساعتها الـ queue بتبقى مليانة لو `(rear + 1) % MaxSize == front`. الـ slides بتحتفظ بـ `count` وده كمان بيخلي `queueLength` تتكتب في سطر واحد.)
 
-### التصريح
+### الـ declaration
 
 ده الـ header بتاع الـ slides. الـ `enqueue` بتاخد الـ element الجديد بالـ value، والـ `dequeue` والـ `queueFront` بياخدوا reference للـ variable اللي هيستقبل أول قيمة. كلمة `const` اللي بعد `queueFront` و`queueIsEmpty` و`queueIsFull` و`queueLength` معناها إنهم ملتزمين ما يغيّروش الـ queue.
 
@@ -183,11 +183,11 @@ private:
 #endif // QUEUET_H
 ```
 
-زي [[Lecture 4 - Stack]]، الـ header بيضمّ ملف الـ `.cpp` عشان الـ compiler محتاج الـ code الكامل بتاع الـ template في أي مكان بيتستخدم فيه، و`explicit` بتمنع إن `int` عادي يتحوّل لـ queue من غير ما تاخد بالك.
+زي [[Lecture 4 - Stack]]، الـ header بيضم ملف الـ `.cpp` عشان الـ compiler محتاج الـ code الكامل بتاع الـ template في أي مكان بيتستخدم فيه، و`explicit` بتمنع إن `int` عادي يتحول لـ queue من غير ما تاخد بالك.
 
 ### الـ member functions
 
-الـ slides كاتبة `enqueue` وcopy constructor (صلّحنا الاتنين هنا)، والباقي من عندنا.
+الـ slides كاتبة `enqueue` وcopy constructor (صلحنا الاتنين هنا)، والباقي من عندنا.
 
 ```cpp
 // File: Queuet.cpp
@@ -289,11 +289,11 @@ int Queuet<Type>::queueLength() const
 
 كام ملحوظة على الـ functions دي:
 
-- **الـ `enqueue` بتخزن الأول وبعدين بتحدّث `rear` و`count`.** لو نسخ `v` في المكان رمى exception (مثلًا لو فيه `string` مش لاقي memory)، مش هيكون اتغيّر `rear` ولا `count`، فالـ queue هتفضل زي ما هي بالظبط. الـ `push` بتاعة المحاضرة 4 بتستخدم نفس الترتيب لنفس السبب.
-- **الـ `dequeue` بتنسخ الأول وبعدين بتحدّث `front` و`count`.** بتنادي `queueFront(v)`، ودي بترمي exception لو الـ queue فاضية، وغير كده بتنسخ أول element في `v`. الـ `front` مش بيتحرّك غير لما النسخ ينجح. لو النسخ في `v` رمى exception، ممكن يكون جزء من `v` اتغيّر، بس `front` و`count` والـ elements المتخزّنة زي ما كانوا بالظبط. زي الـ pop في الـ stack، مفيش حاجة بتتمسح، القيمة القديمة بتفضل في مكانها لحد ما enqueue بعد كده يكتب فوقها.
-- **الـ copy constructor بينسخ الـ elements نفسها، مش الـ pointer.** النسخ التلقائي بتاع الـ compiler كان هينسخ الـ address اللي في `queue`، فاتنين objects هيشتركوا في array واحدة والاتنين destructors هيحرّروها. الجزء `: Queuet(other.MaxSize)` بيشغّل الأول الـ constructor اللي بيحجز بنفس الـ capacity، فالنسخة بيبقى ليها array لوحدها. بعد كده الـ loop بتنسخ بس الـ elements المستخدمة اللي عددها `count`، بداية من `other.front`، وبتحرّك `idx` مكان واحد كل مرة باستخدام `% MaxSize`. بتحطّهم في نفس الأماكن عشان نقدر ننسخ `front` و`rear` زي ما هم. لما تحرّك `idx` خطوة خطوة بدل ما تحسب `(other.front + k) % MaxSize`، أكبر مجموع ممكن هو `MaxSize`، فمش ممكن يحصل overflow في `int` حتى لو الـ capacity ضخمة.
-- **باستخدام `const Type &` تقدر تقرا الـ element من غير ما تقدر تغيّره.** الـ `queueFront` متعرّفة على إنها `const`، بس ده بيثبّت الـ pointer اللي اسمه `queue` بس، مش الـ elements اللي بيشاور عليها، فـ `queue[front]` لسه ممكن يتغيّر. لما تربط الـ element الأول بـ `const Type & elem`، السطر `v = elem;` مش هيقدر غير إنه يقراه، حتى لو عندك `Type` الإسناد فيه بيغيّر المصدر. الـ copy constructor بيقرا الـ elements بتاعة `other` بنفس الطريقة.
-- **الـ copy assignment بيبني نسخة وبعدين بيبدّلها مكان القديمة**، زي بتاع `Stackt` في المحاضرة 4. بعد الخمس تبديلات، الـ object اللي بنسند ليه بيبقى معاه الـ array الجديدة والـ indices الجديدة، و`copy` معاه القدام. الـ destructor بتاع `copy` بيحرّر الـ array القديمة لما الـ function تخلص. لو النسخ رمى exception، مش هنكون لمسنا الـ object اللي بنسند ليه.
+- **الـ `enqueue` بتخزن الأول وبعدين بتحدّث `rear` و`count`.** لو نسخ `v` في المكان رمى exception (مثلًا لو فيه `string` مش لاقي memory)، مش هيكون اتغير `rear` ولا `count`، فالـ queue هتفضل زي ما هي بالظبط. الـ `push` بتاعة المحاضرة 4 بتستخدم نفس الترتيب لنفس السبب.
+- **الـ `dequeue` بتنسخ الأول وبعدين بتحدّث `front` و`count`.** بتنادي `queueFront(v)`، ودي بترمي exception لو الـ queue فاضية، وغير كده بتنسخ أول element في `v`. الـ `front` مش بيتحرك غير لما النسخ ينجح. لو النسخ في `v` رمى exception، ممكن يكون جزء من `v` اتغير، بس `front` و`count` والـ elements المتخزنة زي ما كانوا بالظبط. زي الـ pop في الـ stack، مفيش حاجة بتتمسح، القيمة القديمة بتفضل في مكانها لحد ما enqueue بعد كده يكتب فوقها.
+- **الـ copy constructor بينسخ الـ elements نفسها، مش الـ pointer.** النسخ الأوتوماتيك بتاع الـ compiler كان هينسخ الـ address اللي في `queue`، فاتنين objects هيشتركوا في array واحدة والاتنين destructors هيحرّروها. الجزء `: Queuet(other.MaxSize)` بيشغّل الأول الـ constructor اللي بيحجز بنفس الـ capacity، فالنسخة بيبقى ليها array لوحدها. بعد كده الـ loop بتنسخ بس الـ elements المستخدمة اللي عددها `count`، بداية من `other.front`، وبتحرّك `idx` مكان واحد كل مرة باستخدام `% MaxSize`. بتحطهم في نفس الأماكن عشان نقدر ننسخ `front` و`rear` زي ما هم. لما تحرّك `idx` خطوة خطوة بدل ما تحسب `(other.front + k) % MaxSize`، أكبر مجموع ممكن هو `MaxSize`، فمش ممكن يحصل overflow في `int` حتى لو الـ capacity ضخمة.
+- **باستخدام `const Type &` تقدر تقرا الـ element من غير ما تقدر تغيّره.** الـ `queueFront` متعرفة على إنها `const`، بس ده بيثبّت الـ pointer اللي اسمه `queue` بس، مش الـ elements اللي بيشاور عليها، فـ `queue[front]` لسه ممكن يتغير. لما تربط الـ element الأول بـ `const Type & elem`، السطر `v = elem;` مش هيقدر غير إنه يقراه، حتى لو عندك `Type` الـ assignment فيه بيغيّر المصدر. الـ copy constructor بيقرا الـ elements بتاعة `other` بنفس الطريقة.
+- **الـ copy assignment بيبني نسخة وبعدين بيبدّلها مكان القديمة**، زي بتاع `Stackt` في المحاضرة 4. بعد الخمس تبديلات، الـ target object بيبقى معاه الـ array الجديدة والـ indices الجديدة، و`copy` معاه القدام. الـ destructor بتاع `copy` بيحرّر الـ array القديمة لما الـ function تخلص. لو النسخ رمى exception، مش هنكون لمسنا الـ target object.
 
 دي العمليات على `Queuet<int> q(4);` (الـ capacity بتاعتها 4). الشرطة معناها مكان عمرنا ما كتبنا فيه.
 
@@ -310,11 +310,11 @@ int Queuet<Type>::queueLength() const
 | `enqueue(60)` | 2 | 2 | 4 | `50, 60, 30, 40` | مليانة، `front == rear` تاني |
 | `enqueue(70)` | 2 | 2 | 4 | `50, 60, 30, 40` | بترمي `overflow_error` |
 
-لو قريت من عند `front = 2` ولفّيت، هتلاقي الـ queue فيها `30, 40, 50, 60` من الـ front للـ rear. الـ array العادية في القسم 4 فشلت عند `enqueue(50)`، إنما الـ circular array وسعت اتنين elements كمان في الأماكن اللي فضيت بالـ dequeue.
+لو قريت من عند `front = 2` ولفيت، هتلاقي الـ queue فيها `30, 40, 50, 60` من الـ front للـ rear. الـ array العادية في القسم 4 فشلت عند `enqueue(50)`، إنما الـ circular array وسعت اتنين elements كمان في الأماكن اللي فضيت بالـ dequeue.
 
-البرنامج ده بينفّذ التتبّع اللي فوق لحد `enqueue(60)`، وبيقف قبل `enqueue(70)` اللي كانت هترمي exception، وبعدين بيطبع الـ queue بإنه بيعمل dequeue لحد ما تفضى.
+البرنامج ده بينفّذ الـ trace اللي فوق لحد `enqueue(60)`، وبيقف قبل `enqueue(70)` اللي كانت هترمي exception، وبعدين بيطبع الـ queue بإنه بيعمل dequeue لحد ما تفضى.
 
-كل عملية على الـ queue (`enqueue` و`dequeue` و`queueFront` و`queueIsEmpty` و`queueIsFull` و`queueLength`) بتاخد **O(1)**، عشان بتعمل شغل ثابت على الـ indices و`count` وبتنسخ element واحد بالكتير مهما كان طول الـ queue. الـ constructor وعمليات النسخ والـ destructor مختلفين، عشان بينشئوا أو بينسخوا أو بيدمّروا array كاملة بكل أماكنها.
+كل عملية على الـ queue (`enqueue` و`dequeue` و`queueFront` و`queueIsEmpty` و`queueIsFull` و`queueLength`) بتاخد **O(1)**، عشان بتعمل شغل ثابت على الـ indices و`count` وبتنسخ element واحد بالكتير مهما كان طول الـ queue. الـ constructor وعمليات النسخ والـ destructor مختلفين، عشان بينشئوا أو بينسخوا أو بيدمروا array كاملة بكل أماكنها.
 
 ```cpp
 #include <iostream>
@@ -343,22 +343,22 @@ int main()
 ```
 
 > [!danger] الـ copy constructor بتاع الـ slides بيعدّي حدود الـ array
-> الـ slide دي مكتوبة لـ class تاني، فيه `Length` و`Size` وarray من النوع `int`:
+> الـ slide دي مكتوبة لـ class تاني، فيه `Length` و`Size` وarray من نوع `int`:
 > ```cpp
 > Array = new int[Length];
 > for (int i = 0; i < Size; i++)
 >     Array[i] = other.Array[i];
 > ```
-> بيحجز عدد أماكن قدّه `Length` بس بينسخ عدد قدّه `Size`. لو `Length` هو عدد الـ elements و`Size` هي الـ capacity، كل نسخة من queue مش مليانة هتكتب بعد آخر الـ array الجديدة (وده undefined behavior). احجز الـ capacity كلها زي ما `: Queuet(other.MaxSize)` بيعمل فوق، وخزّن النوع `Type` مش `int`.
+> بيحجز عدد أماكن قده `Length` بس بينسخ عدد قده `Size`. لو `Length` هو عدد الـ elements و`Size` هي الـ capacity، كل نسخة من queue مش مليانة هتكتب بعد آخر الـ array الجديدة (وده undefined behavior). احجز الـ capacity كلها زي ما `: Queuet(other.MaxSize)` بيعمل فوق، وخزن elements من نوع `Type` مش `int`.
 
-> [!question]- تتبّع بنفسك. بعد الجدول اللي فوق (`front = 2` و`rear = 2` و`count = 4`)، ناديت `dequeue(x)` مرتين وبعدين `enqueue(70)`. إيه قيم `front` و`rear` و`count`؟ وأنهي مكان فيه `70`؟
+> [!question]- اعمل trace: بعد الجدول اللي فوق (`front = 2` و`rear = 2` و`count = 4`)، ناديت `dequeue(x)` مرتين وبعدين `enqueue(70)`. إيه قيم `front` و`rear` و`count`؟ وأنهي مكان فيه `70`؟
 > لما تعمل dequeue مرتين بترجّع `30` و`40` وبتحرّك `front` لـ 3 وبعدين لـ `(3 + 1) % 4 = 0`، و`count` بينزل لـ 2. الـ `enqueue(70)` بتكتب في `queue[rear]`، المكان 2، وبتحرّك `rear` لـ 3. يعني `front = 0` و`rear = 3` و`count = 3`، والـ queue فيها `50, 60, 70`.
 
 ---
 
 ## 6. الـ linked queue (`QueueL`)
 
-الـ queue المبنية على array ليها capacity ثابتة. بتختار `MaxSize` من الأول، ويا إمّا شوية أماكن مش هتتستخدم يا إمّا الـ queue هتتملي. الـ **linked queue** بتخزن كل element في node لوحده ([[Lecture 3 - Linked List]])، فبتكبر وبتصغر بمقدار node واحد كل مرة. التمن زي ما الـ slides بتقول هو مساحة أكبر، pointer زيادة اسمه `next` لكل element.
+الـ queue المبنية على array ليها capacity ثابتة. بتختار `MaxSize` من الأول، ويا إما شوية أماكن مش هتتستخدم يا إما الـ queue هتتملي. الـ **linked queue** بتخزن كل element في node لوحده ([[Lecture 3 - Linked List]])، فبتكبر وبتصغر بمقدار node واحد كل مرة. التمن زي ما الـ slides بتقول هو مساحة أكبر، pointer زيادة اسمه `next` لكل element.
 
 الـ linked queue محتاجة **اتنين pointers**، `front` لأول node وده اللي بنعمل عنده dequeue، و`rear` لآخر node وده اللي بنعمل عنده enqueue. اختيار الأطراف مبني على التكاليف اللي شفناها في المحاضرة 3. مسح الـ head بياخد O(1)، والإضافة بعد آخر node برضه لو محتفظ بـ pointer ليه (الـ `tail` بتاع المحاضرة 3). مسح آخر node بياخد O(n) في الـ singly linked list، عشان لازم تمشي لحد الـ node اللي قبله. فعشان كده الـ front بتاع الـ queue هو الـ head بتاع الـ list، والـ rear هو الـ tail.
 
@@ -390,7 +390,7 @@ flowchart LR
     R([rear]) --> P
 ```
 
-التعبير `new node{v, nullptr}` بيبني الـ node بحيث `e = v` و`next = nullptr` في خطوة واحدة. الـ slides بتكتب `new node` وبعدين `pnew->e = v; pnew->next = NULL;` على سطور منفصلة. لو الإسناد ده رمى exception مفيش حاجة هتمسح الـ node، فهيحصل memory leak. في طريقة الخطوة الواحدة، لو النسخ رمى exception، الـ `new` نفسها بتحرّر الـ node. ولو `new` فشلت أو نسخ `v` رمى exception، مش هيكون اتغيّر أي pointer ولا `count`، فالـ queue هتفضل زي ما هي.
+`new node{v, nullptr}` بيبني الـ node بحيث `e = v` و`next = nullptr` في خطوة واحدة. الـ slides بتكتب `new node` وبعدين `pnew->e = v; pnew->next = NULL;` على سطور منفصلة. لو الـ assignment ده رمى exception مفيش حاجة هتمسح الـ node، فهيحصل memory leak. في طريقة الخطوة الواحدة، لو النسخ رمى exception، الـ `new` نفسها بتحرّر الـ node. ولو `new` فشلت أو نسخ `v` رمى exception، مش هيكون اتغير أي pointer ولا `count`، فالـ queue هتفضل زي ما هي.
 
 > [!danger] الإضافة لـ queue فاضية من غير ما تختبر إنها فاضية
 > أول رسمة للـ enqueue في الـ slides بتورّي بس حالة إن الـ queue مش فاضية:
@@ -402,7 +402,7 @@ flowchart LR
 
 ### الشيل بالـ dequeue
 
-الـ dequeue بيستخدم نفس الأربع خطوات بتوع الـ pop في الـ linked stack في المحاضرة 4. احفظ أول element، واحتفظ بـ pointer لأول node قديم، وحرّك `front` لقدّام، وبعدين امسح الـ node القديم. في نسخة الـ queue بنقلّل `count` كمان، ولما آخر node يخرج بنخلّي `rear` قيمته `nullptr`. السطور دي بتفترض إن الـ queue مش فاضية. لو فاضية، هيبقى `front` قيمته `nullptr`، فـ `front->e` هيعمل dereference لـ null pointer. الـ `dequeue` الكاملة اللي تحت بتنادي `queueFront(v)` الأول، ودي بترمي `std::underflow_error` في الحالة دي.
+الـ dequeue بيستخدم نفس الأربع خطوات بتوع الـ pop في الـ linked stack في المحاضرة 4. احفظ أول element، واحتفظ بـ pointer لأول node قديم، وحرّك `front` لقدام، وبعدين امسح الـ node القديم. في نسخة الـ queue بنقلّل `count` كمان، ولما آخر node يخرج بنخلي `rear` قيمته `nullptr`. السطور دي بتفترض إن الـ queue مش فاضية. لو فاضية، هيبقى `front` قيمته `nullptr`، فـ `front->e` هيعمل dereference لـ null pointer. الـ `dequeue` الكاملة اللي تحت بتنادي `queueFront(v)` الأول، ودي بترمي `std::underflow_error` في الحالة دي.
 
 ```cpp
 v = front->e;               // save the front element
@@ -414,7 +414,7 @@ if (front == nullptr)       // removed the last node
 count--;
 ```
 
-دي الـ queue اللي فيها `1, 2, 3` بعد `front = front->next;` على طول وقبل `delete cursor;`. الـ `cursor` لسه شايل عنوان أول node قديم، و`front` اتحرّك للـ node اللي بعده، و`rear` ما اتحرّكش:
+دي الـ queue اللي فيها `1, 2, 3` بعد `front = front->next;` على طول وقبل `delete cursor;`. الـ `cursor` لسه شايل الـ address بتاع أول node قديم، و`front` اتحرك للـ node اللي بعده، و`rear` ما اتحركش:
 
 ```mermaid
 flowchart LR
@@ -423,7 +423,7 @@ flowchart LR
     R([rear]) --> C
 ```
 
-بعد كده `delete cursor;` بيحرّر الـ node اللي قيمته `1`، والـ queue بتبقى `2, 3`. من غير `cursor`، مفيش حاجة هتشاور على الـ node اللي قيمته `1` أول ما `front` يتحرّك، ومش هنقدر نحرّر الـ memory بتاعته أبدًا.
+بعد كده `delete cursor;` بيحرّر الـ node اللي قيمته `1`، والـ queue بتبقى `2, 3`. من غير `cursor`، مفيش حاجة هتشاور على الـ node اللي قيمته `1` أول ما `front` يتحرك، ومش هنقدر نحرّر الـ memory بتاعته أبدًا.
 
 | العملية | `front` | `rear` | `count` | الـ list (الـ front الأول) | النتيجة |
 |---|---|---|---|---|---|
@@ -433,11 +433,11 @@ flowchart LR
 | `dequeue(x)` | الـ node بتاع `5` | الـ node بتاع `5` | 1 | `5` | `x = 4` |
 | `dequeue(x)` | `nullptr` | `nullptr` | 0 | (فاضية) | `x = 5` وصفّرنا `rear` |
 
-سطر `rear = nullptr;` من عندنا. الـ `dequeue` في الـ slides مش بتلمس `rear` خالص، فبعد مسح آخر node، بيفضل `rear` شايل عنوان الـ node ده، يعني dangling pointer من [[Lecture 1 - Pointers]]. الـ code بتاعهم بيعدّي منها عشان `enqueue` اللي بعدها بتلاقي الـ queue فاضية وبتكتب فوق `rear` قبل ما تستخدمه. بس أي code يتتبّع `rear` والـ queue فاضية (زي function بتقرا آخر element، أو `enqueue` مكتوبة من غير اختبار إن الـ queue فاضية) هيستخدم memory اتحرّرت. لما بنصفّر الـ pointer، بتبقى الـ queue الفاضية دايمًا فيها `front` و`rear` الاتنين قيمتهم `nullptr`، نفس قاعدة المحاضرة 3 مع `head` و`tail`.
+سطر `rear = nullptr;` من عندنا. الـ `dequeue` في الـ slides مش بتلمس `rear` خالص، فبعد مسح آخر node، بيفضل `rear` شايل الـ address بتاع الـ node ده، يعني dangling pointer من [[Lecture 1 - Pointers]]. الـ code بتاعهم بيعدّي منها عشان `enqueue` اللي بعدها بتلاقي الـ queue فاضية وبتكتب فوق `rear` قبل ما تستخدمه. بس أي code بيمشي ورا `rear` والـ queue فاضية (زي function بتقرا آخر element، أو `enqueue` مكتوبة من غير اختبار إن الـ queue فاضية) هيستخدم memory اتحررت. لما بنصفّر الـ pointer، بتبقى الـ queue الفاضية دايمًا فيها `front` و`rear` الاتنين قيمتهم `nullptr`، نفس قاعدة المحاضرة 3 مع `head` و`tail`.
 
 ### الـ class
 
-الـ header بتاع الـ slides مفيهوش `queueIsFull` عشان الـ linked queue ملهاش capacity ثابتة. الـ enqueue برضه ممكن يفشل لو `new` ملقتش memory كفاية على الـ heap (بترمي `std::bad_alloc`)، أو لو نسخ القيمة من النوع `Type` رمى exception. الـ class اللي اسمه `node` موجود في الجزء الـ private، فأي code برّه `QueueL` مش هيقدر يعمل nodes أو يغيّر الربط بينهم.
+الـ header بتاع الـ slides مفيهوش `queueIsFull` عشان الـ linked queue ملهاش capacity ثابتة. الـ enqueue برضه ممكن يفشل لو `new` ملقتش memory كفاية على الـ heap (بترمي `std::bad_alloc`)، أو لو نسخ قيمة من نوع `Type` رمى exception. الـ class اللي اسمه `node` موجود في الجزء الـ private، فأي code برا `QueueL` مش هيقدر يعمل nodes أو يغيّر الربط بينهم.
 
 ```cpp
 // File: QueueL.h
@@ -479,7 +479,7 @@ private:
 
 الـ `count` نوعه `int` عشان يطابق `int queueLength() const` اللي في الـ slides، فعشان كده بنفترض هنا إن `QueueL` عمرها ما بتشيل أكتر من `INT_MAX` من الـ elements (حوالي 2.1 مليار)، عشان عملية `count++` كمان هتعمل overflow.
 
-الـ slides مش بتصرّح بـ copy constructor لـ `QueueL`. من غيره، النسخ التلقائي بتاع الـ compiler هينسخ بس الـ addresses اللي في `front` و`rear`، فالـ queues الاتنين هيشتركوا في نفس الـ nodes، والاتنين destructors هيمسحوهم. السطرين اللي فيهم `= delete` بيخلّوا `QueueL<int> b = a;` و`b = a;` يدّوك أخطاء وقت الـ compile بدل كده.
+الـ slides مش بتعمل declare لـ copy constructor في `QueueL`. من غيره، النسخ الأوتوماتيك بتاع الـ compiler هينسخ بس الـ addresses اللي في `front` و`rear`، فالـ queues الاتنين هيشتركوا في نفس الـ nodes، والاتنين destructors هيمسحوهم. السطرين اللي فيهم `= delete` بيخلوا `QueueL<int> b = a;` و`b = a;` يدوك أخطاء وقت الـ compile بدل كده.
 
 الـ slides كاتبة `enqueue` و`dequeue` و`queueFront`. هنا `dequeue` و`queueFront` بيرموا exception بدل ما يطبعوا رسالة، و`dequeue` بتصفّر `rear`. باقي التعريفات من عندنا.
 
@@ -553,7 +553,7 @@ int QueueL<Type>::queueLength() const
 
 الـ `enqueue` والـ `dequeue` والـ `queueFront` والـ `queueIsEmpty` والـ `queueLength` كلهم **O(1)**. شغل كل واحدة على الـ pointers و`count` ثابت، وبتنسخ element واحد بالكتير. ولا واحدة فيهم بتمشي على الـ list، بفضل الـ pointer اللي اسمه `rear` والـ `count`. الـ destructor بس هو اللي بيعدّي على كل node.
 
-ده مثال الاستخدام بتاع الـ slides، بيضيف `4` تلات مرات. هنا بنكتب `#include "QueueL.h"` بعلامات تنصيص، ودي الطريقة المعتادة مع أي header من مشروعك (الأقواس الزاوية هي المعتادة مع الـ headers القياسية وبتاعة الـ libraries). وبنخلّي الـ queue عبارة عن local object بدل ما نحجزها بـ `new` ومنمسحهاش أبدًا:
+ده مثال الاستخدام بتاع الـ slides، بيضيف `4` تلات مرات. هنا بنكتب `#include "QueueL.h"` بعلامات تنصيص، ودي الطريقة المعتادة مع أي header من مشروعك (الأقواس الزاوية هي المعتادة مع الـ headers القياسية وبتاعة الـ libraries). وبنخلي الـ queue عبارة عن local object بدل ما نحجزها بـ `new` ومنمسحهاش أبدًا:
 
 ```cpp
 #include <iostream>
@@ -570,14 +570,14 @@ int main()
 }
 ```
 
-> [!question]- تتبّع بنفسك. عندك `QueueL<int>` فيها `7` عند الـ front و`8` عند الـ rear. ناديت `dequeue(x)` وبعدين `enqueue(9)` وبعدين `dequeue(x)`. قيمة `x` كام؟ و`front` و`rear` بيشاوروا على أنهي nodes؟
-> أول dequeue بيخلّي `x = 7` وبينقل `front` للـ node بتاع `8`، وهو كمان الـ rear. والـ `enqueue(9)` بتربط الـ node بتاع `8` بـ node جديد قيمته `9` وبتنقل `rear` عنده. تاني dequeue بيخلّي `x = 8` وبينقل `front` للـ node بتاع `9`. يعني `x = 8`، و`front` و`rear` الاتنين بيشاوروا على الـ node بتاع `9`.
+> [!question]- اعمل trace: عندك `QueueL<int>` فيها `7` عند الـ front و`8` عند الـ rear. ناديت `dequeue(x)` وبعدين `enqueue(9)` وبعدين `dequeue(x)`. قيمة `x` كام؟ و`front` و`rear` بيشاوروا على أنهي nodes؟
+> أول dequeue بيخلي `x = 7` وبينقل `front` للـ node بتاع `8`، وهو كمان الـ rear. والـ `enqueue(9)` بتربط الـ node بتاع `8` بـ node جديد قيمته `9` وبتنقل `rear` عنده. تاني dequeue بيخلي `x = 8` وبينقل `front` للـ node بتاع `9`. يعني `x = 8`، و`front` و`rear` الاتنين بيشاوروا على الـ node بتاع `9`.
 
 ### نستخدم array ولا linked list؟
 
 | | الـ queue المبنية على array (`Queuet`) | الـ linked queue (`QueueL`) |
 |---|---|---|
-| التخزين | block واحد فيه عدد أماكن قدّه `MaxSize` بنستخدمه كحلقة | لكل element بنحجز node مع كل enqueue |
+| التخزين | block واحد فيه عدد أماكن قده `MaxSize` بنستخدمه كحلقة | لكل element بنحجز node مع كل enqueue |
 | الـ memory لكل element | الـ element بس | الـ element ومعاه pointer اسمه `next` |
 | أقصى حجم | بتتملي لما عدد الـ elements يوصل لـ `MaxSize` | مفيش capacity ثابتة (الـ enqueue بيفشل بس لو الحجز أو نسخ الـ element رمى exception) |
 | `enqueue` و`dequeue` و`queueFront` | O(1) | O(1) |
@@ -622,7 +622,7 @@ int main()
 مفيش في `std::queue` أي member اسمه `enqueue` أو `dequeue`. الـ slides بتاعة الترتيب بتنادي `q.enqueue(...)` و`q.dequeue()` على `std::queue`، وده مش بيعمل compile. الـ code في القسم 9 بيستخدم `push` و`pop`.
 
 > [!warning] استخدام `front()` و`pop()` على `std::queue` فاضية
-> زي `std::stack`، الـ `std::queue` مش بتختبر بنفسها. استدعاء `q.front()` أو `q.back()` أو `q.pop()` على queue فاضية ده undefined behavior. اختبر `q.empty()` (أو `q.size()`) الأول لو فيه احتمال إن الـ queue تبقى فاضية.
+> زي `std::stack`، الـ `std::queue` مش بتختبر بنفسها. إنك تنادي `q.front()` أو `q.back()` أو `q.pop()` على queue فاضية ده undefined behavior. اختبر `q.empty()` (أو `q.size()`) الأول لو فيه احتمال إن الـ queue تبقى فاضية.
 
 ---
 
@@ -635,11 +635,11 @@ int main()
 | الـ input | `5, 24, 9, 6, 8, 4, 1, 8, 3, 6` |
 | الـ output | `6, 3, 8, 1, 4, 8, 6, 9, 24, 5` |
 
-لفة واحدة على الـ queue مش هتفيد. لو عملت dequeue لكل element ورجّعته بالـ enqueue، الـ FIFO هيرجّعهم بنفس الترتيب بالظبط، فبعد لفة كاملة الـ queue مش هتتغيّر. ينفع تعكسها باللف لوحده، كل لفة بتنقل element واحد لمكانه، بس ده محتاج `n` لفات، كل لفة ممكن توصل لـ `n` حركة، يعني شغل O(n²). طريقة الـ slides بتاخد وقت O(n) عشان بتعدّي الـ elements على data structure بترجّعهم بالترتيب العكسي، وهي الـ stack، اللي يدخل في الآخر يخرج الأول (عكس ترتيب سلسلة من الاستخدامات المذكورة في [[Lecture 4 - Stack]]).
+لفة واحدة على الـ queue مش هتفيد. لو عملت dequeue لكل element ورجّعته بالـ enqueue، الـ FIFO هيرجّعهم بنفس الترتيب بالظبط، فبعد لفة كاملة الـ queue مش هتتغير. ينفع تعكسها باللف لوحده، كل لفة بتنقل element واحد لمكانه، بس ده محتاج `n` لفات، كل لفة ممكن توصل لـ `n` حركة، يعني شغل O(n²). طريقة الـ slides بتاخد وقت O(n) عشان بتعدّي الـ elements على data structure بترجّعهم بالترتيب العكسي، وهي الـ stack، اللي يدخل في الآخر يخرج الأول (عكس ترتيب سلسلة من الاستخدامات المذكورة في [[Lecture 4 - Stack]]).
 
 الـ algorithm فيه اتنين loops:
 
-1. اعمل dequeue لكل element وحطّه بالـ push في stack. أول element بيدخل الأول فبينتهي تحت خالص، وآخر element بينتهي فوق.
+1. اعمل dequeue لكل element وحطه بالـ push في stack. أول element بيدخل الأول فبينتهي تحت خالص، وآخر element بينتهي فوق.
 2. شيل كل element بالـ pop من الـ stack واعمل له enqueue. الـ rear القديم بيخرج الأول فبيبقى الـ front الجديد.
 
 ```cpp
@@ -680,16 +680,16 @@ int main()
 }
 ```
 
-الـ `main` في الـ slides بتضيف من `10` لـ `100` بعشر استدعاءات منفصلة لـ `push`، والـ loop بتعمل نفس الحاجة. الـ `print` بتاخد الـ queue بالـ reference وبتعمل dequeue عشان توصل لكل element، فالـ queue بتبقى فاضية بعدها. مرّرها بالـ value (`queue<int> q`) لو عايز تحتفظ بالأصل.
+الـ `main` في الـ slides بتضيف من `10` لـ `100` بعشر calls منفصلة لـ `push`، والـ loop بتعمل نفس الحاجة. الـ `print` بتاخد الـ queue بالـ reference وبتعمل dequeue عشان توصل لكل element، فالـ queue بتبقى فاضية بعدها. مرّرها بالـ value (`queue<int> q`) لو عايز تحتفظ بالأصل.
 
-ده تتبّع `reverseQueue` على الـ queue اللي فيها `1, 2, 3`:
+ده trace لـ `reverseQueue` على الـ queue اللي فيها `1, 2, 3`:
 
 | الخطوة | اللي بيحصل | الـ queue (من الـ front للـ rear) | الـ stack (من تحت لفوق) |
 |---|---|---|---|
 | البداية | | `1, 2, 3` | (فاضية) |
-| 1 | حطّ `1` في الـ stack وشيله من الـ queue | `2, 3` | `1` |
-| 2 | حطّ `2` بالـ push واعمل dequeue | `3` | `1, 2` |
-| 3 | حطّ `3` بالـ push واعمل dequeue | (فاضية) | `1, 2, 3` |
+| 1 | حط `1` في الـ stack وشيله من الـ queue | `2, 3` | `1` |
+| 2 | حط `2` بالـ push واعمل dequeue | `3` | `1, 2` |
+| 3 | حط `3` بالـ push واعمل dequeue | (فاضية) | `1, 2, 3` |
 | 4 | ضيف قيمة الـ top اللي هي `3` بالـ enqueue واعمل pop | `3` | `1, 2` |
 | 5 | ضيف `2` بالـ enqueue واعمل pop | `3, 2` | `1` |
 | 6 | ضيف `1` بالـ enqueue واعمل pop | `3, 2, 1` | (فاضية) |
@@ -703,7 +703,7 @@ int main()
 
 ## 9. ترتيب الـ queue
 
-المسألة التانية، معاك queue فيها elements عشوائية، رتّبها بحيث أصغر element يبقى عند الـ front، **من غير مساحة إضافية**. يعني مش مسموح تستخدم queue تانية ولا stack ولا array تشيل الـ elements، مسموح بس بكام variable من النوع `int`. الـ slides بتسمح بالـ enqueue والـ dequeue واختبار إن الـ queue فاضية، والـ code بتاعها بيقرا كمان أول element والحجم.
+المسألة التانية، معاك queue فيها elements عشوائية، رتّبها بحيث أصغر element يبقى عند الـ front، **من غير مساحة إضافية**. يعني مش مسموح تستخدم queue تانية ولا stack ولا array تشيل الـ elements، مسموح بس بكام variable من نوع `int`. الـ slides بتسمح بالـ enqueue والـ dequeue واختبار إن الـ queue فاضية، والـ code بتاعها بيقرا كمان أول element والحجم.
 
 | | الـ queue (من الـ front للـ rear) |
 |---|---|
@@ -712,17 +712,17 @@ int main()
 
 ### الفكرة
 
-الحل ده **selection sort**. كل مرة بنلاقي أصغر element لسه مترتّبش وننقله لآخر الجزء المترتّب. هنا الجزء المترتّب بيكبر عند **الـ rear** بتاع الـ queue:
+الحل ده **selection sort**. كل مرة بنلاقي أصغر element لسه مترتبش وننقله لآخر الجزء المترتب. هنا الجزء المترتب بيكبر عند **الـ rear** بتاع الـ queue:
 
-1. دوّر على أصغر قيمة في الجزء اللي لسه مترتّبش من الـ queue.
+1. دوّر على أصغر قيمة في الجزء اللي لسه مترتبش من الـ queue.
 2. انقلها عند الـ rear.
-3. كرّر. بعد `k` جولات، آخر `k` أماكن هيبقى فيهم أصغر `k` من الـ elements بترتيب تصاعدي، وأول `n - k` أماكن لسه مترتّبوش.
+3. كرّر. بعد `k` جولات، آخر `k` أماكن هيبقى فيهم أصغر `k` من الـ elements بترتيب تصاعدي، وأول `n - k` أماكن لسه مترتبوش.
 
-الـ queue مش بتخلّيك تشوف غير أول element، فإزاي تبص على كل element؟ **باللفّ**. شيل أول element بالـ dequeue ورجّعه بالـ enqueue على طول، وكرّر ده `n` مرة. بعد لفة كاملة الـ queue بترجع لترتيبها الأصلي، وإنت بتكون شفت كل element مرة وعرفت مكانه `i` (المكان 0 هو الـ front). كل واحدة من الـ functions المساعدة اللي تحت بتلفّ على الـ queue مرة.
+الـ queue مش بتخليك تشوف غير أول element، فإزاي تبص على كل element؟ **باللف**. شيل أول element بالـ dequeue ورجّعه بالـ enqueue على طول، وكرّر ده `n` مرة. بعد لفة كاملة الـ queue بترجع لترتيبها الأصلي، وإنت بتكون شفت كل element مرة وعرفت مكانه `i` (المكان 0 هو الـ front). كل واحدة من الـ functions المساعدة اللي تحت بتلف على الـ queue مرة.
 
 ### الـ code
 
-الـ `minIndex` بتلفّ على الـ queue مرة وبترجّع مكان أصغر element بين الأماكن من `0` لـ `sortedIndex`. رغم اسمه، `sortedIndex` هو **آخر مكان في الجزء اللي لسه مترتّبش**. الأماكن اللي بعده مترتّبة خلاص، والشرط `i <= sortedIndex` بيفوّتها. الـ `insertMinToRear` بتلفّ على الـ queue مرة كمان وبترجّع كل element بالـ enqueue ما عدا اللي في المكان `min_index`، ده بتشيله على جنب وتدخّله الآخر. بتفترض إن `min_index` مكان صالح (من 0 لـ `n - 1`)، عشان لو أي قيمة تانية مش هتشيل أي element على جنب وهتضيف `0` زيادة. الـ `sortQueue` بتعمل جولة لكل element، وكل مرة بتصغّر الجزء اللي لسه مترتّبش بمقدار واحد.
+الـ `minIndex` بتلف على الـ queue مرة وبترجّع مكان أصغر element بين الأماكن من `0` لـ `sortedIndex`. رغم اسمه، `sortedIndex` هو **آخر مكان في الجزء اللي لسه مترتبش**. الأماكن اللي بعده مترتبة خلاص، والشرط `i <= sortedIndex` بيفوّتها. الـ `insertMinToRear` بتلف على الـ queue مرة كمان وبترجّع كل element بالـ enqueue ما عدا اللي في المكان `min_index`، ده بتشيله على جنب وتدخّله الآخر. بتفترض إن `min_index` مكان valid (من 0 لـ `n - 1`)، عشان لو أي قيمة تانية مش هتشيل أي element على جنب وهتضيف `0` زيادة. الـ `sortQueue` بتعمل جولة لكل element، وكل مرة بتصغّر الجزء اللي لسه مترتبش بمقدار واحد.
 
 ```cpp
 #include <climits>
@@ -793,53 +793,53 @@ int main()
 }
 ```
 
-غيّرنا حاجتين صغيرين عن الـ slides. أولًا، الـ `sortQueue` في الـ slides بتعدّ باستخدام `int i` من 1 طول ما `i <= q.size()` وبتمرّر `q.size() - i`، وده بيقارن `int` بالقيمة اللي من نوع unsigned وبترجّعها `size()`. النسخة دي بتخزن الحجم في `size_t n`، نفس النوع الـ unsigned اللي بترجّعه `size()`، وبتعدّ الجولات اللي خلصت في `sorted` من 0 طول ما `sorted < n`. في الجولة رقم `sorted`، يبقى `n - 1 - sorted` هو آخر مكان لسه مترتّبش، نفس قيمة `n - i` بتاعة الـ slides لما `i = sorted + 1`، والعدّاد مش بيحتاج يعدّي `n`. (الـ functions المساعدة بتستخدم النوع `int` للأماكن زي الـ slides، فبتشتغل مع queues فيها لحد `INT_MAX` من الـ elements.) تانيًا، `INT_MAX`، اللي هو أكبر قيمة من النوع `int`، محتاج `<climits>`. بنبدأ بيه كأصغر قيمة مبدئية عشان أي element هيبقى أصغر منه أو بيساويه.
+غيّرنا حاجتين صغيرين عن الـ slides. أولًا، الـ `sortQueue` في الـ slides بتعدّ باستخدام `int i` من 1 طول ما `i <= q.size()` وبتمرّر `q.size() - i`، وده بيقارن `int` بالقيمة اللي من نوع unsigned وبترجّعها `size()`. النسخة دي بتخزن الحجم في `size_t n`، نفس النوع الـ unsigned اللي بترجّعه `size()`، وبتعدّ الجولات اللي خلصت في `sorted` من 0 طول ما `sorted < n`. في الجولة رقم `sorted`، يبقى `n - 1 - sorted` هو آخر مكان لسه مترتبش، نفس قيمة `n - i` بتاعة الـ slides لما `i = sorted + 1`، والعداد مش بيحتاج يعدّي `n`. (الـ functions المساعدة بتستخدم `int` للأماكن زي الـ slides، فبتشتغل مع queues فيها لحد `INT_MAX` من الـ elements.) تانيًا، `INT_MAX`، اللي هو أكبر قيمة ممكنة في `int`، محتاج `<climits>`. بنبدأ بيه كأصغر قيمة مبدئية عشان أي element هيبقى أصغر منه أو بيساويه.
 
-### نتتبّع التنفيذ
+### نعمل trace للتنفيذ
 
 خد الـ `main` بتاعة الـ slides، فيها الـ queue اللي قيمها `30, 11, 15, 4` (`n = 4`). ده الترتيب كله، كل صف جولة. الـ `sortedIndex` هو قيمة `n - 1 - sorted` اللي `sortQueue` بتمرّرها لـ `minIndex`:
 
-| الجولة | `sorted` | `sortedIndex` | الجزء اللي لسه مترتّبش | أصغر قيمة (مكانها) | الـ queue بعد `insertMinToRear` |
+| الجولة | `sorted` | `sortedIndex` | الجزء اللي لسه مترتبش | أصغر قيمة (مكانها) | الـ queue بعد `insertMinToRear` |
 |---|---|---|---|---|---|
 | 1 | 0 | 3 | `30, 11, 15, 4` | `4` (3) | `30, 11, 15, 4` |
 | 2 | 1 | 2 | `30, 11, 15` | `11` (1) | `30, 15, 4, 11` |
 | 3 | 2 | 1 | `30, 15` | `15` (1) | `30, 4, 11, 15` |
 | 4 | 3 | 0 | `30` | `30` (0) | `4, 11, 15, 30` |
 
-الجولة الأولى بتدوّر في الأربع أماكن وبتلاقي أصغر قيمة، `4`، في المكان 3. ده الـ rear أصلًا، فنقلها للـ rear بيسيب الـ queue زي ما هي، `30, 11, 15, 4`، بس دلوقتي `4` بتتحسب على إنها الجزء المترتّب. في كل جولة، الجزء المترتّب عند الـ rear (`4`، وبعدين `4, 11`، وبعدين `4, 11, 15`) بيكبر بمقدار element واحد بترتيب تصاعدي.
+الجولة الأولى بتدوّر في الأربع أماكن وبتلاقي أصغر قيمة، `4`، في المكان 3. ده الـ rear أصلًا، فنقلها للـ rear بيسيب الـ queue زي ما هي، `30, 11, 15, 4`، بس دلوقتي `4` بتتحسب على إنها الجزء المترتب. في كل جولة، الجزء المترتب عند الـ rear (`4`، وبعدين `4, 11`، وبعدين `4, 11, 15`) بيكبر بمقدار element واحد بترتيب تصاعدي.
 
-دي الجولة التانية بالتفصيل. الـ `minIndex(q, 2)` بتشتغل على الـ queue اللي سابتها الجولة الأولى، `30, 11, 15, 4`، والمكان 3 تبع الجزء المترتّب:
+دي الجولة التانية بالتفصيل. الـ `minIndex(q, 2)` بتشتغل على الـ queue اللي سابتها الجولة الأولى، `30, 11, 15, 4`، والمكان 3 تبع الجزء المترتب:
 
 | `i` | `curr` | هل `i <= 2`؟ | `min_val` | `min_index` | الـ queue بعد `push(curr)` |
 |---|---|---|---|---|---|
 | البداية | | | `INT_MAX` | `-1` | `30, 11, 15, 4` |
-| 0 | `30` | أيوه، `30 <= INT_MAX` | `30` | 0 | `11, 15, 4, 30` |
-| 1 | `11` | أيوه، `11 <= 30` | `11` | 1 | `15, 4, 30, 11` |
-| 2 | `15` | أيوه، بس `15 > 11` | `11` | 1 | `4, 30, 11, 15` |
-| 3 | `4` | لأ، تبع الجزء المترتّب | `11` | 1 | `30, 11, 15, 4` |
+| 0 | `30` | آه، `30 <= INT_MAX` | `30` | 0 | `11, 15, 4, 30` |
+| 1 | `11` | آه، `11 <= 30` | `11` | 1 | `15, 4, 30, 11` |
+| 2 | `15` | آه، بس `15 > 11` | `11` | 1 | `4, 30, 11, 15` |
+| 3 | `4` | لأ، تبع الجزء المترتب | `11` | 1 | `30, 11, 15, 4` |
 
-اللفة بتسيب الـ queue بترتيبها الأصلي وبترجّع 1، مكان الـ `11`. الـ `4` أصغر، بس اتحطّت في مكانها في الجولة الأولى فبنعدّيها. بعد كده `insertMinToRear(q, 1)` بتدّينا `30, 15, 4, 11`، صف الجولة التانية اللي فوق.
+اللفة بتسيب الـ queue بترتيبها الأصلي وبترجّع 1، مكان الـ `11`. الـ `4` أصغر، بس اتحطت في مكانها في الجولة الأولى فبنعدّيها. بعد كده `insertMinToRear(q, 1)` بتدينا `30, 15, 4, 11`، صف الجولة التانية اللي فوق.
 
-كل جولة بتلفّ على الـ queue مرتين، يعني `2n` عملية dequeue و`2n` عملية enqueue، وعدد الجولات `n`. فالترتيب بياخد وقت **O(n²)** بس مساحة إضافية **O(1)**، كام عدّاد وvariable من النوع `int` مهما كان طول الـ queue.
+كل جولة بتلف على الـ queue مرتين، يعني `2n` عملية dequeue و`2n` عملية enqueue، وعدد الجولات `n`. فالترتيب بياخد وقت **O(n²)** بس مساحة إضافية **O(1)**، كام عداد وvariable من نوع `int` مهما كان طول الـ queue.
 
-> [!warning] من غير `i <= sortedIndex` الترتيب مش هيتقدّم
-> لو `minIndex` دوّرت في كل الأماكن، هتلاقي أصغر قيمة في الـ queue كلها كل جولة. الـ element ده بيبقى عند الـ rear أصلًا بعد أول جولة، فكل جولة بعدها بتنقله للـ rear تاني ومفيش حاجة بتتغيّر، يعني `30, 11, 15, 4` هتفضل `30, 11, 15, 4`. الجزء اللي لسه مترتّبش لازم يصغر بمقدار واحد كل جولة.
+> [!warning] من غير `i <= sortedIndex` الترتيب مش هيتقدم
+> لو `minIndex` دوّرت في كل الأماكن، هتلاقي أصغر قيمة في الـ queue كلها كل جولة. الـ element ده بيبقى عند الـ rear أصلًا بعد أول جولة، فكل جولة بعدها بتنقله للـ rear تاني ومفيش حاجة بتتغير، يعني `30, 11, 15, 4` هتفضل `30, 11, 15, 4`. الجزء اللي لسه مترتبش لازم يصغر بمقدار واحد كل جولة.
 
-> [!question]- تتبّع بنفسك. رتّب المثال التاني بتاع الـ slides، `11, 5, 4, 21`. الـ queue شكلها إيه بعد كل جولة؟
+> [!question]- اعمل trace: رتّب المثال التاني بتاع الـ slides، `11, 5, 4, 21`. الـ queue شكلها إيه بعد كل جولة؟
 > الجولة الأولى بتنقل `4` (المكان 2) للـ rear، فتبقى `11, 5, 21, 4`. الجولة التانية بتدوّر في الأماكن من 0 لـ 2 وبتنقل `5`، فتبقى `11, 21, 4, 5`. الجولة التالتة بتدوّر في المكانين 0 و1 وبتنقل `11`، فتبقى `21, 4, 5, 11`. الجولة الرابعة بتنقل `21`، فتبقى `4, 5, 11, 21`.
 
 ---
 
-## ملخّص سريع
+## الـ Cheat sheet
 
 - **الـ queue**: الـ enqueue عند **الـ rear** والـ dequeue عند **الـ front**، اللي يدخل الأول يخرج الأول. الـ `queueFront` بتقرا أول element من غير ما تشيله. اكتب الـ queues من الـ front للـ rear ووضّح الترتيب.
 - **الـ ADT**: الإنشاء، `queueIsEmpty` و`queueIsFull` و`enqueue(el)` و`dequeue(el)` و`queueFront(el)` و`queueLength`. الـ `dequeue` والـ `queueFront` بيرجّعوا الـ element عن طريق reference parameter. هنا بنرمي `underflow_error` لو شيلنا أو قرينا من queue فاضية، و`overflow_error` لو ضفنا لواحدة مليانة، و`invalid_argument` لو الـ capacity أقل من 1.
 - **الـ circular array**: بنستخدم `rear = (rear + 1) % MaxSize;` و`front = (front + 1) % MaxSize;`. من غير اللف، الأماكن اللي فضيت بالـ dequeue بتضيع والـ queue بتعدّي آخر الـ array.
 - **الـ queue المبنية على array (`Queuet`)**: الـ `front` مكان أول element، والـ `rear` المكان الفاضي اللي عليه الدور. فاضية لو `count == 0`. مليانة لو `count == MaxSize`. في الحالتين `front == rear`، فـ `front` و`rear` لوحدهم مش بيفرّقوا بينهم.
-- **الـ enqueue في الـ array**: اختبر إنها مليانة، وبعد ما تتأكد إن فيه مكان نفّذ `queue[rear] = v;` وحرّك `rear` واعمل `count++` (خزّن الأول). **الـ dequeue في الـ array**: اختبر إنها فاضية، وبعد ما تتأكد إن فيها حاجة نفّذ `v = queue[front];` وحرّك `front` واعمل `count--` (انسخ الأول).
+- **الـ enqueue في الـ array**: اختبر إنها مليانة، وبعد ما تتأكد إن فيه مكان نفّذ `queue[rear] = v;` وحرّك `rear` واعمل `count++` (خزن الأول). **الـ dequeue في الـ array**: اختبر إنها فاضية، وبعد ما تتأكد إن فيها حاجة نفّذ `v = queue[front];` وحرّك `front` واعمل `count--` (انسخ الأول).
 - **نسخ `Queuet`**: احجز array جديدة حجمها `MaxSize` وانسخ الـ elements الموجودة فعلًا اللي عددها `count` من عند `front` مع اللف. الـ copy assignment بينسخ وبعدين بيبدّل.
-- **الـ linked queue (`QueueL`)**: الـ `front` هو الـ head والـ `rear` آخر node. في الـ enqueue نفّذ `pnew = new node{v, nullptr};` وبعدين `front = pnew` لو فاضية، وإلا `rear->next = pnew`، وبعد كده `rear = pnew; count++`. في الـ dequeue اختبر الأول إنها مش فاضية، وبعدين نفّذ `v = front->e; cursor = front; front = front->next; delete cursor;`، وخلّي `rear = nullptr` لو `front` بقت قيمته `nullptr`، واعمل `count--`. عمليات النسخ ملغية.
-- **التكلفة**: كل عملية على الـ queue (الـ enqueue والـ dequeue وقراءة الـ front واختباري الفراغ والامتلاء والطول) بتاخد O(1) في النسختين، بافتراض إن نسخ element واحد بياخد O(1). الـ array بتحجز عدد أماكن قدّه `MaxSize`، والـ linked queue بتحتاج pointer اسمه `next` لكل element.
-- **الـ `std::queue`**: فيها `push` (عند الـ rear) و`front()` و`back()` و`pop()` (مش بترجّع حاجة) و`empty()` و`size()`. مفيش `enqueue` ولا `dequeue`. استدعاء `front()` أو `pop()` وهي فاضية ده undefined behavior.
-- **عكس الـ queue**: شيل كل حاجة بالـ dequeue وحطّها في stack، وبعدين طلّع كل حاجة بالـ pop ورجّعها للـ queue. الوقت O(n) والمساحة الإضافية O(n).
-- **ترتيب الـ queue في مكانها**: بنستخدم selection sort والجزء المترتّب عند الـ rear. كل جولة، `minIndex` بتلفّ على الـ queue عشان تلاقي أصغر قيمة بين الأماكن من `0` لـ `n - 1 - sorted`، و`insertMinToRear` بتلفّ تاني عشان تنقلها للـ rear. الوقت O(n²) والمساحة الإضافية O(1).
+- **الـ linked queue (`QueueL`)**: الـ `front` هو الـ head والـ `rear` آخر node. في الـ enqueue نفّذ `pnew = new node{v, nullptr};` وبعدين `front = pnew` لو فاضية، وإلا `rear->next = pnew`، وبعد كده `rear = pnew; count++`. في الـ dequeue اختبر الأول إنها مش فاضية، وبعدين نفّذ `v = front->e; cursor = front; front = front->next; delete cursor;`، وخلي `rear = nullptr` لو `front` بقى قيمته `nullptr`، واعمل `count--`. عمليات النسخ ملغية.
+- **التكلفة**: كل عملية على الـ queue (الـ enqueue والـ dequeue وقراءة الـ front واختباري الفراغ والامتلاء والطول) بتاخد O(1) في النسختين، بافتراض إن نسخ element واحد بياخد O(1). الـ array بتحجز عدد أماكن قده `MaxSize`، والـ linked queue بتحتاج pointer اسمه `next` لكل element.
+- **الـ `std::queue`**: فيها `push` (عند الـ rear) و`front()` و`back()` و`pop()` (مش بترجّع حاجة) و`empty()` و`size()`. مفيش `enqueue` ولا `dequeue`. إنك تنادي `front()` أو `pop()` وهي فاضية ده undefined behavior.
+- **عكس الـ queue**: شيل كل حاجة بالـ dequeue وحطها في stack، وبعدين طلّع كل حاجة بالـ pop ورجّعها للـ queue. الوقت O(n) والمساحة الإضافية O(n).
+- **ترتيب الـ queue في مكانها**: بنستخدم selection sort والجزء المترتب عند الـ rear. كل جولة، `minIndex` بتلف على الـ queue عشان تلاقي أصغر قيمة بين الأماكن من `0` لـ `n - 1 - sorted`، و`insertMinToRear` بتلف تاني عشان تنقلها للـ rear. الوقت O(n²) والمساحة الإضافية O(1).

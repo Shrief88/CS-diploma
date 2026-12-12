@@ -14,7 +14,7 @@
       ],
       "answer": 2,
       "explanation": "A stack is last in, first out: push and pop use the same end, the top. `3` was pushed last, so it sits on top and comes off first. Both implementations give the same order, because LIFO is part of the ADT, not of the storage.",
-      "explanation_ar": "الـ stack شغالة بمبدأ آخر واحد يدخل هو أول واحد يطلع. الـ push والـ pop بيحصلوا من نفس الطرف، اللي هو الـ top. آخر قيمة دخلت هي `3`، فبقت فوق وهتطلع الأول. الطريقتين بيدّوا نفس الترتيب عشان الـ LIFO جزء من الـ ADT، وملوش علاقة بطريقة التخزين."
+      "explanation_ar": "الـ stack شغالة بمبدأ آخر واحد يدخل هو أول واحد يطلع. الـ push والـ pop بيحصلوا من نفس الطرف، اللي هو الـ top. آخر قيمة دخلت هي `3`، فبقت فوق وهتطلع الأول. الطريقتين بيدوا نفس الترتيب عشان الـ LIFO جزء من الـ ADT، وملوش علاقة بطريقة التخزين."
     },
     {
       "id": "l4-trace-slides",
@@ -27,7 +27,7 @@
         "9,7,2,4"
       ],
       "explanation": "Each `s.top()` reads the top value, and the `pop()` after it only removes it (`std::stack`'s `pop` returns nothing). So the first two prints are `9` (the top after `push(9)`) and `7` (the top after `push(7)`). That leaves `2` on top of `4`, and the loop prints the rest from top to bottom: `2 4`. This is the slides' trace exercise.",
-      "explanation_ar": "كل مرة `s.top()` بتقرا القيمة اللي فوق، وبعدها `pop()` بتشيلها بس (في `std::stack`، الـ `pop` مبترجّعش حاجة). فأول قيمتين بيتطبعوا هما `9` اللي كانت فوق بعد `push(9)`، و`7` اللي كانت فوق بعد `push(7)`. كده فاضل `2` فوق `4`، والـ loop بتطبع الباقي من فوق لتحت، يعني `2 4`. ده تمرين التتبّع اللي في الـ slides."
+      "explanation_ar": "كل مرة `s.top()` بتقرا القيمة اللي فوق، وبعدها `pop()` بتشيلها بس (في `std::stack`، الـ `pop` مبترجّعش حاجة). فأول قيمتين بيتطبعوا هما `9` اللي كانت فوق بعد `push(9)`، و`7` اللي كانت فوق بعد `push(7)`. كده فاضل `2` فوق `4`، والـ loop بتطبع الباقي من فوق لتحت، يعني `2 4`. ده تمرين الـ trace اللي في الـ slides."
     },
     {
       "id": "l4-uses",
@@ -42,7 +42,7 @@
       ],
       "answer": 0,
       "explanation": "Serving jobs in arrival order is first in, first out, which is a queue. Undo, Back and function returns all handle the most recent unfinished item first: the last edit, the last page left, the innermost call. That is LIFO.",
-      "explanation_ar": "لما تنفّذ المهام بترتيب وصولها، يبقى أول واحدة تدخل هي أول واحدة تطلع، ودي queue. إنما Undo وBack والرجوع من الـ functions كلهم بيبدأوا بآخر حاجة لسه مخلصتش، سواء كانت آخر تعديل أو آخر صفحة سبتها أو أكتر call جوّه الباقيين. وده ترتيب LIFO."
+      "explanation_ar": "لما تنفّذ المهام بترتيب وصولها، يبقى أول واحدة تدخل هي أول واحدة تطلع، ودي queue. إنما Undo وBack والرجوع من الـ functions كلهم بيبدأوا بآخر حاجة لسه مخلصتش، سواء كانت آخر تعديل أو آخر صفحة سبتها أو الـ call اللي جوه الباقيين كلهم. وده ترتيب LIFO."
     },
     {
       "id": "l4-stack-overflow",
@@ -51,7 +51,7 @@
       "prompt": "When each recursive call keeps an active record on the run-time stack, which has a limited size, infinite recursion ends in a \"stack overflow\" because no call ever returns to pop its record.",
       "answer": true,
       "explanation": "Every active function call keeps a record (parameters, local variables, the return point) on the run-time stack, and returning pops it. A recursion that never reaches its base case keeps pushing until the stack's limited memory runs out. (If a compiler turns the recursive call into a loop, no new records are added, which is why the prompt states that each call keeps an active record.)",
-      "explanation_ar": "كل استدعاء لـ function لسه شغّال بيحتفظ بـ record على الـ run-time stack فيه الـ parameters والـ local variables والمكان اللي هيرجعله، ولما يرجع بيشيل الـ record ده. لو الـ recursion مبيوصلش للـ base case، بيفضل يضيف records لحد ما الـ memory المحدودة بتاعة الـ stack تخلص. (لو الـ compiler حوّل الاستدعاء المتكرر لـ loop، مش هيتضاف records جديدة، وعشان كده السؤال محدد إن كل استدعاء بيفضل محتفظ بالـ record بتاعه.)"
+      "explanation_ar": "كل function call لسه شغالة بتحتفظ بـ record على الـ run-time stack فيه الـ parameters والـ local variables والمكان اللي هترجعله، ولما ترجع بتشيل الـ record ده. لو الـ recursion مبيوصلش للـ base case، بيفضل يضيف records لحد ما الـ memory المحدودة بتاعة الـ stack تخلص. (لو الـ compiler حوّل الـ recursive call لـ loop، مش هيتضاف records جديدة، وعشان كده السؤال محدد إن كل call بتفضل محتفظة بالـ record بتاعها.)"
     },
     {
       "id": "l4-adt-stacktop",
@@ -90,7 +90,7 @@
       "prompt": "Calling `top()` on an empty `std::stack` throws an exception that your program can catch.",
       "answer": false,
       "explanation": "`std::stack` doesn't check: `top()` or `pop()` on an empty stack is undefined behavior, so the program may crash or continue with garbage. Test `s.empty()` first. The note's `Stackt` and `StackL` are different: they check and throw `std::underflow_error`.",
-      "explanation_ar": "الـ `std::stack` مبتشيّكش بنفسها. لو ناديت `top()` أو `pop()` والـ stack فاضية، ده undefined behavior، فالبرنامج ممكن يقع أو يكمّل بقيم ملهاش معنى. اختبر `s.empty()` الأول. في المذكرة، `Stackt` و`StackL` بيشيّكوا وبيرموا `std::underflow_error`."
+      "explanation_ar": "الـ `std::stack` مبتشيكش بنفسها. لو ناديت `top()` أو `pop()` والـ stack فاضية، ده undefined behavior، فالبرنامج ممكن يقع أو يكمّل بـ garbage. اختبر `s.empty()` الأول. في المذكرة، `Stackt` و`StackL` بيشيكوا وبيرموا `std::underflow_error`."
     },
     {
       "id": "l4-array-empty-full",
@@ -120,7 +120,7 @@
       ],
       "answer": 3,
       "explanation": "`top` points at the element already on top, so the new value belongs in `stack[top + 1]`. Storing there first and moving `top` afterwards means a throwing copy leaves `top` unchanged. Moving `top` first (the slides' order) stores in the right slot, but if the store throws, `top` already counts a slot without the new element. `stack[top] = v;` overwrites the current top (and on an empty stack writes to `stack[-1]`), and `stack[top + 1] = v;` alone never moves `top`, so the value isn't part of the stack.",
-      "explanation_ar": "الـ `top` بيشاور على الـ element اللي فوق دلوقتي، فالقيمة الجديدة مكانها `stack[top + 1]`. لو خزّنت الأول وبعدين حرّكت `top`، أي exception يحصل أثناء النسخ هيسيب `top` زي ما هو. لو حرّكت `top` الأول زي الـ slides، هتخزّن في الخانة الصح، بس لو التخزين رمى exception، هيبقى `top` حسب خانة مفيهاش الـ element الجديد. السطر `stack[top] = v;` بيكتب فوق القيمة الحالية (ولو الـ stack فاضية بيكتب في `stack[-1]`). والسطر `stack[top + 1] = v;` لوحده مبيحرّكش `top`، فالقيمة مبتبقاش جزء من الـ stack."
+      "explanation_ar": "الـ `top` بيشاور على الـ element اللي فوق دلوقتي، فالقيمة الجديدة مكانها `stack[top + 1]`. لو خزنت الأول وبعدين حرّكت `top`، أي exception يحصل أثناء النسخ هيسيب `top` زي ما هو. لو حرّكت `top` الأول زي الـ slides، هتخزن في الخانة الصح، بس لو التخزين رمى exception، هيبقى `top` حسب خانة مفيهاش الـ element الجديد. السطر `stack[top] = v;` بيكتب فوق القيمة الحالية (ولو الـ stack فاضية بيكتب في `stack[-1]`). والسطر `stack[top + 1] = v;` لوحده مبيحرّكش `top`، فالقيمة مبتبقاش جزء من الـ stack."
     },
     {
       "id": "l4-array-pop-leaves",
@@ -145,7 +145,7 @@
       ],
       "answer": 0,
       "explanation": "The `if` only prints a message; nothing stops the function. `top` then becomes `MaxSize` and `st[top] = k;` writes outside the array, which is undefined behavior. The fix is to `return` after the message or throw, as the note's version does.",
-      "explanation_ar": "الـ `if` بتطبع رسالة بس، ومفيش حاجة بتوقّف الـ function. بعدها `top` بيوصل لـ `MaxSize`، والسطر `st[top] = k;` بيكتب برّه الـ array، وده undefined behavior. الحل إنك تعمل `return` بعد الرسالة أو ترمي exception زي نسخة المذكرة."
+      "explanation_ar": "الـ `if` بتطبع رسالة بس، ومفيش حاجة بتوقّف الـ function. بعدها `top` بيوصل لـ `MaxSize`، والسطر `st[top] = k;` بيكتب برا الـ array، وده undefined behavior. الحل إنك تعمل `return` بعد الرسالة أو ترمي exception زي نسخة المذكرة."
     },
     {
       "id": "l4-array-trace",
@@ -160,7 +160,7 @@
       ],
       "answer": 1,
       "explanation": "After three pushes `top` is 2. The pop sets `x = 30` and moves `top` to 1, leaving `30` in slot 2. `push(40)` moves `top` back to 2 and overwrites that slot. The array never shifts, so `10` stays in slot 0.",
-      "explanation_ar": "بعد 3 عمليات push، قيمة `top` بتبقى 2. الـ pop بيخلّي `x = 30` وبينزّل `top` لـ 1، وبيسيب `30` في الخانة رقم 2. بعدها `push(40)` بترجّع `top` لـ 2 وبتكتب فوق اللي في الخانة دي. الـ elements مبتتزحزحش جوّه الـ array، فـ `10` بتفضل في الخانة رقم 0."
+      "explanation_ar": "بعد 3 عمليات push، قيمة `top` بتبقى 2. الـ pop بيخلّي `x = 30` وبينزّل `top` لـ 1، وبيسيب `30` في الخانة رقم 2. بعدها `push(40)` بترجّع `top` لـ 2 وبتكتب فوق اللي في الخانة دي. الـ elements مبتتزحزحش جوه الـ array، فـ `10` بتفضل في الخانة رقم 0."
     },
     {
       "id": "l4-copy-shallow",
@@ -175,7 +175,7 @@
       ],
       "answer": 2,
       "explanation": "The default copy copies each member, and `stack` is just an address. Two `Stackt` objects would then point at the same array: a push on one changes the other, and when both are destroyed the same array is freed twice. The note's copy constructor allocates a new array and copies `stack[0..top]` into it.",
-      "explanation_ar": "النسخ التلقائي بينسخ كل member، والـ `stack` مجرد address. كده هيبقى فيه اتنين objects من `Stackt` بيشاوروا على نفس الـ array. أي push في واحد منهم هيغيّر التاني، ولما الاتنين يتدمّروا نفس الـ array هتتحرر مرتين. الـ copy constructor في المذكرة بيحجز array جديدة وبينسخ فيها `stack[0..top]`."
+      "explanation_ar": "النسخ الأوتوماتيك بينسخ كل member، والـ `stack` مجرد address. كده هيبقى فيه اتنين objects من `Stackt` بيشاوروا على نفس الـ array. أي push في واحد منهم هيغيّر التاني، ولما الاتنين يتدمروا نفس الـ array هتتحرر مرتين. الـ copy constructor في المذكرة بيحجز array جديدة وبينسخ فيها `stack[0..top]`."
     },
     {
       "id": "l4-s16-pop",
@@ -226,7 +226,7 @@
       "prompt": "In a linked stack push, running `top = pnew;` before `pnew->next = top;` still links the new node to the old top.",
       "answer": false,
       "explanation": "After `top = pnew;`, `top` already holds the new node's address, so `pnew->next = top;` makes the new node point to itself. The old top's address is gone: the rest of the stack is unreachable and leaks. Link the new node first, then move `top`.",
-      "explanation_ar": "بعد `top = pnew;` بيكون `top` شايل عنوان الـ node الجديد، فـ `pnew->next = top;` بيخلّي الـ node الجديد يشاور على نفسه. عنوان الـ top القديم ضاع، فمبقاش فيه طريقة توصل لباقي الـ stack وبيحصل memory leak. اربط الـ node الجديد الأول وبعد كده حرّك `top`."
+      "explanation_ar": "بعد `top = pnew;` بيكون `top` شايل الـ address بتاع الـ node الجديد، فـ `pnew->next = top;` بيخلّي الـ node الجديد يشاور على نفسه. الـ address بتاع الـ top القديم ضاع، فمبقاش فيه طريقة توصل لباقي الـ stack وبيحصل memory leak. اربط الـ node الجديد الأول وبعد كده حرّك `top`."
     },
     {
       "id": "l4-linked-push-oneline",
@@ -241,7 +241,7 @@
       ],
       "answer": 0,
       "explanation": "The right side runs first: `new` builds a node whose `e` is `v` and whose `next` is the current `top`. Only then is its address stored in `top`. If `new` fails, it throws before `top` changes, so the stack stays intact.",
-      "explanation_ar": "الطرف اليمين بيتنفّذ الأول. الـ `new` بيعمل node فيه `e` قيمته `v` و`next` قيمته هي قيمة `top` الحالية. بعد كده بس عنوان الـ node بيتخزّن في `top`. لو `new` فشل، بيرمي exception قبل ما `top` يتغيّر، فالـ stack بتفضل سليمة."
+      "explanation_ar": "الطرف اليمين بيتنفّذ الأول. الـ `new` بيعمل node فيه `e` قيمته `v` و`next` قيمته هي قيمة `top` الحالية. بعد كده بس الـ address بتاع الـ node بيتخزن في `top`. لو `new` فشل، بيرمي exception قبل ما `top` يتغيّر، فالـ stack بتفضل سليمة."
     },
     {
       "id": "l4-linked-pop-bug",
@@ -266,7 +266,7 @@
       "prompt": "`StackL` needs a `stackIsFull` test, just like `Stackt`.",
       "answer": false,
       "explanation": "A linked stack allocates one node per push, so it has no fixed capacity. A push can still fail if allocation fails (then `new` throws `std::bad_alloc`) or if copying the `Type` value throws, but there is no capacity to test in advance. That is why the slides' `StackL.h` declares no `stackIsFull`.",
-      "explanation_ar": "الـ linked stack بتحجز node مع كل push، فملهاش سعة ثابتة. الـ push ممكن يفشل لو حجز الـ memory فشل (وساعتها `new` بيرمي `std::bad_alloc`) أو لو نسخ القيمة اللي نوعها `Type` رمى exception، بس مفيش سعة تقدر تختبرها مسبقًا. عشان كده ملف `StackL.h` بتاع الـ slides مفيهوش declaration لـ `stackIsFull`."
+      "explanation_ar": "الـ linked stack بتحجز node مع كل push، فملهاش سعة ثابتة. الـ push ممكن يفشل لو حجز الـ memory فشل (وساعتها `new` بيرمي `std::bad_alloc`) أو لو نسخ قيمة من نوع `Type` رمى exception، بس مفيش سعة تقدر تختبرها مسبقًا. عشان كده ملف `StackL.h` بتاع الـ slides مفيهوش declaration لـ `stackIsFull`."
     },
     {
       "id": "l4-linked-copy",
@@ -281,7 +281,7 @@
       ],
       "answer": 2,
       "explanation": "The default copy copies the `top` address, not the nodes. Popping from one stack would then free nodes the other still uses, and the two destructors would delete the same nodes twice. The slides declare no copy constructor for `StackL`, so the note forbids copying with `= delete`.",
-      "explanation_ar": "النسخ التلقائي بينسخ العنوان اللي في `top` من غير ما ينسخ الـ nodes. كده الـ pop من stack هيحرّر nodes لسه التانية بتستخدمها، والـ destructors الاتنين هيمسحوا نفس الـ nodes مرتين. الـ slides مفيهاش declaration لـ copy constructor في `StackL`، فعشان كده المذكرة بتمنع النسخ بـ `= delete`."
+      "explanation_ar": "النسخ الأوتوماتيك بينسخ الـ address اللي في `top` من غير ما ينسخ الـ nodes. كده الـ pop من stack هيحرّر nodes لسه التانية بتستخدمها، والـ destructors الاتنين هيمسحوا نفس الـ nodes مرتين. الـ slides مفيهاش declaration لـ copy constructor في `StackL`، فعشان كده المذكرة بتمنع النسخ بـ `= delete`."
     },
     {
       "id": "l4-s17-pop",
@@ -423,7 +423,7 @@
       ],
       "answer": 0,
       "explanation": "The first value popped is the right operand (`2`) and the second is the left operand (`8`), because the right operand was pushed last. So `-` computes `8 - 2 = 6`. Reversing them gives `-6`.",
-      "explanation_ar": "أول قيمة بنشيلها هي الـ operand اليمين (`2`)، والتانية هي الـ operand الشمال (`8`)، عشان اليمين دخل آخِر واحد. فالـ `-` بيحسب `8 - 2 = 6`. لو عكستهم هتاخد `-6`."
+      "explanation_ar": "أول قيمة بنشيلها هي الـ operand اليمين (`2`)، والتانية هي الـ operand الشمال (`8`)، عشان اليمين دخل آخر واحد. فالـ `-` بيحسب `8 - 2 = 6`. لو عكستهم هتاخد `-6`."
     },
     {
       "id": "l4-postfix-char-stack",
@@ -432,7 +432,7 @@
       "prompt": "A `stack<char>` that stores digit characters can hold every intermediate value while evaluating `2 3 + 2 4 1 + - *`.",
       "answer": false,
       "explanation": "Intermediate results such as `-3` and the final `-15` aren't single digit characters. The slides say \"a stack of characters\", but the stack must hold numbers, for example `stack<int>`.",
-      "explanation_ar": "النتايج اللي في النص زي `-3` والنتيجة النهائية `-15` مينفعش تمثّل كل واحدة فيهم بحرف واحد من أرقام 0 لـ 9. الـ slides بتقول «stack من حروف»، بس الـ stack لازم تشيل أعداد، زي `stack<int>` مثلًا."
+      "explanation_ar": "النتايج اللي في النص زي `-3` والنتيجة النهائية `-15` مينفعش تمثل كل واحدة فيهم بحرف واحد من أرقام 0 لـ 9. الـ slides بتقول «stack من حروف»، بس الـ stack لازم تشيل أعداد، زي `stack<int>` مثلًا."
     },
     {
       "id": "l4-postfix-malformed",
@@ -554,7 +554,7 @@
       ],
       "answer": 2,
       "explanation": "A pop is the backtrack step: the top room is a dead end, so you return to the room below it and try its next choice. You push when you move forward to an unvisited room, and you stop (without popping) when the exit is pushed.",
-      "explanation_ar": "الـ pop هو خطوة الرجوع. الأوضة اللي فوق في الـ stack طريقها مسدود، فبترجع للأوضة اللي تحتها وتجرّب الاختيار اللي بعده. بتعمل push لما تتقدّم لأوضة لسه مزرتهاش، وبتقف أول ما تضيف المخرج من غير ما تعمل pop."
+      "explanation_ar": "الـ pop هو خطوة الرجوع. الأوضة اللي فوق في الـ stack طريقها مسدود، فبترجع للأوضة اللي تحتها وتجرب الاختيار اللي بعده. بتعمل push لما تتقدم لأوضة لسه مزرتهاش، وبتقف أول ما تضيف المخرج من غير ما تعمل pop."
     },
     {
       "id": "l4-backtrack-reverse",
@@ -593,7 +593,7 @@
       ],
       "answer": 1,
       "explanation": "Going right first pushes (1,1), (1,2) and (1,3). From (1,3) the right and down cells are walls, left is visited and up is off the grid, so (1,3) is popped. (1,2) is popped next, for the same reason.",
-      "explanation_ar": "لما بنجرّب اليمين الأول، بنضيف `(1,1)` و`(1,2)` و`(1,3)`. من `(1,3)` فيه حيطان على اليمين وتحت، والشمال زرناه قبل كده، وفوق برّه الشبكة، فبنشيل `(1,3)`. بعدها بنشيل `(1,2)` لنفس السبب."
+      "explanation_ar": "لما بنجرب اليمين الأول، بنضيف `(1,1)` و`(1,2)` و`(1,3)`. من `(1,3)` فيه حيطان على اليمين وتحت، والشمال زرناه قبل كده، وفوق برا الشبكة، فبنشيل `(1,3)`. بعدها بنشيل `(1,2)` لنفس السبب."
     },
     {
       "id": "l4-s20-path",

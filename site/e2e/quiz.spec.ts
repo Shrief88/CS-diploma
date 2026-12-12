@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 // Answers come from the quiz itself, so editing its content doesn't break these tests.
 import quiz from '../../CS505/Quizzes/lecture-5.json' with { type: 'json' };
+import quiz1 from '../../CS505/Quizzes/lecture-1.json' with { type: 'json' };
 
 type Question = (typeof quiz.questions)[number];
 const URL = '/cs505/lectures/5/quiz/';
@@ -144,4 +145,61 @@ test('topic filters show only that topic', async ({ page }) => {
   await expect(page.locator('li.q:visible')).toHaveCount(count);
   await page.locator('.filters').getByRole('button', { name: 'All topics' }).click();
   await expect(page.locator('li.q:visible')).toHaveCount(total);
+});
+
+test.describe('Arabic explanations', () => {
+  // Lecture 1 is the Arabic pilot; its explanation_ar strings come from the quiz JSON.
+  const URL1 = '/cs505/lectures/1/quiz/';
+  const [first, second] = quiz1.questions.filter((q) => q.type === 'mcq');
+  /** What inlineMd's HTML reads as: `code` and **bold** markers dropped. */
+  const plain = (s: string) => s.replace(/`|\*\*/g, '');
+  const at = (page: Page, id: string) => page.locator(`li.q[data-id="${id}"]`);
+  const explain = (li: Locator, lang: string) => li.locator(`.explain[lang="${lang}"]`);
+
+  test('the toggle shows explanation_ar, applies to every question and persists', async ({ page }) => {
+    await page.goto(URL1);
+    const li = at(page, first.id);
+    await li.locator('.choice[data-index="0"]').click();
+    await expect(explain(li, 'en')).toBeVisible();
+    await expect(explain(li, 'ar')).toBeHidden();
+
+    await li.getByRole('button', { name: 'عربي' }).click();
+    await expect(explain(li, 'ar')).toBeVisible();
+    await expect(explain(li, 'ar')).toHaveText(plain(first.explanation_ar!));
+    await expect(explain(li, 'ar')).toHaveAttribute('dir', 'rtl');
+    await expect(explain(li, 'en')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('ar');
+
+    // One choice for the whole quiz: the next answered question opens in Arabic too.
+    const li2 = at(page, second.id);
+    await li2.locator('.choice[data-index="0"]').click();
+    await expect(explain(li2, 'ar')).toHaveText(plain(second.explanation_ar!));
+
+    await page.reload();
+    await expect(explain(li, 'ar')).toBeVisible();
+    await li.getByRole('button', { name: 'English' }).click();
+    await expect(explain(li, 'en')).toBeVisible();
+    await expect(explain(li2, 'en')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('en');
+  });
+
+  test('the Arabic font downloads only once Arabic is shown', async ({ page }) => {
+    const fonts: string[] = [];
+    page.on('request', (r) => {
+      if (/ibm-plex-sans-arabic/.test(r.url())) fonts.push(r.url());
+    });
+    await page.goto(URL1);
+    await at(page, first.id).locator('.choice[data-index="0"]').click();
+    await page.waitForLoadState('networkidle');
+    expect(fonts).toEqual([]);
+    const font = page.waitForRequest(/ibm-plex-sans-arabic/);
+    await at(page, first.id).getByRole('button', { name: 'عربي' }).click();
+    await font;
+  });
+
+  test('quizzes without Arabic have no toggle', async ({ page }) => {
+    await answer(page, mcq, true);
+    await expect(page.locator('[data-lang-toggle]')).toHaveCount(0);
+    await expect(item(page, mcq).locator('.explain')).toHaveCount(1);
+  });
 });

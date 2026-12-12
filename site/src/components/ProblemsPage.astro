@@ -1,0 +1,43 @@
+---
+// A lecture's Problem solving page, in English (.../problem-solving/) or Egyptian Arabic (.../problem-solving/ar/).
+import Base from '../layouts/Base.astro';
+import LectureHeader from './LectureHeader.astro';
+import ArticleLayout from './ArticleLayout.astro';
+import { render } from 'astro:content';
+import { hasMermaid, type LectureStatus } from '../lib/lectures';
+import type { Lang } from '../lib/lang';
+
+interface Props {
+  lecture: LectureStatus;
+  lang: Lang;
+}
+const { lecture, lang } = Astro.props;
+const ar = lang === 'ar';
+const entry = ar ? lecture.problemsAr! : lecture.problems!;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const mermaid = hasMermaid(entry);
+const en = `${lecture.href}problem-solving/`;
+const arHref = `${en}ar/`;
+const alternates = lecture.problemsAr ? { en, ar: arHref } : undefined;
+---
+
+<Base
+  title={`Lecture ${lecture.n}: Problem solving${ar ? ' (عربي)' : ''} · ${lecture.course.code}`}
+  lang={lang}
+  alternates={alternates}
+>
+  <LectureHeader
+    lecture={lecture}
+    active="problems"
+    lang={lang}
+    alt={lecture.problemsAr ? (ar ? en : arHref) : undefined}
+  />
+  <ArticleLayout
+    Content={Content}
+    toc={toc}
+    hasMermaid={mermaid}
+    lang={lang}
+    cta={lecture.quiz ? { href: `${lecture.href}quiz/`, label: 'Take the quiz →' } : undefined}
+  />
+</Base>

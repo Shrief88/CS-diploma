@@ -10,6 +10,7 @@
     "check": "node ../scripts/check-content.mjs",
     "check:code": "node ../scripts/check-code.mjs",
     "check:links": "node ../scripts/check-links.mjs",
+    "hash": "node ../scripts/source-hash.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -19,6 +20,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "astro": "^7.4.13",
     "mermaid": "^12.4.0",
     "unist-util-visit": "^5.2.0"

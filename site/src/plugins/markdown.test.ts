@@ -99,6 +99,16 @@ describe('wikilinks', () => {
     expect(html).toContain('href="/cs505/lectures/5/"');
   });
 
+  it('resolves links in Arabic files to the English pages', async () => {
+    const note = await render('شوف [[Lecture 4 - Stack|الـ stack]].', '/repo/CS505/Notes/ar/Lecture 5 - Queue (ar).md');
+    expect(note).toContain('<a href="/cs505/lectures/4/" class="wikilink">الـ stack</a>');
+    const problems = await render(
+      '[[Lecture 4 - Problem Solving]]',
+      '/repo/CS505/ProblemSolving/ar/Lecture 5 - Problem Solving (ar).md',
+    );
+    expect(problems).toContain('href="/cs505/lectures/4/problem-solving/"');
+  });
+
   it('uses the file’s own course', async () => {
     expect(await render('[[Lecture 1 - Intro]]', '/repo/MA101/Notes/Lecture 2 - Limits.md')).toContain(
       'href="/ma101/lectures/1/"',

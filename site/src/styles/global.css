@@ -37,6 +37,10 @@
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* The web font is only declared on pages that can show Arabic (src/styles/arabic-font.css), and its
+     unicode-range covers Arabic only, so Latin text falls through to --font-sans and English pages never
+     load it. No named Arabic fallbacks: they carry Latin glyphs too, and system-ui already covers Arabic. */
+  --font-arabic: 'IBM Plex Sans Arabic', var(--font-sans);
   color-scheme: light;
 }
 
@@ -137,6 +141,25 @@ button {
   color: inherit;
 }
 
+/* ---------- Arabic (see ARABIC.md) ---------- */
+/* :where() keeps this at zero specificity, so code and other explicit fonts still win. */
+:where([lang='ar']) {
+  font-family: var(--font-arabic);
+}
+/* Code stays left-to-right inside right-to-left text: inline code as an isolated run, blocks and
+   diagrams whole. Tables are left out on purpose: they flow right-to-left, and their code is LTR. */
+[dir='rtl'] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir='rtl'] :is(pre, .astro-code, .mermaid) {
+  direction: ltr;
+}
+/* The "عربي / English" switch and quiz toggle use the system font, so showing them never downloads the web font. */
+.lang-switch {
+  font-family: var(--font-sans);
+}
+
 .wrap {
   max-width: 1120px;
   margin: 0 auto;
@@ -192,7 +215,7 @@ button {
 .prose td {
   border: 1px solid var(--border);
   padding: 8px 12px;
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 .prose th {
@@ -221,7 +244,7 @@ button {
   --c: var(--c-note);
   --cbg: var(--c-note-bg);
   border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
-  border-left: 4px solid var(--c);
+  border-inline-start: 4px solid var(--c);
   background: var(--cbg);
   border-radius: 8px;
   margin: 1.4em 0;
@@ -268,6 +291,14 @@ summary.callout-title::after {
   transition: transform 0.15s;
 }
 details[open] > summary.callout-title::after {
+  transform: rotate(90deg);
+}
+/* Right-to-left: a closed callout's chevron points left; open, it still points down (this selector is
+   more specific than the closed one, so it wins and the turn animates). */
+[dir='rtl'] summary.callout-title::after {
+  transform: rotate(180deg);
+}
+[dir='rtl'] details[open] > summary.callout-title::after {
   transform: rotate(90deg);
 }
 .callout-body {

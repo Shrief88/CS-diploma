@@ -5,124 +5,168 @@
       "topic": "Basics",
       "q": "Why does `*` mean two different things?",
       "a": "In a declaration, `*` is part of the type: `int* p` says `p` is a pointer to `int`. In an expression, `*p` follows the pointer to its target. Look at where the star appears: after a type name it declares, in front of an existing pointer it dereferences.",
+      "q_ar": "ليه الـ `*` ليها معنيين مختلفين؟",
+      "a_ar": "في الـ declaration، الـ `*` جزء من الـ type: يعني `int* p` معناها إن `p` هو pointer لـ `int`. أما في الـ expression، فـ `*p` بيمشي ورا الـ pointer لحد الـ target بتاعه. بص النجمة جاية فين: لو بعد اسم type تبقى declaration، ولو قدام pointer موجود تبقى dereference.",
       "code": "int* p = &x;  // declaration: p is a pointer\n*p = 5;       // expression: write to x through p"
     },
     {
       "topic": "Basics",
       "q": "Should I write `int* p` or `int *p`?",
       "a": "The compiler treats them the same, because spacing doesn't change a declaration. What matters is that the `*` binds to each name, so `int* p, q;` still makes `q` a plain `int`. Pick one style and declare one pointer per line.",
+      "q_ar": "أكتب `int* p` ولا `int *p`؟",
+      "a_ar": "الـ compiler بيعاملهم زي بعض، عشان المسافات مبتغيرش الـ declaration. المهم إن الـ `*` بتتربط بكل اسم لوحده، فـ `int* p, q;` برضه بتخلي `q` مجرد `int` عادي. اختار style واحد، واعمل declare لـ pointer واحد في كل سطر.",
       "code": "int* p, q;          // q is an int\nint* first = nullptr;\nint* second = nullptr;"
     },
     {
       "topic": "Basics",
       "q": "How do I tell whether a line changes the pointer or the target?",
       "a": "If the left side is the pointer's name (`p = ...`), the pointer gets a new address and points somewhere else. If the left side starts with `*` (`*p = ...`) or uses `->`, the target object changes and the pointer still points to the same place. On paper: the first moves an arrow, the second changes a number in a box.",
+      "q_ar": "أعرف إزاي إذا كان السطر بيغيّر الـ pointer ولا الـ target؟",
+      "a_ar": "لو الناحية الشمال هي اسم الـ pointer، زي `p = ...`، يبقى الـ pointer بياخد address جديد وبيشاور على مكان تاني. ولو الناحية الشمال بتبدأ بـ `*`، زي `*p = ...`، أو فيها `->`، يبقى الـ target object هو اللي بيتغير، والـ pointer لسه بيشاور على نفس المكان. على الورق: الأولى بتحرّك سهم، والتانية بتغيّر رقم جوه صندوق.",
       "code": "p = &b;   // p now points to b\n*p = 99;  // b becomes 99"
     },
     {
       "topic": "Basics",
       "q": "Why does printing `p` show a different number every run?",
-      "a": "`p` holds an address, and where the system places a variable can change from one run to the next. That's why the notes use made-up addresses like `0x1000`. The values you reach through `*p` are what your program controls, so trace those instead."
+      "a": "`p` holds an address, and where the system places a variable can change from one run to the next. That's why the notes use made-up addresses like `0x1000`. The values you reach through `*p` are what your program controls, so trace those instead.",
+      "q_ar": "ليه لما بطبع `p` بيطلع رقم مختلف كل مرة أشغّل فيها البرنامج؟",
+      "a_ar": "`p` شايل address، والمكان اللي الـ system بيحط فيه الـ variable ممكن يتغير من run للتانية. عشان كده الـ notes بتستخدم addresses متألفة زي `0x1000`. القيم اللي بتوصلها عن طريق `*p` هي اللي برنامجك متحكم فيها، فتتبّع دي بدل الـ addresses."
     },
     {
       "topic": "Basics",
       "q": "What is `&p` used for?",
-      "a": "`&p` is the address of the pointer object itself, a pointer to a pointer (type `int**` for an `int* p`). This lecture only prints it to show that a pointer is an object with its own place in memory. To let a function change the caller's pointer, the course uses a reference to a pointer, `int*&`, instead."
+      "a": "`&p` is the address of the pointer object itself, a pointer to a pointer (type `int**` for an `int* p`). This lecture only prints it to show that a pointer is an object with its own place in memory. To let a function change the caller's pointer, the course uses a reference to a pointer, `int*&`, instead.",
+      "q_ar": "بنستخدم `&p` في إيه؟",
+      "a_ar": "`&p` هو الـ address بتاع الـ pointer object نفسه، يعني pointer لـ pointer، ونوعه `int**` لو `p` متعرّف كـ `int* p`. المحاضرة دي بتطبعه بس عشان توضح إن الـ pointer ده object ليه مكانه في الـ memory. ولو عايز function تغيّر الـ pointer بتاع الـ caller، الكورس بيستخدم بدل كده reference لـ pointer، اللي هو `int*&`."
     },
     {
       "topic": "Null and dangling",
       "q": "What is the difference between a null pointer and a dangling pointer?",
-      "a": "A null pointer holds `nullptr` on purpose to say \"no object\", and you can test for it. A dangling pointer holds the address of an object whose lifetime has ended, such as a local variable of a function that returned. It is not null, and nothing about the pointer says its target is gone, so no test on the pointer, including `if (p)`, can detect it."
+      "a": "A null pointer holds `nullptr` on purpose to say \"no object\", and you can test for it. A dangling pointer holds the address of an object whose lifetime has ended, such as a local variable of a function that returned. It is not null, and nothing about the pointer says its target is gone, so no test on the pointer, including `if (p)`, can detect it.",
+      "q_ar": "إيه الفرق بين الـ null pointer والـ dangling pointer؟",
+      "a_ar": "الـ null pointer شايل `nullptr` بقصد، عشان يقول \"مفيش object\"، وتقدر تختبره. أما الـ dangling pointer فشايل الـ address بتاع object الـ lifetime بتاعه خلص، زي local variable في function رجعت خلاص. هو مش null، ومفيش حاجة في الـ pointer نفسه بتقول إن الـ target بتاعه راح، فمفيش أي اختبار على الـ pointer، ولا حتى `if (p)`، يقدر يكشفه."
     },
     {
       "topic": "Null and dangling",
       "q": "What actually happens if I dereference `nullptr`?",
       "a": "It is undefined behavior: the language makes no promise. On most systems the program crashes immediately, which is why you test with `if (p)` before writing `*p` whenever the pointer can be null.",
+      "q_ar": "إيه اللي بيحصل فعلًا لو عملت dereference لـ `nullptr`؟",
+      "a_ar": "ده undefined behavior، يعني اللغة مش بتوعدك بأي حاجة. في أغلب الـ systems البرنامج بيقع على طول، وعشان كده بتختبر بـ `if (p)` قبل ما تكتب `*p` في أي وقت الـ pointer ممكن يكون فيه null.",
       "code": "int* p = nullptr;\nif (p) std::cout << *p;  // safe: skipped when p is null"
     },
     {
       "topic": "Null and dangling",
       "q": "My program printed the right value through a dangling pointer. Is it fine?",
-      "a": "No. The dead object's memory may still hold the old bits for a moment, so the read can look correct, but nothing guarantees it. Another function call can reuse that memory and the same line then prints garbage. Code with undefined behavior can pass a test and still be wrong."
+      "a": "No. The dead object's memory may still hold the old bits for a moment, so the read can look correct, but nothing guarantees it. Another function call can reuse that memory and the same line then prints garbage. Code with undefined behavior can pass a test and still be wrong.",
+      "q_ar": "برنامجي طبع القيمة الصح عن طريق dangling pointer. كده تمام؟",
+      "a_ar": "لأ. الـ memory بتاعة الـ object الميت ممكن تفضل شايلة الـ bits القديمة شوية، فالقراءة تبان صح، بس مفيش أي ضمان. أي function call تانية ممكن تستخدم نفس الـ memory دي، وساعتها نفس السطر يطبع garbage. الكود اللي فيه undefined behavior ممكن يعدّي من test ويفضل غلط برضه."
     },
     {
       "topic": "Arrays",
       "q": "Why does `p + 1` move 4 bytes instead of 1?",
-      "a": "Pointer arithmetic counts elements of the pointed-to type. For an `int*`, one element is `sizeof(int)` bytes, which is often 4. The compiler multiplies for you, so inside an array `p + 1` is the next element, whatever its size. From the last element, `p + 1` is the one-past position, which you may hold and compare but not dereference. Going beyond one past is undefined behavior."
+      "a": "Pointer arithmetic counts elements of the pointed-to type. For an `int*`, one element is `sizeof(int)` bytes, which is often 4. The compiler multiplies for you, so inside an array `p + 1` is the next element, whatever its size. From the last element, `p + 1` is the one-past position, which you may hold and compare but not dereference. Going beyond one past is undefined behavior.",
+      "q_ar": "ليه `p + 1` بيتحرك أربعة bytes بدل byte واحد؟",
+      "a_ar": "الـ pointer arithmetic بيعد elements من الـ type اللي الـ pointer بيشاور عليه. في الـ `int*`، الـ element الواحد حجمه `sizeof(int)` من الـ bytes، وغالبًا ده 4. الـ compiler بيعمل الضرب بدالك، فجوه الـ array يبقى `p + 1` هو الـ element اللي بعده، مهما كان حجمه. ولو انت عند آخر element، فـ `p + 1` هو مكان الـ one-past، اللي مسموح تشيله وتقارن بيه بس ممنوع تعمله dereference. وأي حاجة أبعد من الـ one-past تبقى undefined behavior."
     },
     {
       "topic": "Arrays",
       "q": "What's the difference between `*(p + 1)` and `*p + 1`?",
       "a": "`*(p + 1)` moves to the next element and reads it. `*p + 1` reads the current element and adds 1 to the value. `*` binds before `+`, so the parentheses decide which happens first. `p[1]` is another way to write `*(p + 1)`.",
+      "q_ar": "إيه الفرق بين `*(p + 1)` و`*p + 1`؟",
+      "a_ar": "`*(p + 1)` بيتحرك للـ element اللي بعده ويقراه. أما `*p + 1` فبيقرا الـ element الحالي ويزوّد 1 على القيمة. الـ `*` بتتربط قبل الـ `+`، فالأقواس هي اللي بتحدد مين يحصل الأول. و`p[1]` طريقة تانية تكتب بيها `*(p + 1)`.",
       "code": "int a[] = {10, 20, 30};\nint* p = a;\n// *(p + 1) == 20, *p + 1 == 11"
     },
     {
       "topic": "Arrays",
       "q": "Why is `a + 3` allowed for a 3-element array but `*(a + 3)` is not?",
-      "a": "C++ lets a pointer stand one past the last element so loops have a place to stop. You may hold, compare and subtract that pointer. There is no element there, so reading or writing through it is undefined behavior. Going further, to `a + 4`, is already invalid even without a read."
+      "a": "C++ lets a pointer stand one past the last element so loops have a place to stop. You may hold, compare and subtract that pointer. There is no element there, so reading or writing through it is undefined behavior. Going further, to `a + 4`, is already invalid even without a read.",
+      "q_ar": "ليه `a + 3` مسموح في array فيها 3 عناصر، بس `*(a + 3)` لأ؟",
+      "a_ar": "الـ C++ بتسمح للـ pointer يقف بعد آخر element بواحد، عشان الـ loops يبقى ليها مكان تقف عنده. مسموح تشيل الـ pointer ده وتقارن بيه وتطرح منه. بس مفيش element هناك، فالقراءة أو الكتابة عن طريقه undefined behavior. ولو رحت أبعد، لحد `a + 4`، يبقى ده invalid من الأول حتى من غير ما تقرا."
     },
     {
       "topic": "Arrays",
       "q": "How do I make a pointer loop include the last element?",
       "a": "Compare against one past the last element you want. To visit `p` through `q` inclusive, stop at `q + 1`. Stopping at `q` skips the last element, and `it <= q` works but the course style is `!=` against a one-past pointer.",
+      "q_ar": "أخلي الـ pointer loop تعدّي على آخر element إزاي؟",
+      "a_ar": "قارن بالمكان اللي بعد آخر element عايزه بواحد. عشان تعدّي من `p` لحد `q`، و`q` نفسه معاهم، اقف عند `q + 1`. لو وقفت عند `q` هتفوّت آخر element. و`it <= q` بتشتغل، بس الـ style بتاع الكورس هو `!=` قصاد one-past pointer.",
       "code": "for (int* it = p; it != q + 1; ++it) sum += *it;"
     },
     {
       "topic": "Arrays",
       "q": "Can I subtract any two pointers?",
-      "a": "Only pointers into the same array (including its one-past position). The result counts elements, as a signed `std::ptrdiff_t`. Two unrelated variables have no defined distance, even though both have addresses."
+      "a": "Only pointers into the same array (including its one-past position). The result counts elements, as a signed `std::ptrdiff_t`. Two unrelated variables have no defined distance, even though both have addresses.",
+      "q_ar": "ينفع أطرح أي اتنين pointers من بعض؟",
+      "a_ar": "ينفع بس مع الـ pointers اللي بتشاور جوه نفس الـ array، ومعاهم مكان الـ one-past بتاعها. والنتيجة بتعد elements، ونوعها `std::ptrdiff_t` وهو signed. أي اتنين variables ملهمش علاقة ببعض مفيش بينهم مسافة متعرّفة، حتى لو الاتنين ليهم addresses."
     },
     {
       "topic": "Functions",
       "q": "If C++ passes by value, how does `set100(&x)` change `x`?",
       "a": "The function receives a copy of the address. The copy is a different pointer object, but it holds the same address, so `*p = 100` writes into the caller's `x`. Passing by value copies the pointer, not the integer it points to.",
+      "q_ar": "لو الـ C++ بتعمل pass by value، إزاي `set100(&x)` بتغيّر `x`؟",
+      "a_ar": "الـ function بتستلم نسخة من الـ address. النسخة دي pointer object تاني، بس شايلة نفس الـ address، فـ `*p = 100` بيكتب في الـ `x` بتاع الـ caller. الـ pass by value بينسخ الـ pointer، مش الـ integer اللي بيشاور عليه.",
       "code": "void set100(int* p) { if (p) *p = 100; }\n\nint x = 0;\nset100(&x);  // p is a copy of &x\n// x is now 100"
     },
     {
       "topic": "Functions",
       "q": "Why didn't `p = target;` inside my function move the caller's pointer?",
       "a": "The parameter `int* p` is a copy. Assigning to it moves only the copy, which disappears when the function returns. If the function must change where the caller's pointer points, take it as `int*& p`.",
+      "q_ar": "ليه `p = target;` جوه الـ function بتاعتي محرّكش الـ pointer بتاع الـ caller؟",
+      "a_ar": "الـ parameter اللي هو `int* p` مجرد نسخة. لما تعمل assign ليه بتحرّك النسخة بس، واللي بتختفي لما الـ function ترجع. لو الـ function لازم تغيّر الـ pointer بتاع الـ caller بيشاور على إيه، خده كـ `int*& p`.",
       "code": "void move(int*& p, int* target) {\n    p = target;  // moves the caller's pointer\n}"
     },
     {
       "topic": "Functions",
       "q": "When should a parameter be `int*` and when `int&`?",
       "a": "Use `int&` when the function always needs a real object: the call is just `f(n)` and there is no null case to handle. Use `int*` when \"no object\" is a valid input, because the caller can pass `nullptr`. Then check `if (p)` before writing through it.",
+      "q_ar": "إمتى الـ parameter يبقى `int*` وإمتى يبقى `int&`؟",
+      "a_ar": "استخدم `int&` لما الـ function دايمًا محتاجة object حقيقي: الـ call بتبقى `f(n)` وخلاص، ومفيش حالة null تتعامل معاها. واستخدم `int*` لما \"مفيش object\" يبقى input مقبول، عشان الـ caller يقدر يبعت `nullptr`. وساعتها اتأكد بـ `if (p)` قبل ما تكتب عن طريقه.",
       "code": "void byReference(int& x) { ++x; }\nvoid byPointer(int* p) { if (p) ++(*p); }\n\nbyReference(n);      // always a real object\nbyPointer(&n);       // pass the address\nbyPointer(nullptr);  // allowed: no object"
     },
     {
       "topic": "Functions",
       "q": "Why is returning `&local` wrong if the code compiles?",
       "a": "An ordinary local variable is destroyed when the function returns, so the caller gets a dangling pointer. Compilers usually warn but don't stop you. Return the value itself, or the address of something the caller owns, like an element of an array the caller passed in.",
+      "q_ar": "ليه ترجيع `&local` غلط طالما الكود بيعمل compile؟",
+      "a_ar": "الـ local variable العادي بيتمسح لما الـ function ترجع، فالـ caller بياخد dangling pointer. الـ compilers غالبًا بتطلّع warning بس مش بتمنعك. رجّع القيمة نفسها، أو الـ address بتاع حاجة الـ caller هو اللي يملكها، زي element في array الـ caller هو اللي بعتها.",
       "code": "double* badSalary() {\n    double salary = 26.48;\n    return &salary;  // dangling\n}"
     },
     {
       "topic": "Functions",
       "q": "In `findMax`, why keep a pointer to the best element instead of its value?",
       "a": "The caller wants to change the maximum inside the original array. A value is a copy, and a pointer to a local copy dangles. A pointer to the element points into the caller's array, so `*m = 0` changes the array itself. The strict `>` keeps the first maximum on ties.",
+      "q_ar": "في `findMax`، ليه بنحتفظ بـ pointer لأكبر element بدل قيمته؟",
+      "a_ar": "الـ caller عايز يغيّر الـ maximum جوه الـ array الأصلية. القيمة مجرد نسخة، والـ pointer لنسخة local بيبقى dangling. أما الـ pointer للـ element فبيشاور جوه الـ array بتاعة الـ caller، فـ `*m = 0` بيغيّر الـ array نفسها. والمقارنة الـ strict بـ `>` بتحتفظ بأول maximum لو فيه تعادل.",
       "code": "int* best = first;\nfor (int* it = first + 1; it != first + n; ++it)\n    if (*it > *best) best = it;  // keep a pointer, not a value\nreturn best;  // points into the caller's array"
     },
     {
       "topic": "Structs and templates",
       "q": "When do I use `.` and when `->`?",
       "a": "Use `.` when you have an object (`student.gpa`) and `->` when you have a pointer to one (`p->gpa`). `p->gpa` is shorthand for `(*p).gpa`. Writing `*p.gpa` fails because `.` binds before `*`.",
+      "q_ar": "إمتى أستخدم `.` وإمتى `->`؟",
+      "a_ar": "استخدم `.` لما يكون معاك object، زي `student.gpa`، واستخدم `->` لما يكون معاك pointer لـ object، زي `p->gpa`. و`p->gpa` اختصار لـ `(*p).gpa`. أما `*p.gpa` فمش هتشتغل، عشان الـ `.` بتتربط قبل الـ `*`.",
       "code": "Student* p = &student;\np->gpa = 3.7;     // same as (*p).gpa = 3.7\n// *p.gpa = 3.7;  // error"
     },
     {
       "topic": "Structs and templates",
       "q": "In `transfer`, does `from == to` compare the two counters' values?",
       "a": "No. Comparing pointers compares addresses. For two live counters, `from == to` is true only when both point to the same object. Two null pointers also compare equal, which is why `transfer` rejects null first. To compare the values you would write `from->value == to->value`.",
+      "q_ar": "في `transfer`، هو `from == to` بيقارن قيم الـ counters الاتنين؟",
+      "a_ar": "لأ. مقارنة الـ pointers بتقارن الـ addresses. لو عندك اتنين counters عايشين، `from == to` بتبقى true بس لما الاتنين يشاوروا على نفس الـ object. وكمان اتنين null pointers بيطلعوا متساويين، وعشان كده `transfer` بترفض الـ null الأول. ولو عايز تقارن القيم هتكتب `from->value == to->value`.",
       "code": "Counter a{5}, b{5};\nCounter* from = &a;\nCounter* to = &b;\n// from == to                 false: different objects\n// from->value == to->value   true: both hold 5"
     },
     {
       "topic": "Structs and templates",
       "q": "Why does `Calculator<int>(5, 2).divide()` give 2?",
-      "a": "The template uses the operators of `T`. With `T = int`, `5 / 2` is integer division, which drops the fractional part. With `T = double` the same code gives 2.5. The class doesn't check for a zero divisor, so the caller must."
+      "a": "The template uses the operators of `T`. With `T = int`, `5 / 2` is integer division, which drops the fractional part. With `T = double` the same code gives 2.5. The class doesn't check for a zero divisor, so the caller must.",
+      "q_ar": "ليه `Calculator<int>(5, 2).divide()` بتطلّع 2؟",
+      "a_ar": "الـ template بيستخدم الـ operators بتوع `T`. مع `T = int`، يبقى `5 / 2` عبارة عن integer division، وده بيرمي الكسر. ومع `T = double` نفس الكود بيدي 2.5. والـ class مش بيتأكد إن المقسوم عليه مش صفر، فده دور الـ caller."
     },
     {
       "topic": "Structs and templates",
       "q": "Do I need `unique_ptr` for this course?",
       "a": "The slides present it as an extension. The data structures in this course use raw pointers (plain pointers like `int*`) with `new` and `delete` so you can see every step. In your own code, `std::make_unique<int>(42)` returns a `std::unique_ptr<int>`, the object's only owner, which frees it automatically when it goes out of scope. That saves you from leaks and from deleting the same object twice, which is undefined behavior.",
+      "q_ar": "محتاج `unique_ptr` في الكورس ده؟",
+      "a_ar": "الـ slides بتعرضه كحاجة زيادة. الـ data structures في الكورس ده بتستخدم raw pointers، يعني pointers عادية زي `int*`، مع `new` و`delete`، عشان تشوف كل خطوة بنفسك. في الكود بتاعك انت، `std::make_unique<int>(42)` بترجّع `std::unique_ptr<int>`، اللي هو الـ owner الوحيد للـ object، وبيعمله free لوحده لما يخرج برا الـ scope. ده بيحميك من الـ leaks، ومن إنك تعمل delete لنفس الـ object مرتين، وده undefined behavior.",
       "code": "#include <memory>\n\nauto p = std::make_unique<int>(42);  // std::unique_ptr<int>\nstd::cout << *p;  // 42\n// no delete: freed when p goes out of scope"
     }
   ]

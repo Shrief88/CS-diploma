@@ -1,0 +1,49 @@
+---
+// The "عربي / English" link at the right of the lecture tabs. Clicking it saves the choice, so other
+// pages with a version in that language open in it (the redirect in src/layouts/Base.astro), and
+// clicking "English" turns that redirect off again.
+import { langLabel, type Lang } from '../lib/lang';
+
+interface Props {
+  /** The other language's URL for the current page. */
+  href: string;
+  /** The language the link switches to. */
+  target: Lang;
+}
+const { href, target } = Astro.props;
+---
+
+<a class="lang-switch" href={href} hreflang={target} lang={target} data-lang-switch={target}>
+  {langLabel(target)}
+</a>
+<script>
+  import { LANG_KEY, savedLang } from '../lib/lang';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const lang = savedLang(a.dataset.langSwitch);
+      if (!lang) return;
+      try {
+        localStorage.setItem(LANG_KEY, lang);
+      } catch {}
+    }),
+  );
+</script>
+<style>
+  .lang-switch {
+    align-self: center;
+    margin-top: 6px;
+    padding: 3px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .lang-switch:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+</style>

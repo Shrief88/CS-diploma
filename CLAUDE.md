@@ -25,6 +25,7 @@ Site URLs: `/` lists courses, `/<c>/` is a course (code lowercased), `/<c>/lectu
 - Edit content in the course folders, never inside `site/`. Don't duplicate content into `site/`.
 - **Never publish the slide PDFs** in `<C>/Lectures/` (or the `<C>/Sheet/` docx). The site is public and these are course material: don't link to them or copy them into `site/`.
 - Notes are Obsidian-flavoured: callouts (`> [!type] Title`), `[[Lecture N ...]]` wikilinks (resolved within the same course) and ```` ```mermaid ```` fences are all supported by the site's remark plugins.
+- Follow the [Egyptian Arabic translation style guide](ARABIC.md) when translating course explanations.
 - Quiz and FAQ strings are not Markdown; only `` `code` `` and `**bold**` render. Code blocks in them are highlighted in the course's `lang`. **Keep quiz question `id`s stable**, because users' saved answers are keyed on them (per course and lecture). Ids are `l<n>-<slug>`; practice sheet ones are `l<n>-s<q>-<slug>`.
 - **Practice sheet questions** in a quiz: end the prompt with `(Practice sheet Q<n>)` and file them under a normal lecture topic (not a "Sheet: ..." topic). If several questions use the same sheet code (a function or class), put that code in the first question of the group and have later ones refer back to it.
 - A new lecture, or a new course, needs an entry in `COURSES` in `site/src/lib/courses.ts`, or it won't appear on the site. `/new-lecture <course> <n>` does the whole job (entry, note, quiz, FAQ, the practice sheet answers on the Problem solving page, checks) and also sets up a new course; `/problem-solving <course> <n>` adds the classic problems afterwards.
@@ -58,9 +59,10 @@ The user-level `lighthouse` and `lighthouse-fix` skills read this section when c
 - `/cs505/lectures/5/problem-solving/`
 - `/cs505/lectures/5/quiz/`
 - `/cs505/lectures/5/faq/`
+- `/cs505/lectures/1/ar/` (Arabic note: right-to-left content, Arabic web font)
 
 Use the highest lecture that has all four pages, and update the list when it changes. The build is `site/` (`npm run build`, then `npm run preview`).
 
-Browser checks: set the theme with `localStorage.theme` (`'light'` or `'dark'`) and reload. Check in both themes what Lighthouse misses: quiz feedback (only shown after answering, and not by color alone), folded callouts and FAQ `<details>`, and Mermaid diagrams (lazy-loaded by `src/lib/mermaid-client.ts`: not fetched on pages without diagrams, no layout shift when they render). Tab through the theme button, lecture tabs, the "On this page" TOC and the quiz controls.
+Browser checks: set the theme with `localStorage.theme` (`'light'` or `'dark'`) and reload. Check in both themes what Lighthouse misses: quiz feedback (only shown after answering, and not by color alone), folded callouts and FAQ `<details>`, and Mermaid diagrams (lazy-loaded by `src/lib/mermaid-client.ts`: not fetched on pages without diagrams, no layout shift when they render). Tab through the theme button, lecture tabs, the "عربي / English" switch, the "On this page" TOC and the quiz controls (including the explanation's language toggle). On Arabic pages also check that callouts (border and folded chevron) and tables mirror, code and Mermaid stay left-to-right, and English pages never download the Arabic font.
 
 When fixing: site-wide issues come from `src/layouts/Base.astro` and `src/styles/global.css`. Content problems (heading levels, alt text, link text) are fixed in the course folders, not in `site/`. Never change a quiz `id`, and never link to the slide PDFs or sheet as a source. Commit fixes as `fix(site): ...` or `perf(site): ...`.

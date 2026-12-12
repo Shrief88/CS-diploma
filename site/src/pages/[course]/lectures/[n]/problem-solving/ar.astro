@@ -1,0 +1,13 @@
+---
+import ProblemsPage from '../../../../../components/ProblemsPage.astro';
+import { lecturePaths, type LectureStatus } from '../../../../../lib/lectures';
+// The Arabic web font: imported here, not in ProblemsPage, so English pages never get it.
+import '../../../../../styles/arabic-font.css';
+
+export function getStaticPaths() {
+  return lecturePaths((l) => l.problemsAr);
+}
+const { lecture } = Astro.props as { lecture: LectureStatus };
+---
+
+<ProblemsPage lecture={lecture} lang="ar" />

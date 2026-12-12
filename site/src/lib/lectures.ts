@@ -6,9 +6,11 @@ const courseOf = (e: { id: string }) => e.id.split('/')[0];
 
 /** Every course with each lecture's content attached (undefined where it doesn't exist yet). */
 export async function courseStatus() {
-  const [notes, problems, quizzes, faq] = await Promise.all([
+  const [notes, problems, notesAr, problemsAr, quizzes, faq] = await Promise.all([
     getCollection('notes'),
     getCollection('problemSolving'),
+    getCollection('notesAr'),
+    getCollection('problemSolvingAr'),
     getCollection('quizzes'),
     getCollection('faq'),
   ]);
@@ -17,15 +19,24 @@ export async function courseStatus() {
     const course = { code: c.code, title: c.title, description: c.description, lang: c.lang, slug, href: `/${slug}/` };
     const mine = <T extends { id: string; data: { lecture: number } }>(list: T[], n: number) =>
       list.find((e) => courseOf(e) === c.code && e.data.lecture === n);
-    const lectures = c.lectures.map((l) => ({
-      ...l,
-      course,
-      href: `/${slug}/lectures/${l.n}/`,
-      note: mine(notes, l.n),
-      problems: mine(problems, l.n),
-      quiz: mine(quizzes, l.n),
-      faq: mine(faq, l.n),
-    }));
+    const lectures = c.lectures.map((l) => {
+      const note = mine(notes, l.n);
+      const problemsEn = mine(problems, l.n);
+      const faqEntry = mine(faq, l.n);
+      return {
+        ...l,
+        course,
+        href: `/${slug}/lectures/${l.n}/`,
+        note,
+        problems: problemsEn,
+        quiz: mine(quizzes, l.n),
+        faq: faqEntry,
+        // Arabic versions, only where the English page exists too.
+        noteAr: note && mine(notesAr, l.n),
+        problemsAr: problemsEn && mine(problemsAr, l.n),
+        faqAr: hasArabicFaq(faqEntry?.data.items),
+      };
+    });
     return { ...course, lectures };
   });
 }
@@ -41,6 +52,11 @@ export async function lecturePaths(has?: (l: LectureStatus) => unknown) {
       .filter((l) => !has || has(l))
       .map((lecture) => ({ params: { course: c.slug, n: String(lecture.n) }, props: { lecture } })),
   );
+}
+
+/** The FAQ has an Arabic page when it has items and every item has both `q_ar` and `a_ar`. */
+export function hasArabicFaq(items?: { q_ar?: string; a_ar?: string }[]): boolean {
+  return !!items?.length && items.every((i) => !!i.q_ar?.trim() && !!i.a_ar?.trim());
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

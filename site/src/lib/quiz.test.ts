@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   choicesFor,
   correctIndex,
+  explanationLang,
   grade,
   normalizeOutput,
   parseSaved,
@@ -138,5 +139,17 @@ describe('scoreSummary', () => {
 
   it('words a one-question quiz in the singular', () => {
     expect(scoreSummary(answers(true), 1).message).toBe('You got it right. Nicely done.');
+  });
+});
+
+describe('explanationLang', () => {
+  it('shows Arabic only when chosen and available', () => {
+    expect(explanationLang('ar', true)).toBe('ar');
+    expect(explanationLang('ar', false)).toBe('en');
+  });
+
+  it('treats English and no saved choice as English', () => {
+    expect(explanationLang('en', true)).toBe('en');
+    expect(explanationLang(null, true)).toBe('en');
   });
 });

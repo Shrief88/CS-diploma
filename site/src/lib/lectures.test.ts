@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasMermaid, inlineMd } from './lectures';
+import { hasArabicFaq, hasMermaid, inlineMd } from './lectures';
 
 describe('inlineMd', () => {
   it('escapes HTML', () => {
@@ -47,5 +47,27 @@ describe('hasMermaid', () => {
     expect(hasMermaid({ body: '```cpp\nint main() {}\n```' })).toBe(false);
     expect(hasMermaid({ body: 'Write ```mermaid fences to draw.' })).toBe(false);
     expect(hasMermaid({ body: '```mermaidish' })).toBe(false);
+  });
+});
+
+describe('hasArabicFaq', () => {
+  it('is true when every item has q_ar and a_ar', () => {
+    expect(
+      hasArabicFaq([
+        { q_ar: 'ليه؟', a_ar: 'عشان.' },
+        { q_ar: 'إزاي؟', a_ar: 'كده.' },
+      ]),
+    ).toBe(true);
+  });
+
+  it('is false when any item is missing either', () => {
+    expect(hasArabicFaq([{ q_ar: 'ليه؟', a_ar: 'عشان.' }, { q_ar: 'إزاي؟' }])).toBe(false);
+    expect(hasArabicFaq([{ a_ar: 'عشان.' }])).toBe(false);
+    expect(hasArabicFaq([{ q_ar: ' ', a_ar: 'عشان.' }])).toBe(false);
+  });
+
+  it('is false without items', () => {
+    expect(hasArabicFaq()).toBe(false);
+    expect(hasArabicFaq([])).toBe(false);
   });
 });

@@ -5,6 +5,9 @@ import { Code } from 'astro:components';
 import { shikiContrast } from '../../../../plugins/shiki-contrast.mjs';
 import { lecturePaths, inlineMd, type LectureStatus } from '../../../../lib/lectures';
 import { choicesFor, correctIndex } from '../../../../lib/quiz';
+import { langLabel } from '../../../../lib/lang';
+// Declares the Arabic web font; it's only downloaded once an Arabic explanation is shown (unicode-range).
+import '../../../../styles/arabic-font.css';
 
 export function getStaticPaths() {
   return lecturePaths((l) => l.quiz);
@@ -106,8 +109,16 @@ const letters = 'ABCDEFGH';
             </div>
           )}
           <div class="feedback" hidden tabindex="-1">
-            <p class="verdict"></p>
-            <p class="explain" set:html={inlineMd(q.explanation)} />
+            <div class="feedback-head">
+              <p class="verdict"></p>
+              {q.explanation_ar && (
+                <button class="lang-switch explain-toggle" type="button" lang="ar" data-lang-toggle>
+                  {langLabel('ar')}
+                </button>
+              )}
+            </div>
+            <p class="explain" lang="en" set:html={inlineMd(q.explanation)} />
+            {q.explanation_ar && <p class="explain" lang="ar" dir="rtl" hidden set:html={inlineMd(q.explanation_ar)} />}
           </div>
         </li>
       ))}
@@ -139,7 +150,16 @@ const letters = 'ABCDEFGH';
   </div>
 
   <script>
-    import { grade, parseSaved, pruneSaved, scoreSummary, storageKey, verdict } from '../../../../lib/quiz';
+    import {
+      explanationLang,
+      grade,
+      parseSaved,
+      pruneSaved,
+      scoreSummary,
+      storageKey,
+      verdict,
+    } from '../../../../lib/quiz';
+    import { LANG_KEY, langLabel, otherLang, savedLang, type Lang } from '../../../../lib/lang';
 
     const root = document.querySelector<HTMLElement>('[data-quiz]')!;
     const key = storageKey(root.dataset.quiz!);
@@ -326,6 +346,34 @@ const letters = 'ABCDEFGH';
         firstOpen()?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }),
     );
+
+    // Arabic explanations: one saved choice (shared with the page language switch) applies to every question.
+    let pref: Lang | null = null;
+    try {
+      pref = savedLang(localStorage.getItem(LANG_KEY));
+    } catch {}
+    function applyLang() {
+      items.forEach((li) => {
+        const toggle = li.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+        if (!toggle) return;
+        const shown = explanationLang(pref, true);
+        li.querySelector<HTMLElement>('.explain[lang="en"]')!.hidden = shown !== 'en';
+        li.querySelector<HTMLElement>('.explain[lang="ar"]')!.hidden = shown !== 'ar';
+        const target = otherLang(shown);
+        toggle.textContent = langLabel(target);
+        toggle.lang = target;
+      });
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]').forEach((b) =>
+      b.addEventListener('click', () => {
+        pref = otherLang(explanationLang(pref, true));
+        try {
+          localStorage.setItem(LANG_KEY, pref);
+        } catch {}
+        applyLang();
+      }),
+    );
+    applyLang();
 
     const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.chip'));
     chips.forEach((c) =>
@@ -564,6 +612,29 @@ const letters = 'ABCDEFGH';
     .verdict {
       font-weight: 700;
       margin-bottom: 2px !important;
+    }
+    .feedback-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .explain[lang='ar'] {
+      line-height: 1.8;
+    }
+    .explain-toggle {
+      flex: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .explain-toggle:hover {
+      color: var(--text);
+      border-color: var(--accent);
     }
     .is-right .verdict {
       color: var(--good);

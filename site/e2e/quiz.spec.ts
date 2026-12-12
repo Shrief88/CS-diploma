@@ -177,10 +177,16 @@ test.describe('Arabic explanations', () => {
 
     await page.reload();
     await expect(explain(li, 'ar')).toBeVisible();
+    // The toggle is the same choice as the page switch, so the tabs follow it, live in both directions.
+    const notesTab = page.getByRole('navigation', { name: 'Lecture sections' }).getByRole('link', { name: 'Notes' });
+    await expect(notesTab).toHaveAttribute('href', '/cs505/lectures/1/ar/');
     await li.getByRole('button', { name: 'English' }).click();
     await expect(explain(li, 'en')).toBeVisible();
     await expect(explain(li2, 'en')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('en');
+    await expect(notesTab).toHaveAttribute('href', '/cs505/lectures/1/');
+    await li.getByRole('button', { name: 'عربي' }).click();
+    await expect(notesTab).toHaveAttribute('href', '/cs505/lectures/1/ar/');
   });
 
   test('the Arabic font downloads only once Arabic is shown', async ({ page }) => {

@@ -46,6 +46,33 @@ export function redirectTarget(
   return alternates?.[saved] ?? null;
 }
 
+/**
+ * A link's href in the reader's saved language, or null to leave it alone. Lets a reader who chose
+ * Arabic go straight to the Arabic page instead of loading the English one and being redirected.
+ * - Nothing saved: never changes a link.
+ * - 'ar': an internal link gets its Arabic URL when that page exists (it's in `arabic`).
+ * - 'en': an internal link to a listed Arabic page gets its English URL.
+ * Only site-absolute paths ("/...") are touched; any ?query or #hash is kept.
+ */
+export function preferredHref(href: string, saved: Lang | null, arabic: ReadonlySet<string>): string | null {
+  if (!saved) return null;
+  const m = href.match(/^(\/(?!\/)[^?#]*)(.*)$/);
+  if (!m) return null;
+  const path = withSlash(m[1]);
+  const rest = m[2];
+  const isArabic = path.endsWith('/ar/');
+  if (saved === 'ar') {
+    if (isArabic) return null;
+    const ar = toArabic(path);
+    return arabic.has(ar) ? ar + rest : null;
+  }
+  // Every listed Arabic page has an English one (lib/lectures.ts only lists those), so it's safe to go.
+  return isArabic && arabic.has(path) ? toEnglish(path) + rest : null;
+}
+
+/** Window event fired after the saved language changes, so open pages can update their links. */
+export const LANG_EVENT = 'langchange';
+
 /** Label for a switch that changes to `target`: each language is named in itself. */
 export const langLabel = (target: Lang) => (target === 'ar' ? 'عربي' : 'English');
 

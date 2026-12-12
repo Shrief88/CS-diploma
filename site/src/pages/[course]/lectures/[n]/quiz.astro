@@ -159,7 +159,7 @@ const letters = 'ABCDEFGH';
       storageKey,
       verdict,
     } from '../../../../lib/quiz';
-    import { LANG_KEY, langLabel, otherLang, savedLang, type Lang } from '../../../../lib/lang';
+    import { LANG_EVENT, LANG_KEY, langLabel, otherLang, savedLang, type Lang } from '../../../../lib/lang';
 
     const root = document.querySelector<HTMLElement>('[data-quiz]')!;
     const key = storageKey(root.dataset.quiz!);
@@ -371,6 +371,7 @@ const letters = 'ABCDEFGH';
           localStorage.setItem(LANG_KEY, pref);
         } catch {}
         applyLang();
+        window.dispatchEvent(new CustomEvent(LANG_EVENT));
       }),
     );
     applyLang();

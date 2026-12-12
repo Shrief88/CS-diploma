@@ -54,6 +54,28 @@ export async function lecturePaths(has?: (l: LectureStatus) => unknown) {
   );
 }
 
+/** The URLs of every Arabic page these lectures have, for rewriting links to the reader's language. */
+export function arabicPathsOf(
+  lectures: { href: string; noteAr?: unknown; problemsAr?: unknown; faqAr?: boolean }[],
+): string[] {
+  return lectures.flatMap((l) => [
+    ...(l.noteAr ? [`${l.href}ar/`] : []),
+    ...(l.problemsAr ? [`${l.href}problem-solving/ar/`] : []),
+    ...(l.faqAr ? [`${l.href}faq/ar/`] : []),
+  ]);
+}
+
+let arabicPathsCache: Promise<string[]> | undefined;
+
+/**
+ * Every Arabic page on the site. Base.astro asks on every page, so a build computes it once; dev
+ * recomputes so new Arabic files show up without a restart.
+ */
+export function arabicPaths(): Promise<string[]> {
+  const compute = async () => arabicPathsOf((await courseStatus()).flatMap((c) => c.lectures));
+  return import.meta.env.PROD ? (arabicPathsCache ??= compute()) : compute();
+}
+
 /** The FAQ has an Arabic page when it has items and every item has both `q_ar` and `a_ar`. */
 export function hasArabicFaq(items?: { q_ar?: string; a_ar?: string }[]): boolean {
   return !!items?.length && items.every((i) => !!i.q_ar?.trim() && !!i.a_ar?.trim());

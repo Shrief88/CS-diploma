@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LANG_KEY, langLabel, otherLang, redirectTarget, savedLang, toArabic, toEnglish } from './lang';
+import { LANG_KEY, langLabel, otherLang, preferredHref, redirectTarget, savedLang, toArabic, toEnglish } from './lang';
 
 describe('savedLang', () => {
   it('accepts en and ar', () => {
@@ -76,5 +76,55 @@ describe('langLabel / otherLang', () => {
   it('swaps the language', () => {
     expect(otherLang('ar')).toBe('en');
     expect(otherLang('en')).toBe('ar');
+  });
+});
+
+describe('preferredHref', () => {
+  const arabic = new Set(['/cs505/lectures/1/ar/', '/cs505/lectures/1/faq/ar/']);
+
+  it('leaves every link alone when nothing is saved', () => {
+    expect(preferredHref('/cs505/lectures/1/', null, arabic)).toBeNull();
+    expect(preferredHref('/cs505/lectures/1/ar/', null, arabic)).toBeNull();
+  });
+
+  it('with Arabic saved, sends links to the Arabic page when it exists', () => {
+    expect(preferredHref('/cs505/lectures/1/', 'ar', arabic)).toBe('/cs505/lectures/1/ar/');
+    expect(preferredHref('/cs505/lectures/1/faq/', 'ar', arabic)).toBe('/cs505/lectures/1/faq/ar/');
+    expect(preferredHref('/cs505/lectures/1', 'ar', arabic)).toBe('/cs505/lectures/1/ar/');
+  });
+
+  it('with Arabic saved, keeps links to pages without an Arabic version', () => {
+    expect(preferredHref('/cs505/lectures/1/quiz/', 'ar', arabic)).toBeNull();
+    expect(preferredHref('/cs505/lectures/2/', 'ar', arabic)).toBeNull();
+    expect(preferredHref('/cs505/', 'ar', arabic)).toBeNull();
+    expect(preferredHref('/', 'ar', arabic)).toBeNull();
+    expect(preferredHref('/cs505/lectures/1/ar/', 'ar', arabic)).toBeNull();
+  });
+
+  it('with English saved, sends Arabic links to the English page', () => {
+    expect(preferredHref('/cs505/lectures/1/ar/', 'en', arabic)).toBe('/cs505/lectures/1/');
+    expect(preferredHref('/cs505/lectures/1/faq/ar/', 'en', arabic)).toBe('/cs505/lectures/1/faq/');
+    expect(preferredHref('/cs505/lectures/1/', 'en', arabic)).toBeNull();
+  });
+
+  it('handles links without the trailing slash', () => {
+    expect(preferredHref('/cs505/lectures/1/ar', 'en', arabic)).toBe('/cs505/lectures/1/');
+    expect(preferredHref('/cs505/lectures/1/ar#sec', 'en', arabic)).toBe('/cs505/lectures/1/#sec');
+    expect(preferredHref('/cs505/lectures/1/ar', 'ar', arabic)).toBeNull();
+  });
+
+  it('with English saved, leaves ar/ paths that are not listed Arabic pages', () => {
+    expect(preferredHref('/other/ar/', 'en', arabic)).toBeNull();
+    expect(preferredHref('/ar/', 'en', arabic)).toBeNull();
+  });
+
+  it('keeps the query and hash', () => {
+    expect(preferredHref('/cs505/lectures/1/#pointers', 'ar', arabic)).toBe('/cs505/lectures/1/ar/#pointers');
+    expect(preferredHref('/cs505/lectures/1/faq/ar/?q=x#a', 'en', arabic)).toBe('/cs505/lectures/1/faq/?q=x#a');
+  });
+
+  it('ignores links that are not site-absolute paths', () => {
+    for (const href of ['#top', 'faq/', 'https://example.com/cs505/lectures/1/', '//example.com/x/', 'mailto:a@b.c'])
+      expect(preferredHref(href, 'ar', arabic)).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import type { Lang } from '../lib/lang';
+import { arabicPaths } from '../lib/lectures';
 
 interface Props {
   title: string;
@@ -17,6 +18,8 @@ const {
   alternates,
 } = Astro.props;
 const alternateLinks = Object.entries(alternates ?? {}) as [Lang, string][];
+// Every Arabic page, so links can go straight to the reader's language (see the script at the end of <body>).
+const arPaths = await arabicPaths();
 ---
 
 <!doctype html>
@@ -93,6 +96,36 @@ const alternateLinks = Object.entries(alternates ?? {}) as [Lang, string][];
     </main>
     <footer class="wrap site-footer muted">Built from the Obsidian notes, one vault per course.</footer>
 
+    <script type="application/json" id="ar-paths" set:html={JSON.stringify(arPaths)} />
+    <script>
+      import { LANG_EVENT, LANG_KEY, preferredHref, savedLang } from '../lib/lang';
+
+      // Point internal links at the reader's saved language, so choosing Arabic doesn't mean loading
+      // the English page and being redirected (the head script stays as the fallback for typed or
+      // shared URLs). The language switch itself always keeps its own target.
+      const arPaths = new Set<string>(JSON.parse(document.getElementById('ar-paths')?.textContent || '[]'));
+      function preferLinks() {
+        let saved = null;
+        try {
+          saved = savedLang(localStorage.getItem(LANG_KEY));
+        } catch {}
+        if (!saved) return;
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([data-lang-switch])').forEach((a) => {
+          const href = preferredHref(a.getAttribute('href') ?? '', saved, arPaths);
+          if (href) a.setAttribute('href', href);
+        });
+      }
+      preferLinks();
+      window.addEventListener(LANG_EVENT, preferLinks);
+      // A page restored by Back/Forward (bfcache) doesn't re-run scripts, and another tab may have
+      // changed the choice: catch up in both cases.
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) preferLinks();
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key === LANG_KEY) preferLinks();
+      });
+    </script>
     <script>
       const btn = document.querySelector('.theme-btn');
       btn?.addEventListener('click', () => {

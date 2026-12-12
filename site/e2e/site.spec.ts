@@ -112,6 +112,45 @@ test.describe('Arabic pages (lecture 1 pilot)', () => {
     await expect(page).toHaveURL(`${L}faq/`);
   });
 
+  test('with Arabic saved, links go straight to the Arabic pages, with no redirect', async ({ page }) => {
+    await page.goto('/');
+    await save(page, 'ar');
+    await page.goto('/cs505/');
+    const card = page.locator('.card').filter({ has: page.locator('.num', { hasText: /^Lecture 1$/ }) });
+    await expect(card.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', `${L}ar/`);
+    await expect(card.getByRole('link', { name: 'Problem solving' })).toHaveAttribute(
+      'href',
+      `${L}problem-solving/ar/`,
+    );
+    await expect(card.getByRole('link', { name: /^Common questions/ })).toHaveAttribute('href', `${L}faq/ar/`);
+    await expect(card.getByRole('link', { name: /^Quiz/ })).toHaveAttribute('href', `${L}quiz/`);
+    // Lectures without Arabic keep their English links.
+    const card5 = page.locator('.card').filter({ has: page.locator('.num', { hasText: /^Lecture 5$/ }) });
+    await expect(card5.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', '/cs505/lectures/5/');
+
+    // The English page is never requested: one load, straight to Arabic.
+    const docs: string[] = [];
+    page.on('request', (r) => {
+      if (r.resourceType() === 'document') docs.push(new URL(r.url()).pathname);
+    });
+    await card.getByRole('link', { name: 'Notes' }).click();
+    await expect(page).toHaveURL(`${L}ar/`);
+    expect(docs).toEqual([`${L}ar/`]);
+
+    // On the quiz (no Arabic page), the tabs lead to the Arabic pages too; the switch keeps its own target.
+    await page.goto(`${L}quiz/`);
+    const tabs = page.getByRole('navigation', { name: 'Lecture sections' });
+    await expect(tabs.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', `${L}ar/`);
+    await page.goto(`${L}ar/`);
+    await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('href', L);
+  });
+
+  test('with nothing saved, links stay English', async ({ page }) => {
+    await page.goto('/cs505/');
+    const card = page.locator('.card').filter({ has: page.locator('.num', { hasText: /^Lecture 1$/ }) });
+    await expect(card.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', L);
+  });
+
   test('pages without an Arabic version never redirect', async ({ page }) => {
     await page.goto('/');
     await save(page, 'ar');

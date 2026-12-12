@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasArabicFaq, hasMermaid, inlineMd } from './lectures';
+import { arabicPathsOf, hasArabicFaq, hasMermaid, inlineMd } from './lectures';
 
 describe('inlineMd', () => {
   it('escapes HTML', () => {
@@ -69,5 +69,22 @@ describe('hasArabicFaq', () => {
   it('is false without items', () => {
     expect(hasArabicFaq()).toBe(false);
     expect(hasArabicFaq([])).toBe(false);
+  });
+});
+
+describe('arabicPathsOf', () => {
+  it('lists the Arabic pages each lecture has', () => {
+    expect(
+      arabicPathsOf([
+        { href: '/c/lectures/1/', noteAr: {}, problemsAr: {}, faqAr: true },
+        { href: '/c/lectures/2/', noteAr: undefined, problemsAr: undefined, faqAr: true },
+        { href: '/c/lectures/3/', faqAr: false },
+      ]),
+    ).toEqual([
+      '/c/lectures/1/ar/',
+      '/c/lectures/1/problem-solving/ar/',
+      '/c/lectures/1/faq/ar/',
+      '/c/lectures/2/faq/ar/',
+    ]);
   });
 });

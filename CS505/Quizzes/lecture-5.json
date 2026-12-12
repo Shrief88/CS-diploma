@@ -13,7 +13,8 @@
         "It depends on whether the queue uses an array or a linked list"
       ],
       "answer": 2,
-      "explanation": "A queue is first in, first out: elements join at the rear and leave from the front. `1` arrived first, so it is at the front and leaves first. Both implementations give the same order, because FIFO is part of the ADT, not of the storage. A stack would return `3`."
+      "explanation": "A queue is first in, first out: elements join at the rear and leave from the front. `1` arrived first, so it is at the front and leaves first. Both implementations give the same order, because FIFO is part of the ADT, not of the storage. A stack would return `3`.",
+      "explanation_ar": "الـ queue بتمشي بمبدأ اللي يدخل الأول يخرج الأول. الـ elements بتدخل عند الـ rear وبتخرج من الـ front. الـ `1` دخل الأول، فعشان كده هو عند الـ front وهيخرج الأول. الاتنين implementations بيدّوا نفس الترتيب عشان الـ FIFO جزء من الـ ADT، مش من طريقة التخزين. لو كانت stack كانت هترجّع `3`."
     },
     {
       "id": "l5-ends",
@@ -21,7 +22,8 @@
       "topic": "Queue basics",
       "prompt": "In a queue, enqueue and dequeue both happen at the rear.",
       "answer": false,
-      "explanation": "Enqueue adds at the **rear** and dequeue removes at the **front**, the opposite end. Using one end for both is a stack (last in, first out)."
+      "explanation": "Enqueue adds at the **rear** and dequeue removes at the **front**, the opposite end. Using one end for both is a stack (last in, first out).",
+      "explanation_ar": "الـ enqueue بيضيف عند **الـ rear** والـ dequeue بيشيل من **الـ front**، الطرف التاني. لو استخدمت نفس الطرف للاتنين تبقى stack (اللي يدخل في الآخر يخرج الأول)."
     },
     {
       "id": "l5-uses",
@@ -35,7 +37,8 @@
         "Simulating customers waiting at a bank counter"
       ],
       "answer": 1,
-      "explanation": "Undo must handle the **most recent** edit first, which is last in, first out: a stack. Keystroke buffering, print jobs and waiting lines all handle the oldest item first, which is first in, first out: a queue."
+      "explanation": "Undo must handle the **most recent** edit first, which is last in, first out: a stack. Keystroke buffering, print jobs and waiting lines all handle the oldest item first, which is first in, first out: a queue.",
+      "explanation_ar": "الـ undo لازم يتعامل مع **آخر تعديل** الأول، يعني اللي يدخل في الآخر يخرج الأول، ودي stack. تخزين ضغطات المفاتيح مؤقتًا، ومهام الطباعة، وطوابير الانتظار كلهم بيتعاملوا مع الأقدم الأول، يعني اللي يدخل الأول يخرج الأول، ودي queue."
     },
     {
       "id": "l5-adt-dequeue",
@@ -50,7 +53,8 @@
         "`x` is `7` and the queue is `3, 9`"
       ],
       "answer": 3,
-      "explanation": "`dequeue(x)` copies the front element into the reference parameter `x` and then removes it. The front is `7`, so `x` becomes `7` and `3` is the new front. Only `queueFront(x)` would leave the queue unchanged."
+      "explanation": "`dequeue(x)` copies the front element into the reference parameter `x` and then removes it. The front is `7`, so `x` becomes `7` and `3` is the new front. Only `queueFront(x)` would leave the queue unchanged.",
+      "explanation_ar": "الـ `dequeue(x)` بتنسخ أول element في الـ reference parameter اللي اسمه `x` وبعدين بتشيل الـ element. أول قيمة هي `7`، فـ `x` بيبقى قيمته `7` و`3` بتبقى أول قيمة. بس `queueFront(x)` هي اللي كانت هتسيب الـ queue زي ما هي."
     },
     {
       "id": "l5-front-twice",
@@ -58,7 +62,8 @@
       "topic": "Queue basics",
       "prompt": "Calling `queueFront(x)` twice in a row on the same nonempty queue gives the same `x` both times.",
       "answer": true,
-      "explanation": "`queueFront` copies the front element into `x` without removing it, so the queue doesn't change between the calls and the second call reads the same element. Two successful `dequeue` calls (the queue needs at least two elements) would remove two successive entries instead, which may still hold equal values."
+      "explanation": "`queueFront` copies the front element into `x` without removing it, so the queue doesn't change between the calls and the second call reads the same element. Two successful `dequeue` calls (the queue needs at least two elements) would remove two successive entries instead, which may still hold equal values.",
+      "explanation_ar": "الـ `queueFront` بتنسخ أول element في `x` من غير ما تشيله، فالـ queue مش بتتغيّر بين الاستدعاءين والتاني بيقرا نفس الـ element. لو ناديت `dequeue` مرتين والاتنين نجحوا (لازم يبقى في الـ queue اتنين elements على الأقل)، هتشيل اتنين ورا بعض، وممكن برضه تكون قيمتهم زي بعض."
     },
     {
       "id": "l5-drift",
@@ -72,7 +77,8 @@
         "Both indices start at the last slot, so the first slot is never used"
       ],
       "answer": 1,
-      "explanation": "Each dequeue moves `front` forward and leaves a dead slot behind it. After enough operations, `rear` passes the last index and enqueues fail, even though the slots before `front` are empty. The circular array fixes this by wrapping both indices back to 0."
+      "explanation": "Each dequeue moves `front` forward and leaves a dead slot behind it. After enough operations, `rear` passes the last index and enqueues fail, even though the slots before `front` are empty. The circular array fixes this by wrapping both indices back to 0.",
+      "explanation_ar": "كل dequeue بيحرّك `front` لقدّام وبيسيب وراه مكان مبقاش بيتستخدم. بعد عدد كفاية من العمليات، `rear` بيعدّي آخر index وعمليات الـ enqueue بتفشل مع إن الأماكن اللي قبل `front` فاضية. الـ circular array بتحلّها بإنها بتخلّي الاتنين indices يلفّوا ويرجعوا لـ 0."
     },
     {
       "id": "l5-wrap-mod",
@@ -84,7 +90,8 @@
         "5 6 0 1",
         "5,6,0,1"
       ],
-      "explanation": "`(4 + 1) % 7` is `5` and `(5 + 1) % 7` is `6`. Then `(6 + 1) % 7` is `0`: the index wraps from the last slot back to the first. The last step gives `1`."
+      "explanation": "`(4 + 1) % 7` is `5` and `(5 + 1) % 7` is `6`. Then `(6 + 1) % 7` is `0`: the index wraps from the last slot back to the first. The last step gives `1`.",
+      "explanation_ar": "حسبة `(4 + 1) % 7` بتديك `5` و`(5 + 1) % 7` بتديك `6`. وبعدين `(6 + 1) % 7` بتديك `0`، يعني الـ index بيلف من آخر مكان ويرجع للأول. آخر خطوة بتديك `1`."
     },
     {
       "id": "l5-wrap-slots",
@@ -98,7 +105,8 @@
         "Slots `4, 5, 0`, and `rear = 0`"
       ],
       "answer": 2,
-      "explanation": "Starting at `front = 4` and moving forward with wrap-around, the three elements are in slots 4, 5 and `(5 + 1) % 6 = 0`. `rear` is the slot after the last element: `(0 + 1) % 6 = 1`, which equals `(front + count) % MaxSize`. Slot 6 doesn't exist in a 6-slot array."
+      "explanation": "Starting at `front = 4` and moving forward with wrap-around, the three elements are in slots 4, 5 and `(5 + 1) % 6 = 0`. `rear` is the slot after the last element: `(0 + 1) % 6 = 1`, which equals `(front + count) % MaxSize`. Slot 6 doesn't exist in a 6-slot array.",
+      "explanation_ar": "لو بدأنا من `front = 4` واتحرّكنا لقدّام مع اللف، هنلاقي التلاتة elements في الأماكن 4 و5 و`(5 + 1) % 6 = 0`. الـ `rear` هو المكان اللي بعد آخر element، يعني `(0 + 1) % 6 = 1`، وده بيساوي `(front + count) % MaxSize`. مفيش مكان رقمه 6 في array فيها 6 أماكن."
     },
     {
       "id": "l5-slide-ring",
@@ -106,7 +114,8 @@
       "topic": "Circular array",
       "prompt": "In a circular array of 8 slots, the elements sit in slots 3 to 7, with `front = 3` and `rear = 0`. The next enqueue writes into slot 0.",
       "answer": true,
-      "explanation": "`rear` is the next free slot. The last element is in slot 7, and `(7 + 1) % 8 = 0`, so the next element goes into slot 0 and `rear` moves to 1. The slot index wraps; nothing is shifted."
+      "explanation": "`rear` is the next free slot. The last element is in slot 7, and `(7 + 1) % 8 = 0`, so the next element goes into slot 0 and `rear` moves to 1. The slot index wraps; nothing is shifted.",
+      "explanation_ar": "الـ `rear` هو المكان الفاضي اللي عليه الدور. آخر element في المكان 7، وبما إن `(7 + 1) % 8 = 0`، فالـ element الجاي هيدخل في المكان 0 و`rear` هيتحرّك لـ 1. اللي بيلف هو الـ index، ومفيش حاجة بتتزحزح."
     },
     {
       "id": "l5-front-eq-rear",
@@ -114,7 +123,8 @@
       "topic": "Array queue",
       "prompt": "In `Queuet`, `front == rear` means the queue is empty.",
       "answer": false,
-      "explanation": "`front == rear` holds both when the queue is empty and when it is full: filling every slot makes `rear` wrap all the way around to `front`. That is why `Queuet` keeps `count`: it is empty when `count == 0` and full when `count == MaxSize`."
+      "explanation": "`front == rear` holds both when the queue is empty and when it is full: filling every slot makes `rear` wrap all the way around to `front`. That is why `Queuet` keeps `count`: it is empty when `count == 0` and full when `count == MaxSize`.",
+      "explanation_ar": "الشرط `front == rear` بيتحقّق والـ queue فاضية ولما تبقى مليانة كمان، عشان لما تملا كل الأماكن بتخلّي `rear` يلف لفة كاملة ويرجع عند `front`. عشان كده `Queuet` بتحتفظ بـ `count`، بتبقى فاضية لو `count == 0` ومليانة لو `count == MaxSize`."
     },
     {
       "id": "l5-full-test",
@@ -128,7 +138,8 @@
         "`count == MaxSize`"
       ],
       "answer": 3,
-      "explanation": "The class keeps `count`, so the queue is full exactly when every slot holds an element. `front == rear` is also true when the queue is empty. `rear == MaxSize - 1` ignores wrap-around. `(rear + 1) % MaxSize == front` is the test for a different design that keeps no `count` and leaves one slot unused."
+      "explanation": "The class keeps `count`, so the queue is full exactly when every slot holds an element. `front == rear` is also true when the queue is empty. `rear == MaxSize - 1` ignores wrap-around. `(rear + 1) % MaxSize == front` is the test for a different design that keeps no `count` and leaves one slot unused.",
+      "explanation_ar": "الـ class بيحتفظ بـ `count`، فالـ queue بتبقى مليانة بالظبط لما يبقى في كل مكان element. الشرط `front == rear` بيتحقّق كمان وهي فاضية. و`rear == MaxSize - 1` مش بياخد اللف في الحسبان. أما `(rear + 1) % MaxSize == front` فده اختبار لتصميم تاني مفيهوش `count` وبيسيب مكان واحد من غير استخدام."
     },
     {
       "id": "l5-arr-trace",
@@ -142,7 +153,8 @@
         "`front = 1`, `rear = 0`, `count = 2`"
       ],
       "answer": 0,
-      "explanation": "The three enqueues fill slots 0, 1 and 2, and `rear` wraps to `(2 + 1) % 3 = 0`. The dequeue sets `x = 1` and moves `front` to 1. `enqueue(4)` writes into slot 0, moves `rear` to 1 and brings `count` back to 3. The queue, front to rear, is `2, 3, 4`."
+      "explanation": "The three enqueues fill slots 0, 1 and 2, and `rear` wraps to `(2 + 1) % 3 = 0`. The dequeue sets `x = 1` and moves `front` to 1. `enqueue(4)` writes into slot 0, moves `rear` to 1 and brings `count` back to 3. The queue, front to rear, is `2, 3, 4`.",
+      "explanation_ar": "عمليات الـ enqueue التلاتة بتملا الأماكن 0 و1 و2، و`rear` بيلف ويرجع لـ `(2 + 1) % 3 = 0`. الـ dequeue بيخلّي `x = 1` وبيحرّك `front` لـ 1. والـ `enqueue(4)` بتكتب في المكان 0 وبتحرّك `rear` لـ 1 وبترجّع `count` لـ 3. ترتيب الـ queue من الـ front للـ rear هو `2, 3, 4`."
     },
     {
       "id": "l5-enq-order",
@@ -156,7 +168,8 @@
         "Advancing first would make `enqueue` O(n)"
       ],
       "answer": 1,
-      "explanation": "Copying a `Type` such as `string` can throw. Storing first means a failed copy leaves `rear` and `count` untouched, so the queue doesn't count a slot that holds no new element. `rear` still ends at the next free slot, and the order doesn't change the O(1) cost."
+      "explanation": "Copying a `Type` such as `string` can throw. Storing first means a failed copy leaves `rear` and `count` untouched, so the queue doesn't count a slot that holds no new element. `rear` still ends at the next free slot, and the order doesn't change the O(1) cost.",
+      "explanation_ar": "نسخ `Type` زي `string` ممكن يرمي exception. لو خزّنت الأول والنسخ فشل، مش هيتغيّر `rear` ولا `count`، فالـ queue مش هتحسب مكان مفيهوش element جديد. والـ `rear` برضه بينتهي عند أول مكان فاضي، والترتيب مش بيغيّر التكلفة اللي هي O(1)."
     },
     {
       "id": "l5-dequeue-erase",
@@ -164,7 +177,8 @@
       "topic": "Array queue",
       "prompt": "After `dequeue(x)` on a `Queuet`, the old front value is erased from the array.",
       "answer": false,
-      "explanation": "`dequeue` copies the front into `x` and moves `front` forward; it doesn't touch the slot. The old value stays there until a later enqueue wraps around and overwrites it. It is no longer part of the queue because only the `count` slots from `front` onward count."
+      "explanation": "`dequeue` copies the front into `x` and moves `front` forward; it doesn't touch the slot. The old value stays there until a later enqueue wraps around and overwrites it. It is no longer part of the queue because only the `count` slots from `front` onward count.",
+      "explanation_ar": "الـ `dequeue` بتنسخ أول قيمة في `x` وبتحرّك `front` لقدّام، ومش بتلمس المكان نفسه. القيمة القديمة بتفضل فيه لحد ما عملية enqueue بعد كده تلف وتكتب فوقها. مبقتش جزء من الـ queue عشان اللي بيتحسب بس هو الأماكن اللي عددها `count` من عند `front` وطالع."
     },
     {
       "id": "l5-copy",
@@ -178,7 +192,8 @@
         "Fail to compile, because `Queuet` owns heap memory"
       ],
       "answer": 0,
-      "explanation": "The default copy copies each member, and for `queue` that means the address, not the array. Both objects then point at one array, a change through one shows in the other, and the second destructor frees memory that is already freed. That is why `Queuet` writes its own copy constructor and copy assignment."
+      "explanation": "The default copy copies each member, and for `queue` that means the address, not the array. Both objects then point at one array, a change through one shows in the other, and the second destructor frees memory that is already freed. That is why `Queuet` writes its own copy constructor and copy assignment.",
+      "explanation_ar": "النسخ التلقائي بينسخ كل member، وده في حالة `queue` معناه نسخ الـ address، مش الـ array. ساعتها الاتنين objects بيشاوروا على array واحدة، وأي تغيير من خلال واحد بيبان في التاني، والـ destructor التاني بيحرّر memory اتحرّرت قبل كده. عشان كده `Queuet` بتكتب الـ copy constructor والـ copy assignment بتوعها بنفسها."
     },
     {
       "id": "l5-copy-count",
@@ -186,7 +201,8 @@
       "topic": "Array queue",
       "prompt": "`Queuet`'s copy constructor only needs to copy the `count` elements starting at `front`, not all `MaxSize` slots.",
       "answer": true,
-      "explanation": "Only the slots from `front` onward, wrapping with `% MaxSize`, for `count` steps hold elements of the queue; the rest are free. Copying those `count` elements into the same slots and copying `front`, `rear` and `count` gives an equal queue."
+      "explanation": "Only the slots from `front` onward, wrapping with `% MaxSize`, for `count` steps hold elements of the queue; the rest are free. Copying those `count` elements into the same slots and copying `front`, `rear` and `count` gives an equal queue.",
+      "explanation_ar": "الأماكن اللي فيها elements من الـ queue هي بس اللي من عند `front` وطالع، مع اللف باستخدام `% MaxSize`، لعدد خطوات قدّه `count`. الباقي فاضي. لو نسخت الـ elements اللي عددها `count` في نفس أماكنها ونسخت `front` و`rear` و`count` هتاخد queue مطابقة."
     },
     {
       "id": "l5-capacity",
@@ -194,7 +210,8 @@
       "topic": "Array queue",
       "prompt": "`Queuet<int> q(0);` creates a queue that is empty and full at the same time.",
       "answer": false,
-      "explanation": "In these notes the constructor throws `std::invalid_argument` when the capacity is 0 or less. The class relies on `MaxSize` being positive: a zero-size array queue could never hold an element, and every `% MaxSize` that moves `front` or `rear` is only valid when `MaxSize` isn't 0. Rejecting it in the constructor keeps that rule true for every object."
+      "explanation": "In these notes the constructor throws `std::invalid_argument` when the capacity is 0 or less. The class relies on `MaxSize` being positive: a zero-size array queue could never hold an element, and every `% MaxSize` that moves `front` or `rear` is only valid when `MaxSize` isn't 0. Rejecting it in the constructor keeps that rule true for every object.",
+      "explanation_ar": "في الشرح هنا، الـ constructor بيرمي `std::invalid_argument` لو الـ capacity بتساوي 0 أو أقل. الـ class بيعتمد على إن `MaxSize` موجب، عشان الـ queue المبنية على array حجمها صفر مش هتشيل حتى element واحد، وكل عملية `% MaxSize` بتحرّك `front` أو `rear` بتبقى صالحة بس لو `MaxSize` مش بصفر. رفض القيمة دي في الـ constructor بيضمن إن القاعدة تنطبق على كل object."
     },
     {
       "id": "l5-arr-cost",
@@ -208,7 +225,8 @@
         "Both O(log n)"
       ],
       "answer": 2,
-      "explanation": "Each individual queue operation reads or writes at most one slot, updates one index with `% MaxSize` and changes `count`, a fixed amount of work however long the queue is (assuming copying one element takes constant time). Nothing is shifted: wrapping the index replaces the shifting a plain array would need."
+      "explanation": "Each individual queue operation reads or writes at most one slot, updates one index with `% MaxSize` and changes `count`, a fixed amount of work however long the queue is (assuming copying one element takes constant time). Nothing is shifted: wrapping the index replaces the shifting a plain array would need.",
+      "explanation_ar": "كل عملية لوحدها على الـ queue بتقرا أو بتكتب في مكان واحد بالكتير، وبتحدّث index واحد باستخدام `% MaxSize` وبتغيّر `count`. ده شغل ثابت مهما كان طول الـ queue (بافتراض إن نسخ element واحد بياخد وقت ثابت). مفيش حاجة بتتزحزح، لفّ الـ index بيغنيك عن الزحزحة اللي كنت هتحتاجها في array عادية."
     },
     {
       "id": "l5-link-ends",
@@ -222,7 +240,8 @@
         "Deleting the head and appending after the last node are O(1); deleting the last node needs its predecessor, O(n)"
       ],
       "answer": 3,
-      "explanation": "A dequeue deletes a node and an enqueue inserts one. In a singly linked list, deleting the head and appending after a known last node each change a fixed number of pointers. Deleting the last node means walking from the head to find the node before it. So the end you delete from (the front) must be the head."
+      "explanation": "A dequeue deletes a node and an enqueue inserts one. In a singly linked list, deleting the head and appending after a known last node each change a fixed number of pointers. Deleting the last node means walking from the head to find the node before it. So the end you delete from (the front) must be the head.",
+      "explanation_ar": "الـ dequeue بيمسح node والـ enqueue بيضيف واحد. في الـ singly linked list، مسح الـ head والإضافة بعد آخر node معروف، كل واحدة فيهم بتغيّر عدد ثابت من الـ pointers. عشان تمسح آخر node لازم تمشي من الـ head عشان توصل للـ node اللي قبله. عشان كده الطرف اللي بتمسح منه (الـ front) لازم يبقى الـ head."
     },
     {
       "id": "l5-link-empty-enq",
@@ -237,7 +256,8 @@
         "The node is added, but `count` stays at 0"
       ],
       "answer": 0,
-      "explanation": "On an empty queue `rear` is `nullptr`, and `rear->next` follows it, which is undefined behavior and usually a crash. Even if it didn't crash, `front` would still be `nullptr`. The slides' full `enqueue` checks `queueIsEmpty()` first and sets `front = pnew` in that case."
+      "explanation": "On an empty queue `rear` is `nullptr`, and `rear->next` follows it, which is undefined behavior and usually a crash. Even if it didn't crash, `front` would still be `nullptr`. The slides' full `enqueue` checks `queueIsEmpty()` first and sets `front = pnew` in that case.",
+      "explanation_ar": "لما الـ queue تبقى فاضية، بيبقى `rear` قيمته `nullptr`، و`rear->next` بيتتبّع الـ pointer ده، وده undefined behavior وغالبًا البرنامج هيقع. حتى لو ما وقعش، هيفضل `front` قيمته `nullptr`. الـ `enqueue` الكاملة في الـ slides بتختبر `queueIsEmpty()` الأول وبتعمل `front = pnew` في الحالة دي."
     },
     {
       "id": "l5-link-trace",
@@ -251,7 +271,8 @@
         "`x = 2`; `front` points to node `3`, `rear` to node `2`"
       ],
       "answer": 1,
-      "explanation": "After the two enqueues the list is `1 → 2`. The first dequeue gives `x = 1` and leaves node `2` as both front and rear. `enqueue(3)` links node `2` to node `3` and moves `rear` there. The second dequeue gives `x = 2` and moves `front` to node `3`, the only node left."
+      "explanation": "After the two enqueues the list is `1 → 2`. The first dequeue gives `x = 1` and leaves node `2` as both front and rear. `enqueue(3)` links node `2` to node `3` and moves `rear` there. The second dequeue gives `x = 2` and moves `front` to node `3`, the only node left.",
+      "explanation_ar": "بعد ما تعمل enqueue مرتين، الـ list بتبقى `1 → 2`. أول dequeue بيدّي `x = 1` وبيسيب الـ node اللي قيمته `2` هو الـ front والـ rear مع بعض. والـ `enqueue(3)` بتربط الـ node اللي قيمته `2` بالـ node اللي قيمته `3` وبتنقل `rear` عنده. تاني dequeue بيدّي `x = 2` وبينقل `front` للـ node اللي قيمته `3`، وهو الوحيد اللي فضل."
     },
     {
       "id": "l5-rear-reset",
@@ -259,7 +280,8 @@
       "topic": "Linked queue",
       "prompt": "In these notes' `QueueL::dequeue`, removing the only node sets both `front` and `rear` to `nullptr`.",
       "answer": true,
-      "explanation": "`front = front->next;` makes `front` `nullptr`, and the extra line `if (front == nullptr) rear = nullptr;` clears `rear` too. The slides leave `rear` holding the deleted node's address, a dangling pointer that any code reading `rear` on an empty queue would follow into freed memory."
+      "explanation": "`front = front->next;` makes `front` `nullptr`, and the extra line `if (front == nullptr) rear = nullptr;` clears `rear` too. The slides leave `rear` holding the deleted node's address, a dangling pointer that any code reading `rear` on an empty queue would follow into freed memory.",
+      "explanation_ar": "السطر `front = front->next;` بيخلّي `front` قيمته `nullptr`، والسطر الزيادة `if (front == nullptr) rear = nullptr;` بيصفّر `rear` كمان. الـ slides بتسيب `rear` شايل عنوان الـ node اللي اتمسح، يعني dangling pointer، وأي code يقرا `rear` والـ queue فاضية ويتتبّعه هيوصل لـ memory اتحرّرت."
     },
     {
       "id": "l5-link-full",
@@ -267,7 +289,8 @@
       "topic": "Linked queue",
       "prompt": "`QueueL` needs a `queueIsFull` test because a linked queue is full at 128 nodes.",
       "answer": false,
-      "explanation": "The default of 128 is the array queue's capacity. A linked queue allocates one node per enqueue and has no fixed capacity, so the slides' `QueueL` header has no `queueIsFull`. An enqueue fails only if `new` runs out of memory or copying the element throws."
+      "explanation": "The default of 128 is the array queue's capacity. A linked queue allocates one node per enqueue and has no fixed capacity, so the slides' `QueueL` header has no `queueIsFull`. An enqueue fails only if `new` runs out of memory or copying the element throws.",
+      "explanation_ar": "الـ 128 دي الـ capacity الافتراضية للـ queue المبنية على array. الـ linked queue بتحجز node واحد مع كل enqueue وملهاش capacity ثابتة، فعشان كده الـ header بتاع `QueueL` في الـ slides مفيهوش `queueIsFull`. الـ enqueue بيفشل بس لو `new` ملقتش memory كفاية أو نسخ الـ element رمى exception."
     },
     {
       "id": "l5-link-copy",
@@ -281,7 +304,8 @@
         "A linked queue copies itself automatically when it is passed by value"
       ],
       "answer": 2,
-      "explanation": "The compiler's default copy copies each member, which for `front` and `rear` means the addresses. The two objects would then share every node, and each destructor would delete them, freeing the same memory twice. `= delete` turns `QueueL<int> b = a;` and `b = a;` into compile errors instead."
+      "explanation": "The compiler's default copy copies each member, which for `front` and `rear` means the addresses. The two objects would then share every node, and each destructor would delete them, freeing the same memory twice. `= delete` turns `QueueL<int> b = a;` and `b = a;` into compile errors instead.",
+      "explanation_ar": "النسخ التلقائي بتاع الـ compiler بينسخ كل member، وده بالنسبة لـ `front` و`rear` معناه نسخ الـ addresses. ساعتها الاتنين objects هيشتركوا في كل الـ nodes، وكل destructor هيمسحهم، فنفس الـ memory هتتحرّر مرتين. لما تستخدم `= delete`، السطرين `QueueL<int> b = a;` و`b = a;` هيدّوك أخطاء وقت الـ compile بدل كده."
     },
     {
       "id": "l5-array-vs-linked",
@@ -295,7 +319,8 @@
         "The linked queue uses more memory per element but has no fixed capacity"
       ],
       "answer": 3,
-      "explanation": "Each node stores a `next` pointer on top of the element, but nodes are allocated one at a time, so the queue grows as needed. Both versions do `enqueue` and `dequeue` in O(1): the circular array wraps its indices, and the linked queue keeps a `rear` pointer. The array queue throws when it is full."
+      "explanation": "Each node stores a `next` pointer on top of the element, but nodes are allocated one at a time, so the queue grows as needed. Both versions do `enqueue` and `dequeue` in O(1): the circular array wraps its indices, and the linked queue keeps a `rear` pointer. The array queue throws when it is full.",
+      "explanation_ar": "كل node بيخزن مع الـ element كمان pointer اسمه `next`، بس الـ nodes بتتحجز واحد واحد، فالـ queue بتكبر على قدّ احتياجك. في الطريقتين `enqueue` و`dequeue` بياخدوا O(1)، عشان الـ circular array بتلفّ بالـ indices بتاعتها، والـ linked queue بتحتفظ بـ pointer اسمه `rear`. الـ queue المبنية على array بترمي exception لو مليانة وحاولت تضيف."
     },
     {
       "id": "l5-std-trace",
@@ -307,7 +332,8 @@
         "4 9 7 3",
         "4,9,7,3"
       ],
-      "explanation": "`std::queue`'s `push` adds at the rear, so the queue is `4, 9, 2` and `front()` prints `4`. `pop()` removes `4`, and `push(7)` gives `9, 2, 7`. Now `front()` is `9`, `back()` (the rear) is `7`, and there are `3` elements."
+      "explanation": "`std::queue`'s `push` adds at the rear, so the queue is `4, 9, 2` and `front()` prints `4`. `pop()` removes `4`, and `push(7)` gives `9, 2, 7`. Now `front()` is `9`, `back()` (the rear) is `7`, and there are `3` elements.",
+      "explanation_ar": "في `std::queue`، الـ `push` بتضيف عند الـ rear، فالـ queue بتبقى `4, 9, 2` و`front()` بتطبع `4`. والـ `pop()` بتشيل `4`، وبعد `push(7)` بيبقى الترتيب `9, 2, 7`. دلوقتي `front()` بترجّع `9` و`back()` (اللي بتقرا الـ rear) بترجّع `7`، وعدد الـ elements بقى `3`."
     },
     {
       "id": "l5-std-dequeue",
@@ -321,7 +347,8 @@
         "`int x = q.back(); q.pop();`"
       ],
       "answer": 0,
-      "explanation": "`std::queue`'s `pop()` removes the front but returns nothing, so you read the value with `front()` first. It has no `dequeue` member (that is the course ADT's name), and `back()` reads the rear element, not the one `pop()` removes."
+      "explanation": "`std::queue`'s `pop()` removes the front but returns nothing, so you read the value with `front()` first. It has no `dequeue` member (that is the course ADT's name), and `back()` reads the rear element, not the one `pop()` removes.",
+      "explanation_ar": "في `std::queue`، الـ `pop()` بتشيل أول element بس مش بترجّع حاجة، فعشان كده بتقرا القيمة بـ `front()` الأول. مفيش عندها member اسمه `dequeue` (ده الاسم في الـ ADT بتاع الكورس)، والـ `back()` بتقرا آخر element، مش اللي `pop()` بتشيله."
     },
     {
       "id": "l5-std-empty",
@@ -329,7 +356,8 @@
       "topic": "std::queue",
       "prompt": "Calling `q.front()` on an empty `std::queue` throws `std::underflow_error`.",
       "answer": false,
-      "explanation": "`std::queue` doesn't check: `front()`, `back()` or `pop()` on an empty queue is undefined behavior, so the program may crash or carry on with garbage. Only the course classes in these notes throw `underflow_error`. Test `q.empty()` first."
+      "explanation": "`std::queue` doesn't check: `front()`, `back()` or `pop()` on an empty queue is undefined behavior, so the program may crash or carry on with garbage. Only the course classes in these notes throw `underflow_error`. Test `q.empty()` first.",
+      "explanation_ar": "الـ `std::queue` مش بتختبر بنفسها. استدعاء `front()` أو `back()` أو `pop()` على queue فاضية ده undefined behavior، فالبرنامج ممكن يقع أو يكمّل بقيم ملهاش معنى. بس الـ classes بتاعة الكورس في الشرح هنا هي اللي بترمي `underflow_error`. اختبر `q.empty()` الأول."
     },
     {
       "id": "l5-rev-output",
@@ -341,7 +369,8 @@
         "4 3 2 1 9",
         "4,3,2,1,9"
       ],
-      "explanation": "The first loop moves `1, 2, 3, 4` onto the stack, leaving `4` on top. The second loop pops `4`, `3`, `2`, `1` and enqueues them in that order, so the queue is `4, 3, 2, 1`. `push(9)` then adds `9` at the rear."
+      "explanation": "The first loop moves `1, 2, 3, 4` onto the stack, leaving `4` on top. The second loop pops `4`, `3`, `2`, `1` and enqueues them in that order, so the queue is `4, 3, 2, 1`. `push(9)` then adds `9` at the rear.",
+      "explanation_ar": "أول loop بتنقل `1, 2, 3, 4` للـ stack، فبتسيب `4` فوق. تاني loop بتشيل `4` و`3` و`2` و`1` وبتدخلهم الـ queue بنفس الترتيب، فالـ queue بتبقى `4, 3, 2, 1`. بعد كده `push(9)` بتضيف `9` عند الـ rear."
     },
     {
       "id": "l5-rev-why",
@@ -355,7 +384,8 @@
         "The last element is lost"
       ],
       "answer": 0,
-      "explanation": "A queue is first in, first out, so elements leave in the order they joined and rejoin in that same order. After a full rotation the queue is exactly as it started. Reversing with rotations alone is possible but takes O(n²) work; the slides reverse in O(n) time by passing the elements through a last in, first out structure, a stack."
+      "explanation": "A queue is first in, first out, so elements leave in the order they joined and rejoin in that same order. After a full rotation the queue is exactly as it started. Reversing with rotations alone is possible but takes O(n²) work; the slides reverse in O(n) time by passing the elements through a last in, first out structure, a stack.",
+      "explanation_ar": "الـ queue بتمشي بمبدأ اللي يدخل الأول يخرج الأول، فالـ elements بتخرج بترتيب دخولها وبترجع تدخل بنفس الترتيب. بعد لفة كاملة الـ queue بترجع زي ما بدأت بالظبط. ينفع تعكسها باللف لوحده بس ده محتاج شغل O(n²). الـ slides بتعكسها في وقت O(n) بإنها بتعدّي الـ elements على data structure اللي بيدخلها في الآخر بيخرج الأول، وهي الـ stack."
     },
     {
       "id": "l5-rev-cost",
@@ -369,7 +399,8 @@
         "O(n) time and O(n) extra space"
       ],
       "answer": 3,
-      "explanation": "Each element is moved twice, once onto the stack and once back into the queue, so the time is O(n). After the first loop the stack holds all `n` elements, so the extra space is O(n) too."
+      "explanation": "Each element is moved twice, once onto the stack and once back into the queue, so the time is O(n). After the first loop the stack holds all `n` elements, so the extra space is O(n) too.",
+      "explanation_ar": "كل element بيتنقل مرتين، مرة للـ stack ومرة تانية يرجع للـ queue، فالوقت O(n). بعد أول loop، الـ stack بتبقى شايلة كل الـ elements اللي عددها `n`، فالمساحة الإضافية كمان O(n)."
     },
     {
       "id": "l5-minindex",
@@ -381,7 +412,8 @@
         "1 8 5 9 1",
         "1,8,5,9,1"
       ],
-      "explanation": "`minIndex(q, 2)` only considers positions 0 to 2, holding `8`, `5` and `9`, so it returns `1`, the position of `5`. The `1` at position 3 is skipped. Each element is dequeued and enqueued right back, so after one full cycle the queue is unchanged: `8 5 9 1`."
+      "explanation": "`minIndex(q, 2)` only considers positions 0 to 2, holding `8`, `5` and `9`, so it returns `1`, the position of `5`. The `1` at position 3 is skipped. Each element is dequeued and enqueued right back, so after one full cycle the queue is unchanged: `8 5 9 1`.",
+      "explanation_ar": "الـ `minIndex(q, 2)` بتبص بس على الأماكن من 0 لـ 2، وفيهم `8` و`5` و`9`، فبترجّع `1`، مكان الـ `5`. بتفوّت الـ `1` اللي في المكان 3. كل element بيخرج من الـ queue ويرجع يدخل على طول، فبعد لفة كاملة بتفضل الـ queue زي ما هي، `8 5 9 1`."
     },
     {
       "id": "l5-sorted-index",
@@ -395,7 +427,8 @@
         "The first position of the sorted part"
       ],
       "answer": 2,
-      "explanation": "`sortQueue` passes `n - 1 - sorted`, where `sorted` counts the rounds already done. The unsorted part is positions `0` to `n - 1 - sorted`, and `minIndex` only considers positions `i <= sortedIndex`. Despite its name, it marks the end of the unsorted part. The sorted part starts one position later."
+      "explanation": "`sortQueue` passes `n - 1 - sorted`, where `sorted` counts the rounds already done. The unsorted part is positions `0` to `n - 1 - sorted`, and `minIndex` only considers positions `i <= sortedIndex`. Despite its name, it marks the end of the unsorted part. The sorted part starts one position later.",
+      "explanation_ar": "الـ `sortQueue` بتمرّر `n - 1 - sorted`، و`sorted` بيعدّ الجولات اللي خلصت. الجزء اللي لسه مترتّبش من المكان `0` لحد `n - 1 - sorted`، والـ `minIndex` بتبص بس على الأماكن اللي بتحقّق `i <= sortedIndex`. رغم اسمه، ده بيحدّد نهاية الجزء اللي لسه مترتّبش. الجزء المترتّب بيبدأ من المكان اللي بعده."
     },
     {
       "id": "l5-sort-rounds",
@@ -409,7 +442,8 @@
         "`7, 9, 4, 2`, then `7, 9, 2, 4`"
       ],
       "answer": 3,
-      "explanation": "Round 1 searches all four positions, finds `2` at position 1 and moves it to the rear: `7, 9, 4, 2`. Round 2 searches positions 0 to 2 (`7, 9, 4`), finds `4` and moves it to the rear: `7, 9, 2, 4`. The sorted part grows at the rear (`2`, then `2, 4`); the front only becomes sorted after the last round."
+      "explanation": "Round 1 searches all four positions, finds `2` at position 1 and moves it to the rear: `7, 9, 4, 2`. Round 2 searches positions 0 to 2 (`7, 9, 4`), finds `4` and moves it to the rear: `7, 9, 2, 4`. The sorted part grows at the rear (`2`, then `2, 4`); the front only becomes sorted after the last round.",
+      "explanation_ar": "الجولة الأولى بتدوّر في الأربع أماكن، بتلاقي `2` في المكان 1 وبتنقله عند الـ rear، فالترتيب بيبقى `7, 9, 4, 2`. الجولة التانية بتدوّر في الأماكن من 0 لـ 2 (`7, 9, 4`)، بتلاقي `4` وبتنقله عند الـ rear، فالترتيب بيبقى `7, 9, 2, 4`. الجزء المترتّب بيكبر عند الـ rear (`2`، وبعدين `2, 4`)، وأول الـ queue مش بيترتّب غير بعد آخر جولة."
     },
     {
       "id": "l5-sort-cond",
@@ -417,7 +451,8 @@
       "topic": "Sorting a queue",
       "prompt": "If `minIndex` dropped the test `i <= sortedIndex`, `sortQueue` would still sort the queue, just more slowly.",
       "answer": false,
-      "explanation": "Without the test, every round finds the overall minimum. After round 1 that element is already at the rear, so every later round moves it to the rear again and nothing else changes. The queue stays unsorted."
+      "explanation": "Without the test, every round finds the overall minimum. After round 1 that element is already at the rear, so every later round moves it to the rear again and nothing else changes. The queue stays unsorted.",
+      "explanation_ar": "من غير الاختبار، كل جولة بتلاقي أصغر قيمة في الـ queue كلها. بعد الجولة الأولى الـ element ده بيبقى عند الـ rear أصلًا، فكل جولة بعدها بتنقله للـ rear تاني ومفيش أي حاجة تانية بتتغيّر. الـ queue بتفضل مش مترتّبة."
     },
     {
       "id": "l5-sort-cost",
@@ -431,7 +466,8 @@
         "O(n log n) time and O(n) extra space"
       ],
       "answer": 0,
-      "explanation": "There are `n` rounds, and each one cycles the queue twice (once in `minIndex`, once in `insertMinToRear`), which is about `2n` dequeues and `2n` enqueues. That gives O(n²) time. The extra space is a few `int` variables, however long the queue is, which is what \"no extra space\" asks for."
+      "explanation": "There are `n` rounds, and each one cycles the queue twice (once in `minIndex`, once in `insertMinToRear`), which is about `2n` dequeues and `2n` enqueues. That gives O(n²) time. The extra space is a few `int` variables, however long the queue is, which is what \"no extra space\" asks for.",
+      "explanation_ar": "عدد الجولات `n`، وكل جولة بتلفّ على الـ queue مرتين (مرة في `minIndex` ومرة في `insertMinToRear`)، يعني تقريبًا `2n` عملية dequeue و`2n` عملية enqueue. كده الوقت O(n²). المساحة الإضافية كام variable من النوع `int` مهما كان طول الـ queue، وده المقصود بـ «من غير مساحة إضافية»."
     }
   ]
 }

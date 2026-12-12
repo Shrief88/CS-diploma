@@ -26,6 +26,7 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | | expression, operator, literal, input, output, maximum, log, error |
 | library, precedence | top, head, operand, token, record, exception, flag, container, resource, signature, copy assignment, push and pop (operations) |
 | cycle | cursor, link, traversal, tail |
+| grid, cell, layer | rear, front, enqueue, dequeue, FIFO, LIFO, container adapter, buffer, event, processor, recursion, selection sort, counter, timestamp, BFS, path, binary number |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

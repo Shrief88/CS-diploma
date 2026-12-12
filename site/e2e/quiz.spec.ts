@@ -203,9 +203,12 @@ test.describe('Arabic explanations', () => {
     await font;
   });
 
-  test('quizzes without Arabic have no toggle', async ({ page }) => {
+  test('lecture 5 shows the translated explanation after switching to Arabic', async ({ page }) => {
     await answer(page, mcq, true);
-    await expect(page.locator('[data-lang-toggle]')).toHaveCount(0);
-    await expect(item(page, mcq).locator('.explain')).toHaveCount(1);
+    const li = item(page, mcq);
+    await li.getByRole('button', { name: 'عربي' }).click();
+    await expect(explain(li, 'ar')).toBeVisible();
+    await expect(explain(li, 'ar')).toHaveText(plain(mcq.explanation_ar));
+    await expect(explain(li, 'en')).toBeHidden();
   });
 });

@@ -10,10 +10,11 @@ const pages = [
   '/cs505/lectures/5/problem-solving/',
   '/cs505/lectures/5/quiz/',
   '/cs505/lectures/5/faq/',
-  // Arabic pilot (lecture 1)
-  '/cs505/lectures/1/ar/',
-  '/cs505/lectures/1/problem-solving/ar/',
-  '/cs505/lectures/1/faq/ar/',
+  ...[1, 2, 3, 4, 5].flatMap((n) => [
+    `/cs505/lectures/${n}/ar/`,
+    `/cs505/lectures/${n}/problem-solving/ar/`,
+    `/cs505/lectures/${n}/faq/ar/`,
+  ]),
 ];
 
 for (const path of pages) {
@@ -61,7 +62,7 @@ test('pages without diagrams never load mermaid', async ({ page }) => {
   expect(requested).toEqual([]);
 });
 
-test.describe('Arabic pages (lecture 1 pilot)', () => {
+test.describe('Arabic pages', () => {
   const L = '/cs505/lectures/1/';
   const saved = (page: Page) => page.evaluate(() => localStorage.getItem('lang'));
   const save = (page: Page, lang: string) => page.evaluate((l) => localStorage.setItem('lang', l), lang);
@@ -124,9 +125,8 @@ test.describe('Arabic pages (lecture 1 pilot)', () => {
     );
     await expect(card.getByRole('link', { name: /^Common questions/ })).toHaveAttribute('href', `${L}faq/ar/`);
     await expect(card.getByRole('link', { name: /^Quiz/ })).toHaveAttribute('href', `${L}quiz/`);
-    // Lectures without Arabic keep their English links.
     const card5 = page.locator('.card').filter({ has: page.locator('.num', { hasText: /^Lecture 5$/ }) });
-    await expect(card5.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', '/cs505/lectures/5/');
+    await expect(card5.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', '/cs505/lectures/5/ar/');
 
     // The English page is never requested: one load, straight to Arabic.
     const docs: string[] = [];
@@ -151,10 +151,10 @@ test.describe('Arabic pages (lecture 1 pilot)', () => {
     await expect(card.getByRole('link', { name: 'Notes' })).toHaveAttribute('href', L);
   });
 
-  test('pages without an Arabic version never redirect', async ({ page }) => {
+  test('quizzes keep their shared URL with Arabic saved', async ({ page }) => {
     await page.goto('/');
     await save(page, 'ar');
-    for (const path of ['/cs505/lectures/5/', '/cs505/lectures/5/faq/', `${L}quiz/`]) {
+    for (const path of ['/cs505/lectures/5/quiz/', `${L}quiz/`]) {
       await page.goto(path);
       await expect(page).toHaveURL(path);
       await expect(page.getByRole('link', { name: 'عربي' })).toHaveCount(0);

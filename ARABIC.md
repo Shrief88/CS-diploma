@@ -12,6 +12,19 @@ English is the source of truth. Write Arabic explanations in everyday Egyptian A
 - Never put two separate English terms or code spans side by side with only a space between them (a multi-word term like **circular array** is fine). In right-to-left text the browser may join them into one left-to-right run, so `4` lands to the right of `rear` and an Arabic reader meets `4` first. Put an Arabic word between them: write **و`rear` قيمته `4`**, not **قيمة `rear` `4`**.
 - Copy code and Mermaid blocks verbatim, including comments, strings, and diagram labels. Keep inline code, literals, and program output exactly as written in English.
 
+## Grammatical gender
+
+English terms have no gender, but the Arabic around them does: demonstratives (**ده** / **دي**), adjectives, verbs and **بتاع** / **بتاعة** all agree with the term. Use the gender below every time, so a term never switches gender between sentences or lectures.
+
+| Feminine | Masculine |
+| --- | --- |
+| array, loop, function, queue, stack, list (and linked list) | pointer, object, node, address, reference, variable, template, class, element, index |
+
+- **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
+- **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.
+- Plurals use **دول** whatever the gender: **الـ pointers دول**, **الـ arrays دول**.
+- A term that isn't in the table: pick one gender, use it the whole way through, and add it to the table in the same commit.
+
 ## Glossary
 
 Use Egyptian Arabic for the surrounding explanation and keep the technical terms in English.

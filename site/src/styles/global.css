@@ -218,9 +218,13 @@ button {
   text-align: start;
   vertical-align: top;
 }
-.prose th {
+.prose th,
+.prose thead td {
   background: var(--surface-2);
   font-weight: 600;
+}
+.prose tbody th {
+  background: transparent;
 }
 .prose li {
   margin: 0.25em 0;

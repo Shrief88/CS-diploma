@@ -160,4 +160,17 @@ describe('tables', () => {
   it('makes tables focusable so keyboard users can scroll them', async () => {
     expect(await render('| a | b |\n|---|---|\n| 1 | 2 |')).toContain('<table tabindex="0">');
   });
+
+  it('promotes the first body column to row headers when the top-left header is empty', async () => {
+    const html = await render('| | Col A | Col B |\n|---|---|---|\n| Row 1 | 1 | 2 |\n| Row 2 | 3 | 4 |');
+    expect(html).toContain('<thead>\n<tr>\n<td></td>\n<th>Col A</th>\n<th>Col B</th>\n</tr>\n</thead>');
+    expect(html).toContain('<th scope="row">Row 1</th>');
+    expect(html).toContain('<th scope="row">Row 2</th>');
+  });
+
+  it('leaves tables with a populated top-left header untouched', async () => {
+    const html = await render('| Metric | Col A |\n|---|---|\n| Speed | Fast |');
+    expect(html).toContain('<th>Metric</th>');
+    expect(html).not.toContain('scope="row"');
+  });
 });

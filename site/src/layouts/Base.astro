@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import type { Lang } from '../lib/lang';
 import { arabicPaths } from '../lib/lectures';
+import arabicFont400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import arabicFont700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -30,9 +32,16 @@ const arPaths = await arabicPaths();
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {alternateLinks.map(([l, href]) => (
-      <link rel="alternate" hreflang={l} href={href} />
-    ))}
+    {lang === 'ar' && (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={arabicFont400} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={arabicFont700} crossorigin />
+      </>
+    )}
+    {Astro.site &&
+      alternateLinks.map(([l, href]) => (
+        <link rel="alternate" hreflang={l} href={new URL(href, Astro.site).href} />
+      ))}
     <script is:inline>
       (() => {
         let t = null;

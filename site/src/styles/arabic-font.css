@@ -1,13 +1,15 @@
 /* IBM Plex Sans Arabic (@fontsource/ibm-plex-sans-arabic), Arabic subset only, regular and bold so
    headings and **bold** aren't faux-bold. The unicode-range means the browser downloads a file only when
    Arabic text is actually shown, so a hidden quiz explanation costs nothing until it's opened.
+   font-display: optional (paired with <link rel="preload"> on /ar/ pages in Base.astro) eliminates
+   layout shifts when the web font loads.
 
    Astro bundles CSS per route, so import this only from routes that can show Arabic: the three ar/
    routes and the quiz page. Never from shared components, or English pages would get it too. */
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 400;
   src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
   unicode-range:
@@ -21,7 +23,7 @@
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 700;
   src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');
   unicode-range:

@@ -25,6 +25,7 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | slide | sheet (including practice sheet), standard, header, compiler, code, extension |
 | | expression, operator, literal, input, output, maximum, log, error |
 | library, precedence | top, head, operand, token, record, exception, flag, container, resource, signature, copy assignment, push and pop (operations) |
+| cycle | cursor, link, traversal, tail |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

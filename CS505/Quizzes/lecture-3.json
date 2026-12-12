@@ -13,7 +13,8 @@
         "Finding the element at the middle position"
       ],
       "answer": 1,
-      "explanation": "A linked list inserts at the front by changing two pointers (`p->next = head; head = p;`), while an array has to shift every element one slot right. Reading position `i` or the middle is the array's strength (`a[i]` is direct), and the list pays one extra pointer per node."
+      "explanation": "A linked list inserts at the front by changing two pointers (`p->next = head; head = p;`), while an array has to shift every element one slot right. Reading position `i` or the middle is the array's strength (`a[i]` is direct), and the list pays one extra pointer per node.",
+      "explanation_ar": "الـ linked list بتضيف في الأول بتغيير اتنين pointers بس (`p->next = head; head = p;`)، إنما الـ array لازم تزق كل عنصر مكان واحد لليمين. ميزة الـ array إنك تقدر تقرا العنصر رقم `i` أو اللي في النص مباشرةً بـ `a[i]`، والـ list بتكلّفك pointer زيادة لكل node."
     },
     {
       "id": "l3-no-index",
@@ -21,7 +22,8 @@
       "topic": "Nodes",
       "prompt": "To reach the fifth node of a linked list, you can compute its address from `head` the way `a[4]` does for an array.",
       "answer": false,
-      "explanation": "Array elements sit side by side, so `a[4]` is one address calculation. Nodes are allocated separately and can be anywhere on the heap, so the only way to the fifth node is to start at `head` and follow `next` four times."
+      "explanation": "Array elements sit side by side, so `a[4]` is one address calculation. Nodes are allocated separately and can be anywhere on the heap, so the only way to the fifth node is to start at `head` and follow `next` four times.",
+      "explanation_ar": "عناصر الـ array جنب بعض، فـ `a[4]` محتاجة حسبة واحدة للـ address. إنما كل node بيتحجز لوحده وممكن يبقى في أي مكان على الـ heap، فالطريقة الوحيدة عشان توصل لخامس node هي إنك تبدأ من `head` وتمشي ورا `next` أربع مرات."
     },
     {
       "id": "l3-node-next",
@@ -35,7 +37,8 @@
         "The number of nodes after `p`"
       ],
       "answer": 2,
-      "explanation": "`next` is a pointer field, so it holds an address: the address of the following node (or `nullptr` for the last node). The next node's data is `p->next->e`, one more step away."
+      "explanation": "`next` is a pointer field, so it holds an address: the address of the following node (or `nullptr` for the last node). The next node's data is `p->next->e`, one more step away.",
+      "explanation_ar": "الـ `next` ده field من نوع pointer، فبيخزن address، وهو الـ address بتاع الـ node اللي بعده (أو `nullptr` لو ده آخر node). عشان توصل لبيانات الـ node اللي بعده محتاج خطوة كمان، وهي `p->next->e`."
     },
     {
       "id": "l3-self-ref",
@@ -43,7 +46,8 @@
       "topic": "Nodes",
       "prompt": "`struct node { elType e; node next; };`, with a member of type `node` and no `*`, compiles.",
       "answer": false,
-      "explanation": "A `node` that contains a whole `node` would contain another `node` inside that one, and so on, so its size would be infinite and the compiler rejects it. A `node*` member is fine: C++ allows a pointer to a struct that is still being declared, because storing an address doesn't need the full layout of the thing it points to."
+      "explanation": "A `node` that contains a whole `node` would contain another `node` inside that one, and so on, so its size would be infinite and the compiler rejects it. A `node*` member is fine: C++ allows a pointer to a struct that is still being declared, because storing an address doesn't need the full layout of the thing it points to.",
+      "explanation_ar": "لو `node` جواه `node` كامل، التاني هيبقى جواه `node` تاني، وقيس على كده، فالحجم مش هيبقى ليه نهاية والـ compiler بيرفض ده. إنما ينفع يبقى فيه member من النوع `node*`، وده مسموح في `C++` حتى لو الـ struct اللي الـ pointer بيشاور عليه لسه بتعرّفه، عشان تخزين الـ address مش محتاج تعرف شكل الحاجة اللي بيشاور عليها بالكامل."
     },
     {
       "id": "l3-new-next",
@@ -57,7 +61,8 @@
         "An unset value that must be assigned before use"
       ],
       "answer": 3,
-      "explanation": "`new node` doesn't initialize `next`; the slides draw a `?` in that field. Following it before you assign it, or looping until `nullptr` over a list whose last `next` was never set, is undefined behavior. Set it to another node or `nullptr` first."
+      "explanation": "`new node` doesn't initialize `next`; the slides draw a `?` in that field. Following it before you assign it, or looping until `nullptr` over a list whose last `next` was never set, is undefined behavior. Set it to another node or `nullptr` first.",
+      "explanation_ar": "لما بتكتب `new node`، ده مش بيحدّد قيمة ابتدائية لـ `next`، والـ slides بترسم `?` في المكان ده. لو مشيت وراه قبل ما تدّيله قيمة، أو فضلت تلف لحد `nullptr` في list آخر `next` فيها متحدّدش، ده undefined behavior. خلّيه يشاور على node تاني أو حط فيه `nullptr` الأول."
     },
     {
       "id": "l3-arrow-chain",
@@ -68,7 +73,8 @@
       "accept": [
         "top 3"
       ],
-      "explanation": "`p->next` holds `q`'s address, so `p->next->e` is the element stored in `q`'s node: `top` and `3`. Each `->` follows one pointer, and `.` then picks a member of the struct it reached."
+      "explanation": "`p->next` holds `q`'s address, so `p->next->e` is the element stored in `q`'s node: `top` and `3`. Each `->` follows one pointer, and `.` then picks a member of the struct it reached.",
+      "explanation_ar": "الـ `p->next` شايل الـ address اللي في `q`، فـ `p->next->e` هو العنصر المتخزّن في الـ node اللي `q` بيشاور عليه، يعني `top` و`3`. كل `->` بيمشي ورا pointer واحد، وبعد كده الـ `.` بتختار member من الـ struct اللي وصلت له."
     },
     {
       "id": "l3-insert-head-order",
@@ -82,7 +88,8 @@
         "`head->next = p; head = p;`"
       ],
       "answer": 0,
-      "explanation": "The new node must first record the old first node (`p->next = head`), and only then can `head` move to it. Moving `head` first makes `p->next = head` point the node at itself and loses the old list; setting `p->next` to `nullptr` drops the old nodes too."
+      "explanation": "The new node must first record the old first node (`p->next = head`), and only then can `head` move to it. Moving `head` first makes `p->next = head` point the node at itself and loses the old list; setting `p->next` to `nullptr` drops the old nodes too.",
+      "explanation_ar": "لازم الـ node الجديد يحفظ عنوان أول node القديم الأول (`p->next = head`)، وبعد كده تقدر تنقل `head` للجديد. لو حرّكت `head` الأول، السطر `p->next = head` هيخلّي الـ node يشاور على نفسه وهتضيّع الـ list القديمة، ولو خلّيت قيمة `p->next` تبقى `nullptr` هتضيّع الـ nodes القديمة برضه."
     },
     {
       "id": "l3-insert-head-empty",
@@ -90,7 +97,8 @@
       "topic": "Inserting nodes",
       "prompt": "`p->next = head; head = p;` also inserts correctly into an empty list.",
       "answer": true,
-      "explanation": "In an empty list `head` is `nullptr`, so the new node's `next` becomes `nullptr` and `head` points to it: a one-node list with a proper end. No special case is needed, unlike appending without a `tail`."
+      "explanation": "In an empty list `head` is `nullptr`, so the new node's `next` becomes `nullptr` and `head` points to it: a one-node list with a proper end. No special case is needed, unlike appending without a `tail`.",
+      "explanation_ar": "في الـ list الفاضية، قيمة `head` هي `nullptr`، فقيمة `next` في الـ node الجديد بتبقى `nullptr` و`head` بيشاور عليه. كده عندك list فيها node واحد ونهايتها مظبوطة. مش محتاج تتعامل معاها كحالة خاصة، عكس الإضافة في الآخر من غير `tail`."
     },
     {
       "id": "l3-insert-after-swap",
@@ -105,7 +113,8 @@
         "`the` is inserted before `hat`"
       ],
       "answer": 1,
-      "explanation": "`cursor->next = p` overwrites the only pointer to `top`. Then `p->next = cursor->next` reads `p` back, so `the` points to itself. Write `p->next = cursor->next;` first, while it still holds `top`'s address, then `cursor->next = p;`."
+      "explanation": "`cursor->next = p` overwrites the only pointer to `top`. Then `p->next = cursor->next` reads `p` back, so `the` points to itself. Write `p->next = cursor->next;` first, while it still holds `top`'s address, then `cursor->next = p;`.",
+      "explanation_ar": "السطر `cursor->next = p` بيكتب فوق الـ pointer الوحيد اللي بيشاور على `top`. بعد كده `p->next = cursor->next` بيقرا `p` تاني، فـ `the` بيشاور على نفسه. اكتب `p->next = cursor->next;` الأول ولسه الوصلة شايلة عنوان `top`، وبعد كده `cursor->next = p;`."
     },
     {
       "id": "l3-insert-trace",
@@ -118,7 +127,8 @@
         "10,15,20,30",
         "10 -> 15 -> 20 -> 30"
       ],
-      "explanation": "Two head insertions give `10 → 20` (each new node goes in front). With `cursor` at 10, inserting after it puts 15 between 10 and 20. The walk stops at 20, the node whose `next` is `nullptr`, and 30 is linked after it."
+      "explanation": "Two head insertions give `10 → 20` (each new node goes in front). With `cursor` at 10, inserting after it puts 15 between 10 and 20. The walk stops at 20, the node whose `next` is `nullptr`, and 30 is linked after it.",
+      "explanation_ar": "بعد إضافتين في الأول، الـ list بتبقى `10 → 20` (كل node جديد بيتحط في الأول). والـ `cursor` عند 10، فالإضافة بعده بتحط 15 بين 10 و20. بنمشي لحد ما نقف عند 20، وده الـ node اللي قيمة `next` فيه هي `nullptr`، وبنوصّل 30 بعده."
     },
     {
       "id": "l3-append-cost",
@@ -132,7 +142,8 @@
         "O(log n), by halving the list to find the end"
       ],
       "answer": 2,
-      "explanation": "Without `tail`, the only way to the last node is the walk `while (cursor->next != nullptr) cursor = cursor->next;`, which visits every node. Nodes never shift; that is an array cost. Keeping a `tail` pointer on the last node lets you link the new node in one step, which makes appending O(1)."
+      "explanation": "Without `tail`, the only way to the last node is the walk `while (cursor->next != nullptr) cursor = cursor->next;`, which visits every node. Nodes never shift; that is an array cost. Keeping a `tail` pointer on the last node lets you link the new node in one step, which makes appending O(1).",
+      "explanation_ar": "من غير `tail`، الطريقة الوحيدة عشان توصل لآخر node هي إنك تمشي كده `while (cursor->next != nullptr) cursor = cursor->next;`، وده بيعدّي على كل node. الـ nodes مش بتتزق من مكانها، دي تكلفة بتدفعها في الـ array. لو محتفظ بـ pointer اسمه `tail` عند آخر node، تقدر توصّل الجديد في خطوة واحدة، فتكلفة الإضافة في الآخر بتبقى O(1)."
     },
     {
       "id": "l3-tail-empty",
@@ -146,7 +157,8 @@
         "Set both `head` and `tail` to the new node"
       ],
       "answer": 3,
-      "explanation": "With no nodes, the new node is both the first and the last, so both pointers must point to it. `tail->next` would dereference `nullptr`, which is why the append code tests `head == nullptr` first."
+      "explanation": "With no nodes, the new node is both the first and the last, so both pointers must point to it. `tail->next` would dereference `nullptr`, which is why the append code tests `head == nullptr` first.",
+      "explanation_ar": "لما ميبقاش فيه أي nodes، الـ node الجديد بيبقى هو الأول والأخير، فلازم الاتنين pointers يشاوروا عليه. لو كتبت `tail->next` هتعمل dereference لـ `nullptr`، وعشان كده كود الإضافة في الآخر بيختبر `head == nullptr` الأول."
     },
     {
       "id": "l3-s11-final",
@@ -160,7 +172,8 @@
         "E → A → C → D → F"
       ],
       "answer": 0,
-      "explanation": "Inserting D after A gives A → D → B → C. Deleting B (now after D) gives A → D → C. Inserting E at the head gives E → A → D → C, and appending F gives E → A → D → C → F, with `head` at E and `tail` at F."
+      "explanation": "Inserting D after A gives A → D → B → C. Deleting B (now after D) gives A → D → C. Inserting E at the head gives E → A → D → C, and appending F gives E → A → D → C → F, with `head` at E and `tail` at F.",
+      "explanation_ar": "لما نضيف D بعد A يبقى عندنا A → D → B → C. نمسح B (اللي بقى بعد D) فتبقى A → D → C. نضيف E في الأول فتبقى E → A → D → C، ونضيف F في الآخر فتبقى E → A → D → C → F، و`head` عند E و`tail` عند F."
     },
     {
       "id": "l3-s11-insert-d",
@@ -174,7 +187,8 @@
         "`D.next = A`, then `A.next = B`"
       ],
       "answer": 1,
-      "explanation": "D takes A's old successor first (`D.next = B`), then A points to D. The first option, `A.next = D` followed by `D.next = A.next`, reads `A.next` after overwriting it, so D points to itself and B is lost. Neither `head` nor `tail` changes."
+      "explanation": "D takes A's old successor first (`D.next = B`), then A points to D. The first option, `A.next = D` followed by `D.next = A.next`, reads `A.next` after overwriting it, so D points to itself and B is lost. Neither `head` nor `tail` changes.",
+      "explanation_ar": "الأول D بياخد عنوان اللي كان بعد A عن طريق `D.next = B`، وبعد كده A بيشاور على D. الاختيار الأول بيعمل `A.next = D` وبعده `D.next = A.next`، فكده بيقرا `A.next` بعد ما كتب فوقه، فـ D بيشاور على نفسه وB بيضيع. لا `head` بيتغيّر ولا `tail`."
     },
     {
       "id": "l3-delete-head-save",
@@ -188,7 +202,8 @@
         "So `head->next` points to the deleted node afterwards"
       ],
       "answer": 2,
-      "explanation": "After `head = head->next`, nothing in the list points to the old first node, so `cursor` is the only pointer left to it. Without the saved copy you couldn't `delete` it, and its memory would leak. Saving it also avoids reading `head->next` after a `delete`."
+      "explanation": "After `head = head->next`, nothing in the list points to the old first node, so `cursor` is the only pointer left to it. Without the saved copy you couldn't `delete` it, and its memory would leak. Saving it also avoids reading `head->next` after a `delete`.",
+      "explanation_ar": "بعد `head = head->next`، مفيش حاجة في الـ list بتشاور على أول node القديم، فـ `cursor` هو الـ pointer الوحيد اللي فاضل بيشاور عليه. لو ماحفظتش العنوان مش هتعرف تعمل له `delete` وهيحصل memory leak. حفظ العنوان بيجنّبك كمان إنك تقرا `head->next` بعد `delete`."
     },
     {
       "id": "l3-delete-head-wrong",
@@ -196,7 +211,8 @@
       "topic": "Deleting nodes",
       "prompt": "`delete head; head = head->next;` correctly deletes the first node.",
       "answer": false,
-      "explanation": "After `delete head`, the node's memory is freed, so reading `head->next` is undefined behavior. It may seem to work and fail later. Save the node in a second pointer, move `head`, then `delete` the saved pointer."
+      "explanation": "After `delete head`, the node's memory is freed, so reading `head->next` is undefined behavior. It may seem to work and fail later. Save the node in a second pointer, move `head`, then `delete` the saved pointer.",
+      "explanation_ar": "بعد `delete head`، الـ memory بتاعة الـ node اتحرّرت، فقراءة `head->next` بتبقى undefined behavior. ممكن يبان إن الكود شغّال وبعدين يبوظ. احفظ عنوان الـ node في pointer تاني، وحرّك `head`، وبعد كده اعمل `delete` بالـ pointer اللي حفظته."
     },
     {
       "id": "l3-delete-pred",
@@ -210,7 +226,8 @@
         "Only the predecessor's `next` leads into the node"
       ],
       "answer": 3,
-      "explanation": "Unlinking a node means making the list skip it, and in a singly linked list the only link into a middle node is its predecessor's `next`. You can't reach that predecessor from the node, so you walk from `head` with `prev` one step behind, or keep `cursor` on the predecessor as the slides do."
+      "explanation": "Unlinking a node means making the list skip it, and in a singly linked list the only link into a middle node is its predecessor's `next`. You can't reach that predecessor from the node, so you walk from `head` with `prev` one step behind, or keep `cursor` on the predecessor as the slides do.",
+      "explanation_ar": "فصل node معناه إنك تخلّي الـ list تعدّي من حواليه، وفي الـ singly linked list الوصلة الوحيدة اللي بتشاور على node في النص هي `next` بتاع اللي قبله. مش هتعرف ترجع للي قبله من الـ node نفسه، فبتمشي من `head` و`prev` وراك بخطوة، أو بتخلّي `cursor` عند اللي قبله زي الـ slides."
     },
     {
       "id": "l3-delete-slide-q",
@@ -225,7 +242,8 @@
         "The last node"
       ],
       "answer": 0,
-      "explanation": "`q = cursor->next` selects the node after `cursor`, `cursor->next = q->next` makes the list skip it, and `delete q` frees it. The slide's caption says `cursor` points to the node being deleted, but the code shows `cursor` is the predecessor."
+      "explanation": "`q = cursor->next` selects the node after `cursor`, `cursor->next = q->next` makes the list skip it, and `delete q` frees it. The slide's caption says `cursor` points to the node being deleted, but the code shows `cursor` is the predecessor.",
+      "explanation_ar": "السطر `q = cursor->next` بيختار الـ node اللي بعد `cursor`، و`cursor->next = q->next` بيخلّي الـ list تعدّي من حواليه، و`delete q` بيحرّر مكانه. التعليق في الـ slide بيقول إن `cursor` بيشاور على الـ node اللي هيتمسح، بس الكود بيوضّح إن `cursor` عند اللي قبله."
     },
     {
       "id": "l3-delete-trace",
@@ -238,7 +256,8 @@
         "2,4",
         "2 -> 4"
       ],
-      "explanation": "The list starts as `1 → 2 → 3 → 4`. Deleting the head removes 1, leaving `2 → 3 → 4`. Then `cursor` is at 2, so `q` is 3, and `cursor->next = q->next` makes 2 skip to 4."
+      "explanation": "The list starts as `1 → 2 → 3 → 4`. Deleting the head removes 1, leaving `2 → 3 → 4`. Then `cursor` is at 2, so `q` is 3, and `cursor->next = q->next` makes 2 skip to 4.",
+      "explanation_ar": "في الأول الـ list هي `1 → 2 → 3 → 4`. لما بنمسح أول node بنشيل 1، فبتفضل `2 → 3 → 4`. بعد كده `cursor` عند 2، فـ `q` عند 3، والسطر `cursor->next = q->next` بيخلّي 2 يشاور على 4 على طول."
     },
     {
       "id": "l3-s12-trace",
@@ -251,7 +270,8 @@
         "1 1 1 0 1 1",
         "1,1,1,0,1,1"
       ],
-      "explanation": "The first call matches the first 7 with `prev == nullptr`, so `head` moves to 3: `3 → 7`. The second matches the last node, so `3.next` becomes `nullptr` and `tail` moves back to 3. The third removes the only node, setting both `head` and `tail` to `nullptr`. The fourth finds nothing and returns `false` (printed as 0)."
+      "explanation": "The first call matches the first 7 with `prev == nullptr`, so `head` moves to 3: `3 → 7`. The second matches the last node, so `3.next` becomes `nullptr` and `tail` moves back to 3. The third removes the only node, setting both `head` and `tail` to `nullptr`. The fourth finds nothing and returns `false` (printed as 0).",
+      "explanation_ar": "أول استدعاء بيلاقي أول 7 و`prev == nullptr`، فـ `head` بيتنقل لـ 3 والـ list بتبقى `3 → 7`. التاني بيلاقي آخر node، فقيمة `3.next` بتبقى `nullptr` و`tail` بيرجع لـ 3. التالت بيشيل الـ node الوحيد، وبيخلّي قيمة `head` و`tail` الاتنين تبقى `nullptr`. الرابع مش بيلاقي حاجة وبيرجّع `false` (بتتطبع 0)."
     },
     {
       "id": "l3-s12-tail",
@@ -265,7 +285,8 @@
         "It moves `tail` to the node after 7"
       ],
       "answer": 1,
-      "explanation": "The matching node is the last one, so it is `tail`. Its predecessor, 3, becomes the last node, and `tail = prev` records that. Without this line, `tail` would point to freed memory and the next append would write into it."
+      "explanation": "The matching node is the last one, so it is `tail`. Its predecessor, 3, becomes the last node, and `tail = prev` records that. Without this line, `tail` would point to freed memory and the next append would write into it.",
+      "explanation_ar": "الـ node المطلوب هو الأخير، يعني هو اللي `tail` بيشاور عليه. اللي قبله، وهو 3، بيبقى آخر node، والسطر `tail = prev` بيسجّل ده. من غير السطر ده، `tail` هيفضل بيشاور على memory اتحرّرت، وأول إضافة في الآخر بعد كده هتكتب فيها."
     },
     {
       "id": "l3-s12-one-node",
@@ -273,7 +294,8 @@
       "topic": "Deleting nodes",
       "prompt": "Using `removeFirst` from the earlier question on a one-node list, removing that node's key leaves both `head` and `tail` equal to `nullptr`. (Practice sheet Q12)",
       "answer": true,
-      "explanation": "The walk stops on the first node with `prev == nullptr`, so `head = node->next` sets `head` to `nullptr`. That node is also `tail`, so `tail = prev` sets `tail` to `nullptr`. Both pointers then describe an empty list."
+      "explanation": "The walk stops on the first node with `prev == nullptr`, so `head = node->next` sets `head` to `nullptr`. That node is also `tail`, so `tail = prev` sets `tail` to `nullptr`. Both pointers then describe an empty list.",
+      "explanation_ar": "بنقف عند أول node و`prev == nullptr`، فالسطر `head = node->next` بيخلّي قيمة `head` تبقى `nullptr`. والـ node ده هو كمان اللي `tail` بيشاور عليه، فـ `tail = prev` بتخلّي قيمة `tail` تبقى `nullptr`. كده الاتنين pointers بيدلّوا على list فاضية."
     },
     {
       "id": "l3-circular-tail",
@@ -287,7 +309,8 @@
         "The node before `tail`"
       ],
       "answer": 2,
-      "explanation": "A circular list replaces the last node's `nullptr` with a link back to the first node, so `tail->next == head`. Only in a one-node list is that also `tail` itself, because the first and last node are the same."
+      "explanation": "A circular list replaces the last node's `nullptr` with a link back to the first node, so `tail->next == head`. Only in a one-node list is that also `tail` itself, because the first and last node are the same.",
+      "explanation_ar": "في الـ circular list، بدل `nullptr` في آخر node فيه وصلة راجعة لأول node، يعني `tail->next == head`. الحالة الوحيدة اللي الوصلة دي بتشاور فيها على `tail` نفسه هي لما الـ list يبقى فيها node واحد، عشان الأول والأخير ساعتها نفس الـ node."
     },
     {
       "id": "l3-circular-loop",
@@ -295,7 +318,8 @@
       "topic": "Circular and doubly linked lists",
       "prompt": "On a nonempty circular list, `while (cursor != nullptr) cursor = cursor->next;` eventually stops.",
       "answer": false,
-      "explanation": "No `next` in a circular list is `nullptr`, so the loop goes around forever. Stop when `cursor` gets back to where it started, for example with `do { ... } while (cursor != head);`."
+      "explanation": "No `next` in a circular list is `nullptr`, so the loop goes around forever. Stop when `cursor` gets back to where it started, for example with `do { ... } while (cursor != head);`.",
+      "explanation_ar": "مفيش أي `next` في الـ circular list قيمته `nullptr`، فالـ loop هتفضل تلف على طول. قف لما `cursor` يرجع لمكان البداية، مثلًا باستخدام `do { ... } while (cursor != head);`."
     },
     {
       "id": "l3-circular-trace",
@@ -307,7 +331,8 @@
         "20 30 10 3",
         "20,30,10,3"
       ],
-      "explanation": "`c->next = a` closes the ring `10 → 20 → 30 → 10`. Starting at 20, the loop prints 20, 30 and 10, and stops when `cursor` is back at 20, after 3 steps. The `do`-`while` prints the starting node before the first test."
+      "explanation": "`c->next = a` closes the ring `10 → 20 → 30 → 10`. Starting at 20, the loop prints 20, 30 and 10, and stops when `cursor` is back at 20, after 3 steps. The `do`-`while` prints the starting node before the first test.",
+      "explanation_ar": "السطر `c->next = a` بيقفل الدايرة `10 → 20 → 30 → 10`. لو بدأنا عند 20، الـ loop بتطبع 20 و30 و10، وبتقف لما `cursor` يرجع لـ 20 بعد 3 خطوات. الـ loop بتاعة `do` و`while` بتطبع الـ node اللي بدأنا منه قبل أول اختبار."
     },
     {
       "id": "l3-doubly-benefit",
@@ -321,7 +346,8 @@
         "Keeping the keys sorted automatically"
       ],
       "answer": 0,
-      "explanation": "Each node's `back` link leads to its predecessor, so `cursor = cursor->back` moves backward and a node can be unlinked without a walk from `head`. Access by position is still a walk, and the second link costs one more pointer per node."
+      "explanation": "Each node's `back` link leads to its predecessor, so `cursor = cursor->back` moves backward and a node can be unlinked without a walk from `head`. Access by position is still a walk, and the second link costs one more pointer per node.",
+      "explanation_ar": "وصلة `back` في كل node بتوصّل للي قبله، فـ `cursor = cursor->back` بتحرّكه لورا، وتقدر تفصل node من غير ما تمشي من `head`. لسه محتاج تمشي لو عايز توصل لعنصر بمكانه، والوصلة التانية بتكلّفك pointer زيادة لكل node."
     },
     {
       "id": "l3-doubly-insert",
@@ -335,7 +361,8 @@
         "`X->back = A; X->next = B; A->next = X; B->back = X;`"
       ],
       "answer": 3,
-      "explanation": "`X` needs both of its links set (back to `A`, next to `B`), and both links that lead into it must change (`A->next` and `B->back`). The first distractor reads `A->next` after overwriting it, so `X` points to itself. The second wires the links backward, and the third only updates the forward links, leaving `X->back` unset and `B->back` still at `A`."
+      "explanation": "`X` needs both of its links set (back to `A`, next to `B`), and both links that lead into it must change (`A->next` and `B->back`). The first distractor reads `A->next` after overwriting it, so `X` points to itself. The second wires the links backward, and the third only updates the forward links, leaving `X->back` unset and `B->back` still at `A`.",
+      "explanation_ar": "لازم تظبّط الوصلتين بتوع `X` (لورا لـ `A`، ولقدّام لـ `B`)، وتغيّر الوصلتين اللي هيشاوروا عليه (`A->next` و`B->back`). أول اختيار غلط بيقرا `A->next` بعد ما كتب فوقه، فـ `X` بيشاور على نفسه. التاني بيوصّل بالعكس، والتالت بيحدّث بس الوصلات اللي لقدّام، فبيسيب `X->back` من غير قيمة محدّدة و`B->back` لسه بيشاور على `A`."
     },
     {
       "id": "l3-2d-list",
@@ -349,7 +376,8 @@
         "Four"
       ],
       "answer": 3,
-      "explanation": "A 2-D list node links left, right, up and down, so it can represent a grid, such as a table where only some cells hold data. A singly linked node has one link and a doubly linked node has two."
+      "explanation": "A 2-D list node links left, right, up and down, so it can represent a grid, such as a table where only some cells hold data. A singly linked node has one link and a doubly linked node has two.",
+      "explanation_ar": "كل node في الـ `2-D list` بيتوصّل شمال ويمين وفوق وتحت، فتقدر تمثّل بيها شبكة زي جدول فيه خلايا معيّنة بس شايلة بيانات. الـ node في الـ singly linked list ليه وصلة واحدة، وفي الـ doubly linked list ليه وصلتين."
     },
     {
       "id": "l3-s15-delete",
@@ -363,7 +391,8 @@
         "`head = B` only; the neighbors already skip A"
       ],
       "answer": 0,
-      "explanation": "A's neighbors are D (before it, because the list is circular) and B (after it). Each must skip A: D's `next` becomes B and B's `prev` becomes D. Clearing A's own links changes nothing for the rest of the list, which would still lead into A."
+      "explanation": "A's neighbors are D (before it, because the list is circular) and B (after it). Each must skip A: D's `next` becomes B and B's `prev` becomes D. Clearing A's own links changes nothing for the rest of the list, which would still lead into A.",
+      "explanation_ar": "جيران A هما D (قبله عشان الـ list دايرة على نفسها) وB (بعده). كل واحد فيهم لازم يعدّي من حوالين A، فالـ `next` بتاع D بيشاور على B والـ `prev` بتاع B بيشاور على D. لو فضّيت وصلات A نفسه، مش هتغيّر حاجة في باقي الـ list وهتفضل بتوصّل لـ A."
     },
     {
       "id": "l3-s15-insert",
@@ -377,7 +406,8 @@
         "`B.next = X`"
       ],
       "answer": 3,
-      "explanation": "The four assignments are `X.prev = D`, `X.next = B`, `D.next = X` and `B.prev = X`. B's `next` stays at C; it is B's `prev` that now points to X."
+      "explanation": "The four assignments are `X.prev = D`, `X.next = B`, `D.next = X` and `B.prev = X`. B's `next` stays at C; it is B's `prev` that now points to X.",
+      "explanation_ar": "الأربع تعيينات هما `X.prev = D`، و`X.next = B`، و`D.next = X`، و`B.prev = X`. الـ `next` بتاع B بيفضل عند C، واللي بقى بيشاور على X هو `prev` بتاع B."
     },
     {
       "id": "l3-s15-backward",
@@ -391,7 +421,8 @@
         "X → D → C → B → X"
       ],
       "answer": 2,
-      "explanation": "Following `next` from B gives B → C → D → X → B. Following `prev` visits the same ring in reverse: B's `prev` is X, X's is D, D's is C, and C's is B."
+      "explanation": "Following `next` from B gives B → C → D → X → B. Following `prev` visits the same ring in reverse: B's `prev` is X, X's is D, D's is C, and C's is B.",
+      "explanation_ar": "لو مشيت ورا `next` من B هتلاقي الترتيب ده: B → C → D → X → B. ولو مشيت ورا `prev` هتلف نفس الدايرة بالعكس، عشان `prev` بتاع B بيشاور على X، وبتاع X على D، وبتاع D على C، وبتاع C على B."
     },
     {
       "id": "l3-adt-prev",
@@ -405,7 +436,8 @@
         "To keep `cursor` from ever becoming `nullptr`"
       ],
       "answer": 1,
-      "explanation": "Inserting before the current node or deleting it changes its predecessor's `next`. The `List` is singly linked, so a node can't reach its predecessor, and the only way back is a new walk from `head`. Keeping `prev` one step behind `cursor` (set by `toFirst` and `advance`) means `insertBefore` and `deleteNode` can relink `prev->next` directly. It doesn't make backward traversal possible."
+      "explanation": "Inserting before the current node or deleting it changes its predecessor's `next`. The `List` is singly linked, so a node can't reach its predecessor, and the only way back is a new walk from `head`. Keeping `prev` one step behind `cursor` (set by `toFirst` and `advance`) means `insertBefore` and `deleteNode` can relink `prev->next` directly. It doesn't make backward traversal possible.",
+      "explanation_ar": "لما بتضيف قبل الـ node الحالي أو بتمسحه، بتغيّر `next` بتاع اللي قبله. الـ `List` هنا من نوع singly linked list، فالـ node ميقدرش يوصل للي قبله، ومفيش طريقة ترجع له غير إنك تبدأ من `head` تاني. لما تخلّي `prev` ورا `cursor` بخطوة (وده اللي `toFirst` و`advance` بيظبّطوه)، `insertBefore` و`deleteNode` يقدروا يغيّروا `prev->next` مباشرةً. ده مش معناه إنك تقدر تمشي على الـ list بالعكس."
     },
     {
       "id": "l3-adt-ordered",
@@ -413,7 +445,8 @@
       "topic": "List ADT",
       "prompt": "The slides' `List` keeps its nodes in ascending order of their `data` field.",
       "answer": false,
-      "explanation": "Each node has a `key` and a `data` field, and the list is ordered on the **key**: `orderInsert` keeps an already sorted list in ascending key order. The positional insertions (`insertFirst`, `insertAfter`, `insertBefore`, `insertEnd`) don't check keys, so the order holds only if you insert with `orderInsert` or choose positions that keep it. Searching is by key too: `search(k)` looks for the node whose key is `k`. The data is whatever the user stores with that key."
+      "explanation": "Each node has a `key` and a `data` field, and the list is ordered on the **key**: `orderInsert` keeps an already sorted list in ascending key order. The positional insertions (`insertFirst`, `insertAfter`, `insertBefore`, `insertEnd`) don't check keys, so the order holds only if you insert with `orderInsert` or choose positions that keep it. Searching is by key too: `search(k)` looks for the node whose key is `k`. The data is whatever the user stores with that key.",
+      "explanation_ar": "كل node فيه `key` وfield اسمه `data`، والـ list مترتّبة حسب الـ **key**. الـ `orderInsert` بتحافظ على الترتيب التصاعدي حسب الـ key لو الـ list مترتّبة أصلًا. الإضافات حسب المكان (`insertFirst` و`insertAfter` و`insertBefore` و`insertEnd`) مش بتراجع الـ keys، فالترتيب مش هيستمر إلا لو بتضيف بـ `orderInsert` أو بتختار أماكن تحافظ عليه. البحث بالـ key برضه، يعني `search(k)` بتدوّر على الـ node اللي الـ key بتاعه هو `k`. والـ data هي أي حاجة المستخدم بيخزّنها مع الـ key ده."
     },
     {
       "id": "l3-adt-search-fail",
@@ -427,7 +460,8 @@
         "Empty"
       ],
       "answer": 3,
-      "explanation": "The slides' spec says a failed search returns false and leaves the current position empty, meaning `cursor` is `nullptr`. That is why you should check the result before `retrieveData` or `advance`, which assume a nonempty current position."
+      "explanation": "The slides' spec says a failed search returns false and leaves the current position empty, meaning `cursor` is `nullptr`. That is why you should check the result before `retrieveData` or `advance`, which assume a nonempty current position.",
+      "explanation_ar": "حسب قواعد الـ slides، لو البحث ملقاش حاجة بيرجّع false وبيسيب المكان الحالي فاضي، يعني قيمة `cursor` هي `nullptr`. عشان كده لازم تراجع النتيجة قبل `retrieveData` أو `advance`، عشان الاتنين بيفترضوا إن المكان الحالي مش فاضي."
     },
     {
       "id": "l3-adt-insert-after",
@@ -441,7 +475,8 @@
         "Nowhere: the current position is empty"
       ],
       "answer": 2,
-      "explanation": "`insertAfter` is the one insertion that leaves the current position alone. `insertFirst`, `insertBefore` and `insertEnd` all make the new node current. Practice sheet Q14 states a different rule, so follow whatever a question states."
+      "explanation": "`insertAfter` is the one insertion that leaves the current position alone. `insertFirst`, `insertBefore` and `insertEnd` all make the new node current. Practice sheet Q14 states a different rule, so follow whatever a question states.",
+      "explanation_ar": "الـ `insertAfter` هي الإضافة الوحيدة اللي بتسيب المكان الحالي زي ما هو. إنما `insertFirst` و`insertBefore` و`insertEnd` كلهم بيخلّوا الـ node الجديد هو الحالي. سؤال Q14 في الـ practice sheet محدّد قاعدة مختلفة، فامشي على القواعد اللي السؤال بيديهالك."
     },
     {
       "id": "l3-adt-delete-node-last",
@@ -455,7 +490,8 @@
         "The deleted node"
       ],
       "answer": 0,
-      "explanation": "`deleteNode` moves the current position to the node after the deleted one. The last node has no successor, so the position becomes empty (`cursor` is `nullptr`)."
+      "explanation": "`deleteNode` moves the current position to the node after the deleted one. The last node has no successor, so the position becomes empty (`cursor` is `nullptr`).",
+      "explanation_ar": "الـ `deleteNode` بتنقل المكان الحالي للـ node اللي بعد اللي اتمسح. آخر node مفيش حاجة بعده، فالمكان بيفضى (قيمة `cursor` بتبقى `nullptr`)."
     },
     {
       "id": "l3-adt-atfirst",
@@ -463,7 +499,8 @@
       "topic": "List ADT",
       "prompt": "On an empty list, `atFirst()` returns true.",
       "answer": true,
-      "explanation": "The spec makes `atFirst` true when the current node is the first node **or** when the list and the current position are both empty. In an empty list `cursor` and `head` are both `nullptr`, so `cursor == head` holds."
+      "explanation": "The spec makes `atFirst` true when the current node is the first node **or** when the list and the current position are both empty. In an empty list `cursor` and `head` are both `nullptr`, so `cursor == head` holds.",
+      "explanation_ar": "حسب القواعد، `atFirst` بترجّع true لما الـ node الحالي يبقى هو الأول **أو** لما الـ list والمكان الحالي الاتنين يبقوا فاضيين. في الـ list الفاضية، قيمة `cursor` و`head` الاتنين هي `nullptr`، فشرط `cursor == head` متحقّق."
     },
     {
       "id": "l3-s14-after-deleteend",
@@ -477,7 +514,8 @@
         "(20, 25, nullptr)"
       ],
       "answer": 1,
-      "explanation": "`insertAfter(25)` gives 10 → 20 → 25 → 30 with current at 25. `advance()` moves current to 30. `deleteEnd()` removes 30, so `tail` moves back to 25, and it clears current."
+      "explanation": "`insertAfter(25)` gives 10 → 20 → 25 → 30 with current at 25. `advance()` moves current to 30. `deleteEnd()` removes 30, so `tail` moves back to 25, and it clears current.",
+      "explanation_ar": "بعد `insertAfter(25)` الـ list بتبقى `10 → 20 → 25 → 30` والمكان الحالي عند 25. الـ `advance()` بتنقله لـ 30. الـ `deleteEnd()` بتشيل 30، فـ `tail` بيرجع لـ 25، وبتفضّي المكان الحالي."
     },
     {
       "id": "l3-s14-final",
@@ -491,7 +529,8 @@
         "25, with (25, 25, 25)"
       ],
       "answer": 2,
-      "explanation": "`toEnd()` sets current to the tail, 25. `deleteHead()` removes 10, so `head` becomes 20. Current pointed at 25, not at the deleted node, so it isn't cleared."
+      "explanation": "`toEnd()` sets current to the tail, 25. `deleteHead()` removes 10, so `head` becomes 20. Current pointed at 25, not at the deleted node, so it isn't cleared.",
+      "explanation_ar": "الـ `toEnd()` بتحط المكان الحالي عند آخر node، وهو 25. الـ `deleteHead()` بتشيل 10، فـ `head` بيبقى عند 20. المكان الحالي كان عند 25 مش عند الـ node اللي اتمسح، فعشان كده مبيفضاش."
     },
     {
       "id": "l3-s14-slides-rule",
@@ -499,7 +538,8 @@
       "topic": "List ADT",
       "prompt": "Under the slides' `List` spec instead of the rules in the previous question, `insertAfter(25)` on 10 → 20 → 30 with current at 20 would leave current at 20. (Practice sheet Q14)",
       "answer": true,
-      "explanation": "The slides define `insertAfter` as inserting after the current node without changing the current position. The sheet question states that insertion moves current to the new node. Both are valid specs; answer with the rules the question gives."
+      "explanation": "The slides define `insertAfter` as inserting after the current node without changing the current position. The sheet question states that insertion moves current to the new node. Both are valid specs; answer with the rules the question gives.",
+      "explanation_ar": "حسب الـ slides، `insertAfter` بتضيف بعد الـ node الحالي من غير ما تغيّر المكان الحالي. سؤال الـ sheet بيقول إن الإضافة بتنقل المكان الحالي للـ node الجديد. الاتنين قواعد صحيحة، فجاوب حسب القواعد اللي السؤال بيديهالك."
     },
     {
       "id": "l3-class-include",
@@ -513,7 +553,8 @@
         "It replaces the destructor"
       ],
       "answer": 1,
-      "explanation": "A class template isn't real code until it is used with types, such as `List<int, string>`. The compiler generates that class from the member definitions, so they must be visible in every file that uses the template. Including `List.cpp` from the header does that, and `List.cpp` isn't compiled separately."
+      "explanation": "A class template isn't real code until it is used with types, such as `List<int, string>`. The compiler generates that class from the member definitions, so they must be visible in every file that uses the template. Including `List.cpp` from the header does that, and `List.cpp` isn't compiled separately.",
+      "explanation_ar": "الـ class template مش بيتحوّل لكود فعلي غير لما تستخدمه مع أنواع محدّدة، زي `List<int, string>`. الـ compiler بيولّد الـ class ده من تعريفات الـ members، فلازم تبقى ظاهرة في كل ملف بيستخدم الـ template. عشان كده بنعمل include لـ `List.cpp` من جوه الـ header، ومبنعملش compile لـ `List.cpp` لوحده."
     },
     {
       "id": "l3-class-toend",
@@ -528,7 +569,8 @@
         "To set `prev` to the last node"
       ],
       "answer": 0,
-      "explanation": "`toFirst()` sets `cursor = head`, which is `nullptr` for an empty list. Testing `cursor->next` then would dereference `nullptr`. A one-node list is fine: the loop test is false at once, and `cursor` stays on that node."
+      "explanation": "`toFirst()` sets `cursor = head`, which is `nullptr` for an empty list. Testing `cursor->next` then would dereference `nullptr`. A one-node list is fine: the loop test is false at once, and `cursor` stays on that node.",
+      "explanation_ar": "الـ `toFirst()` بتعمل `cursor = head`، ولو الـ list فاضية فقيمته `nullptr`. اختبار `cursor->next` ساعتها هيعمل dereference لـ `nullptr`. لو الـ list فيها node واحد مفيش مشكلة، عشان شرط الـ loop بيبقى غلط من أول مرة و`cursor` بيفضل عند الـ node ده."
     },
     {
       "id": "l3-class-insertfirst",
@@ -542,7 +584,8 @@
         "`cursor` at the new node, `prev` at `nullptr`"
       ],
       "answer": 3,
-      "explanation": "The spec makes the new node current, so `cursor = head` after `head = pnew`. The new node is first, so it has no predecessor, and `prev = nullptr` keeps `prev` one step behind `cursor`."
+      "explanation": "The spec makes the new node current, so `cursor = head` after `head = pnew`. The new node is first, so it has no predecessor, and `prev = nullptr` keeps `prev` one step behind `cursor`.",
+      "explanation_ar": "حسب القواعد، الـ node الجديد بيبقى هو الحالي، فبنعمل `cursor = head` بعد `head = pnew`. الـ node الجديد هو الأول فمفيش حاجة قبله، والسطر `prev = nullptr` بيخلّي `prev` يفضل ورا `cursor` بخطوة."
     },
     {
       "id": "l3-class-advance-empty",
@@ -556,7 +599,8 @@
         "It sets `prev` to `nullptr` and returns"
       ],
       "answer": 2,
-      "explanation": "`advance` runs `prev = cursor; cursor = cursor->next;` with no check, because its spec assumes the current position is nonempty. Reading `cursor->next` through `nullptr` is undefined behavior and usually crashes the program. Check `curIsEmpty()` first, as `toEnd` checks `listIsEmpty()`."
+      "explanation": "`advance` runs `prev = cursor; cursor = cursor->next;` with no check, because its spec assumes the current position is nonempty. Reading `cursor->next` through `nullptr` is undefined behavior and usually crashes the program. Check `curIsEmpty()` first, as `toEnd` checks `listIsEmpty()`.",
+      "explanation_ar": "الـ `advance` بتنفّذ `prev = cursor; cursor = cursor->next;` من غير ما تتأكد، عشان قواعدها بتفترض إن المكان الحالي مش فاضي. قراءة `cursor->next` عن طريق `nullptr` بتبقى undefined behavior وغالبًا بتوقّع البرنامج. اختبر `curIsEmpty()` الأول، زي ما `toEnd` بتختبر `listIsEmpty()`."
     },
     {
       "id": "l3-class-destructor",
@@ -564,7 +608,8 @@
       "topic": "List class",
       "prompt": "If `~List()` didn't call `makeListEmpty()`, destroying a nonempty `List` would leak its nodes.",
       "answer": true,
-      "explanation": "The nodes are allocated with `new`, and only the three pointers are members of the `List` object. When the object is destroyed, those pointers disappear but the nodes stay allocated with nothing pointing to them. `makeListEmpty()` deletes them one by one."
+      "explanation": "The nodes are allocated with `new`, and only the three pointers are members of the `List` object. When the object is destroyed, those pointers disappear but the nodes stay allocated with nothing pointing to them. `makeListEmpty()` deletes them one by one.",
+      "explanation_ar": "الـ nodes محجوزة بـ `new`، والـ members بتوع الـ object بتاع `List` هما التلاتة pointers بس. لما الـ object ينتهي، الـ pointers دول بيختفوا بس الـ nodes بتفضل محجوزة ومفيش حاجة بتشاور عليها. الـ `makeListEmpty()` بتمسحهم واحد واحد."
     },
     {
       "id": "l3-s13-trace",
@@ -576,7 +621,8 @@
         "2 4 9 9 9 15 20 20",
         "2,4,9,9,9,15,20,20"
       ],
-      "explanation": "2 is smaller than every key, so the walk stops at once and 2 becomes the head. The new 9 walks past 2, 4 and both older 9s (because of `<=`) and goes before 15. 20 walks off the end, so it is linked after 15 and becomes the tail, which the last number prints."
+      "explanation": "2 is smaller than every key, so the walk stops at once and 2 becomes the head. The new 9 walks past 2, 4 and both older 9s (because of `<=`) and goes before 15. 20 walks off the end, so it is linked after 15 and becomes the tail, which the last number prints.",
+      "explanation_ar": "الـ 2 أصغر من كل الـ keys، فبنقف فورًا و2 بيبقى الأول. وإحنا بنضيف الـ 9 الجديد بنعدّي على 2 و4 والتسعتين القدام (عشان `<=`)، فبيتحط قبل 15. ولما بنضيف 20 بنعدّي الآخر، فبيتوصّل بعد 15 وبيبقى الأخير، وده اللي بيظهر في آخر رقم بيتطبع."
     },
     {
       "id": "l3-s13-dup",
@@ -590,7 +636,8 @@
         "After 15"
       ],
       "answer": 2,
-      "explanation": "The loop keeps going while `next->key <= key`, so it walks past both nodes with key 9 and stops at 15. The new node goes between `prev` (9b) and `next` (15), after the equal keys, which keeps equal keys in arrival order."
+      "explanation": "The loop keeps going while `next->key <= key`, so it walks past both nodes with key 9 and stops at 15. The new node goes between `prev` (9b) and `next` (15), after the equal keys, which keeps equal keys in arrival order.",
+      "explanation_ar": "الـ loop بتكمّل طول ما `next->key <= key`، فبتعدّي على الاتنين nodes اللي الـ key بتاعهم قيمته 9 وبتقف عند 15. الـ node الجديد بيروح بين `prev` (عند 9b) و`next` (عند 15)، يعني بعد الـ keys المساوية ليه، وده بيحافظ على ترتيب وصول الـ keys المتساوية."
     },
     {
       "id": "l3-s13-lt",
@@ -604,7 +651,8 @@
         "After 15"
       ],
       "answer": 0,
-      "explanation": "With `<`, the walk stops at the first key that is not smaller, 9a, so the new 9 goes in front of the older ones. The list is still sorted, but equal keys are no longer in the order they arrived, which the question forbids."
+      "explanation": "With `<`, the walk stops at the first key that is not smaller, 9a, so the new 9 goes in front of the older ones. The list is still sorted, but equal keys are no longer in the order they arrived, which the question forbids.",
+      "explanation_ar": "لو استخدمنا `<`، هنقف عند أول key مش أصغر من اللي بنضيفه، وهو 9a، فالـ 9 الجديد هيتحط قبل التسعات القديمة. الـ list لسه مترتّبة، بس الـ keys المتساوية مبقتش بترتيب وصولها، وده مخالف للمطلوب في السؤال."
     }
   ]
 }

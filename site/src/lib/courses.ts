@@ -33,6 +33,16 @@ export const COURSES: readonly Course[] = [
       { n: 5, title: 'Queue' },
     ],
   },
+  {
+    code: 'CS512',
+    title: 'Design and Analysis of Algorithms',
+    description: 'Designing and analyzing algorithms in Python: searching, sorting, greedy, graph algorithms and complexity.',
+    lang: 'python',
+    lectures: [
+      { n: 1, title: 'Introduction' },
+      { n: 2, title: 'Search and Sort' },
+    ],
+  },
 ];
 
 /** URL segment for a course: /cs505/... */

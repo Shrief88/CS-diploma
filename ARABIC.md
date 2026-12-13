@@ -29,6 +29,7 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | | expression, operator, literal, input, output, maximum, log, error |
 | library, precedence | top, head, operand, token, record, exception, flag, container, resource, signature, copy assignment, push and pop (operations) |
 | cycle | cursor, link, traversal, tail |
+| tuple, tree, notation, Big-O | pseudocode, recurrence, timer, order of growth, linear search, binary search, bubble sort, insertion sort, sort, pass, swap, probe, range, permutation, median, dynamic programming, brute force, overhead, syntax, Python |
 | grid, cell, layer, call, run | rear, front, enqueue, dequeue, FIFO, LIFO, container adapter, buffer, event, processor, recursion, selection sort, counter, timestamp, BFS, path, binary number, statement, trace, owner, integer, assignment, declaration, dereference, pair, `new` and `delete` (operators) |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.

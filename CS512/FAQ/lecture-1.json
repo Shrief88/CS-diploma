@@ -1,0 +1,97 @@
+{
+  "lecture": 1,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "What is the difference between an algorithm and a program?",
+      "a": "An algorithm is the idea: a precise sequence of steps that turns an input into an output, independent of any language. A program is one implementation of an algorithm in a specific language on a specific machine. The same algorithm (say, linear search) can be written as many different programs, and analyzing the algorithm tells you something about all of them at once.",
+      "q_ar": "إيه الفرق بين الـ algorithm والبرنامج؟",
+      "a_ar": "الـ algorithm هو الفكرة: سلسلة خطوات دقيقة بتحوّل الـ input لـ output، ومش مربوطة بأي لغة. البرنامج هو implementation واحد للـ algorithm بلغة معينة على جهاز معين. نفس الـ algorithm (الـ linear search مثلًا) ممكن يتكتب بكذا برنامج مختلف، ولما تحلل الـ algorithm بتعرف حاجة عن البرامج دي كلها مرة واحدة."
+    },
+    {
+      "topic": "Basics",
+      "q": "If computers do a billion operations per second, why does the choice of algorithm matter?",
+      "a": "Because a bad algorithm can need far more than a billion operations. `FibRecurs(100)` needs about 10^21 lines, which is tens of thousands of years even at a billion per second, while `FibList(100)` needs 202. A faster machine only divides the time by a constant; a better algorithm changes how fast the time grows as the input gets bigger.",
+      "q_ar": "لو الكمبيوتر بيعمل مليار عملية في الثانية، اختيار الـ algorithm فارق في إيه؟",
+      "a_ar": "عشان الـ algorithm الوحش ممكن يحتاج أكتر من مليار عملية بكتير. `FibRecurs(100)` محتاجة حوالي 10^21 سطر، يعني عشرات الآلاف من السنين حتى بمليار في الثانية، و`FibList(100)` محتاجة 202. الجهاز الأسرع بيقسم الوقت على رقم ثابت بس، لكن الـ algorithm الأحسن بيغيّر سرعة كِبر الوقت لما الـ input يكبر."
+    },
+    {
+      "topic": "Fibonacci",
+      "q": "Why is `FibRecurs` exponential when there are only `n + 1` different Fibonacci values to compute?",
+      "a": "Because it never remembers what it computed. `F(n)` calls `F(n−1)` and `F(n−2)`, but `F(n−1)` also calls `F(n−2)`, so `F(n−2)` is computed twice. `F(n−3)` is computed three times, `F(n−4)` five times, and so on. The number of calls grows like the Fibonacci numbers themselves, about 1.6 times more for each increase of `n` by 1.",
+      "code": "def fib_recurs(n):\n    if n <= 1:\n        return n\n    return fib_recurs(n - 1) + fib_recurs(n - 2)\n\n# fib_recurs(5) makes 15 calls; fib_recurs(30) makes 2,692,537",
+      "q_ar": "ليه `FibRecurs` أُسي مع إن فيه `n + 1` قيمة Fibonacci مختلفة بس محتاجين نحسبها؟",
+      "a_ar": "عشان عمره ما بيفتكر اللي حسبه. `F(n)` بتنادي `F(n−1)` و`F(n−2)`، بس `F(n−1)` كمان بتنادي `F(n−2)`، فـ `F(n−2)` بتتحسب مرتين. و`F(n−3)` بتتحسب تلات مرات، و`F(n−4)` خمس مرات، وهكذا. عدد الـ calls بيكبر زي أرقام Fibonacci نفسها، حوالي 1.6 مرة زيادة كل ما `n` تزيد 1."
+    },
+    {
+      "topic": "Fibonacci",
+      "q": "Where does the `+ 3` in `T(n) = T(n − 1) + T(n − 2) + 3` come from?",
+      "a": "`T(n)` counts lines executed. For `n > 1`, the call itself runs 3 lines of the pseudocode (the `if n ≤ 1` test, the `else`, and the `return` that adds the two results). Everything else is the work of the two recursive calls, which is `T(n − 1) + T(n − 2)`. For `n ≤ 1` it runs only the test and `return n`, so `T(n) = 2`.",
+      "code": "FibRecurs(n)\n    if n ≤ 1:\n        return n\n    else:\n        return FibRecurs(n − 1) + FibRecurs(n − 2)",
+      "codeLang": "text",
+      "q_ar": "الـ `+ 3` اللي في `T(n) = T(n − 1) + T(n − 2) + 3` جاية منين؟",
+      "a_ar": "الـ `T(n)` بتعد السطور اللي بتتنفذ. لما `n > 1`، الـ call نفسها بتنفذ 3 سطور من الـ pseudocode (اختبار `if n ≤ 1`، والـ `else`، والـ `return` اللي بيجمع النتيجتين). كل الباقي هو شغل الـ calls الاتنين بالـ recursion، اللي هو `T(n − 1) + T(n − 2)`. ولما `n ≤ 1` بتنفذ الاختبار و`return n` بس، فـ `T(n) = 2`."
+    },
+    {
+      "topic": "Fibonacci",
+      "q": "How does `FibList` get `T(n) = 2n + 2`?",
+      "a": "Four lines run once: creating the array, `F[0] ← 0`, `F[1] ← 1`, and `return F[n]`. The loop runs for `i = 2, ..., n`, which is `n − 1` times, and each time it executes the loop header and the assignment, 2 lines. Total: `4 + 2(n − 1) = 2n + 2`.",
+      "code": "FibList(n)\n    create an array F[0 ... n]\n    F[0] ← 0\n    F[1] ← 1\n    for i from 2 to n:\n        F[i] ← F[i − 1] + F[i − 2]\n    return F[n]",
+      "codeLang": "text",
+      "q_ar": "إزاي `FibList` طلع `T(n) = 2n + 2`؟",
+      "a_ar": "أربع سطور بيتنفذوا مرة: إنشاء الـ array، و`F[0] ← 0`، و`F[1] ← 1`، و`return F[n]`. الـ loop بتلف لـ `i = 2, ..., n`، يعني `n − 1` مرة، وكل مرة بتنفذ سطر الـ loop والـ assignment، يعني سطرين. المجموع: `4 + 2(n − 1) = 2n + 2`."
+    },
+    {
+      "topic": "Fibonacci",
+      "q": "The slides say `T(100) ≈ 1.77 × 10^21`, but working out the recurrence gives about `2.9 × 10^21`. Which is right?",
+      "a": "The recurrence `T(n) = T(n − 1) + T(n − 2) + 3` with `T(0) = T(1) = 2` works out to exactly `T(n) = 5F(n + 1) − 3`, which is about 2.9 × 10^21 for `n = 100`. The slides' 1.77 × 10^21 doesn't follow from that recurrence. What matters is the size: about 10^21 counted steps, which at a billion steps per second is tens of thousands of years. If you are asked to compute `T(n)` for a small `n`, use the recurrence.",
+      "q_ar": "الـ slides بتقول `T(100) ≈ 1.77 × 10^21`، بس لما بحل الـ recurrence بيطلع حوالي `2.9 × 10^21`. أنهي فيهم الصح؟",
+      "a_ar": "الـ recurrence ده `T(n) = T(n − 1) + T(n − 2) + 3` مع `T(0) = T(1) = 2` بيطلع بالظبط `T(n) = 5F(n + 1) − 3`، وده حوالي 2.9 × 10^21 لما `n = 100`. رقم الـ slides اللي هو 1.77 × 10^21 مش طالع من الـ recurrence ده. اللي يهم هو الحجم: حوالي 10^21 خطوة، وده بمليار خطوة في الثانية عشرات الآلاف من السنين. ولو اتطلب منك تحسب `T(n)` لـ `n` صغيرة، استخدم الـ recurrence."
+    },
+    {
+      "topic": "Fibonacci",
+      "q": "Does `FibList` need the whole array?",
+      "a": "No. Each step only uses the last two values, so you can keep two variables instead of an array of `n + 1` slots. The number of steps stays linear and you store a constant number of variables instead of `n + 1` (the numbers themselves still get longer as `n` grows). The slides use the array because it shows the idea clearly: store each answer once and reuse it.",
+      "code": "def fib_two_vars(n):\n    a, b = 0, 1          # F(0), F(1)\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+      "q_ar": "هو `FibList` محتاج الـ array كلها؟",
+      "a_ar": "لأ. كل خطوة بتستخدم آخر قيمتين بس، فممكن تحتفظ بـ variables اتنين بدل array فيها `n + 1` خانة. عدد الخطوات بيفضل خطي، وبتخزن عدد ثابت من الـ variables بدل `n + 1` (الأرقام نفسها بتفضل تطول مع كِبر `n`). الـ slides بتستخدم الـ array عشان بتوضح الفكرة: خزّن كل إجابة مرة واحدة واستخدمها تاني."
+    },
+    {
+      "topic": "Cases",
+      "q": "Is the best case of linear search an empty list or the key in the first position?",
+      "a": "Strictly, the cases compare inputs of the same size `n`, so for a list with `n ≥ 1` من الـ elements the best case is the key in the first position: one comparison (3 steps: assign `e`, compare, `return True`). The slides' operation count takes the extreme empty list (`n = 0`), where only `return False` runs, 1 step. Either way the best case is a constant that doesn't depend on `n`.",
+      "q_ar": "أحسن حالة للـ linear search هي list فاضية ولا الـ key في أول مكان؟",
+      "a_ar": "الأدق إن الحالات بتقارن inputs من نفس الحجم `n`، فلـ list فيها `n ≥ 1` من الـ elements أحسن حالة هي إن الـ key يبقى في أول مكان: مقارنة واحدة (3 خطوات: assign لـ `e`، ومقارنة، و`return True`). عد العمليات في الـ slides بياخد الحالة المتطرفة بتاعة list فاضية (`n = 0`)، اللي بيتنفذ فيها `return False` بس، خطوة واحدة. وفي الحالتين أحسن حالة رقم ثابت مش معتمد على `n`."
+    },
+    {
+      "topic": "Cases",
+      "q": "Is the best case the same as a small input?",
+      "a": "No. The cases compare inputs of the **same size** `n`. The best case is the luckiest arrangement of `n` elements (the key first), the worst case is the unluckiest (the key missing). A small list is not a best case; it is a different input size.",
+      "q_ar": "هي أحسن حالة يعني input صغير؟",
+      "a_ar": "لأ. الحالات بتقارن inputs من **نفس الحجم** `n`. أحسن حالة هي أسعد ترتيب لـ `n` من الـ elements (الـ key في الأول)، وأسوأ حالة هي أتعس ترتيب (الـ key مش موجود). الـ list الصغيرة مش أحسن حالة، دي حجم input تاني خالص."
+    },
+    {
+      "topic": "Measuring",
+      "q": "Why does the slides' timer code crash on my computer?",
+      "a": "The slides call `time.clock()`, which was removed in Python 3.8. Any current Python raises `AttributeError: module 'time' has no attribute 'clock'`. Use `time.perf_counter()`, which is designed for measuring short intervals.",
+      "code": "import time\n\nt0 = time.perf_counter()\ntotal = 0\nfor i in range(10000000):\n    total += i\nprint(\"Time of Running :\", time.perf_counter() - t0)",
+      "q_ar": "ليه كود الـ timer اللي في الـ slides بيقع عندي؟",
+      "a_ar": "الـ slides بتنادي `time.clock()`، ودي اتشالت في Python 3.8. أي Python حالي هيطلّع `AttributeError: module 'time' has no attribute 'clock'`. استخدم `time.perf_counter()`، اللي معمولة مخصوص لقياس الفترات القصيرة."
+    },
+    {
+      "topic": "Measuring",
+      "q": "Do I have to count `total += i` as 1 operation or 2?",
+      "a": "There is no single rule, which is exactly the weakness the slides point out. The slides count it as 2 (an addition and an assignment). What matters is being consistent, and noticing that any reasonable choice gives the same kind of growth: `1 + 3x` and `3x + 5` are both linear in `x`. Order of growth is designed to ignore these small differences.",
+      "q_ar": "لازم أعد `total += i` كعملية واحدة ولا اتنين؟",
+      "a_ar": "مفيش قاعدة واحدة، وده بالظبط نقطة الضعف اللي الـ slides بتشاور عليها. الـ slides بتعدها اتنين (جمع وassignment). المهم إنك تبقى ثابت على طريقة واحدة، وتلاحظ إن أي اختيار معقول بيدي نفس نوع الكِبر: `1 + 3x` و`3x + 5` الاتنين خطيين في `x`. والـ order of growth معمول مخصوص عشان يتجاهل الفروق الصغيرة دي."
+    },
+    {
+      "topic": "Measuring",
+      "q": "Why does the loop in `mysum(x)` run `x + 1` times and not `x` times?",
+      "a": "`range(x + 1)` produces `0, 1, ..., x`, which is `x + 1` values. The slides count the loop as `x` iterations to keep the formula simple (`1 + 3x`). Counting `x + 1` iterations and the `return` gives `3x + 5`. Both are linear, so the difference doesn't change the conclusion.",
+      "code": "def mysum(x):\n    total = 0\n    for i in range(x + 1):   # i = 0, 1, ..., x\n        total += i\n    return total",
+      "q_ar": "ليه الـ loop اللي في `mysum(x)` بتلف `x + 1` مرة مش `x`؟",
+      "a_ar": "`range(x + 1)` بتطلّع `0, 1, ..., x`، يعني `x + 1` قيمة. الـ slides بتحسب الـ loop كأنها `x` لفة عشان المعادلة تبقى بسيطة (`1 + 3x`). لو حسبت `x + 1` لفة والـ `return` هتطلع `3x + 5`. الاتنين خطيين، فالفرق مش بيغيّر النتيجة."
+    }
+  ]
+}

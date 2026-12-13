@@ -1,0 +1,121 @@
+{
+  "lecture": 2,
+  "items": [
+    {
+      "topic": "Searching",
+      "q": "Why does binary search need the list to be sorted?",
+      "a": "After comparing the key with `A[mid]`, binary search throws away half the list. That is only safe if everything on the left of `mid` is at most `A[mid]` and everything on the right is at least `A[mid]`, which is what sorted means. On an unsorted list it can throw away the half that holds the key and wrongly report NOT FOUND.",
+      "code": "binary_search([5, 1, 4, 2, 3], 1)   # -1, although 1 is at index 1",
+      "q_ar": "ليه الـ binary search محتاج الـ list تبقى مترتبة؟",
+      "a_ar": "بعد ما الـ binary search يقارن الـ key بـ `A[mid]`، بيرمي نص الـ list. وده آمن بس لو كل اللي على شمال `mid` قيمته على الأكتر قد `A[mid]`، وكل اللي على يمينه قيمته على الأقل قد `A[mid]`، وده معنى إنها مترتبة. على list مش مترتبة ممكن يرمي النص اللي فيه الـ key ويقول NOT FOUND غلط."
+    },
+    {
+      "topic": "Searching",
+      "q": "Why is it `low = mid + 1` and `high = mid - 1`, not `low = mid` and `high = mid`?",
+      "a": "`A[mid]` has already been compared with the key and wasn't equal, so `mid` can be excluded. Keeping `mid` in the range can also make the loop run forever: with `low = 3`, `high = 4`, `mid` is 3, and `low = mid` leaves the range unchanged.",
+      "code": "while low <= high:\n    mid = (low + high) // 2\n    if A[mid] == key:\n        return mid\n    elif A[mid] < key:\n        low = mid + 1     # mid is already ruled out\n    else:\n        high = mid - 1",
+      "q_ar": "ليه بنكتب `low = mid + 1` و`high = mid - 1`، مش `low = mid` و`high = mid`؟",
+      "a_ar": "الـ `A[mid]` خلاص اتقارن بالـ key ومكانش مساويه، فينفع نشيل `mid` من الحسبة. ولو سبت `mid` جوه الـ range، الـ loop ممكن تلف للأبد: لما `low = 3` و`high = 4`، قيمة `mid` بتبقى 3، والسطر `low = mid` بيسيب الـ range زي ما هو."
+    },
+    {
+      "topic": "Searching",
+      "q": "Should the loop condition be `low <= high` or `low < high`?",
+      "a": "Use `low <= high` in this version. When `low == high`, one element is still left to check. With `low < high`, the loop would stop before comparing it, and a key sitting in that last spot would be reported as missing (for example, searching for the last element of a 2-element list).",
+      "q_ar": "شرط الـ loop يبقى `low <= high` ولا `low < high`؟",
+      "a_ar": "استخدم `low <= high` في النسخة دي. لما `low == high`، لسه فيه element واحد محتاج تشيك عليه. ومع `low < high`، الـ loop هتقف قبل ما تقارنه، والـ key اللي قاعد في المكان الأخير ده هيتقال إنه مش موجود (مثلًا، لو بتدور على آخر element في list فيها اتنين elements)."
+    },
+    {
+      "topic": "Searching",
+      "q": "Where does `⌊log₂ n⌋ + 1` come from?",
+      "a": "For `n ≥ 1`, each probe (one look at `A[mid]`) at least halves the range: `n`, `n/2`, `n/4`, ... You can halve `n` about `log₂ n` times before one element is left, and that last element takes one more probe. For `n = 15`, `⌊log₂ 15⌋ + 1 = 3 + 1 = 4`, which matches the note's 15-element trace (4 probes to find 22).",
+      "q_ar": "الـ `⌊log₂ n⌋ + 1` جاية منين؟",
+      "a_ar": "لما `n ≥ 1`، كل probe (بصة واحدة على `A[mid]`) بيقسم الـ range نصين على الأقل: `n`، و`n/2`، و`n/4`، ... تقدر تقسم `n` نصين حوالي `log₂ n` مرة لحد ما يفضل element واحد، والـ element الأخير ده بياخد probe كمان. لما `n = 15`، يبقى `⌊log₂ 15⌋ + 1 = 3 + 1 = 4`، وده نفس الـ trace اللي في الـ note على 15 element (4 probes عشان نلاقي 22)."
+    },
+    {
+      "topic": "Searching",
+      "q": "Is binary search always faster than linear search?",
+      "a": "Not on every input. If the key is the first element, linear search finds it at the first element it looks at, while binary search starts in the middle and may need about `log₂ n` من الـ probess. In the worst case, binary search wins by a huge margin: at most 20 probes against up to a million comparisons for `n = 1,000,000`. On average, if the key is equally likely to be at any position, linear search needs about `n/2` comparisons and binary search still about `log₂ n` من الـ probess. And binary search needs sorted data, which can cost more than one linear search.",
+      "q_ar": "هل الـ binary search دايمًا أسرع من الـ linear search؟",
+      "a_ar": "مش على كل input. لو الـ key هو أول element، الـ linear search بيلاقيه في أول element بيبص عليه، أما الـ binary search فبيبدأ من النص وممكن يحتاج حوالي `log₂ n` من الـ probes. في أسوأ حالة، الـ binary search بيكسب بفرق ضخم: 20 probe على الأكتر قصاد لحد مليون مقارنة لما `n = 1,000,000`. وفي المتوسط، لو احتمال إن الـ key يبقى في أي مكان زي بعضه، الـ linear search محتاج حوالي `n/2` مقارنة والـ binary search برضه حوالي `log₂ n` من الـ probes. وكمان الـ binary search محتاج data مترتبة، وده ممكن يكلف أكتر من linear search واحد."
+    },
+    {
+      "topic": "Searching",
+      "q": "If I have to sort first, is binary search still worth it?",
+      "a": "It depends on how many searches you do. In the worst case, `q` linear searches on `n` elements cost up to `q · n`, while sorting once and binary searching costs about `S(n) + q · log₂ n`, where `S(n)` is the sorting cost. With the lecture's `O(n²)` sorts, sorting pays off only after roughly `n` searches; for a single search, linear search is clearly cheaper.",
+      "q_ar": "لو لازم أرتب الأول، هل الـ binary search لسه يستاهل؟",
+      "a_ar": "ده بيعتمد على عدد مرات البحث. في أسوأ حالة، عدد `q` من الـ linear searches على `n` من الـ elements بيكلف لحد `q · n`، أما إنك ترتب مرة وتعمل binary search فبيكلف حوالي `S(n) + q · log₂ n`، و`S(n)` هي تكلفة الترتيب. ومع الـ sorts اللي في المحاضرة واللي بتاخد `O(n²)`، الترتيب بيستاهل بس بعد حوالي `n` مرة بحث، ولو هتدور مرة واحدة، الـ linear search أرخص بوضوح."
+    },
+    {
+      "topic": "Sorting",
+      "q": "What does \"permutation\" mean in the definition of sorting?",
+      "a": "A permutation is a rearrangement: the output has exactly the same elements as the input, the same number of times, just in a different order. That rules out \"sorting\" by dropping or duplicating elements: `[7, 2, 5, 5, 9.6]` must become `[2, 5, 5, 7, 9.6]`, with both 5s.",
+      "q_ar": "يعني إيه \"permutation\" في تعريف الـ sorting؟",
+      "a_ar": "الـ permutation هو إعادة ترتيب: الـ output فيه نفس الـ elements بتوع الـ input بالظبط، وبنفس عدد المرات، بس بترتيب مختلف. وده بيمنع إنك \"ترتب\" بإنك تشيل elements أو تكررها: `[7, 2, 5, 5, 9.6]` لازم تبقى `[2, 5, 5, 7, 9.6]`، والـ 5 الاتنين موجودين."
+    },
+    {
+      "topic": "Bubble sort",
+      "q": "In the slides' bubble sort, why does the loop stop when `swap` is `True`?",
+      "a": "The flag's name is backward. Each pass starts with `swap = True`, and any swap sets it to `False`. So `swap` being `True` at the end of a pass means \"this pass swapped nothing\", the list is sorted, and `while not swap` ends. Renaming it `sorted_so_far` would make the code read correctly.",
+      "code": "swap = False\nwhile not swap:\n    swap = True                 # assume this pass is clean\n    for j in range(1, len(L)):\n        if L[j-1] > L[j]:\n            swap = False        # a swap happened: need another pass\n            L[j-1], L[j] = L[j], L[j-1]",
+      "q_ar": "في الـ bubble sort اللي في الـ slides، ليه الـ loop بتقف لما `swap` يبقى `True`؟",
+      "a_ar": "اسم الـ flag معكوس. كل pass بيبدأ بـ `swap = True`، وأي swap بيخليه `False`. فلو `swap` طلع `True` في آخر الـ pass، معناها \"الـ pass ده مبدّلش حاجة\"، يعني الـ list مترتبة، فالشرط `while not swap` بيخلص. لو غيّرت الاسم لـ `sorted_so_far` الكود هيتقري صح."
+    },
+    {
+      "topic": "Bubble sort",
+      "q": "Why is bubble sort `O(n)` in the best case but selection sort isn't?",
+      "a": "Bubble sort can tell that the list is sorted: a pass with no swaps proves it, so on a sorted list it stops after one pass of `n − 1` comparisons. Selection sort has no such check. To pick each minimum it must scan the whole unsorted part, and it can't know the minimum is already in place without scanning, so it always makes `n(n − 1)/2` comparisons.",
+      "q_ar": "ليه الـ bubble sort بياخد `O(n)` في أحسن حالة والـ selection sort لأ؟",
+      "a_ar": "الـ bubble sort يقدر يعرف إن الـ list مترتبة: pass مفيهوش swaps بيثبت ده، فعلى list مترتبة بيقف بعد pass واحد فيه `n − 1` مقارنة. أما الـ selection sort فمعندوش الشرط ده. عشان يختار كل أصغر قيمة لازم يمسح الجزء المش مترتب كله، ومش هيعرف إن الأصغر في مكانه أصلًا غير لما يمسح، فدايمًا بيعمل `n(n − 1)/2` مقارنة."
+    },
+    {
+      "topic": "Bubble sort",
+      "q": "The slides count `(n − 1) + (n − 2) + ... + 1` comparisons, but their code always compares `n − 1` pairs per pass. Which is right?",
+      "a": "Both describe valid bubble sorts. A version that skips the finished tail (the last `k` elements after pass `k`) makes `n(n − 1)/2` comparisons in the worst case. The slides' code doesn't skip it, so each pass makes `n − 1` comparisons, about `n(n − 1)` in the worst case. Both are `O(n²)`; skipping the tail roughly halves the work but doesn't change the order of growth.",
+      "q_ar": "الـ slides بتعد `(n − 1) + (n − 2) + ... + 1` مقارنة، بس الكود بتاعها دايمًا بيقارن `n − 1` من الـ pairs في كل pass. مين فيهم الصح؟",
+      "a_ar": "الاتنين بيوصفوا bubble sorts صح. النسخة اللي بتتخطى الآخر اللي خلص (آخر `k` من الـ elements بعد الـ pass رقم `k`) بتعمل `n(n − 1)/2` مقارنة في أسوأ حالة. أما كود الـ slides فمبيتخطاهوش، فكل pass بيعمل `n − 1` مقارنة، يعني حوالي `n(n − 1)` في أسوأ حالة. الاتنين `O(n²)`، وإنك تتخطى الآخر بيقسم الشغل على اتنين تقريبًا بس مش بيغيّر الـ order of growth."
+    },
+    {
+      "topic": "Selection sort",
+      "q": "Why do the slides write `O(n²)`, `Ω(n²)` and `Θ(n²)` for selection sort's worst, best and average cases?",
+      "a": "They are showing that selection sort takes about `n²` time in every case. Strictly, O is an upper bound, Ω a lower bound and Θ a tight bound, and any of them can describe any case; the Complexity lecture defines them. For now, the takeaway is that selection sort never does better than quadratic, even on a sorted list.",
+      "q_ar": "ليه الـ slides بتكتب `O(n²)` و`Ω(n²)` و`Θ(n²)` لأسوأ وأحسن ومتوسط حالة في الـ selection sort؟",
+      "a_ar": "هي بتوضح إن الـ selection sort بياخد وقت حوالي `n²` في كل الحالات. الأدق إن الـ O حد أعلى، والـ Ω حد أدنى، والـ Θ حد مظبوط، وأي واحد فيهم ممكن يوصف أي حالة، ومحاضرة الـ Complexity هتعرّفهم. دلوقتي المهم إن الـ selection sort عمره ما بيبقى أحسن من التربيعي، حتى على list مترتبة."
+    },
+    {
+      "topic": "Selection sort",
+      "q": "If selection sort and bubble sort are both `O(n²)`, is there any reason to prefer selection sort?",
+      "a": "Selection sort makes at most `n − 1` من الـ swapss, one per step, while bubble sort can make about `n²/2` من الـ swapss on a reversed list. When moving an element is expensive compared with comparing two, selection sort does far less moving. Bubble sort is better on an already-sorted list, or when only a few passes are needed, because it stops after the first clean pass.",
+      "q_ar": "لو الـ selection sort والـ bubble sort الاتنين `O(n²)`، فيه سبب أفضّل الـ selection sort؟",
+      "a_ar": "الـ selection sort بيعمل `n − 1` من الـ swaps على الأكتر، واحد في كل خطوة، أما الـ bubble sort فممكن يعمل حوالي `n²/2` من الـ swaps على list معكوسة. لما تحريك الـ element يبقى مكلف مقارنةً بإنك تقارن اتنين، الـ selection sort بيحرك أقل بكتير. والـ bubble sort أحسن على list مترتبة أصلًا، أو لما تبقى محتاج passes قليلة، عشان بيقف بعد أول pass نضيف."
+    },
+    {
+      "topic": "Insertion sort",
+      "q": "How is insertion sort different from selection sort? Both grow a sorted part on the left.",
+      "a": "Selection sort chooses which element goes next (the minimum of the rest) and puts it at the end of the sorted part, where it stays forever. Insertion sort takes the next element as it comes and finds its place inside the sorted part, shifting larger elements right. So selection sort's sorted part holds the final smallest values, while insertion sort's sorted part holds the elements seen so far, in order, and may still change.",
+      "q_ar": "الـ insertion sort بيختلف إزاي عن الـ selection sort؟ الاتنين بيكبّروا جزء مترتب على الشمال.",
+      "a_ar": "الـ selection sort بيختار أنهي element هييجي بعد كده (أصغر واحد في الباقي) ويحطه في آخر الجزء المترتب، وبيفضل هناك على طول. أما الـ insertion sort فبياخد الـ element اللي بعده زي ما هو، ويلاقيله مكانه جوه الجزء المترتب، ويزق الأكبر منه لليمين. فالجزء المترتب في الـ selection sort فيه أصغر القيم في أماكنها النهائية، أما في الـ insertion sort ففيه الـ elements اللي شافها لحد دلوقتي، مترتبة، وممكن لسه تتغير."
+    },
+    {
+      "topic": "Insertion sort",
+      "q": "Why does the inner loop of insertion sort check `j >= 0` first?",
+      "a": "When the key is smaller than everything in the sorted part, `j` runs past the front to `-1`. Without the `j >= 0` check, `L[j]` would read `L[-1]`, which in Python is the **last** element, not an error, and the comparison would use the wrong value. With `j >= 0` first, `and` stops before reading `L[-1]`.",
+      "code": "while j >= 0 and L[j] > key:   # check j first\n    L[j + 1] = L[j]\n    j -= 1\nL[j + 1] = key",
+      "q_ar": "ليه الـ loop الداخلية في الـ insertion sort بتشيك على `j >= 0` الأول؟",
+      "a_ar": "لما الـ key يبقى أصغر من كل اللي في الجزء المترتب، `j` بيعدي أول الـ list ويوصل لـ `-1`. ومن غير شرط `j >= 0`، الـ `L[j]` هيقرا `L[-1]`، اللي في Python هو **آخر** element، مش error، والمقارنة هتستخدم قيمة غلط. ولما `j >= 0` ييجي الأول، الـ `and` بيقف قبل ما يقرا `L[-1]`."
+    },
+    {
+      "topic": "Beyond the simple sorts",
+      "q": "How can sorting 0s and 1s be `O(n)` when the lecture's sorts are `O(n²)`?",
+      "a": "Bubble, selection and insertion sort only compare and move elements, so they work for any values. When you know every value is 0 or 1, you don't need comparisons: count the 0s in one pass and write that many 0s followed by 1s. The extra knowledge about the values is what makes linear time possible.",
+      "q_ar": "إزاي ترتيب الأصفار والوحايد يبقى `O(n)` والـ sorts اللي في المحاضرة `O(n²)`؟",
+      "a_ar": "الـ bubble والـ selection والـ insertion sort بيقارنوا الـ elements ويحركوها بس، فبيشتغلوا مع أي قيم. لما تبقى عارف إن كل قيمة يا 0 يا 1، مش محتاج مقارنات: عد الأصفار في لفة واحدة واكتب العدد ده أصفار وبعدها وحايد. المعلومة الزيادة عن القيم هي اللي بتخلي الوقت الخطي ممكن."
+    },
+    {
+      "topic": "Beyond the simple sorts",
+      "q": "Isn't keeping the 10 smallest numbers during a scan `O(10n)`, not `O(n)`?",
+      "a": "It is about `10n` steps, and that is `O(n)`. Order of growth ignores constant factors: 10 is fixed and doesn't grow with the input. Only a factor that grows with `n` (keeping the `n/2` smallest, say) would change the order of growth.",
+      "q_ar": "مش الاحتفاظ بأصغر 10 أرقام أثناء اللفة بيبقى `O(10n)`، مش `O(n)`؟",
+      "a_ar": "هو حوالي `10n` خطوة، وده `O(n)`. الـ order of growth بيتجاهل الثوابت: الـ 10 ثابت ومش بيكبر مع الـ input. بس المعامل اللي بيكبر مع `n` (زي إنك تحتفظ بأصغر `n/2` مثلًا) هو اللي هيغيّر الـ order of growth."
+    }
+  ]
+}

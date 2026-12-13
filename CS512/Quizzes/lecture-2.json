@@ -1,0 +1,427 @@
+{
+  "lecture": 2,
+  "questions": [
+    {
+      "id": "l2-search-requirements",
+      "type": "mcq",
+      "topic": "Linear vs binary search",
+      "prompt": "Which search algorithm can you use on an **unsorted** list?",
+      "options": [
+        "Binary search only",
+        "Linear search only",
+        "Both linear and binary search",
+        "Neither; the list must be sorted first"
+      ],
+      "answer": 1,
+      "explanation": "Linear search checks every element in turn, so the order doesn't matter. Binary search discards half the list after comparing with the middle element, which is only safe when the list is sorted.",
+      "explanation_ar": "الـ linear search بيراجع كل element بالدور، فالترتيب مش فارق معاه. أما الـ binary search فبيرمي نص الـ list بعد ما يقارن بالـ element اللي في النص، وده آمن بس لما الـ list تبقى مترتبة."
+    },
+    {
+      "id": "l2-linear-trace",
+      "type": "output",
+      "topic": "Linear search",
+      "prompt": "What does this print?",
+      "code": "def linear_search(A, key):\n    for i in range(len(A)):\n        if A[i] == key:\n            return i\n    return -1\n\nprint(linear_search([12, 25, 8, 40, 15], 40))",
+      "accept": [
+        "3"
+      ],
+      "explanation": "It compares 12, 25, 8 and then 40, which matches at index 3 (counting from 0). It returns as soon as it finds the key.",
+      "explanation_ar": "بيقارن 12، و25، و8، وبعدين 40، اللي بيطابق عند index 3 (لو بتعد من 0). وبيرجّع أول ما يلاقي الـ key."
+    },
+    {
+      "id": "l2-linear-comparisons",
+      "type": "output",
+      "topic": "Linear search",
+      "prompt": "How many comparisons does linear search make to find `9` in `[7, 2, 9, 5, 1, 6]`?",
+      "accept": [
+        "3"
+      ],
+      "explanation": "It checks 7 and 2 (two misses) and finds 9 on the third comparison, at index 2. It stops there and never looks at 5, 1 or 6.",
+      "explanation_ar": "بيشيك على 7 و2 (مقارنتين غلط) وبيلاقي 9 في المقارنة التالتة، عند index 2. وبيقف هناك ومش بيبص على 5 أو 1 أو 6 خالص."
+    },
+    {
+      "id": "l2-linear-worst",
+      "type": "mcq",
+      "topic": "Linear search",
+      "prompt": "What is the worst-case number of comparisons for linear search on a list of `n` elements, and when does it happen?",
+      "options": [
+        "`1`, when the key is first",
+        "`n/2`, when the key is in the middle",
+        "`n`, when the key is last or not in the list",
+        "`log₂ n`, when the list is sorted"
+      ],
+      "answer": 2,
+      "explanation": "If the key is the last element or missing, linear search must compare with all `n` elements. That makes it `O(n)`. Being sorted doesn't help linear search, because it never skips elements.",
+      "explanation_ar": "لو الـ key هو آخر element أو مش موجود، الـ linear search لازم يقارن بكل الـ `n` من الـ elements. وده بيخليه `O(n)`. والترتيب مش بيساعد الـ linear search، عشان هو عمره ما بيتخطى elements."
+    },
+    {
+      "id": "l2-binary-idea",
+      "type": "truefalse",
+      "topic": "Binary search",
+      "prompt": "In binary search, if `A[mid]` is smaller than the key, the key can only be at an index greater than `mid`.",
+      "answer": true,
+      "explanation": "The list is sorted, so every element at or before `mid` is at most `A[mid]`, which is smaller than the key. The search continues with `low = mid + 1`.",
+      "explanation_ar": "الـ list مترتبة، فكل element عند `mid` أو قبله قيمته على الأكتر قد `A[mid]`، اللي هو أصغر من الـ key. فالبحث بيكمل بـ `low = mid + 1`."
+    },
+    {
+      "id": "l2-binary-trace-22",
+      "type": "mcq",
+      "topic": "Binary search",
+      "prompt": "Binary search looks for `22` in this sorted list, using `mid = (low + high) // 2`. Which sequence of `mid` indices does it visit?",
+      "code": "A = [3, 4, 5, 7, 8, 9, 10, 12, 15, 19, 20, 21, 22, 24, 25]\n#    0  1  2  3  4  5   6   7   8   9  10  11  12  13  14",
+      "options": [
+        "7, 11, 13, 12",
+        "7, 10, 12",
+        "7, 11, 12",
+        "0, 1, 2, ..., 12"
+      ],
+      "answer": 0,
+      "explanation": "`mid = 7` (12 < 22, so `low = 8`), `mid = 11` (21 < 22, so `low = 12`), `mid = 13` (24 > 22, so `high = 12`), then `mid = 12` finds 22. Four probes (looks at `A[mid]`).",
+      "explanation_ar": "قيمة `mid = 7` (و12 < 22، يبقى `low = 8`)، وبعدين `mid = 11` (و21 < 22، يبقى `low = 12`)، وبعدين `mid = 13` (و24 > 22، يبقى `high = 12`)، وبعدين `mid = 12` بيلاقي 22. أربع probes (بصات على `A[mid]`)."
+    },
+    {
+      "id": "l2-binary-output",
+      "type": "output",
+      "topic": "Binary search",
+      "prompt": "What does this print? (`count` counts probes: loop iterations that look at `A[mid]`.)",
+      "code": "def binary_search(A, key):\n    low, high = 0, len(A) - 1\n    count = 0\n    while low <= high:\n        mid = (low + high) // 2\n        count += 1\n        if A[mid] == key:\n            return mid, count\n        elif A[mid] < key:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, count\n\nprint(binary_search([2, 4, 6, 8, 10, 12, 14], 12))",
+      "accept": [
+        "(5, 2)",
+        "5, 2"
+      ],
+      "explanation": "`mid = 3` (8 < 12, so `low = 4`), then `mid = (4 + 6) // 2 = 5` finds 12. It returns index 5 after 2 probes, printed as the tuple `(5, 2)`.",
+      "explanation_ar": "قيمة `mid = 3` (و8 < 12، يبقى `low = 4`)، وبعدين `mid = (4 + 6) // 2 = 5` بيلاقي 12. بيرجّع index 5 بعد اتنين probes، وبيتطبع كـ tuple شكلها `(5, 2)`."
+    },
+    {
+      "id": "l2-binary-not-found",
+      "type": "mcq",
+      "topic": "Binary search",
+      "prompt": "When does the loop version of binary search decide the key is **not** in the list?",
+      "options": [
+        "When `mid` reaches the last index",
+        "After exactly `log₂ n` comparisons",
+        "When `low` becomes greater than `high`",
+        "When `A[mid]` is larger than the key"
+      ],
+      "answer": 2,
+      "explanation": "`low` and `high` mark the part of the list that could still hold the key. When `low > high`, that part is empty, so the key isn't there. `A[mid] > key` only moves `high` left.",
+      "explanation_ar": "الـ `low` والـ `high` بيحددوا الجزء من الـ list اللي ممكن لسه يكون فيه الـ key. لما `low > high`، الجزء ده بيبقى فاضي، فالـ key مش موجود. والشرط `A[mid] > key` بيحرك `high` للشمال بس."
+    },
+    {
+      "id": "l2-binary-worst",
+      "type": "mcq",
+      "topic": "Binary search",
+      "prompt": "About how many probes (looks at the middle element) does binary search need in the worst case on a sorted list of 1,000,000 elements?",
+      "options": [
+        "About 20",
+        "About 1,000",
+        "About 500,000",
+        "About 1,000,000"
+      ],
+      "answer": 0,
+      "explanation": "Each probe halves the range, so the worst case is `⌊log₂ n⌋ + 1` من الـ probess. Since 2^20 is about a million, that is about 20. Linear search could need all 1,000,000 comparisons.",
+      "explanation_ar": "كل probe بيقسم الـ range نصين، فأسوأ حالة هي `⌊log₂ n⌋ + 1` من الـ probes. وبما إن 2^20 حوالي مليون، يبقى حوالي 20. أما الـ linear search فممكن يحتاج الـ 1,000,000 مقارنة كلهم."
+    },
+    {
+      "id": "l2-binary-unsorted",
+      "type": "output",
+      "topic": "Binary search",
+      "prompt": "What does `binary_search([3, 9, 1, 7, 5], 9)` return, using the standard loop version (`mid = (low + high) // 2`, return `-1` when not found)?",
+      "accept": [
+        "-1"
+      ],
+      "explanation": "`mid = 2` gives 1 < 9, so `low = 3`. `mid = 3` gives 7 < 9, so `low = 4`. `mid = 4` gives 5 < 9, so `low = 5` and the loop ends with `-1`. The list isn't sorted, so binary search threw away the left half, where 9 sits at index 1.",
+      "explanation_ar": "لما `mid = 2` بنلاقي 1 < 9، يبقى `low = 3`. ولما `mid = 3` بنلاقي 7 < 9، يبقى `low = 4`. ولما `mid = 4` بنلاقي 5 < 9، يبقى `low = 5` والـ loop تخلص بـ `-1`. الـ list مش مترتبة، فالـ binary search رمى النص الشمال، اللي فيه 9 عند index 1."
+    },
+    {
+      "id": "l2-compare-searches",
+      "type": "mcq",
+      "topic": "Linear vs binary search",
+      "prompt": "On the sorted list `[1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]`, which search finds the key `1` after looking at fewer elements?",
+      "options": [
+        "Binary search, because it is always faster",
+        "Linear search, because 1 is the first element",
+        "They take the same number of comparisons",
+        "Neither can find it"
+      ],
+      "answer": 1,
+      "explanation": "Linear search finds 1 at the first element it looks at. Binary search starts in the middle and needs 4 probes (`mid` = 8, 3, 1, 0). Binary search wins on average and in the worst case, but not on every single input.",
+      "explanation_ar": "الـ linear search بيلاقي 1 في أول element بيبص عليه. أما الـ binary search فبيبدأ من النص ومحتاج 4 probes (قيم `mid` هي 8، و3، و1، و0). الـ binary search بيكسب في المتوسط وفي أسوأ حالة، بس مش على كل input لوحده."
+    },
+    {
+      "id": "l2-when-sort-first",
+      "type": "mcq",
+      "topic": "Linear vs binary search",
+      "prompt": "You must search the same unsorted list of `n = 1,000` elements about 100,000 times. Which plan does the least work in the worst case?",
+      "options": [
+        "Use linear search every time",
+        "Sort the list again before every binary search",
+        "Use binary search on the unsorted list",
+        "Sort the list once, then use binary search for each search"
+      ],
+      "answer": 3,
+      "explanation": "In the worst case, linear search every time costs up to `100,000 × 1,000 = 10^8` comparisons. Sorting once with an `O(n²)` sort costs about `1,000²/2 = 500,000` comparisons, and then each binary search needs at most 10 probes, at most `10^6` in total. Re-sorting before every search wastes that work, and binary search on unsorted data gives wrong answers. With only a few searches, plain linear search would be cheaper.",
+      "explanation_ar": "في أسوأ حالة، إنك تعمل linear search كل مرة بيكلف لحد `100,000 × 1,000 = 10^8` مقارنة. إنك ترتب مرة واحدة بـ sort بـ `O(n²)` بيكلف حوالي `1,000²/2 = 500,000` مقارنة، وبعدين كل binary search محتاج 10 probes على الأكتر، يعني `10^6` على الأكتر في المجموع. إعادة الترتيب قبل كل بحث بتضيع الشغل ده، والـ binary search على data مش مترتبة بيدي إجابات غلط. ولو مرات البحث قليلة، الـ linear search العادي هيبقى أرخص."
+    },
+    {
+      "id": "l2-sorting-permutation",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "Sorting `[7, 2, 5, 5, 9.6]` correctly gives `[2, 5, 7, 9.6]`.",
+      "answer": false,
+      "explanation": "The output must be a permutation of the input, so duplicates stay. The correct result is `[2, 5, 5, 7, 9.6]`.",
+      "explanation_ar": "الـ output لازم يبقى permutation للـ input، فالمكرر بيفضل. والنتيجة الصح هي `[2, 5, 5, 7, 9.6]`."
+    },
+    {
+      "id": "l2-bubble-pass",
+      "type": "mcq",
+      "topic": "Bubble sort",
+      "prompt": "What is the list after the **first pass** of bubble sort on `[6, 5, 3, 1, 8, 7, 2, 4]`?",
+      "options": [
+        "`[1, 2, 3, 4, 5, 6, 7, 8]`",
+        "`[5, 3, 1, 6, 7, 2, 4, 8]`",
+        "`[5, 6, 3, 1, 8, 7, 2, 4]`",
+        "`[1, 6, 5, 3, 8, 7, 2, 4]`"
+      ],
+      "answer": 1,
+      "explanation": "Each out-of-order neighbor pair is swapped as the pass moves right: 6 moves past 5, 3 and 1, stops at 8, and then 8 moves past 7, 2 and 4 to the end. The largest value always reaches the last position after the first pass.",
+      "explanation_ar": "كل اتنين جيران ترتيبهم غلط بيتبدّل والـ pass ماشي لليمين: الـ 6 بيعدي 5 و3 و1، ويقف عند 8، وبعدين الـ 8 بيعدي 7 و2 و4 لحد الآخر. أكبر قيمة دايمًا بتوصل لآخر مكان بعد أول pass."
+    },
+    {
+      "id": "l2-bubble-print",
+      "type": "output",
+      "topic": "Bubble sort",
+      "prompt": "How many lines does the slides' `bubble_sort` print for `[6, 5, 3, 1, 8, 7, 2, 4]`?",
+      "code": "def bubble_sort(L):\n    swap = False\n    while not swap:\n        swap = True\n        print(L)\n        for j in range(1, len(L)):\n            if L[j-1] > L[j]:\n                swap = False\n                temp = L[j]\n                L[j] = L[j-1]\n                L[j-1] = temp",
+      "accept": [
+        "6"
+      ],
+      "explanation": "It prints at the start of every pass. Passes 1 to 5 each swap something, and the list is sorted after pass 5. Pass 6 prints the sorted list, finds no swaps, and the loop ends: 6 lines.",
+      "explanation_ar": "بيطبع في أول كل pass. الـ passes من 1 لـ 5 كل واحد فيهم بيبدّل حاجة، والـ list بتبقى مترتبة بعد الـ pass الخامس. الـ pass السادس بيطبع الـ list المترتبة، ومبيلاقيش swaps، والـ loop بتخلص: 6 سطور."
+    },
+    {
+      "id": "l2-bubble-flag",
+      "type": "truefalse",
+      "topic": "Bubble sort",
+      "prompt": "In the `bubble_sort` from the previous question, `swap` is `True` at the end of a pass only if the pass made no swaps.",
+      "answer": true,
+      "explanation": "Each pass starts with `swap = True` and any swap sets it to `False`. So despite its name, `swap == True` means \"no swap happened\", and `while not swap` stops after a clean pass.",
+      "explanation_ar": "كل pass بيبدأ بـ `swap = True` وأي swap بيخليه `False`. فعكس اسمه، `swap == True` معناها \"محصلش swap\"، والشرط `while not swap` بيقف بعد pass نضيف."
+    },
+    {
+      "id": "l2-bubble-comparisons",
+      "type": "output",
+      "topic": "Bubble sort",
+      "prompt": "A bubble sort that shrinks each pass makes `(n − 1) + (n − 2) + ... + 1` comparisons in the worst case. How many is that for `n = 10`?",
+      "accept": [
+        "45"
+      ],
+      "explanation": "The sum is `n(n − 1)/2 = 10 × 9 / 2 = 45`. That `n²/2` growth is why bubble sort is `O(n²)`.",
+      "explanation_ar": "المجموع `n(n − 1)/2 = 10 × 9 / 2 = 45`. والنمو ده بتاع `n²/2` هو السبب إن الـ bubble sort بيبقى `O(n²)`."
+    },
+    {
+      "id": "l2-bubble-best",
+      "type": "mcq",
+      "topic": "Bubble sort",
+      "prompt": "What is the best-case time of bubble sort with the \"stop when a pass makes no swaps\" check, and on which input?",
+      "options": [
+        "`O(1)` on any input",
+        "`O(n)` on a reversed list",
+        "`O(n)` on an already-sorted list",
+        "`O(n²)` on every input"
+      ],
+      "answer": 2,
+      "explanation": "On a sorted list, the first pass compares `n − 1` pairs, swaps nothing, and the algorithm stops: `O(n)`. A reversed list is the worst case, `O(n²)`.",
+      "explanation_ar": "على list مترتبة، أول pass بيقارن `n − 1` من الـ pairs، ومبيبدّلش حاجة، والـ algorithm بيقف: `O(n)`. والـ list المعكوسة هي أسوأ حالة، `O(n²)`."
+    },
+    {
+      "id": "l2-bubble-space",
+      "type": "truefalse",
+      "topic": "Bubble sort",
+      "prompt": "Bubble sort needs `O(n)` extra memory to hold a copy of the list.",
+      "answer": false,
+      "explanation": "Bubble sort swaps elements inside the list itself. The only extra memory the sort needs is the `temp` variable (and the loop variables), so its extra space is `O(1)`. (The slides' `print(L)` builds text for display, which isn't part of sorting.)",
+      "explanation_ar": "الـ bubble sort بيبدّل الـ elements جوه الـ list نفسها. والـ memory الزيادة الوحيدة اللي الـ sort محتاجها هي الـ variable اللي اسمه `temp` (ومعاه variables الـ loop)، فالمساحة الزيادة بتاعته `O(1)`. (الـ `print(L)` اللي في الـ slides بيعمل نص للعرض، وده مش جزء من الترتيب.)"
+    },
+    {
+      "id": "l2-selection-trace",
+      "type": "mcq",
+      "topic": "Selection sort",
+      "prompt": "What is the list after the first **two** steps (`i = 0` and `i = 1`) of selection sort on `[5, 2, 4, 6, 1, 3]`?",
+      "options": [
+        "`[1, 2, 4, 6, 5, 3]`",
+        "`[2, 5, 4, 6, 1, 3]`",
+        "`[1, 2, 3, 6, 5, 4]`",
+        "`[2, 4, 5, 6, 1, 3]`"
+      ],
+      "answer": 0,
+      "explanation": "Step `i = 0` swaps the minimum, 1 (index 4), with index 0: `[1, 2, 4, 6, 5, 3]`. Step `i = 1` finds the minimum of the rest is 2, already at index 1, so nothing moves.",
+      "explanation_ar": "الخطوة `i = 0` بتبدّل الأصغر، اللي هو 1 (عند index 4)، مع index 0: النتيجة `[1, 2, 4, 6, 5, 3]`. والخطوة `i = 1` بتلاقي إن أصغر واحد في الباقي هو 2، وهو أصلًا عند index 1، فمفيش حاجة بتتحرك."
+    },
+    {
+      "id": "l2-selection-output",
+      "type": "output",
+      "topic": "Selection sort",
+      "prompt": "What does this print?",
+      "code": "def selection_sort(L):\n    n = len(L)\n    swaps = 0\n    for i in range(n - 1):\n        min_index = i\n        for j in range(i + 1, n):\n            if L[j] < L[min_index]:\n                min_index = j\n        if min_index != i:\n            L[i], L[min_index] = L[min_index], L[i]\n            swaps += 1\n    print(L, swaps)\n\nselection_sort([3, 4, 2, 1])",
+      "accept": [
+        "[1, 2, 3, 4] 3",
+        "[1,2,3,4] 3",
+        "[1, 2, 3, 4], 3"
+      ],
+      "explanation": "`i = 0`: minimum 1 (index 3) swaps with 3, giving `[1, 4, 2, 3]`. `i = 1`: minimum 2 (index 2) swaps with 4, giving `[1, 2, 4, 3]`. `i = 2`: minimum 3 (index 3) swaps with 4, giving `[1, 2, 3, 4]`. Three real swaps.",
+      "explanation_ar": "عند `i = 0`: الأصغر 1 (عند index 3) بيتبدّل مع 3، والنتيجة `[1, 4, 2, 3]`. وعند `i = 1`: الأصغر 2 (عند index 2) بيتبدّل مع 4، والنتيجة `[1, 2, 4, 3]`. وعند `i = 2`: الأصغر 3 (عند index 3) بيتبدّل مع 4، والنتيجة `[1, 2, 3, 4]`. تلات swaps حقيقية."
+    },
+    {
+      "id": "l2-selection-best",
+      "type": "truefalse",
+      "topic": "Selection sort",
+      "prompt": "Selection sort runs in `O(n)` time on an already-sorted list.",
+      "answer": false,
+      "explanation": "Finding the minimum of the unsorted part always scans all of it, so selection sort makes `n(n − 1)/2` comparisons on every input. Its best case is still quadratic, which the slides write as `Ω(n²)`.",
+      "explanation_ar": "إنك تدور على أصغر قيمة في الجزء المش مترتب بيخليك تمسحه كله دايمًا، فالـ selection sort بيعمل `n(n − 1)/2` مقارنة على كل input. يعني أحسن حالة عنده برضه تربيعية، والـ slides بتكتبها `Ω(n²)`."
+    },
+    {
+      "id": "l2-selection-swaps",
+      "type": "mcq",
+      "topic": "Selection sort",
+      "prompt": "At most how many swaps does selection sort make on a list of `n` elements?",
+      "options": [
+        "`n(n − 1)/2`",
+        "`log₂ n`",
+        "`n²`",
+        "`n − 1`"
+      ],
+      "answer": 3,
+      "explanation": "It makes at most one swap per step, putting the minimum into position `i`, for `i = 0, ..., n − 2`. That is at most `n − 1` swaps, far fewer than bubble sort's worst case.",
+      "explanation_ar": "بيعمل swap واحد على الأكتر في كل خطوة، بيحط فيه الأصغر في مكان `i`، لما `i = 0, ..., n − 2`. يعني `n − 1` من الـ swaps على الأكتر، أقل بكتير من أسوأ حالة الـ bubble sort."
+    },
+    {
+      "id": "l2-insertion-trace",
+      "type": "mcq",
+      "topic": "Insertion sort",
+      "prompt": "Insertion sort on `[6, 5, 3, 1, 8, 7, 2, 4]` has just inserted the key at `i = 3`. What does the list look like?",
+      "options": [
+        "`[1, 3, 5, 6, 8, 7, 2, 4]`",
+        "`[3, 5, 6, 1, 8, 7, 2, 4]`",
+        "`[1, 2, 3, 4, 6, 5, 8, 7]`",
+        "`[5, 6, 3, 1, 8, 7, 2, 4]`"
+      ],
+      "answer": 0,
+      "explanation": "After `i = 1` the front is `[5, 6]`, after `i = 2` it is `[3, 5, 6]`, and at `i = 3` the key 1 shifts past 6, 5 and 3 to the front: `[1, 3, 5, 6 | 8, 7, 2, 4]`.",
+      "explanation_ar": "بعد `i = 1` أول الـ list بيبقى `[5, 6]`، وبعد `i = 2` بيبقى `[3, 5, 6]`، وعند `i = 3` الـ key اللي هو 1 بيتزق ويعدي 6 و5 و3 لحد الأول: `[1, 3, 5, 6 | 8, 7, 2, 4]`."
+    },
+    {
+      "id": "l2-insertion-output",
+      "type": "output",
+      "topic": "Insertion sort",
+      "prompt": "What does this print?",
+      "code": "def insertion_sort(L):\n    shifts = 0\n    for i in range(1, len(L)):\n        key = L[i]\n        j = i - 1\n        while j >= 0 and L[j] > key:\n            L[j + 1] = L[j]\n            j -= 1\n            shifts += 1\n        L[j + 1] = key\n    print(shifts)\n\ninsertion_sort([4, 3, 2, 1])",
+      "accept": [
+        "6"
+      ],
+      "explanation": "The list is reversed, the worst case. The key 3 shifts past 1 element, 2 past 2, and 1 past 3: `1 + 2 + 3 = 6 = n(n − 1)/2` for `n = 4`.",
+      "explanation_ar": "الـ list معكوسة، ودي أسوأ حالة. الـ key اللي هو 3 بيعدي element واحد، و2 بيعدي اتنين، و1 بيعدي تلاتة: `1 + 2 + 3 = 6 = n(n − 1)/2` لما `n = 4`."
+    },
+    {
+      "id": "l2-insertion-best",
+      "type": "mcq",
+      "topic": "Insertion sort",
+      "prompt": "On which input does insertion sort run in `O(n)` time?",
+      "options": [
+        "A reversed list",
+        "A list with all values different",
+        "An already-sorted list",
+        "It never runs in `O(n)` time"
+      ],
+      "answer": 2,
+      "explanation": "On a sorted list, each key is compared once with its left neighbor, which is not larger, so nothing shifts: `n − 1` comparisons in total. A reversed list makes every key shift all the way to the front, `O(n²)`.",
+      "explanation_ar": "على list مترتبة، كل key بيتقارن مرة واحدة بالـ element اللي على شماله، اللي مش أكبر منه، فمفيش حاجة بتتزق: `n − 1` مقارنة في المجموع. والـ list المعكوسة بتخلي كل key يتزق لحد الأول خالص، `O(n²)`."
+    },
+    {
+      "id": "l2-which-sort",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "Which of the three simple sorts does **not** get faster on an already-sorted list?",
+      "options": [
+        "Bubble sort (with the no-swap check)",
+        "Insertion sort",
+        "All three get faster",
+        "Selection sort"
+      ],
+      "answer": 3,
+      "explanation": "Bubble sort stops after one clean pass and insertion sort shifts nothing, so both are `O(n)` on sorted input. Selection sort still scans the whole unsorted part for each minimum, `n(n − 1)/2` comparisons.",
+      "explanation_ar": "الـ bubble sort بيقف بعد pass واحد نضيف، والـ insertion sort مبيزقش حاجة، فالاتنين `O(n)` على input مترتب. أما الـ selection sort فبرضه بيمسح الجزء المش مترتب كله عشان يلاقي كل أصغر قيمة، `n(n − 1)/2` مقارنة."
+    },
+    {
+      "id": "l2-in-place",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "Bubble sort, selection sort and insertion sort all use `O(1)` extra space.",
+      "answer": true,
+      "explanation": "All three rearrange the list in place and only keep a few extra variables (`temp`, `min_index`, `key`, loop indices), so the extra space doesn't grow with `n`.",
+      "explanation_ar": "التلاتة بيعيدوا ترتيب الـ list في مكانها، وبيحتفظوا بكام variable زيادة بس (`temp`، و`min_index`، و`key`، وindices الـ loop)، فالمساحة الزيادة مش بتكبر مع `n`."
+    },
+    {
+      "id": "l2-s1-zeros-ones",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "There is an algorithm that sorts `n` numbers, each equal to 0 or 1, in `O(n)` time. (Practice sheet Q1)",
+      "answer": true,
+      "explanation": "Count the 0s in one pass (call the count `n₀`), then output `n₀` zeros followed by `n − n₀` ones. That is two linear passes, `O(n)`, with no comparisons between elements.",
+      "explanation_ar": "عد الأصفار في لفة واحدة (سمّي العدد `n₀`)، وبعدين طلّع `n₀` صفر وبعدهم `n − n₀` واحد. دول لفتين خطيين، `O(n)`، من غير أي مقارنات بين الـ elements."
+    },
+    {
+      "id": "l2-s1-zeros-ones-output",
+      "type": "output",
+      "topic": "Comparing sorts",
+      "prompt": "What does this print? (Practice sheet Q1)",
+      "code": "def sort_zeros_ones(A):\n    n0 = 0\n    for x in A:\n        if x == 0:\n            n0 += 1\n    return [0] * n0 + [1] * (len(A) - n0)\n\nprint(sort_zeros_ones([1, 1, 0, 1, 0]))",
+      "accept": [
+        "[0, 0, 1, 1, 1]",
+        "[0,0,1,1,1]"
+      ],
+      "explanation": "The scan counts two 0s, so the output is `[0, 0]` followed by `5 − 2 = 3` ones: `[0, 0, 1, 1, 1]`.",
+      "explanation_ar": "اللفة بتعد صفرين، فالـ output هو `[0, 0]` وبعده `5 − 2 = 3` وحايد: `[0, 0, 1, 1, 1]`."
+    },
+    {
+      "id": "l2-s2-median-extremes",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "Given `n ≥ 20` numbers, the median of the smallest ten and the largest ten among them can be computed in `O(n)` time. (Practice sheet Q2)",
+      "answer": true,
+      "explanation": "A linear scan can keep the 10 smallest (and another the 10 largest) with a constant amount of work per element, so each scan is `O(n)`. The median of those 20 numbers takes constant time because 20 doesn't grow with `n`. Total: `O(n)`.",
+      "explanation_ar": "لفة خطية واحدة تقدر تحتفظ بأصغر 10 (ولفة تانية بأكبر 10) بشغل ثابت لكل element، فكل لفة `O(n)`. والـ median بتاع الـ 20 رقم دول بياخد وقت ثابت عشان الـ 20 مش بيكبر مع `n`. المجموع: `O(n)`."
+    },
+    {
+      "id": "l2-s2-why-constant",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "When you find the median of the 10 smallest and 10 largest among `n` numbers, why is the last step, finding the median of those 20 selected numbers, only `O(1)`? (Practice sheet Q2)",
+      "options": [
+        "Because the median is always the first element",
+        "Because the 20 numbers are already sorted",
+        "Because 20 is a fixed number that doesn't grow with `n`, so sorting them is a constant amount of work",
+        "Because the median can be read from the original list without looking at it"
+      ],
+      "answer": 2,
+      "explanation": "Even a quadratic sort on 20 numbers costs a fixed amount, for example selection sort's `20 × 19 / 2 = 190` comparisons, whatever `n` is. Work that doesn't grow with the input size is `O(1)`.",
+      "explanation_ar": "حتى الـ sort التربيعي على 20 رقم بيكلف كمية ثابتة، زي مثلًا الـ `20 × 19 / 2 = 190` مقارنة بتوع الـ selection sort، مهما كانت `n`. والشغل اللي مش بيكبر مع حجم الـ input يبقى `O(1)`."
+    },
+    {
+      "id": "l2-s2-wrong-plan",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "Which plan for finding the median of the 10 smallest and 10 largest among `n` numbers breaks the `O(n)` bound? (Practice sheet Q2)",
+      "options": [
+        "Scan once for the 10 smallest and once for the 10 largest, then sort those 20",
+        "Keep 10 running minimums and 10 running maximums in a single scan",
+        "Scan the list twice, each time keeping a list of 10 candidates",
+        "Sort all `n` numbers with insertion sort, then read the first 10 and last 10"
+      ],
+      "answer": 3,
+      "explanation": "Insertion sort on all `n` numbers is `O(n²)` in the worst case, so the whole plan becomes quadratic. The other plans only do a constant amount of work per element.",
+      "explanation_ar": "الـ insertion sort على كل الـ `n` رقم بياخد `O(n²)` في أسوأ حالة، فالخطة كلها بتبقى تربيعية. أما الخطط التانية فبتعمل شغل ثابت بس لكل element."
+    }
+  ]
+}

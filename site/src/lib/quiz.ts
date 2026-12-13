@@ -98,3 +98,10 @@ export function scoreSummary(saved: Saved, total: number): ScoreSummary {
     message,
   };
 }
+
+/**
+ * Which explanation a question shows: Arabic only when the reader chose Arabic and the question has
+ * one. Nothing saved (null) counts as English.
+ */
+export const explanationLang = (pref: 'en' | 'ar' | null, hasArabic: boolean): 'en' | 'ar' =>
+  pref === 'ar' && hasArabic ? 'ar' : 'en';

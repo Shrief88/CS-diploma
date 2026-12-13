@@ -1,4 +1,7 @@
 ---
+import LangSwitch from './LangSwitch.astro';
+import { otherLang, type Lang } from '../lib/lang';
+
 interface Props {
   lecture: {
     n: number;
@@ -9,15 +12,29 @@ interface Props {
     problems?: unknown;
     quiz?: { data: { questions: unknown[] } };
     faq?: { data: { items: unknown[] } };
+    noteAr?: unknown;
+    problemsAr?: unknown;
+    faqAr?: boolean;
   };
   active: 'notes' | 'problems' | 'quiz' | 'faq';
+  /** The language of the page's content. The header itself always stays English. */
+  lang?: Lang;
+  /** The other language's URL for the current tab; shows the language switch. */
+  alt?: string;
 }
-const { lecture: l, active } = Astro.props;
+const { lecture: l, active, lang = 'en', alt } = Astro.props;
 const base = l.href;
+// On Arabic pages a tab links to that tab's Arabic page when there is one, otherwise to the English page.
+const ar = lang === 'ar';
 const tabs = [
-  { key: 'notes', label: 'Notes', href: base, show: true },
-  { key: 'problems', label: 'Problem solving', href: `${base}problem-solving/`, show: !!l.problems },
-  { key: 'faq', label: 'Common questions', href: `${base}faq/`, show: !!l.faq },
+  { key: 'notes', label: 'Notes', href: ar && l.noteAr ? `${base}ar/` : base, show: true },
+  {
+    key: 'problems',
+    label: 'Problem solving',
+    href: `${base}problem-solving/${ar && l.problemsAr ? 'ar/' : ''}`,
+    show: !!l.problems,
+  },
+  { key: 'faq', label: 'Common questions', href: `${base}faq/${ar && l.faqAr ? 'ar/' : ''}`, show: !!l.faq },
   {
     key: 'quiz',
     label: `Quiz${l.quiz ? ` · ${l.quiz.data.questions.length}` : ''}`,
@@ -53,6 +70,7 @@ const tabs = [
           nav.scrollLeft += offset - (nav.clientWidth - cur.offsetWidth) / 2;
         })();
       </script>
+      {alt && <LangSwitch href={alt} target={otherLang(lang)} />}
     </div>
   </div>
 </div>

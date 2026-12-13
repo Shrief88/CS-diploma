@@ -1,11 +1,27 @@
 ---
 import '../styles/global.css';
+import type { Lang } from '../lib/lang';
+import { arabicPaths } from '../lib/lectures';
+import arabicFont400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import arabicFont700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url';
+
 interface Props {
   title: string;
   description?: string;
+  /** The language of the page's content. `<html lang>` stays `en` either way: only the content area is Arabic, and it carries `lang="ar"` itself. */
+  lang?: Lang;
+  /** This page's URL in each language it exists in, for hreflang links and the saved-language redirect. */
+  alternates?: Partial<Record<Lang, string>>;
 }
-const { title, description = 'CS Diploma study notes: lecture notes, quizzes and common questions for each course.' } =
-  Astro.props;
+const {
+  title,
+  description = 'CS Diploma study notes: lecture notes, quizzes and common questions for each course.',
+  lang = 'en',
+  alternates,
+} = Astro.props;
+const alternateLinks = Object.entries(alternates ?? {}) as [Lang, string][];
+// Every Arabic page, so links can go straight to the reader's language (see the script at the end of <body>).
+const arPaths = await arabicPaths();
 ---
 
 <!doctype html>
@@ -16,6 +32,16 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {lang === 'ar' && (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={arabicFont400} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={arabicFont700} crossorigin />
+      </>
+    )}
+    {Astro.site &&
+      alternateLinks.map(([l, href]) => (
+        <link rel="alternate" hreflang={l} href={new URL(href, Astro.site).href} />
+      ))}
     <script is:inline>
       (() => {
         let t = null;
@@ -26,6 +52,24 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
         document.documentElement.dataset.theme = t;
       })();
     </script>
+    {alternates && <script is:inline define:vars={{ page: lang, alternates }}>
+      // Before paint: open the page in the reader's saved language when it exists in it. Only an
+      // explicit choice counts (nothing saved stays put). Keep in step with redirectTarget() in src/lib/lang.ts.
+      let saved = null;
+      try {
+        saved = localStorage.getItem('lang');
+      } catch {}
+      if ((saved === 'en' || saved === 'ar') && saved !== page && alternates[saved]) {
+        // Safari paints this half-parsed page while the redirect loads, before the stylesheet below
+        // applies, which shows as a white flash in dark mode. Paint it in the theme's --bg instead
+        // (keep these two colours in step with global.css).
+        const root = document.documentElement;
+        const dark = root.dataset.theme === 'dark';
+        root.style.background = dark ? '#121417' : '#fbfaf7';
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        location.replace(alternates[saved]);
+      }
+    </script>}
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -61,6 +105,47 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
     </main>
     <footer class="wrap site-footer muted">Built from the Obsidian notes, one vault per course.</footer>
 
+    <script type="application/json" id="ar-paths" set:html={JSON.stringify(arPaths)} />
+    <script>
+      import { LANG_EVENT, LANG_KEY, preferredHref, savedLang } from '../lib/lang';
+
+      // Point internal links at the reader's saved language, so choosing Arabic doesn't mean loading
+      // the English page and being redirected (the head script stays as the fallback for typed or
+      // shared URLs). The language switch itself always keeps its own target.
+      const arPaths = new Set<string>(JSON.parse(document.getElementById('ar-paths')?.textContent || '[]'));
+      function preferLinks() {
+        let saved = null;
+        try {
+          saved = savedLang(localStorage.getItem(LANG_KEY));
+        } catch {}
+        if (!saved) return;
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([data-lang-switch])').forEach((a) => {
+          const href = preferredHref(a.getAttribute('href') ?? '', saved, arPaths);
+          if (href) a.setAttribute('href', href);
+        });
+      }
+      preferLinks();
+      window.addEventListener(LANG_EVENT, preferLinks);
+
+      // The "عربي / English" switch (LangSwitch.astro) saves the reader's choice.
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+        a.addEventListener('click', () => {
+          const lang = savedLang(a.dataset.langSwitch);
+          if (!lang) return;
+          try {
+            localStorage.setItem(LANG_KEY, lang);
+          } catch {}
+        }),
+      );
+      // A page restored by Back/Forward (bfcache) doesn't re-run scripts, and another tab may have
+      // changed the choice: catch up in both cases.
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) preferLinks();
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key === LANG_KEY) preferLinks();
+      });
+    </script>
     <script>
       const btn = document.querySelector('.theme-btn');
       btn?.addEventListener('click', () => {
@@ -69,7 +154,6 @@ const { title, description = 'CS Diploma study notes: lecture notes, quizzes and
         try {
           localStorage.setItem('theme', next);
         } catch {}
-        window.dispatchEvent(new CustomEvent('themechange'));
       });
     </script>
     <style>

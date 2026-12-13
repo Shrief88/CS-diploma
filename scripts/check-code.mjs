@@ -103,7 +103,7 @@ const compile = (src, args = []) => {
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
 const errors = [], skipped = [], tasks = [];
-let quizChecked = 0, quizNoCode = 0, progChecked = 0, progSkipped = 0;
+let quizChecked = 0, quizNoCode = 0, quizOtherLang = 0, progChecked = 0, progSkipped = 0;
 
 for (const c of COURSES) {
   // 1. Quiz output questions
@@ -115,6 +115,8 @@ for (const c of COURSES) {
     for (const q of quiz.questions ?? []) {
       if (q.type !== 'output') continue;
       if (!q.code?.trim()) { quizNoCode++; continue; }
+      const lang = (q.codeLang ?? c.lang).toLowerCase();
+      if (lang !== 'cpp' && lang !== 'c++') { quizOtherLang++; continue; }
       const where = `${c.code}/Quizzes/${f} (${q.id})`;
       const src = /\bint\s+main\s*\(/.test(q.code) ? `${HEADER}\n${q.code}\n` : splitSnippet(q.code);
       tasks.push(async () => {
@@ -164,7 +166,7 @@ rmSync(tmp, { recursive: true, force: true });
 
 const scope = only ? [...only].join(', ') : 'all lectures';
 console.log(`Code checks (${scope}, ${cxx}):`);
-console.log(`  quiz output questions: ${quizChecked} run, ${skipped.length} not standalone, ${quizNoCode} without code`);
+console.log(`  quiz output questions: ${quizChecked} run, ${skipped.length} not standalone, ${quizNoCode} without code, ${quizOtherLang} other lang`);
 console.log(`  programs: ${progChecked} compiled, ${progSkipped} skipped`);
 if (verbose) for (const s of skipped) console.log(`skip  ${s}`);
 else if (skipped.length) console.log(`  (--verbose lists the questions that aren't standalone)`);

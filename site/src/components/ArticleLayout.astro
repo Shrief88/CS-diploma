@@ -1,14 +1,16 @@
 ---
 // Article body + sticky "On this page" TOC, shared by the Notes and Problem solving pages.
-import MermaidScript from './MermaidScript.astro';
+// In Arabic only the article is right-to-left; the "On this page" TOC stays English and left-to-right.
+import type { Lang } from '../lib/lang';
 
 interface Props {
   Content: any;
   toc: { slug: string; text: string }[];
   cta?: { href: string; label: string };
-  hasMermaid?: boolean;
+  lang?: Lang;
 }
-const { Content, toc, cta, hasMermaid = false } = Astro.props;
+const { Content, toc, cta, lang = 'en' } = Astro.props;
+const ar = lang === 'ar';
 ---
 
 <div class="wrap layout">
@@ -18,7 +20,9 @@ const { Content, toc, cta, hasMermaid = false } = Astro.props;
     <ol>
       {toc.map((h) => (
         <li>
-          <a href={`#${h.slug}`}>{h.text}</a>
+          <a href={`#${h.slug}`} lang={ar ? 'ar' : undefined} dir={ar ? 'auto' : undefined}>
+            {h.text}
+          </a>
         </li>
       ))}
     </ol>
@@ -28,11 +32,10 @@ const { Content, toc, cta, hasMermaid = false } = Astro.props;
       </a>
     )}
   </nav>
-  <article class="prose">
+  <article class="prose" lang={ar ? 'ar' : undefined} dir={ar ? 'rtl' : undefined}>
     <Content />
   </article>
 </div>
-{hasMermaid && <MermaidScript />}
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc li a')];
   const targets = links
@@ -111,6 +114,8 @@ const { Content, toc, cta, hasMermaid = false } = Astro.props;
   }
   .toc li a {
     display: block;
+    /* Arabic headings (dir="auto") read right-to-left but stay aligned with the TOC's left rule. */
+    text-align: left;
     padding: 4px 0 4px 12px;
     color: var(--muted);
     text-decoration: none;

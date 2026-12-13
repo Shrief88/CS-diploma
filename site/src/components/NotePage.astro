@@ -1,0 +1,59 @@
+---
+// A lecture's notes, in English (/<c>/lectures/<n>/) or Egyptian Arabic (.../ar/).
+import Base from '../layouts/Base.astro';
+import LectureHeader from './LectureHeader.astro';
+import ArticleLayout from './ArticleLayout.astro';
+import { render } from 'astro:content';
+import type { LectureStatus } from '../lib/lectures';
+import type { Lang } from '../lib/lang';
+
+interface Props {
+  lecture: LectureStatus;
+  lang: Lang;
+}
+const { lecture, lang } = Astro.props;
+const ar = lang === 'ar';
+const entry = ar ? lecture.noteAr : lecture.note;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
+const en = lecture.href;
+const arHref = `${en}ar/`;
+const alternates = lecture.noteAr ? { en, ar: arHref } : undefined;
+const faqHref = `${lecture.href}faq/${ar && lecture.faqAr ? 'ar/' : ''}`;
+---
+
+<Base
+  title={`Lecture ${lecture.n}: ${lecture.title}${ar ? ' (عربي)' : ''} · ${lecture.course.code}`}
+  lang={lang}
+  alternates={alternates}
+>
+  <LectureHeader lecture={lecture} active="notes" lang={lang} alt={lecture.noteAr ? (ar ? en : arHref) : undefined} />
+  {Content ? (
+    <ArticleLayout
+      Content={Content}
+      toc={toc}
+      lang={lang}
+      cta={lecture.faq ? { href: faqHref, label: 'Common questions →' } : undefined}
+    />
+  ) : (
+    <div class="wrap empty">
+      <h1>{lecture.title}</h1>
+      <p class="muted">Notes for this lecture haven't been written yet.</p>
+      <a class="btn btn-primary" href={lecture.course.href}>
+        Back to all lectures
+      </a>
+    </div>
+  )}
+  <style>
+    .empty {
+      padding-top: 40px;
+      padding-bottom: 40px;
+      max-width: 560px;
+    }
+    .empty .btn {
+      text-decoration: none;
+      display: inline-block;
+    }
+  </style>
+</Base>

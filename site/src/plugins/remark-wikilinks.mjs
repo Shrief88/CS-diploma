@@ -3,10 +3,12 @@
 //   [[Lecture 2 - Object Oriented Data Types]]  ->  link to /cs505/lectures/2/
 //   [[Lecture 3 - Problem Solving]]  ->  link to /cs505/lectures/3/problem-solving/
 // [[Target|Label]] is supported. Non-lecture targets (or files outside a course) render as plain text.
+// Arabic files (<CODE>/Notes/ar/..., <CODE>/ProblemSolving/ar/...) use the same English targets and get
+// English URLs; the saved-language redirect (src/layouts/Base.astro) takes Arabic readers on from there.
 import { visit, SKIP } from 'unist-util-visit';
 
 const WIKI = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
-const COURSE_DIR = /([^/\\]+)[/\\](?:Notes|ProblemSolving)[/\\][^/\\]+$/;
+const COURSE_DIR = /([^/\\]+)[/\\](?:Notes|ProblemSolving)[/\\](?:ar[/\\])?[^/\\]+$/;
 
 export default function remarkWikilinks() {
   return (tree, file) => {

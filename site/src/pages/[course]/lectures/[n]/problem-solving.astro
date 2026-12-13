@@ -1,25 +1,11 @@
 ---
-import Base from '../../../../layouts/Base.astro';
-import LectureHeader from '../../../../components/LectureHeader.astro';
-import ArticleLayout from '../../../../components/ArticleLayout.astro';
-import { render } from 'astro:content';
-import { hasMermaid, lecturePaths, type LectureStatus } from '../../../../lib/lectures';
+import ProblemsPage from '../../../../components/ProblemsPage.astro';
+import { lecturePaths, type LectureStatus } from '../../../../lib/lectures';
 
 export function getStaticPaths() {
   return lecturePaths((l) => l.problems);
 }
 const { lecture } = Astro.props as { lecture: LectureStatus };
-const { Content, headings } = await render(lecture.problems!);
-const toc = headings.filter((h) => h.depth === 2);
-const mermaid = hasMermaid(lecture.problems);
 ---
 
-<Base title={`Lecture ${lecture.n}: Problem solving · ${lecture.course.code}`}>
-  <LectureHeader lecture={lecture} active="problems" />
-  <ArticleLayout
-    Content={Content}
-    toc={toc}
-    hasMermaid={mermaid}
-    cta={lecture.quiz ? { href: `${lecture.href}quiz/`, label: 'Take the quiz →' } : undefined}
-  />
-</Base>
+<ProblemsPage lecture={lecture} lang="en" />

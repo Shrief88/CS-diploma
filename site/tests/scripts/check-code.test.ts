@@ -66,6 +66,34 @@ describe.skipIf(!hasCompiler)('check-code', { timeout: 30_000 }, () => {
       expect(r.out).toContain('0 run, 1 not standalone');
       expect(r.code).toBe(0);
     });
+
+    it('skips non-C++ courses and counts them as other lang', () => {
+      const pyRepo = makeRepo(quiz(output('a', 'print(1 + 1)', ['2'])), {
+        courses: [{ code: 'CS1', lectures: [1], lang: 'python' }],
+      });
+      const r = check(pyRepo);
+      expect(r.out).toContain('0 run, 0 not standalone, 0 without code, 1 other lang');
+      expect(r.code).toBe(0);
+    });
+
+    it('skips a snippet with a non-C++ codeLang override', () => {
+      const overrideQ = { ...output('a', 'cout << 999;', ['1']), codeLang: 'text' };
+      const r = check(repo(quiz(overrideQ)));
+      expect(r.out).toContain('0 run, 0 not standalone, 0 without code, 1 other lang');
+      expect(r.code).toBe(0);
+    });
+
+    it('runs a snippet with a C++ codeLang override in a non-C++ course', () => {
+      const badQ = { ...output('a', 'cout << 3;', ['4']), codeLang: 'cpp' };
+      const r1 = check(makeRepo(quiz(badQ), { courses: [{ code: 'CS1', lectures: [1], lang: 'python' }] }));
+      expect(r1.out).toContain('l1-a): prints "3", but accept is ["4"]');
+      expect(r1.code).toBe(1);
+
+      const aliasQ = { ...output('a', 'cout << 7;', ['7']), codeLang: 'C++' };
+      const r2 = check(makeRepo(quiz(aliasQ), { courses: [{ code: 'CS1', lectures: [1], lang: 'python' }] }));
+      expect(r2.out).toContain('1 run, 0 not standalone, 0 without code, 0 other lang');
+      expect(r2.code).toBe(0);
+    });
   });
 
   describe('programs in notes', () => {

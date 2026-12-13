@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { commitAll, lecture, makeRepo, mcq, run, writeFile, type Files } from './repo';
 
@@ -140,6 +141,127 @@ describe('check-content', () => {
       const r = check(repo({ 'CS1/FAQ/lecture-1.json': { lecture: 1, items: [{ topic: 'T', q: 'Why?', a: ' ' }] } }));
       expect(r.out).toContain('empty q, a or topic');
       expect(r.code).toBe(1);
+    });
+  });
+
+  describe('Arabic quiz and FAQ fields', () => {
+    const ar = (extra: object = {}) => ({ explanation_ar: 'عشان كده.', ...extra });
+
+    it('passes when every question has explanation_ar', () => {
+      const r = check(repo(quiz([mcq(1, 'a', 0, ar()), mcq(1, 'b', 0, ar())])));
+      expect(r.code).toBe(0);
+    });
+
+    it('fails when only some questions have explanation_ar', () => {
+      const r = check(repo(quiz([mcq(1, 'a', 0, ar()), mcq(1, 'b', 0)])));
+      expect(r.out).toContain('1 of 2 questions have explanation_ar; translate all or none (missing: l1-b)');
+      expect(r.code).toBe(1);
+    });
+
+    it('fails on Arabic letters inside `code` in explanation_ar', () => {
+      const r = check(repo(quiz([mcq(1, 'a', 0, ar({ explanation_ar: 'الـ `قيمة` بتتغير.' }))])));
+      expect(r.out).toContain('Arabic letters inside `قيمة` in explanation_ar');
+      expect(r.code).toBe(1);
+    });
+
+    it('allows English code next to Arabic text', () => {
+      const r = check(repo(quiz([mcq(1, 'a', 0, ar({ explanation_ar: 'الـ `rear` بيشاور على آخر node.' }))])));
+      expect(r.code).toBe(0);
+    });
+
+    const faq = (items: object[]) => ({ 'CS1/FAQ/lecture-1.json': { lecture: 1, items } });
+    const item = (extra: object = {}) => ({ topic: 'T', q: 'Why?', a: 'Because.', ...extra });
+
+    it('passes when every FAQ item has q_ar and a_ar', () => {
+      const r = check(repo(faq([item({ q_ar: 'ليه؟', a_ar: 'عشان.' }), item({ q_ar: 'إزاي؟', a_ar: 'كده.' })])));
+      expect(r.code).toBe(0);
+    });
+
+    it('fails when an FAQ item is missing q_ar or a_ar', () => {
+      const r = check(repo(faq([item({ q_ar: 'ليه؟', a_ar: 'عشان.' }), item({ q_ar: 'إزاي؟' }), item()])));
+      expect(r.out).toContain('CS1/FAQ/lecture-1.json #1: missing q_ar or a_ar');
+      expect(r.out).toContain('CS1/FAQ/lecture-1.json #2: missing q_ar or a_ar');
+      expect(r.code).toBe(1);
+    });
+
+    it('fails on Arabic letters inside `code` in a_ar', () => {
+      const r = check(repo(faq([item({ q_ar: 'ليه؟', a_ar: 'استخدم `ده`.' })])));
+      expect(r.out).toContain('Arabic letters inside `ده` in a_ar');
+      expect(r.code).toBe(1);
+    });
+  });
+
+  describe('Arabic notes and problem solving', () => {
+    const EN = 'CS1/Notes/Lecture 1 - Topic.md';
+    const enBody =
+      '\n# Topic\n\n```cpp\nint x = 1;\n```\n\n> [!example] Diagram\n> ```mermaid\n> graph LR\n>   A --> B\n> ```\n';
+    const enText = `---\nlecture: 1\n---\n${enBody}`;
+    const hash = createHash('sha256').update(enBody).digest('hex').slice(0, 12);
+    const arText = (body: string, fm = `lecture: 1\nsource_hash: ${hash}`) => `---\n${fm}\n---\n${body}`;
+    const AR = 'CS1/Notes/ar/Lecture 1 - Topic (ar).md';
+    const arRepo = (files: Files) => repo({ [EN]: enText, ...files });
+
+    it('passes a matching translation, with code copied from a callout into plain text', () => {
+      const body = '\n# الموضوع\n\n```cpp\nint x = 1;\n```\n\n```mermaid\ngraph LR\n  A --> B\n```\n';
+      const r = check(arRepo({ [AR]: arText(body) }));
+      expect(r.out).toContain('All content checks passed.');
+      expect(r.code).toBe(0);
+    });
+
+    it('fails on an Arabic file without an English counterpart', () => {
+      const r = check(arRepo({ 'CS1/Notes/ar/Lecture 1 - Other (ar).md': arText('# x\n') }));
+      expect(r.out).toContain('has no English counterpart CS1/Notes/Lecture 1 - Other.md');
+      expect(r.code).toBe(1);
+    });
+
+    it('fails on a name without the (ar) suffix', () => {
+      const r = check(arRepo({ 'CS1/Notes/ar/Lecture 1 - Topic.md': arText('# x\n') }));
+      expect(r.out).toContain('name must be the English file\'s name plus " (ar)"');
+      expect(r.code).toBe(1);
+    });
+
+    it('fails when the lecture number differs from the English file', () => {
+      const r = check(arRepo({ [AR]: arText('# x\n', `lecture: 2\nsource_hash: ${hash}`) }));
+      expect(r.out).toContain("lecture 2 doesn't match");
+      expect(r.code).toBe(1);
+    });
+
+    it('fails without a source_hash', () => {
+      const r = check(arRepo({ [AR]: arText('# x\n', 'lecture: 1') }));
+      expect(r.out).toContain(`frontmatter has no \`source_hash:\` (it should be ${hash}`);
+      expect(r.code).toBe(1);
+    });
+
+    it('only warns about a stale source_hash, so English fixes are never blocked', () => {
+      const r = check(arRepo({ [AR]: arText('# x\n', 'lecture: 1\nsource_hash: 000000000000') }));
+      expect(r.out).toMatch(new RegExp(`warn .*stale.*now ${hash}`));
+      expect(r.code).toBe(0);
+    });
+
+    it('fails on a code block that is not in the English file', () => {
+      const r = check(arRepo({ [AR]: arText('\n```cpp\nint x = 2; // اتنين\n```\n') }));
+      expect(r.out).toContain("a ```cpp block isn't in CS1/Notes/Lecture 1 - Topic.md verbatim");
+      expect(r.code).toBe(1);
+    });
+
+    it('fails on a translated diagram label', () => {
+      const r = check(arRepo({ [AR]: arText('\n```mermaid\ngraph LR\n  ا --> B\n```\n') }));
+      expect(r.out).toContain("a ```mermaid block isn't in");
+      expect(r.code).toBe(1);
+    });
+
+    it('checks Problem solving translations too', () => {
+      const r = check(repo({ 'CS1/ProblemSolving/ar/Lecture 1 - Problems (ar).md': arText('# x\n') }));
+      expect(r.out).toContain('has no English counterpart CS1/ProblemSolving/Lecture 1 - Problems.md');
+      expect(r.code).toBe(1);
+    });
+
+    it('npm run hash prints the hash the check expects', () => {
+      const root = arRepo({});
+      const r = run('source-hash.mjs', root, ['cs1', '1']);
+      expect(r.out).toContain(`CS1/Notes/Lecture 1 - Topic.md: source_hash: ${hash}`);
+      expect(r.code).toBe(0);
+      expect(run('source-hash.mjs', root, ['cs1', '9']).code).toBe(1);
     });
   });
 

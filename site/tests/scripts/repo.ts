@@ -12,7 +12,7 @@ afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
 export type Files = Record<string, string | object>;
 
-export type Course = { code: string; lectures: number[] };
+export type Course = { code: string; lectures: number[]; lang?: string };
 
 /** courses.ts for the sample repo; check-content and check-code import it from site/src/lib/. */
 export const coursesTs = (courses: Course[]) =>
@@ -21,7 +21,7 @@ export const coursesTs = (courses: Course[]) =>
       code: c.code,
       title: c.code,
       description: '',
-      lang: 'cpp',
+      lang: c.lang ?? 'cpp',
       lectures: c.lectures.map((n) => ({ n, title: `Lecture ${n}` })),
     })),
   )};\n`;

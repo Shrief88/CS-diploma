@@ -40,9 +40,9 @@ Start both reviewers before waiting for either. Give each the draft paths from t
 - Report each finding with the file and line, the evidence, and a suggested fix.
 - Never suggest changing an existing quiz `id`.
 
-**Accuracy** gets the sources and the source-reading rules from steps 1.1 and 1.2 of [SKILL.md](SKILL.md) in its brief.
+**Accuracy** gets `<C>/COURSE.md` (if present), the sources, and the source-reading rules from steps 1.1–1.3 of [SKILL.md](SKILL.md) in its brief.
 
-**Style & pedagogy** gets the templates ([note-template.md](note-template.md), and [../problem-solving/problem-template.md](../problem-solving/problem-template.md) for the sheet answers) and the quiz, FAQ, and sheet-answers rules in steps 4, 5, and 6 of [SKILL.md](SKILL.md). Tell it explicitly **not** to open or read the lecture PDF or practice sheet: evaluate the draft blind to the sources, as a first-time learner who only has the note (and earlier lecture notes it links to).
+**Style & pedagogy** gets `<C>/COURSE.md` (if present), the templates ([note-template.md](note-template.md), and [../problem-solving/problem-template.md](../problem-solving/problem-template.md) for the sheet answers) and the quiz, FAQ, and sheet-answers rules in steps 4, 5, and 6 of [SKILL.md](SKILL.md). Tell it explicitly **not** to open or read the lecture PDF or practice sheet: evaluate the draft blind to the sources, as a first-time learner who only has the note (and earlier lecture notes it links to).
 
 ## 3. Revise and check
 

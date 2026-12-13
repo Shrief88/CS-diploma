@@ -28,9 +28,9 @@ Start both reviewers before waiting for either. Give each the page path, the lis
 - Report each finding with the file and line, the evidence, and a suggested fix.
 - Never suggest renaming a heading that was already published (headings are the site's anchors).
 
-**Accuracy** gets the lecture note, the lecture PDF, the sheet's answer guide for the lecture, and the source-reading rules from steps 1.3 and 1.4 of [SKILL.md](SKILL.md) (including step 1.1 of [../new-lecture/SKILL.md](../new-lecture/SKILL.md) for the PDF).
+**Accuracy** gets `<C>/COURSE.md` (if present), the lecture note, the lecture PDF(s), the sheet and answer guide for the lecture, and the source-reading rules from steps 1.3 and 1.4 of [SKILL.md](SKILL.md) (including step 1.2 of [../new-lecture/SKILL.md](../new-lecture/SKILL.md) for PDFs).
 
-**Style** gets [problem-template.md](problem-template.md), the shared writing style in [../new-lecture/note-template.md](../new-lecture/note-template.md), and the extension, problem-selection, and nav-line rules in steps 1.5, 2, and 4 of [SKILL.md](SKILL.md).
+**Style** gets `<C>/COURSE.md` (if present), [problem-template.md](problem-template.md), the shared writing style in [../new-lecture/note-template.md](../new-lecture/note-template.md), and the extension, problem-selection, and nav-line rules in steps 1.5, 2, and 4 of [SKILL.md](SKILL.md).
 
 ## 3. Revise and check
 

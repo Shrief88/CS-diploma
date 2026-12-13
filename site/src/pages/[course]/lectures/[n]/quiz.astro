@@ -76,7 +76,7 @@ const letters = 'ABCDEFGH';
           {q.code && (
             <Code
               code={q.code}
-              lang={lecture.course.lang}
+              lang={q.codeLang ?? lecture.course.lang}
               themes={{ light: 'github-light', dark: 'github-dark' }}
               transformers={[shikiContrast]}
             />

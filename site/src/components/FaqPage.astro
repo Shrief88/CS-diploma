@@ -78,7 +78,7 @@ const enLabel = ar ? 'en' : undefined;
             {item.code && (
               <Code
                 code={item.code}
-                lang={lecture.course.lang}
+                lang={item.codeLang ?? lecture.course.lang}
                 themes={{ light: 'github-light', dark: 'github-dark' }}
                 transformers={[shikiContrast]}
               />

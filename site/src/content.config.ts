@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import type { CodeLanguage } from 'astro';
+import { bundledLanguages, isSpecialLang } from 'shiki';
 import { COURSES } from './lib/courses';
 
 // All study content lives outside site/, one folder per course (CS505/Notes, CS505/Quizzes, ...),
@@ -55,6 +57,11 @@ const problemSolving = defineCollection({
 });
 
 const inline = z.string(); // supports `code` and **bold**
+type CodeLangName = Extract<CodeLanguage, string>;
+const codeLang = z
+  .string()
+  .refine((l): l is CodeLangName => l in bundledLanguages || isSpecialLang(l), 'Unknown Shiki codeLang')
+  .optional();
 
 const mcq = z.object({
   id: z.string(),
@@ -62,6 +69,7 @@ const mcq = z.object({
   topic: z.string(),
   prompt: inline,
   code: z.string().optional(),
+  codeLang,
   options: z.array(inline).min(2),
   answer: z.number().int().nonnegative(),
   explanation: inline,
@@ -75,6 +83,7 @@ const truefalse = z.object({
   topic: z.string(),
   prompt: inline,
   code: z.string().optional(),
+  codeLang,
   answer: z.boolean(),
   explanation: inline,
   /** Egyptian Arabic explanation (see ARABIC.md); if one question in a quiz has it, all must. */
@@ -87,6 +96,7 @@ const output = z.object({
   topic: z.string(),
   prompt: inline,
   code: z.string().optional(),
+  codeLang,
   /** Accepted answers; compared ignoring case and whitespace. */
   accept: z.array(z.string()).min(1),
   explanation: inline,
@@ -112,6 +122,7 @@ const faq = defineCollection({
         a: inline,
         topic: z.string(),
         code: z.string().optional(),
+        codeLang,
         /** Egyptian Arabic question and answer for the /faq/ar/ page; topic and code stay English. */
         q_ar: inline.optional(),
         a_ar: inline.optional(),

@@ -126,6 +126,17 @@ const arPaths = await arabicPaths();
       }
       preferLinks();
       window.addEventListener(LANG_EVENT, preferLinks);
+
+      // The "عربي / English" switch (LangSwitch.astro) saves the reader's choice.
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+        a.addEventListener('click', () => {
+          const lang = savedLang(a.dataset.langSwitch);
+          if (!lang) return;
+          try {
+            localStorage.setItem(LANG_KEY, lang);
+          } catch {}
+        }),
+      );
       // A page restored by Back/Forward (bfcache) doesn't re-run scripts, and another tab may have
       // changed the choice: catch up in both cases.
       window.addEventListener('pageshow', (e) => {
@@ -143,7 +154,6 @@ const arPaths = await arabicPaths();
         try {
           localStorage.setItem('theme', next);
         } catch {}
-        window.dispatchEvent(new CustomEvent('themechange'));
       });
     </script>
     <style>

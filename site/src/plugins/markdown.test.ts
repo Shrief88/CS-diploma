@@ -1,4 +1,9 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { unified } from '@astrojs/markdown-remark';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { diagramFile, diagramHash } from './diagrams.mjs';
 import { markdownConfig } from './markdown.mjs';
 import remarkMermaid from './remark-mermaid.mjs';
 
@@ -134,11 +139,82 @@ describe('wikilinks', () => {
 });
 
 describe('mermaid', () => {
-  it('turns fences into escaped <pre class="mermaid"> without highlighting', async () => {
-    const html = await render('```mermaid\ngraph LR\n  A["a < b"] --> B\n```');
-    // The serializer may write `<` as &lt; or &#x3C;; either way it must not be raw.
-    expect(html).toMatch(/^<pre class="mermaid">graph LR\n {2}A\["a (&lt;|&#x3C;) b"\] --> B<\/pre>$/);
+  // Rendered SVGs in a temp folder, standing in for public/diagrams/.
+  const code = 'graph LR\n  A["a < b"] --> B';
+  const dir = mkdtempSync(join(tmpdir(), 'diagrams-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  for (const theme of ['light', 'dark'] as const)
+    writeFileSync(
+      join(dir, diagramFile(diagramHash(code), theme)),
+      `<svg id="x-${theme}" width="100%" style="max-width:900.5px;background-color:#fff"><text>${theme} a &lt; b</text></svg>\n`,
+    );
+  const renderWith = async (md: string, path = '/repo/CS505/Notes/Lecture 1 - Pointers.md') => {
+    const config = { ...markdownConfig, processor: unified({ remarkPlugins: [[remarkMermaid, { dir }]] }) };
+    const r = await config.processor.createRenderer(config);
+    return (await r.render(md, { fileURL: new URL(`file://${path}`) })).code;
+  };
+
+  it('inlines both SVGs when they cannot be merged, with a download link each, without highlighting', async () => {
+    const html = await renderWith('```mermaid\n' + code + '\n```');
+    const h = diagramHash(code);
+    expect(html).toMatch(/^<figure class="diagram" dir="ltr">.*<\/figure>$/s);
+    for (const theme of ['light', 'dark']) {
+      expect(html).toContain(
+        `<a class="diagram-download diagram-${theme}" href="/diagrams/${h}-${theme}.svg" download`,
+      );
+      expect(html).toContain(`<div class="diagram-${theme}"><svg id="x-${theme}"`);
+    }
+    expect(html).toContain('aria-label="Download diagram (SVG)"');
+    // Wide diagrams keep a readable width on phones and scroll instead.
+    expect(html).toContain('style="max-width:900.5px;min-width:560px;background-color:#fff"');
     expect(html).not.toContain('astro-code');
+  });
+
+  it('inlines one SVG that follows the theme when the two renders line up', async () => {
+    const md = '```mermaid\nflowchart LR\n  M --> N\n```';
+    const h = diagramHash('flowchart LR\n  M --> N');
+    const svg = (t: string, bg: string, fill: string) =>
+      `<svg id="d${h}-${t}" style="max-width:300px;background-color:${bg}"><style>#d${h}-${t} .node{fill:${fill}}</style><path fill="${fill}" d="M0 0"/><text>M</text></svg>`;
+    writeFileSync(join(dir, diagramFile(h, 'light')), svg('light', '#fff', '#eee'));
+    writeFileSync(join(dir, diagramFile(h, 'dark')), svg('dark', '#1a1d21', '#1f2020'));
+    const html = await renderWith(md);
+    expect(html.match(/<svg id=/g)).toHaveLength(1);
+    expect(html).not.toContain('<div class="diagram-light">');
+    expect(html).toContain(`<a class="diagram-download diagram-dark" href="/diagrams/${h}-dark.svg"`);
+  });
+
+  it('gives a second copy of the same diagram on a page its own ids', async () => {
+    const twice = 'flowchart LR\n  T --> U';
+    const h = diagramHash(twice);
+    const svg = (t: string, fill: string) =>
+      `<svg id="d${h}-${t}"><style>#d${h}-${t} .node{fill:${fill}}</style><marker id="d${h}-${t}_end"/><path marker-end="url(#d${h}-${t}_end)" fill="${fill}"/></svg>`;
+    writeFileSync(join(dir, diagramFile(h, 'light')), svg('light', '#eee'));
+    writeFileSync(join(dir, diagramFile(h, 'dark')), svg('dark', '#111'));
+    const fence = '```mermaid\n' + twice + '\n```';
+    const html = await renderWith(`${fence}\n\ntext\n\n${fence}`);
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual([`d${h}`, `d${h}_end`, `d${h}-2`, `d${h}-2_end`]);
+    expect(html).toContain(`url(#d${h}-2_end)`);
+    expect(html).toContain(`#d${h}-2 .node{`);
+    // The download links still point at the one pair of files.
+    expect(html.match(new RegExp(`href="/diagrams/${h}-light.svg"`, 'g'))).toHaveLength(2);
+  });
+
+  it('lets keyboard users scroll a wide diagram', async () => {
+    expect(await renderWith('```mermaid\n' + code + '\n```')).toContain(
+      '<div class="diagram-scroll" tabindex="0" role="group" aria-label="Diagram">',
+    );
+  });
+
+  it('labels the download link in Arabic on Arabic pages', async () => {
+    const html = await renderWith('```mermaid\n' + code + '\n```', '/repo/CS505/Notes/ar/Lecture 1 - Pointers (ar).md');
+    expect(html).toContain('aria-label="نزّل الرسمة (SVG)"');
+  });
+
+  it('fails when a diagram is not rendered', async () => {
+    await expect(renderWith('```mermaid\ngraph LR\n  X --> Y\n```')).rejects.toThrow(
+      /Lecture 1 - Pointers.md:1: Mermaid diagram [0-9a-f]{12} isn't rendered. Run `npm run diagrams`/,
+    );
   });
 
   it('still highlights other code', async () => {

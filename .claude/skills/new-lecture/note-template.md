@@ -80,7 +80,8 @@ that is intentionally non-compiling (such as a failure demo), since
 scripts/check-code.mjs compiles every int main() block in Notes.
 
 Diagrams: ```mermaid for structures and pointer links (flowchart LR) and
-for flows between states.
+for flows between states. They are rendered to SVG ahead of time, so run
+npm run diagrams in site/ after adding or editing one (step 7 does).
 
 Traces: a table with one row per step and one column per variable or
 structure that changes.

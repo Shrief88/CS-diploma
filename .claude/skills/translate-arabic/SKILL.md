@@ -77,8 +77,10 @@ From the repo root:
 
 ```bash
 node scripts/check-content.mjs <C> <n>
-cd site && npm run build && npm run check:links
+cd site && npm run diagrams && npm run build && npm run check:links
 ```
+
+`npm run diagrams` deletes the SVGs of a Mermaid block that only the old `ar/` file still used (after an English diagram changed); commit `site/public/diagrams/` with the translation.
 
 When translating a deliberate lecture rewrite whose old quiz is still in `HEAD` (deleted from the working tree so the delete and rewrite go in one commit), add `--allow-removed-ids` to `check-content.mjs`; never fix that failure by restoring or renaming old quiz `id`s.
 

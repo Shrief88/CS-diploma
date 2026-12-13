@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arabicPathsOf, hasArabicFaq, hasMermaid, inlineMd } from './lectures';
+import { arabicPathsOf, hasArabicFaq, inlineMd } from './lectures';
 
 describe('inlineMd', () => {
   it('escapes HTML', () => {
@@ -19,34 +19,6 @@ describe('inlineMd', () => {
 
   it('leaves a lone backtick alone', () => {
     expect(inlineMd('a ` b')).toBe('a ` b');
-  });
-});
-
-describe('hasMermaid', () => {
-  it('is false without an entry', () => {
-    expect(hasMermaid()).toBe(false);
-    expect(hasMermaid(undefined)).toBe(false);
-  });
-
-  it('prefers the rendered HTML', () => {
-    expect(hasMermaid({ rendered: { html: '<pre class="mermaid">graph LR</pre>' } })).toBe(true);
-    expect(hasMermaid({ body: '```mermaid\ngraph LR\n```', rendered: { html: '<p>none</p>' } })).toBe(false);
-  });
-
-  it('finds a mermaid fence in the body', () => {
-    expect(hasMermaid({ body: 'Intro\n\n```mermaid\ngraph LR\n```' })).toBe(true);
-    expect(hasMermaid({ body: '````mermaid\ngraph LR\n````' })).toBe(true);
-  });
-
-  it('finds a fence inside a callout', () => {
-    expect(hasMermaid({ body: '> [!example]\n> ```mermaid\n> graph LR\n> ```' })).toBe(true);
-    expect(hasMermaid({ body: '> > ```mermaid' })).toBe(true);
-  });
-
-  it('ignores other code and inline mentions', () => {
-    expect(hasMermaid({ body: '```cpp\nint main() {}\n```' })).toBe(false);
-    expect(hasMermaid({ body: 'Write ```mermaid fences to draw.' })).toBe(false);
-    expect(hasMermaid({ body: '```mermaidish' })).toBe(false);
   });
 });
 

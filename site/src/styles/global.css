@@ -152,7 +152,7 @@ button {
   direction: ltr;
   unicode-bidi: isolate;
 }
-[dir='rtl'] :is(pre, .astro-code, .mermaid) {
+[dir='rtl'] :is(pre, .astro-code, .diagram) {
   direction: ltr;
 }
 /* The "عربي / English" switch and quiz toggle use the system font, so showing them never downloads the web font. */
@@ -229,18 +229,43 @@ button {
 .prose li {
   margin: 0.25em 0;
 }
-.prose pre.mermaid {
+/* Mermaid diagrams, pre-rendered (src/plugins/remark-mermaid.mjs): one SVG that follows the theme, and a
+   download link per theme, of which only the current one shows. If the light and dark renders couldn't
+   be merged, both are inlined and only the current one shows, so Ctrl+F finds each label once. */
+.prose .diagram {
+  position: relative;
+  margin: 1.4em 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 16px;
-  text-align: center;
-  overflow-x: auto;
-  font-family: var(--font-sans);
+  /* The top strip holds the download link, clear of the diagram. */
+  padding: 34px 16px 16px;
 }
-.prose pre.mermaid:not([data-processed]) {
-  color: transparent;
-  min-height: 120px;
+.diagram-scroll {
+  overflow-x: auto;
+}
+.diagram svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+}
+[data-theme='dark'] .diagram-light,
+:root:not([data-theme='dark']) .diagram-dark {
+  display: none;
+}
+.diagram-download {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.diagram-download:hover {
+  color: var(--accent);
+  background: var(--surface-2);
 }
 
 /* ---------- Callouts ---------- */

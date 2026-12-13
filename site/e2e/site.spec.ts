@@ -38,26 +38,38 @@ test('theme follows the saved choice and the toggle persists it', async ({ page 
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
 
-test('mermaid renders on pages with diagrams', async ({ page }) => {
+test('diagrams are one inline SVG in the HTML that follows the theme', async ({ page, request }) => {
+  const html = await (await request.get('/cs505/lectures/5/')).text();
+  expect(html).toMatch(/<figure class="diagram"[^>]*>.*?<svg/s);
   await page.goto('/cs505/lectures/5/');
-  await expect(page.locator('pre.mermaid svg').first()).toBeVisible();
-});
-
-test('mermaid re-renders when the theme changes', async ({ page }) => {
-  await page.goto('/cs505/lectures/5/');
-  const svg = page.locator('pre.mermaid svg').first();
+  await page.evaluate(() => localStorage.setItem('theme', 'light'));
+  await page.reload();
+  const svg = page.locator('figure.diagram').first().locator('svg[role]');
+  await expect(svg).toHaveCount(1);
   await expect(svg).toBeVisible();
-  const before = await svg.innerHTML();
+  const bg = () => svg.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg()).toBe('rgb(255, 255, 255)');
+
   await page.getByRole('button', { name: 'Toggle dark mode' }).click();
-  await expect.poll(() => svg.innerHTML()).not.toBe(before);
+  await expect.poll(bg).toBe('rgb(26, 29, 33)');
 });
 
-test('pages without diagrams never load mermaid', async ({ page }) => {
+test('the download link saves the SVG for the current theme', async ({ page }) => {
+  await page.goto('/cs505/lectures/5/');
+  await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+  await page.reload();
+  const link = page.locator('figure.diagram').first().getByRole('link', { name: 'Download diagram (SVG)' });
+  await expect(link).toHaveCount(1);
+  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  expect(download.suggestedFilename()).toMatch(/^[0-9a-f]{12}-dark\.svg$/);
+});
+
+test('readers never download Mermaid', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (r) => {
     if (/mermaid/i.test(r.url())) requested.push(r.url());
   });
-  await page.goto('/cs505/lectures/5/quiz/');
+  await page.goto('/cs505/lectures/5/');
   await page.waitForLoadState('networkidle');
   expect(requested).toEqual([]);
 });
@@ -217,9 +229,11 @@ test.describe('Arabic pages', () => {
     await expect(tabs.getByRole('link', { name: /^Quiz/ })).toHaveAttribute('href', `${L}quiz/`);
   });
 
-  test('mermaid renders on the Arabic note', async ({ page }) => {
+  test('diagrams on the Arabic note stay left-to-right', async ({ page }) => {
     await page.goto(`${L}ar/`);
-    await expect(page.locator('pre.mermaid svg').first()).toBeVisible();
+    const fig = page.locator('figure.diagram').first();
+    await expect(fig).toHaveAttribute('dir', 'ltr');
+    await expect(fig.getByRole('link', { name: 'نزّل الرسمة (SVG)' })).toHaveCount(1);
   });
 
   test('English pages never load the Arabic font', async ({ page }) => {

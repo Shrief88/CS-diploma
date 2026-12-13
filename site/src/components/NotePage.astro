@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import LectureHeader from './LectureHeader.astro';
 import ArticleLayout from './ArticleLayout.astro';
 import { render } from 'astro:content';
-import { hasMermaid, type LectureStatus } from '../lib/lectures';
+import type { LectureStatus } from '../lib/lectures';
 import type { Lang } from '../lib/lang';
 
 interface Props {
@@ -17,7 +17,6 @@ const entry = ar ? lecture.noteAr : lecture.note;
 const rendered = entry ? await render(entry) : null;
 const Content = rendered?.Content;
 const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
-const mermaid = hasMermaid(entry);
 const en = lecture.href;
 const arHref = `${en}ar/`;
 const alternates = lecture.noteAr ? { en, ar: arHref } : undefined;
@@ -34,7 +33,6 @@ const faqHref = `${lecture.href}faq/${ar && lecture.faqAr ? 'ar/' : ''}`;
     <ArticleLayout
       Content={Content}
       toc={toc}
-      hasMermaid={mermaid}
       lang={lang}
       cta={lecture.faq ? { href: faqHref, label: 'Common questions →' } : undefined}
     />

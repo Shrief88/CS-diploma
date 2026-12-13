@@ -10,6 +10,8 @@
     "check": "node ../scripts/check-content.mjs",
     "check:code": "node ../scripts/check-code.mjs",
     "check:links": "node ../scripts/check-links.mjs",
+    "diagrams": "node ../scripts/render-diagrams.mjs",
+    "check:diagrams": "node ../scripts/render-diagrams.mjs --check",
     "hash": "node ../scripts/source-hash.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -22,15 +24,16 @@
     "@astrojs/markdown-remark": "^7.3.10",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "astro": "^7.4.13",
-    "mermaid": "^12.4.0",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
+    "mermaid": "^12.4.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "svgo": "^4.1.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

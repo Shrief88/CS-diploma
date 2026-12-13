@@ -36,7 +36,10 @@ jobs:
 
       - run: npm ci
 
-      # Unit and check-script tests (Vitest): quiz logic, lib helpers, markdown plugins, scripts/check-*.mjs.
+      # Chromium for the diagram rendering tests (npm test) and the browser tests (test:e2e).
+      - run: npx playwright install --with-deps chromium
+
+      # Unit and check-script tests (Vitest): quiz logic, lib helpers, markdown plugins, scripts/*.mjs.
       - run: npm test
 
       # Types in .astro and .ts files (astro check), e.g. a course `lang` Shiki doesn't know.
@@ -44,6 +47,9 @@ jobs:
 
       # Content checks the schema can't express (ids, answer ranges, no PDFs in site/).
       - run: npm run check
+
+      # Every ```mermaid block has its committed light and dark SVG in site/public/diagrams/, and none is unused.
+      - run: npm run check:diagrams
 
       # Runs the quiz "What does this print?" code against its answers; compiles the notes' programs.
       - run: npm run check:code
@@ -54,8 +60,7 @@ jobs:
       # Internal links and anchors in the built site (e.g. wikilinks to lectures that don't exist).
       - run: npm run check:links
 
-      # Browser tests (Playwright) against the built site: quiz page, theme, Mermaid.
-      - run: npx playwright install --with-deps chromium
+      # Browser tests (Playwright) against the built site: quiz page, theme, diagrams.
       - id: e2e
         run: npm run test:e2e
 

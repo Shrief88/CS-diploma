@@ -10,7 +10,7 @@ source: "Lecture 2 Search and Sort.pdf"
 > [!summary] One-line version
 > **Linear search** checks elements one by one and works on any list in `O(n)`; **binary search** halves the search range at every step and needs only `O(log n)`, but **only on sorted data**. The three simple sorts (bubble, selection, insertion) all take `O(n²)` time in the worst case with `O(1)` extra space; bubble and insertion sort finish in `O(n)` on an already-sorted list, while selection sort always does about `n²/2` comparisons.
 
-Previous: [[Lecture 1 - Introduction]] · Problem solving: [[Lecture 2 - Problem Solving]]
+Previous: [[Lecture 1 - Introduction]] · Next: [[Lecture 3 - Greedy Algorithms]] · Problem solving: [[Lecture 2 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides, with the practice sheet's questions 1 and 2 worked on [[Lecture 2 - Problem Solving]]. The slides show binary search and insertion sort mostly as animations, so their pseudocode, Python code, traces and complexity are added here, along with Python versions of the other algorithms; additions and slide fixes are marked in place.

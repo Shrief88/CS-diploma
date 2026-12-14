@@ -1,0 +1,136 @@
+{
+  "lecture": 4,
+  "items": [
+    {
+      "topic": "Graph basics",
+      "q": "What is the difference between `n` and `m`, and why do running times use both?",
+      "a": "`n = |V|` is the number of vertices and `m = |E|` is the number of edges. They can be very different: a connected undirected graph without parallel edges or self-loops can have as few as `n − 1` edges or as many as `n(n − 1)/2`. A search like BFS does work for every vertex and every edge it reaches, so its running time `O(m + n)` needs both numbers to be honest about the cost (with adjacency lists and constant-time marking).",
+      "q_ar": "إيه الفرق بين `n` و`m`، وليه الـ running times بتستخدم الاتنين؟",
+      "a_ar": "الـ `n = |V|` هو عدد الـ vertices، والـ `m = |E|` هو عدد الـ edges. والاتنين ممكن يبقوا مختلفين جدًا: الـ connected undirected graph اللي مفيهوش parallel edges ولا self-loops ممكن يبقى فيه أقل حاجة `n − 1` من الـ edges، أو لحد `n(n − 1)/2`. والـ search زي الـ BFS بيعمل شغل لكل vertex ولكل edge بيوصله، فالـ running time بتاعه، `O(m + n)`، محتاج الرقمين الاتنين عشان يعبر عن التكلفة بأمانة (مع adjacency lists وتعليم بياخد وقت ثابت)."
+    },
+    {
+      "topic": "Graph basics",
+      "q": "Does \"connected\" mean the same thing for directed and undirected graphs?",
+      "a": "No. An undirected graph is connected when it is in one piece: there is a path between every pair of vertices. For a directed graph there are two versions. **Strongly connected** means every vertex can reach every other vertex following the arrows; **weakly connected** means the graph is in one piece once you ignore the directions. The edges `A → B`, `B → C`, `A → C` make a weakly connected graph, but `C` can't reach `A`, so it is not strongly connected. \"Can you get from anywhere to anywhere?\" is the strong version. Counting edges doesn't settle either one; check the paths.",
+      "q_ar": "هل كلمة \"connected\" ليها نفس المعنى في الـ directed والـ undirected graphs؟",
+      "a_ar": "لأ. الـ undirected graph بيبقى connected لما يبقى حتة واحدة: فيه path بين كل اتنين vertices. أما الـ directed graph فليه نسختين. **Strongly connected** معناها إن كل vertex يقدر يوصل لكل vertex تاني وهو ماشي مع الأسهم؛ و**weakly connected** معناها إن الـ graph بيبقى حتة واحدة لما تتجاهل الاتجاهات. الـ edges اللي هي `A → B` و`B → C` و`A → C` بتعمل graph هو weakly connected، بس `C` مش قادر يوصل لـ `A`، فهو مش strongly connected. وسؤال \"تقدر تروح من أي حتة لأي حتة؟\" ده النسخة الـ strong. وعد الـ edges مش بيحسم ولا واحدة فيهم؛ شيك على الـ paths."
+    },
+    {
+      "topic": "Graph basics",
+      "q": "Why is the maximum number of edges `n(n − 1)/2` and not `n²`?",
+      "a": "Without parallel edges or self-loops, each pair of different vertices has at most one undirected edge, and there are `n(n − 1)/2` pairs: each of the `n` vertices pairs with `n − 1` others, and every pair is counted twice. `n²` would count ordered pairs (both directions) and self-loops. Allowing self-loops adds at most `n` more edges, for `n(n + 1)/2`. A directed graph without parallel edges or self-loops can have up to `n(n − 1)` edges, one in each direction for every pair.",
+      "q_ar": "ليه أكبر عدد edges هو `n(n − 1)/2` ومش `n²`؟",
+      "a_ar": "من غير parallel edges ولا self-loops، كل pair من الـ vertices المختلفة بيبقى بينهم undirected edge واحد بالكتير، وعدد الـ pairs هو `n(n − 1)/2`: كل vertex من الـ `n` بيعمل pair مع الـ `n − 1` التانيين، وكل pair بيتعد مرتين. أما `n²` فبيعد الـ ordered pairs (الاتجاهين) والـ self-loops. ولو سمحت بالـ self-loops، بتزود `n` من الـ edges بالكتير، فيبقى المجموع `n(n + 1)/2`. والـ directed graph اللي مفيهوش parallel edges ولا self-loops ممكن يبقى فيه لحد `n(n − 1)` من الـ edges، واحد في كل اتجاه لكل pair."
+    },
+    {
+      "topic": "Graph basics",
+      "q": "Is a tree a graph? Why does BFS on a binary tree give level order?",
+      "a": "Yes: a tree is a connected graph without cycles, with the root as a natural starting vertex. BFS from the root explores layer by layer, and the layers of a tree are its levels (root, then its children, then their children). Taking each node's children left to right gives the usual level-order traversal. For example, in a tree with root `A`, children `B, C`, grandchildren `D, E` (under `B`) and `R, S` (under `C`), and `F, G` under `D` and `L` under `E`, BFS gives `A, B, C, D, E, R, S, F, G, L`.",
+      "q_ar": "هل الـ tree تعتبر graph؟ وليه الـ BFS على binary tree بيدي الـ level order؟",
+      "a_ar": "آه: الـ tree هي connected graph مفيهوش cycles، والـ root بتاعها vertex بداية طبيعي. والـ BFS من الـ root بيستكشف layer ورا layer، والـ layers بتاعة الـ tree هي الـ levels بتاعتها (الـ root، وبعدين الـ children بتوعه، وبعدين الـ children بتوعهم). ولو خدت الـ children بتوع كل node من الشمال لليمين، هتطلع الـ level-order traversal المعتاد. مثلًا، في tree الـ root بتاعها `A`، والـ children هما `B, C`، والأحفاد `D, E` (تحت `B`) و`R, S` (تحت `C`)، و`F, G` تحت `D` و`L` تحت `E`، الـ BFS بيدي `A, B, C, D, E, R, S, F, G, L`."
+    },
+    {
+      "topic": "Representations",
+      "q": "When should I use an adjacency matrix instead of adjacency lists?",
+      "a": "Use a matrix when the graph is dense (`m` close to `n²`) or when you need many \"is `(v, w)` an edge?\" checks, which take `O(1)` with a matrix. Use adjacency lists for sparse graphs and for exploring the graph, as BFS and DFS do: they need \"all neighbors of `v`\" over and over, which lists give in `deg(v)` steps while a matrix needs a full row scan of `n` entries.",
+      "q_ar": "إمتى أستخدم adjacency matrix بدل الـ adjacency lists؟",
+      "a_ar": "استخدم matrix لما الـ graph يبقى dense (`m` قريب من `n²`)، أو لما تبقى محتاج تسأل كتير \"هل `(v, w)` ده edge؟\"، وده بياخد `O(1)` مع الـ matrix. واستخدم adjacency lists للـ graphs الـ sparse وللاستكشاف في الـ graph، زي ما الـ BFS والـ DFS بيعملوا: هما محتاجين \"كل الـ neighbors بتوع `v`\" كل شوية، والـ lists بتديهولك في `deg(v)` خطوة، في حين إن الـ matrix محتاجة تلف على row كامل فيه `n` من الـ entries."
+    },
+    {
+      "topic": "Representations",
+      "q": "Why does each edge appear twice in an undirected graph's adjacency lists?",
+      "a": "The edge `{v, w}` makes `w` a neighbor of `v` and `v` a neighbor of `w`, and each list stores its own vertex's neighbors. So every non-loop edge gives two list entries, and a graph without self-loops has `2m` entries in total. A self-loop at `v` is stored once, in `v`'s list, which is why the code below skips the second append when `v == w`. Forgetting the second append for a normal edge is a common bug: the search can then reach `w` from `v` but not `v` from `w`, as if the graph were directed.",
+      "code": "def add_edge(graph, v, w):      # undirected\n    graph[v].append(w)\n    if v != w:                 # a self-loop is stored once\n        graph[w].append(v)     # forget this and the edge becomes one-way",
+      "q_ar": "ليه كل edge بيظهر مرتين في الـ adjacency lists بتاعة الـ undirected graph؟",
+      "a_ar": "الـ edge اللي هو `{v, w}` بيخلي `w` يبقى neighbor لـ `v`، و`v` يبقى neighbor لـ `w`، وكل list بتخزن الـ neighbors بتوع الـ vertex بتاعها. فكل edge مش loop بيدي اتنين entries في الـ lists، والـ graph اللي مفيهوش self-loops بيبقى فيه `2m` من الـ entries في المجموع. والـ self-loop عند `v` بيتخزن مرة واحدة، في الـ list بتاعة `v`، وعشان كده الكود اللي تحت بيتخطى الـ append التاني لما `v == w`. ونسيان الـ append التاني لـ edge عادي ده bug مشهور: الـ search ساعتها يقدر يوصل لـ `w` من `v` بس مش لـ `v` من `w`، كأن الـ graph بقى directed."
+    },
+    {
+      "topic": "Representations",
+      "q": "What does a hash table have to do with graphs?",
+      "a": "It is how you store and look things up fast. The adjacency-list dictionary `graph[v]` and the `explored` set in BFS and DFS are both hash tables in Python, so finding a vertex's list or checking whether it is explored takes expected `O(1)` time. Without that, each check could cost `O(n)` and BFS would no longer be linear.",
+      "q_ar": "إيه علاقة الـ hash table بالـ graphs؟",
+      "a_ar": "هو الطريقة اللي بتخزن بيها الحاجات وتدور عليها بسرعة. الـ dictionary بتاع الـ adjacency lists، `graph[v]`، والـ set اللي اسمها `explored` في الـ BFS والـ DFS، الاتنين hash tables في Python، فإنك تلاقي الـ list بتاعة vertex أو تشيك إذا كان بقى explored بياخد وقت `O(1)` متوقع. من غير كده، كل check ممكن يكلف `O(n)`، والـ BFS مش هيبقى linear بعدها."
+    },
+    {
+      "topic": "Representations",
+      "q": "Why do hash table operations take constant time only \"in expectation\"?",
+      "a": "With chaining, `Lookup`, `Delete` and a check for duplicates walk the list in the key's bucket, so they cost `O(1 + that list's length)`. With `k` keys in `b` buckets the lists average `k / b` keys, so expected `O(1)` needs a hash function that spreads the keys evenly and a table that adds buckets as it fills up so `k / b` stays bounded. Inserting a key you know is new needs no scan: put it at the head of its list in `O(1)` (expected amortized `O(1)` once resizing is counted). In a bad case many keys collide in one bucket, and a lookup can take `O(k)`.",
+      "q_ar": "ليه الـ operations بتاعة الـ hash table بتاخد وقت ثابت بس \"in expectation\" (يعني متوقع)؟",
+      "a_ar": "مع الـ chaining، الـ `Lookup` والـ `Delete` والـ check على التكرار بيلفوا على الـ list اللي في الـ bucket بتاع الـ key، فتكلفتهم `O(1 + that list's length)`، يعني واحد زائد طول الـ list دي. ولما يبقى عندك `k` من الـ keys في `b` من الـ buckets، متوسط طول الـ list بيبقى `k / b`، فعشان يبقى `O(1)` متوقع محتاج hash function بتوزع الـ keys بالتساوي، وtable بيزود buckets لما يتملي عشان `k / b` يفضل محدود. والـ key اللي إنت عارف إنه جديد مش محتاج تلف عشان تضيفه: حطه في أول (head) الـ list بتاعته في `O(1)` (ولو حسبت الـ resizing يبقى `O(1)` بشكل expected amortized). وفي حالة وحشة، keys كتير بيحصل بينهم collision في bucket واحد، والـ lookup ممكن ياخد `O(k)`."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "Why does BFS use a queue? What happens if I use a Python list with `pop(0)`?",
+      "a": "The queue's first-in first-out order is what makes BFS finish layer `i` before starting layer `i + 1`. A list with `pop(0)` gives the right order, but each `pop(0)` shifts all remaining elements, which costs `O(n)`, so BFS can become `O(n²)`. `collections.deque` removes from the front in `O(1)`.",
+      "code": "from collections import deque\nQ = deque(['s'])\nQ.append('a')        # add to the end\nv = Q.popleft()      # remove from the front in O(1)",
+      "q_ar": "ليه الـ BFS بيستخدم queue؟ وإيه اللي يحصل لو استخدمت Python list مع `pop(0)`؟",
+      "a_ar": "ترتيب الـ queue اللي هو first-in first-out هو اللي بيخلي الـ BFS يخلص layer رقم `i` قبل ما يبدأ layer رقم `i + 1`. الـ list مع `pop(0)` بتدي الترتيب الصح، بس كل `pop(0)` بيزحزح كل الـ elements الباقية، وده بيكلف `O(n)`، فالـ BFS ممكن يبقى `O(n²)`. أما `collections.deque` فبيشيل من الأول في `O(1)`."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "In BFS, should I mark a vertex when I add it to the queue or when I remove it?",
+      "a": "When you add it. Marking at once means no other neighbor can add the same vertex again, so each vertex enters the queue at most once. If you mark on removal instead (and skip vertices that are already explored when they come out), the result is still correct, but a vertex can be added once by every neighbor that sees it before it leaves the queue, which wastes time and queue space.",
+      "code": "# Mark on enqueue (BFS): each vertex enters the queue at most once\nfor w in graph[v]:\n    if w not in explored:\n        explored.add(w)\n        Q.append(w)",
+      "q_ar": "في الـ BFS، أعلّم الـ vertex لما أضيفه للـ queue ولا لما أشيله؟",
+      "a_ar": "لما تضيفه. إنك تعلّمه على طول معناه إن مفيش neighbor تاني يقدر يضيف نفس الـ vertex تاني، فكل vertex بيدخل الـ queue مرة واحدة بالكتير. ولو علّمته وقت ما يطلع بدل كده (وعدّيت الـ vertices اللي بقوا explored خلاص وهما طالعين)، النتيجة برضه هتبقى صح، بس الـ vertex ممكن يتضاف مرة من كل neighbor يشوفه قبل ما يطلع من الـ queue، وده تضييع للوقت ولمساحة الـ queue."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "Why is BFS called linear time if it takes `O(m + n)` and not `O(n)`?",
+      "a": "\"Linear time\" means linear in the **size of the input**. A graph in adjacency-list form has size `Θ(m + n)`: `n` lists holding `2m` entries for an undirected graph without self-loops (a loop adds one entry). So `O(m + n)` is linear in the input, assuming constant-time marking (expected for a hash set). A search from `s` only scans the lists of the vertices it reaches, so it can be even less. That is the answer to the practice sheet's \"Is BFS a linear-time algorithm?\" question: true, with adjacency lists.",
+      "q_ar": "ليه بنقول إن الـ BFS بياخد linear time وهو بياخد `O(m + n)` مش `O(n)`؟",
+      "a_ar": "\"Linear time\" معناها linear في **حجم الـ input**. والـ graph المتخزن كـ adjacency lists حجمه `Θ(m + n)`: فيه `n` من الـ lists شايلين `2m` من الـ entries في الـ undirected graph اللي مفيهوش self-loops (والـ self-loop بيزود entry واحد). يبقى `O(m + n)` ده linear في الـ input، على افتراض إن التعليم بياخد وقت ثابت (وده المتوقع مع hash set). والـ search من `s` بيلف بس على الـ lists بتاعة الـ vertices اللي بيوصلها، فممكن ياخد أقل كمان. ودي إجابة سؤال الـ practice sheet \"هل الـ BFS بياخد linear time؟\": صح، مع الـ adjacency lists."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "Is the BFS order (or the BFS tree) always the same for a graph?",
+      "a": "No. Both depend on the order of the adjacency lists. In the cycle `1 − 2 − 3 − 4 − 1`, BFS from 1 discovers 3 from 2 if 2 comes first in 1's list, and from 4 otherwise. What never changes is the set of layers and each vertex's distance from `s`. That is why exercises say \"adjacency lists in sorted order\": it makes the answer unique.",
+      "q_ar": "هل ترتيب الـ BFS (أو الـ BFS tree) دايمًا بيبقى هو هو لنفس الـ graph؟",
+      "a_ar": "لأ. الاتنين بيعتمدوا على ترتيب الـ adjacency lists. في الـ cycle اللي هي `1 − 2 − 3 − 4 − 1`، الـ BFS من 1 بيكتشف 3 من 2 لو 2 جه الأول في الـ list بتاعة 1، ومن 4 لو لأ. أما اللي عمره ما بيتغير فهو الـ layers، والمسافة بين كل vertex و`s`. وعشان كده التمارين بتقول \"الـ adjacency lists مترتبة\": ده بيخلي الإجابة واحدة بس."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "In the practice sheet's BFS, why doesn't `G` change `d(F)`, even though `F` is next to `G`?",
+      "a": "In that exercise, `d(v)` is the BFS distance (fewest edges) from the start `S`, and the graph has the edges S-A, S-C, S-G, A-B, C-D, C-E, C-F, F-G, G-H, E-H. BFS sets a vertex's distance once, when the vertex is first discovered, and never changes it. `F` was discovered from `C` with `d(F) = 2`; when `G` later examines the edge to `F`, `F` is already explored and skipped. The first discovery is always along a shortest path, because BFS processes the vertices in order of distance.",
+      "q_ar": "في الـ BFS اللي في الـ practice sheet، ليه `G` مش بيغيّر `d(F)` مع إن `F` جنب `G`؟",
+      "a_ar": "في التمرين ده، `d(v)` هي مسافة الـ BFS (أقل عدد edges) من البداية `S`، والـ graph فيه الـ edges دي: S-A وS-C وS-G وA-B وC-D وC-E وC-F وF-G وG-H وE-H. الـ BFS بيحدد مسافة الـ vertex مرة واحدة، لما يتكتشف أول مرة، وعمره ما بيغيرها. والـ `F` اتكتشف من `C` بـ `d(F) = 2`؛ ولما `G` يبص بعد كده على الـ edge اللي رايح لـ `F`، بيلاقي `F` بقى explored خلاص فبيعديه. وأول اكتشاف دايمًا بيبقى على shortest path، عشان الـ BFS بيعالج الـ vertices بترتيب المسافة."
+    },
+    {
+      "topic": "Breadth-first search",
+      "q": "Can BFS find shortest paths in a weighted graph?",
+      "a": "Not reliably. BFS finds the path with the **fewest edges**. When every edge has the same positive length, that is guaranteed to be the shortest path; with different lengths it may or may not be. For example, `s → a → t` with lengths 1 and 1 beats a direct `s → t` of length 5, but BFS picks the direct edge. Dijkstra's algorithm, the next lecture's topic, handles nonnegative edge lengths.",
+      "q_ar": "هل الـ BFS يقدر يلاقي الـ shortest paths في weighted graph؟",
+      "a_ar": "مش بشكل مضمون. الـ BFS بيلاقي الـ path اللي فيه **أقل عدد edges**. ولما كل الـ edges يبقى ليها نفس الطول الموجب، ده مضمون يبقى الـ shortest path؛ أما مع أطوال مختلفة فممكن يبقى وممكن لأ. مثلًا، `s → a → t` بأطوال 1 و1 أحسن من `s → t` المباشر اللي طوله 5، بس الـ BFS بيختار الـ edge المباشر. والـ Dijkstra's algorithm، موضوع المحاضرة الجاية، بيتعامل مع أطوال الـ edges اللي مش سالبة."
+    },
+    {
+      "topic": "Depth-first search",
+      "q": "Why does iterative DFS check \"explored\" after popping, unlike BFS?",
+      "a": "This is about the iterative DFS that pushes **all** neighbors at once: it has to follow the **most recently discovered** vertex. Take the edges `{s, a}`, `{s, b}`, `{a, c}`, `{c, b}`, `{a, x}`, with the lists `s: [a, b]`, `a: [s, c, x]`, `b: [s, c]`, `c: [a, b]`, `x: [a]`. If you marked neighbors when pushing them, as BFS does, `b` would be marked while `s` is processed, so `c` could not go on to `b`, and the search would visit `s, a, c, x, b`. A real DFS at `c` must continue to its unexplored neighbor `b`: `s, a, c, b, x`. Checking after popping means the newest stack entry is always the one processed next. The cost is that a vertex can sit on the stack several times; the extra copies are popped and skipped. (A stack that pushes only one unexplored neighbor at a time, the path stack some exercises draw, can mark on push, because it only pushes the neighbor it explores next.)",
+      "code": "v = S.pop()\nif v not in explored:        # check after popping, not when pushing\n    explored.add(v)\n    for w in reversed(graph[v]):\n        S.append(w)",
+      "q_ar": "ليه الـ DFS الـ iterative بيشيك على \"explored\" بعد الـ pop، عكس الـ BFS؟",
+      "a_ar": "الكلام هنا عن الـ DFS الـ iterative اللي بيعمل push لـ **كل** الـ neighbors مرة واحدة: لازم يمشي ورا **آخر vertex اتكتشف**. خد الـ edges دي: `{s, a}` و`{s, b}` و`{a, c}` و`{c, b}` و`{a, x}`، والـ lists بتاعتها `s: [a, b]` و`a: [s, c, x]` و`b: [s, c]` و`c: [a, b]` و`x: [a]`. لو علّمت الـ neighbors وإنت بتعملهم push، زي الـ BFS، الـ `b` هيتعلّم وإحنا بنعالج `s`، فـ `c` مش هيقدر يكمل لـ `b`، والـ search هيزور `s, a, c, x, b`. أما الـ DFS الحقيقي فعند `c` لازم يكمل للـ neighbor بتاعه اللي لسه unexplored، وهو `b`: يعني `s, a, c, b, x`. والـ check بعد الـ pop معناه إن أحدث entry في الـ stack هو دايمًا اللي بيتعالج بعد كده. والتمن إن الـ vertex ممكن يبقى في الـ stack كذا مرة؛ والنسخ الزيادة بتتعمل لها pop وبنعدّيها. (أما الـ stack اللي بتعمل push لـ neighbor واحد بس لسه unexplored كل مرة، وهي الـ path stack اللي بعض التمارين بترسمها، فتقدر تعلّم وقت الـ push، عشان هي بتعمل push بس للـ neighbor اللي هتستكشفه بعد كده.)"
+    },
+    {
+      "topic": "Depth-first search",
+      "q": "Why do the Python versions push the neighbors in reverse order?",
+      "a": "A stack returns the **last** item pushed first. Pushing `graph[v]` in its normal order would put the last neighbor on top, so DFS would explore the neighbors from the end of the list. Pushing them reversed puts the first neighbor on top, which gives the same order as the recursive version. Both orders are valid DFS; exercises usually expect \"alphabetically first neighbor first\".",
+      "code": "for w in reversed(graph[v]):\n    S.append(w)        # graph[v][0] ends up on top",
+      "q_ar": "ليه الـ Python versions بتعمل push للـ neighbors بالعكس؟",
+      "a_ar": "الـ stack بترجّع **آخر** item اتعمله push الأول. لو عملت push لـ `graph[v]` بترتيبه العادي، آخر neighbor هيبقى فوق، فالـ DFS هيستكشف الـ neighbors من آخر الـ list. لكن لما تعملهم push بالعكس، أول neighbor بيبقى فوق، وده بيدي نفس ترتيب الـ version الـ recursive. والترتيبين الاتنين DFS صح؛ بس التمارين عادةً بتستنى \"أول neighbor أبجديًا الأول\"."
+    },
+    {
+      "topic": "Depth-first search",
+      "q": "Why do some DFS exercises draw the stack differently from the iterative DFS pseudocode?",
+      "a": "Both drawings are right. Some exercises, like the practice sheet's DFS from `S` on the edges S-A, S-B, S-C, A-D, B-D, C-D, draw the **current path**, as in recursive DFS: push one unexplored neighbor of the top vertex, and pop when there are none left, so the stack goes `S`, `S A`, `S A D`, `S A D B`, then `S A D C`. The iterative pseudocode pushes **all** neighbors and skips explored ones when popping, so its stack holds more entries. With the same neighbor order, both explore the vertices in the same order (`S, A, D, B, C` here).",
+      "q_ar": "ليه بعض تمارين الـ DFS بترسم الـ stack بشكل مختلف عن الـ pseudocode بتاع الـ DFS الـ iterative؟",
+      "a_ar": "الرسمتين صح. بعض التمارين، زي الـ DFS من `S` اللي في الـ practice sheet على الـ edges دي: S-A وS-B وS-C وA-D وB-D وC-D، بترسم **الـ path الحالي**، زي الـ DFS الـ recursive: اعمل push لـ neighbor واحد لسه unexplored بتاع الـ vertex اللي فوق، واعمل pop لما ميفضلش ولا واحد، فالـ stack بتمشي كده: `S`، و`S A`، و`S A D`، و`S A D B`، وبعدين `S A D C`. أما الـ pseudocode الـ iterative فبيعمل push لـ **كل** الـ neighbors وبيعدي اللي بقوا explored وقت الـ pop، فالـ stack بتاعته بيبقى فيها entries أكتر. ومع نفس ترتيب الـ neighbors، الاتنين بيستكشفوا الـ vertices بنفس الترتيب (`S, A, D, B, C` هنا)."
+    },
+    {
+      "topic": "Depth-first search",
+      "q": "When should I use DFS instead of BFS?",
+      "a": "Use BFS when you need fewest-edge distances or want to explore nearest vertices first (shortest moves in a puzzle, Bacon numbers). Use DFS when the problem is about following paths to the end and backtracking, as in topological ordering of tasks or finding components of directed graphs. For plain reachability either one works in `O(m + n)` time, where `n` is the number of vertices and `m` the number of edges.",
+      "q_ar": "إمتى أستخدم DFS بدل BFS؟",
+      "a_ar": "استخدم BFS لما تبقى محتاج المسافات بأقل عدد edges، أو عايز تستكشف أقرب vertices الأول (أقل عدد حركات في لغز، أو الـ Bacon numbers). واستخدم DFS لما المشكلة تبقى عن إنك تمشي في paths لآخرها وترجع (backtrack)، زي الـ topological ordering للـ tasks، أو إنك تلاقي الـ components بتاعة الـ directed graphs. أما للـ reachability العادية فأي واحد فيهم بيشتغل في وقت `O(m + n)`، و`n` هو عدد الـ vertices و`m` عدد الـ edges."
+    }
+  ]
+}

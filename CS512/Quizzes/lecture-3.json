@@ -1,0 +1,617 @@
+{
+  "lecture": 3,
+  "questions": [
+    {
+      "id": "l3-greedy-definition",
+      "type": "mcq",
+      "topic": "Greedy basics",
+      "prompt": "What does a greedy algorithm do at each step?",
+      "options": [
+        "Takes the choice that looks best right now and never undoes it",
+        "Tries every possible choice and keeps the best complete solution",
+        "Splits the problem into halves and solves each half recursively",
+        "Picks a random choice and repeats until the answer improves"
+      ],
+      "answer": 0,
+      "explanation": "A greedy algorithm makes a locally optimal choice at every step, without regard for future consequences and without backtracking, hoping the local choices add up to a global optimum. Trying every choice is brute force, which takes exponential time.",
+      "explanation_ar": "الـ greedy algorithm بياخد اختيار locally optimal في كل خطوة، من غير ما يهتم بالنتايج اللي بعدين ومن غير backtracking، على أمل إن الاختيارات الـ local دي تتجمع وتوصله لـ global optimum. إنك تجرب كل الاختيارات ده الـ brute force، وبياخد وقت exponential."
+    },
+    {
+      "id": "l3-largest-number",
+      "type": "output",
+      "topic": "Greedy basics",
+      "prompt": "What does this print?",
+      "code": "def largest_number(digits):\n    digits = list(digits)\n    result = \"\"\n    while digits:\n        d = max(digits)\n        result += str(d)\n        digits.remove(d)\n    return result\n\nprint(largest_number([4, 1, 8, 1, 6]))",
+      "accept": [
+        "86411"
+      ],
+      "explanation": "Each step appends the largest digit left: 8, then 6, then 4, then the two 1s. Putting the biggest digit in the most significant position is always right here, so the greedy answer `86411` is the largest possible number.",
+      "explanation_ar": "كل خطوة بتضيف أكبر رقم فاضل: 8، وبعدين 6، وبعدين 4، وبعدين الاتنين 1. إنك تحط أكبر رقم في الخانة اللي قيمتها أعلى دايمًا صح هنا، فالإجابة الـ greedy، اللي هي `86411`، هي أكبر رقم ممكن."
+    },
+    {
+      "id": "l3-greedy-intuition",
+      "type": "truefalse",
+      "topic": "Greedy basics",
+      "prompt": "If a greedy rule feels obviously right, you can trust it to give the optimal answer.",
+      "answer": false,
+      "explanation": "The slides warn that most greedy algorithms are **not** correct, even when your intuition says otherwise. Greedy change with coins 1, 3, 4 and greedy 0-1 knapsack both look sensible and both fail. You have to prove the greedy choice is safe or find a counterexample.",
+      "explanation_ar": "الـ slides بتحذّر إن أغلب الـ greedy algorithms **مش** صح، حتى لو إحساسك بيقول غير كده. الفكة بالـ greedy بعملات 1 و3 و4، والـ 0-1 knapsack بالـ greedy، الاتنين شكلهم منطقي والاتنين بيفشلوا. لازم تثبت إن الاختيار الـ greedy آمن، أو تلاقي counterexample."
+    },
+    {
+      "id": "l3-greedy-hard-part",
+      "type": "mcq",
+      "topic": "Greedy basics",
+      "prompt": "What is usually the hard part of designing a greedy algorithm?",
+      "options": [
+        "Coming up with a greedy rule",
+        "Analyzing its running time",
+        "Establishing that it is correct",
+        "Implementing it in code"
+      ],
+      "answer": 2,
+      "explanation": "Greedy rules are easy to propose (often several per problem) and their running time is easy to analyze, usually a sort plus one pass. Showing that the rule always gives the optimal answer is the hard part.",
+      "explanation_ar": "قواعد الـ greedy سهل تقترحها (وغالبًا فيه كذا قاعدة لكل مسألة)، والـ running time بتاعها سهل تحلله، وغالبًا بيبقى sort وبعده لفة واحدة. الجزء الصعب إنك تثبت إن القاعدة دايمًا بتدي الإجابة الـ optimal."
+    },
+    {
+      "id": "l3-change-63",
+      "type": "output",
+      "topic": "Making change",
+      "prompt": "What does this print?",
+      "code": "def greedy_change(amount, coins):\n    used = []\n    for c in coins:\n        while amount >= c:\n            amount -= c\n            used.append(c)\n    return used\n\nprint(greedy_change(63, [25, 10, 5, 1]))",
+      "accept": [
+        "[25, 25, 10, 1, 1, 1]",
+        "25 25 10 1 1 1",
+        "25, 25, 10, 1, 1, 1"
+      ],
+      "explanation": "Greedy takes the largest coin that fits each time: 63 → 25 (38 left) → 25 (13 left) → 10 (3 left) → 1, 1, 1. Six coins, which is optimal for US-style coins.",
+      "explanation_ar": "الـ greedy بياخد أكبر عملة تدخل كل مرة: 63 → 25 (فاضل 38) → 25 (فاضل 13) → 10 (فاضل 3) → 1، 1، 1. ست عملات، وده optimal مع عملات على الطريقة الأمريكاني."
+    },
+    {
+      "id": "l3-change-134",
+      "type": "mcq",
+      "topic": "Making change",
+      "prompt": "With coins 1, 3 and 4, how many coins does greedy use to pay 6, and what is the minimum possible?",
+      "options": [
+        "Greedy 2, minimum 2",
+        "Greedy 3, minimum 2",
+        "Greedy 3, minimum 3",
+        "Greedy 6, minimum 2"
+      ],
+      "answer": 1,
+      "explanation": "Greedy takes 4 first (the largest coin that fits), leaving 2, which needs 1 + 1: three coins. Paying 3 + 3 uses only two. Taking the 4 looked best right now but left a remainder only 1s can pay.",
+      "explanation_ar": "الـ greedy بياخد 4 الأول (أكبر عملة تدخل)، ويفضل 2، ودول محتاجين 1 + 1: يعني تلات عملات. لكن 3 + 3 بتستخدم اتنين بس. إنك تاخد الـ 4 كان شكله الأحسن دلوقتي، بس ساب باقي مفيش غير الـ 1 يدفعه."
+    },
+    {
+      "id": "l3-change-24",
+      "type": "output",
+      "topic": "Making change",
+      "prompt": "With coins 20, 8 and 1, what is the **minimum** number of coins that pays 24?",
+      "accept": [
+        "3"
+      ],
+      "explanation": "`8 + 8 + 8 = 24` uses 3 coins. Greedy takes 20 first and then needs four 1s, 5 coins in all, so greedy is not optimal for this coin set.",
+      "explanation_ar": "الـ `8 + 8 + 8 = 24` بتستخدم 3 عملات. الـ greedy بياخد 20 الأول وبعدين محتاج أربع عملات بـ 1، يعني 5 عملات في المجموع، فالـ greedy مش optimal مع مجموعة العملات دي."
+    },
+    {
+      "id": "l3-change-any-coins",
+      "type": "truefalse",
+      "topic": "Making change",
+      "prompt": "The largest-coin-first rule gives the fewest coins for every set of coin denominations.",
+      "answer": false,
+      "explanation": "It is optimal for typical systems like 25, 10, 5, 1, but not for every set. With coins 20, 8, 1 it pays 24 with 5 coins instead of 3, and with 4, 3, 1 it pays 6 with 3 coins instead of 2.",
+      "explanation_ar": "هو optimal مع الأنظمة العادية زي 25 و10 و5 و1، بس مش مع أي مجموعة. مع عملات 20 و8 و1 بيدفع 24 بـ 5 عملات بدل 3، ومع 4 و3 و1 بيدفع 6 بـ 3 عملات بدل 2."
+    },
+    {
+      "id": "l3-feasible-solution",
+      "type": "mcq",
+      "topic": "Greedy basics",
+      "prompt": "In an optimization problem, what is a **feasible** solution?",
+      "options": [
+        "The solution with the best value",
+        "A solution found by a greedy algorithm",
+        "A solution that uses every item",
+        "Any solution that satisfies the problem's constraints"
+      ],
+      "answer": 3,
+      "explanation": "A feasible solution meets the rules (for knapsack, total weight at most the capacity). An optimization problem has many feasible solutions, each with a value, and asks for the one with the largest value (maximization) or the smallest (minimization).",
+      "explanation_ar": "الحل الـ feasible هو اللي ماشي على قواعد المسألة (في الـ knapsack: مجموع الوزن على الأكتر قد الـ capacity). مسألة الـ optimization فيها حلول feasible كتير، كل واحد ليه قيمة، والمطلوب الحل اللي قيمته أكبر حاجة (maximization) أو أصغر حاجة (minimization)."
+    },
+    {
+      "id": "l3-knapsack-fractional",
+      "type": "output",
+      "topic": "Knapsack",
+      "prompt": "Gold (10 kg, $60), silver (20 kg, $100) and bronze (30 kg, $120), capacity 50 kg. What total value does the greedy algorithm get for the **fractional** knapsack?",
+      "accept": [
+        "240",
+        "$240",
+        "240.0"
+      ],
+      "explanation": "Take items by value per kg: gold ($6/kg) and silver ($5/kg) fully, 30 kg and $160 so far, then the 20 kg that still fit of bronze ($4/kg), worth $80. Total $240, which is optimal for the fractional version.",
+      "explanation_ar": "خد الـ items بترتيب القيمة لكل kg: الدهب ($6/kg) والفضة ($5/kg) بالكامل، يعني 30 كيلو و$160 لحد دلوقتي، وبعدين الـ 20 كيلو اللي لسه تدخل من البرونز ($4/kg)، وقيمتهم $80. المجموع $240، وده optimal في النسخة الـ fractional."
+    },
+    {
+      "id": "l3-knapsack-01-greedy",
+      "type": "output",
+      "topic": "Knapsack",
+      "prompt": "Using the items and capacity from the previous question, now each item must be taken whole or left (0-1 knapsack). What total value does greedy by value per kg get?",
+      "accept": [
+        "160",
+        "$160"
+      ],
+      "explanation": "Greedy takes gold (10 kg) and silver (20 kg) for $160. Bronze weighs 30 kg and only 20 kg are left, so it is skipped. The optimum is silver + bronze, $220, so greedy by ratio is not optimal for 0-1 knapsack.",
+      "explanation_ar": "الـ greedy بياخد الدهب (10 كيلو) والفضة (20 كيلو) بـ $160. البرونز وزنه 30 كيلو والفاضل 20 كيلو بس، فبيتساب. الـ optimum هو الفضة + البرونز، بـ $220، فالـ greedy بالنسبة (ratio) مش optimal في الـ 0-1 knapsack."
+    },
+    {
+      "id": "l3-knapsack-01-optimal",
+      "type": "mcq",
+      "topic": "Knapsack",
+      "prompt": "Which choice is optimal for the 0-1 knapsack from the previous question (gold 10 kg $60, silver 20 kg $100, bronze 30 kg $120, capacity 50 kg)?",
+      "options": [
+        "Gold + silver, $160",
+        "Gold + bronze, $180",
+        "Silver + bronze, $220",
+        "Gold + silver + bronze, $280"
+      ],
+      "answer": 2,
+      "explanation": "Silver + bronze weighs exactly 50 kg and is worth $220. Gold + bronze (40 kg) is only $180, and all three weigh 60 kg, which is not feasible. Greedy misses $220 because it fills space with gold first and never backtracks.",
+      "explanation_ar": "الفضة + البرونز وزنهم 50 كيلو بالظبط وقيمتهم $220. الدهب + البرونز (40 كيلو) بـ $180 بس، والتلاتة مع بعض وزنهم 60 كيلو، وده مش feasible. الـ greedy بيفوّت الـ $220 عشان بيملا المكان بالدهب الأول وعمره ما بيعمل backtrack."
+    },
+    {
+      "id": "l3-knapsack-fractional-2",
+      "type": "output",
+      "topic": "Knapsack",
+      "prompt": "What does this print?",
+      "code": "def fractional_knapsack(items, capacity):\n    total = 0\n    for name, w, v in sorted(items, key=lambda it: it[2] / it[1], reverse=True):\n        if capacity == 0:\n            break\n        take = min(w, capacity)\n        total += v * take / w\n        capacity -= take\n    return total\n\nitems = [(\"A\", 6, 30), (\"B\", 5, 20), (\"C\", 5, 20)]\nprint(fractional_knapsack(items, 10))",
+      "accept": [
+        "46.0",
+        "46"
+      ],
+      "explanation": "By value per kg, A ($5/kg) comes first: take all 6 kg for $30, leaving 4 kg. B and C both have $4/kg; B comes first, and 4 of its 5 kg fit, worth `20 × 4/5 = 16`. Total `30 + 16 = 46.0`.",
+      "explanation_ar": "بالقيمة لكل kg، الـ A ($5/kg) هو الأول: خد الـ 6 كيلو كلهم بـ $30، ويفضل 4 كيلو. الـ B والـ C الاتنين بـ $4/kg، والـ B هو الأول، و4 كيلو من الـ 5 بتوعه بيدخلوا، وقيمتهم `20 × 4/5 = 16`. المجموع `30 + 16 = 46.0`."
+    },
+    {
+      "id": "l3-knapsack-01-same-items",
+      "type": "mcq",
+      "topic": "Knapsack",
+      "prompt": "With the items from the previous question as a **0-1** knapsack (A 6 kg $30, B 5 kg $20, C 5 kg $20, capacity 10 kg), what do greedy by value per kg and the optimum give?",
+      "options": [
+        "Greedy $30, optimum $40",
+        "Greedy $40, optimum $40",
+        "Greedy $46, optimum $46",
+        "Greedy $30, optimum $30"
+      ],
+      "answer": 0,
+      "explanation": "Greedy takes A (best ratio, 6 kg), and then neither B nor C fits in the 4 kg left: $30. Taking B and C instead fills exactly 10 kg for $40. Choosing the best ratio first blocked the better combination.",
+      "explanation_ar": "الـ greedy بياخد A (أحسن نسبة، 6 كيلو)، وبعدها لا B ولا C بيدخل في الـ 4 كيلو الفاضلين: $30. لو أخدت B وC بدل كده هتملا 10 كيلو بالظبط بـ $40. إنك تختار أحسن نسبة الأول قفل الطريق على التركيبة الأحسن."
+    },
+    {
+      "id": "l3-knapsack-subsets",
+      "type": "mcq",
+      "topic": "Knapsack",
+      "prompt": "How many subsets does brute force check for a 0-1 knapsack with `n` items?",
+      "options": [
+        "`n`",
+        "`n²`",
+        "`n!`",
+        "`2ⁿ`"
+      ],
+      "answer": 3,
+      "explanation": "Each item is either in or out, so there are `2 × 2 × ... × 2 = 2ⁿ` subsets. Order doesn't matter (subsets, not permutations), so it is not `n!`. That makes brute force `Ω(2ⁿ)`.",
+      "explanation_ar": "كل item يا جوه يا برا، فعدد الـ subsets هو `2 × 2 × ... × 2 = 2ⁿ`. الترتيب مش فارق (subsets، مش permutations)، فالعدد مش `n!`. وده بيخلي الـ brute force بياخد `Ω(2ⁿ)`."
+    },
+    {
+      "id": "l3-knapsack-greedy-01",
+      "type": "truefalse",
+      "topic": "Knapsack",
+      "prompt": "Taking items in decreasing order of value per kg is optimal for the fractional knapsack but can fail for the 0-1 knapsack.",
+      "answer": true,
+      "explanation": "In the fractional version the leftover space can always be filled with part of the next item, so the ratio order is optimal. In the slides' 0-1 example the same rule gets $160 while $220 is possible, and ranking by highest value or lightest weight fails too.",
+      "explanation_ar": "في النسخة الـ fractional المكان الفاضل دايمًا تقدر تملاه بجزء من الـ item اللي بعده، فالترتيب بالنسبة بيطلع optimal. في مثال الـ 0-1 بتاع الـ slides نفس القاعدة بتجيب $160 في حين إن $220 ممكنة، والترتيب بأعلى قيمة أو بأخف وزن بيفشل هو كمان."
+    },
+    {
+      "id": "l3-schedule-slides",
+      "type": "output",
+      "topic": "Scheduling",
+      "prompt": "Nine jobs of 3, 5, 6, 10, 11, 14, 15, 18 and 20 minutes run on three processors, longest job first, each on the processor that becomes free first. After how many minutes are all jobs finished?",
+      "accept": [
+        "35"
+      ],
+      "explanation": "The processors end up with 20 + 10 + 3 = 33, 18 + 11 + 6 = 35 and 15 + 14 + 5 = 34 minutes, so everything finishes at 35. A better schedule finishes at 34.",
+      "explanation_ar": "الـ processors بيخلصوا عند 20 + 10 + 3 = 33، و18 + 11 + 6 = 35، و15 + 14 + 5 = 34 دقيقة، فكل حاجة بتخلص عند 35. فيه schedule أحسن بيخلص عند 34."
+    },
+    {
+      "id": "l3-schedule-lower-bound",
+      "type": "mcq",
+      "topic": "Scheduling",
+      "prompt": "Why can no schedule of the nine jobs from the previous question on three processors finish before 34 minutes?",
+      "options": [
+        "The longest job takes 20 minutes",
+        "There are nine jobs, three per processor",
+        "The jobs add up to 102 minutes of work, and `102 / 3 = 34`",
+        "The greedy schedule finished at 35"
+      ],
+      "answer": 2,
+      "explanation": "Three processors can do at most 3 minutes of work per minute, so 102 minutes of work needs at least 34 minutes. A schedule with exactly 34 on each processor (20 + 14, 18 + 11 + 5, 15 + 10 + 6 + 3) reaches this bound, so it is optimal.",
+      "explanation_ar": "التلات processors يقدروا يعملوا 3 دقايق شغل على الأكتر في الدقيقة، فالـ 102 دقيقة شغل محتاجين 34 دقيقة على الأقل. فيه schedule فيه 34 بالظبط على كل processor (20 + 14، و18 + 11 + 5، و15 + 10 + 6 + 3) بيوصل للحد ده، فهو optimal."
+    },
+    {
+      "id": "l3-schedule-small",
+      "type": "output",
+      "topic": "Scheduling",
+      "prompt": "What does this print?",
+      "code": "def longest_first(jobs, p):\n    loads = [0] * p\n    plan = [[] for _ in range(p)]\n    for job in sorted(jobs, reverse=True):\n        k = loads.index(min(loads))\n        loads[k] += job\n        plan[k].append(job)\n    return max(loads), plan\n\nprint(longest_first([7, 6, 5, 4, 3], 2)[0])",
+      "accept": [
+        "14"
+      ],
+      "explanation": "Longest first: 7 → P1, 6 → P2, 5 → P2 (6 is less than 7), 4 → P1 (7 < 11), 3 → P1 (tie at 11, the first one wins). The loads are 14 and 11, and `[0]` picks the finishing time, 14. Greedy is not optimal here: 7 + 6 = 13 and 5 + 4 + 3 = 12 finish at 13.",
+      "explanation_ar": "الأطول الأول: 7 → P1، و6 → P2، و5 → P2 (عشان 6 أقل من 7)، و4 → P1 (عشان 7 < 11)، و3 → P1 (تعادل عند 11، والأول هو اللي بيكسب). الـ loads بتبقى 14 و11، والـ `[0]` بيختار وقت الانتهاء، اللي هو 14. الـ greedy مش optimal هنا: 7 + 6 = 13 و5 + 4 + 3 = 12 بيخلصوا عند 13."
+    },
+    {
+      "id": "l3-activity-rule",
+      "type": "mcq",
+      "topic": "Activity selection",
+      "prompt": "Which greedy rule always selects the maximum number of compatible activities?",
+      "options": [
+        "Earliest start time first",
+        "Shortest activity first",
+        "Earliest finish time first",
+        "Fewest overlaps first, ignoring times"
+      ],
+      "answer": 2,
+      "explanation": "Finishing as early as possible leaves the most time for the rest. Earliest start fails on one long activity that covers several short ones, and shortest first fails when a short activity overlaps two longer, compatible ones.",
+      "explanation_ar": "إنك تخلص بدري على قد ما تقدر بيسيب أكبر وقت للباقي. الـ earliest start بيفشل مع activity واحدة طويلة بتغطي كذا activity قصيرة، والـ shortest first بيفشل لما activity قصيرة تتداخل مع اتنين أطول منها compatible مع بعض."
+    },
+    {
+      "id": "l3-activity-trace",
+      "type": "output",
+      "topic": "Activity selection",
+      "prompt": "What does this print?",
+      "code": "def select_activities(activities):\n    chosen = []\n    last_finish = float(\"-inf\")\n    for name, s, f in sorted(activities, key=lambda a: a[2]):\n        if s >= last_finish:\n            chosen.append(name)\n            last_finish = f\n    return chosen\n\nacts = [(\"P\", 0, 2), (\"Q\", 1, 3), (\"R\", 2, 4), (\"S\", 3, 5), (\"T\", 4, 6)]\nprint(select_activities(acts))",
+      "accept": [
+        "['P', 'R', 'T']",
+        "P R T",
+        "P, R, T",
+        "PRT"
+      ],
+      "explanation": "Sorted by finish: P (0, 2) is taken; Q starts at 1 < 2, skipped; R starts at 2 ≥ 2, taken; S starts at 3 < 4, skipped; T starts at 4 ≥ 4, taken. Three activities.",
+      "explanation_ar": "بعد الترتيب حسب وقت الانتهاء: الـ P (0، 2) بتتاخد؛ والـ Q بتبدأ عند 1 < 2، فبتتساب؛ والـ R بتبدأ عند 2 ≥ 2، فبتتاخد؛ والـ S بتبدأ عند 3 < 4، فبتتساب؛ والـ T بتبدأ عند 4 ≥ 4، فبتتاخد. تلات activities."
+    },
+    {
+      "id": "l3-activity-earliest-start",
+      "type": "truefalse",
+      "topic": "Activity selection",
+      "prompt": "Choosing the activity that starts earliest at each step always gives the maximum number of compatible activities.",
+      "answer": false,
+      "explanation": "Counterexample: one activity (0, 10) and three short ones (1, 2), (3, 4), (5, 6). Earliest start takes (0, 10), which overlaps the rest, and gets 1 activity; earliest finish gets all 3 short ones.",
+      "explanation_ar": "الـ counterexample هو: activity واحدة (0، 10) وتلاتة قصيرين (1، 2) و(3، 4) و(5، 6). الـ earliest start بياخد (0، 10)، اللي متداخلة مع الباقي، ويطلع بـ activity واحدة؛ أما الـ earliest finish فبياخد التلاتة القصيرين كلهم."
+    },
+    {
+      "id": "l3-lossless",
+      "type": "mcq",
+      "topic": "Compression and codes",
+      "prompt": "Which statement about lossless and lossy compression is correct?",
+      "options": [
+        "Lossy compression reconstructs the original exactly but takes longer",
+        "Lossless compression reconstructs the original exactly, and Huffman coding is lossless",
+        "JPEG and PNG are both lossy",
+        "Lossless files are usually smaller than lossy ones"
+      ],
+      "answer": 1,
+      "explanation": "Lossless methods (Huffman, ZIP, PNG, FLAC) only remove redundancy, so the original comes back exactly. Lossy methods (JPEG, MP3) discard information to get smaller files, so the result is only approximate.",
+      "explanation_ar": "الطرق الـ lossless (زي Huffman وZIP وPNG وFLAC) بتشيل التكرار بس، فالأصل بيرجع بالظبط. الطرق الـ lossy (زي JPEG وMP3) بترمي معلومات عشان تطلع files أصغر، فالنتيجة بتبقى تقريبية بس."
+    },
+    {
+      "id": "l3-fixed-bits",
+      "type": "output",
+      "topic": "Compression and codes",
+      "prompt": "A message uses only the symbols A, B, C, D and E. How many bits per symbol does a fixed-length code need?",
+      "accept": [
+        "3"
+      ],
+      "explanation": "Two bits give only `2² = 4` patterns, not enough for 5 symbols. Three bits give `2³ = 8 ≥ 5`, so 3 bits per symbol.",
+      "explanation_ar": "الـ 2 bits بيدوا 4 patterns بس (`2² = 4`)، ودول مش كفاية لـ 5 symbols. أما الـ 3 bits فبيدوا `2³ = 8 ≥ 5`، يعني 3 bits لكل symbol."
+    },
+    {
+      "id": "l3-fixed-message",
+      "type": "output",
+      "topic": "Compression and codes",
+      "prompt": "With that 3-bit fixed-length code, how many bits does the message `DEAACAAAAABA` take?",
+      "accept": [
+        "36"
+      ],
+      "explanation": "The message has 12 symbols and each takes 3 bits: `12 × 3 = 36`. A Huffman code does better here because A is so common (it gets a 1-bit code, for 20 bits in all).",
+      "explanation_ar": "الرسالة فيها 12 symbol وكل واحد بياخد 3 bits: `12 × 3 = 36`. الـ Huffman code بيعمل أحسن من كده هنا عشان A متكرر جدًا (بياخد code بـ 1 bit، والمجموع يبقى 20 bit)."
+    },
+    {
+      "id": "l3-prefix-free",
+      "type": "mcq",
+      "topic": "Prefix codes",
+      "prompt": "Which set of codewords is prefix-free?",
+      "options": [
+        "`{0, 10, 100}`",
+        "`{0, 01, 11}`",
+        "`{10, 101, 11}`",
+        "`{1, 01, 001, 000}`"
+      ],
+      "answer": 3,
+      "explanation": "In `{1, 01, 001, 000}` no codeword starts another one. The others all clash: `10` starts `100`, `0` starts `01`, and `10` starts `101`.",
+      "explanation_ar": "في `{1, 01, 001, 000}` مفيش codeword هو بداية codeword تاني. الباقيين كلهم فيهم تعارض: `10` بداية `100`، و`0` بداية `01`، و`10` بداية `101`."
+    },
+    {
+      "id": "l3-prefix-clash",
+      "type": "mcq",
+      "topic": "Prefix codes",
+      "prompt": "For A = `0`, B = `10`, C = `100`, which two codewords break the prefix-free rule?",
+      "options": [
+        "A and B, because `0` is a prefix of `10`",
+        "B and C, because `10` is a prefix of `100`",
+        "A and C, because `0` is a prefix of `100`",
+        "None; the code is prefix-free"
+      ],
+      "answer": 1,
+      "explanation": "`10` is the start of `100`, so after reading `10` you can't tell B from the beginning of C. `10` and `100` both start with 1, so `0` is not a prefix of either. (The slides blame `0` and `10`, which is a slip.)",
+      "explanation_ar": "الـ `10` هو بداية `100`، فبعد ما تقرا `10` مش هتعرف ده B ولا بداية C. و`10` و`100` الاتنين بيبدأوا بـ 1، فالـ `0` مش prefix لأي واحد فيهم. (الـ slides بتقول إن المشكلة في `0` و`10`، وده غلط منها.)"
+    },
+    {
+      "id": "l3-prefix-decode",
+      "type": "output",
+      "topic": "Prefix codes",
+      "prompt": "With the prefix code A = `0`, B = `10`, C = `11`, decode `0110100`.",
+      "accept": [
+        "ACABA"
+      ],
+      "explanation": "Read left to right and cut as soon as the bits match a codeword: `0 | 11 | 0 | 10 | 0` = A, C, A, B, A. Because no codeword starts another, each cut is forced.",
+      "explanation_ar": "اقرا من الشمال لليمين واقطع أول ما الـ bits تطابق codeword: `0 | 11 | 0 | 10 | 0`، يعني A، وC، وA، وB، وA. وعشان مفيش codeword هو بداية codeword تاني، كل قطعة بتبقى إجبارية."
+    },
+    {
+      "id": "l3-huffman-first-merge",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "Huffman's algorithm on `AAAAABBBBCCCDDE` (A 5, B 4, C 3, D 2, E 1): which nodes are merged first?",
+      "options": [
+        "A and B",
+        "C and D",
+        "D and E",
+        "A and E"
+      ],
+      "answer": 2,
+      "explanation": "The greedy step always joins the two nodes with the **smallest** frequencies: E (1) and D (2), giving a parent of 3. The frequent symbols A and B are merged late, so they stay near the root with short codes.",
+      "explanation_ar": "الخطوة الـ greedy دايمًا بتدمج الاتنين nodes اللي الـ frequency بتاعتهم **أصغر** حاجة: E (1) وD (2)، فيطلع parent قيمته 3. الـ symbols المتكررة A وB بيتدمجوا متأخر، فبيفضلوا قريبين من الـ root بـ codes قصيرة."
+    },
+    {
+      "id": "l3-huffman-total",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "With the Huffman codes A = `10`, B = `11`, C = `00`, D = `010`, E = `011`, how many bits does `AAAAABBBBCCCDDE` take?",
+      "accept": [
+        "33"
+      ],
+      "explanation": "`5×2 + 4×2 + 3×2 + 2×3 + 1×3 = 10 + 8 + 6 + 6 + 3 = 33` bits, against `15 × 8 = 120` at one byte per character, a ratio of about 3.64 : 1.",
+      "explanation_ar": "المجموع `5×2 + 4×2 + 3×2 + 2×3 + 1×3 = 10 + 8 + 6 + 6 + 3 = 33` من الـ bits، قصاد `15 × 8 = 120` لو كل character بياخد byte، يعني نسبة حوالي 3.64 : 1."
+    },
+    {
+      "id": "l3-huffman-root",
+      "type": "truefalse",
+      "topic": "Huffman coding",
+      "prompt": "The frequency of the Huffman tree's root equals the number of characters in the text.",
+      "answer": true,
+      "explanation": "Each new node's frequency is the sum of its two children's, so the root adds up every leaf's frequency. For `AAAAABBBBCCCDDE` the root is 15, and for \"Eerie eyes seen near lake.\" it is 26.",
+      "explanation_ar": "الـ frequency بتاعة كل node جديد هي مجموع الـ frequencies بتاعة الاتنين children بتوعه، فالـ root بيجمع الـ frequencies بتاعة كل الـ leaves. في `AAAAABBBBCCCDDE` الـ root بـ 15، وفي \"Eerie eyes seen near lake.\" بـ 26."
+    },
+    {
+      "id": "l3-huffman-merges",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "How many merges does Huffman's algorithm do for `n ≥ 1` distinct symbols?",
+      "options": [
+        "`n − 1`",
+        "`n`",
+        "`2n`",
+        "`log₂ n`"
+      ],
+      "answer": 0,
+      "explanation": "Each merge removes two nodes from the queue and adds one, so the count drops by one each time. Going from `n` nodes to 1 root takes `n − 1` merges (none when the text has a single distinct symbol).",
+      "explanation_ar": "كل merge بيشيل اتنين nodes من الـ queue ويضيف واحد، فالعدد بيقل واحد كل مرة. عشان توصل من `n` من الـ nodes لـ root واحد محتاج `n − 1` من الـ merges (ومفيش ولا merge لو الـ text فيه نوع واحد بس من الـ symbols)."
+    },
+    {
+      "id": "l3-huffman-time",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "With a min-heap as the priority queue, how long does building the Huffman tree take for `n` distinct symbols?",
+      "options": [
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`",
+        "`O(2ⁿ)`"
+      ],
+      "answer": 1,
+      "explanation": "There are `n − 1` merges, and each does two dequeues and one enqueue on a heap of at most `n` nodes, `O(log n)` each. That gives `O(n log n)`.",
+      "explanation_ar": "فيه `n − 1` من الـ merges، وكل واحد بيعمل اتنين dequeue وenqueue واحد على heap فيه `n` من الـ nodes على الأكتر، وكل عملية بـ `O(log n)`. ده بيدي `O(n log n)`."
+    },
+    {
+      "id": "l3-huffman-small",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "Frequencies W 4, Z 2, X 1, Y 1. How many bits does Huffman coding use for the whole text (8 characters)?",
+      "accept": [
+        "14"
+      ],
+      "explanation": "Merges: X 1 + Y 1 = 2; Z 2 + (X,Y) 2 = 4; W 4 + 4 = 8. Code lengths: W 1, Z 2, X 3, Y 3, so `4×1 + 2×2 + 1×3 + 1×3 = 14` bits, against `8 × 2 = 16` with a 2-bit fixed-length code.",
+      "explanation_ar": "الـ merges هي: X 1 + Y 1 = 2، وبعدين Z 2 + (X,Y) 2 = 4، وبعدين W 4 + 4 = 8. طول الـ code بتاع W بيبقى 1، وZ بـ 2، وX بـ 3، وY بـ 3، فالمجموع `4×1 + 2×2 + 1×3 + 1×3 = 14` من الـ bits، قصاد `8 × 2 = 16` لو استخدمت fixed-length code بـ 2 bits."
+    },
+    {
+      "id": "l3-huffman-eerie",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "How many bits does the Huffman code take for \"Eerie eyes seen near lake.\" (26 characters, `e` has code `10`, space `011`, every other character a 4-bit code)?",
+      "options": [
+        "73",
+        "84",
+        "104",
+        "208"
+      ],
+      "answer": 1,
+      "explanation": "`e` appears 8 times (16 bits), the space 4 times (12 bits), and the other 14 characters take 4 bits each (56 bits): `16 + 12 + 56 = 84`. ASCII needs `26 × 8 = 208`. The slides say 73, which is a miscount.",
+      "explanation_ar": "الـ `e` بيظهر 8 مرات (16 bit)، والـ space بيظهر 4 مرات (12 bit)، والـ 14 character التانيين كل واحد بياخد 4 bits (56 bit): `16 + 12 + 56 = 84`. الـ ASCII محتاج `26 × 8 = 208`. الـ slides بتقول 73، وده عدّ غلط."
+    },
+    {
+      "id": "l3-s2-mississippi",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "How many bits does Huffman coding need for the message `mississippi`? (Practice sheet Q2)",
+      "accept": [
+        "21"
+      ],
+      "explanation": "Frequencies: m 1, p 2, s 4, i 4. Merging m + p = 3, then 3 + s = 7, then i + 7 = 11 gives code lengths m 3, p 3, s 2, i 1: `1×3 + 2×3 + 4×2 + 4×1 = 21` bits, against 88 at one byte per character.",
+      "explanation_ar": "الـ frequencies هي: m 1، وp 2، وs 4، وi 4. لما تدمج m + p = 3، وبعدين 3 + s = 7، وبعدين i + 7 = 11، طول الـ code بتاع m بيبقى 3، وp بـ 3، وs بـ 2، وi بـ 1: `1×3 + 2×3 + 4×2 + 4×1 = 21` من الـ bits، قصاد 88 لو كل character بياخد byte."
+    },
+    {
+      "id": "l3-s4-huffman-bits",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "A message has a 5, b 9, c 12, d 13, e 16, f 45. How many bits does its Huffman encoding take? (Practice sheet Q4)",
+      "accept": [
+        "224"
+      ],
+      "explanation": "Merges: 5 + 9 = 14, 12 + 13 = 25, 14 + 16 = 30, 25 + 30 = 55, 45 + 55 = 100. Code lengths: f 1, c 3, d 3, e 3, a 4, b 4, so `45 + 36 + 39 + 48 + 20 + 36 = 224` bits.",
+      "explanation_ar": "الـ merges هي: 5 + 9 = 14، و12 + 13 = 25، و14 + 16 = 30، و25 + 30 = 55، و45 + 55 = 100. طول الـ code بتاع f بيبقى 1، وc وd وe بـ 3، وa وb بـ 4، فالمجموع `45 + 36 + 39 + 48 + 20 + 36 = 224` من الـ bits."
+    },
+    {
+      "id": "l3-s4-bits-saved",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "If each character of the message from the previous question normally takes 1 byte, how many bits does Huffman coding save on the message itself (not counting the tree)? (Practice sheet Q4)",
+      "accept": [
+        "576"
+      ],
+      "explanation": "The message has 100 characters, so it takes `100 × 8 = 800` bits uncompressed. Huffman needs 224 bits (exactly 28 bytes, so no padding), saving `800 − 224 = 576` bits. Storing or sending the tree or code table is separate overhead.",
+      "explanation_ar": "الرسالة فيها 100 character، فمن غير compression بتاخد `100 × 8 = 800` من الـ bits. الـ Huffman محتاج 224 bit (يعني 28 byte بالظبط، فمفيش padding)، فبيوفر `800 − 224 = 576` من الـ bits. وتخزين الـ tree أو جدول الـ codes أو إرسالهم ده overhead لوحده."
+    },
+    {
+      "id": "l3-s6-t-length",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "Frequencies a 10, e 15, i 12, o 3, u 4, s 13, t 1. How long is the Huffman code for `t`? (Practice sheet Q6)",
+      "options": [
+        "2 bits",
+        "3 bits",
+        "4 bits",
+        "5 bits"
+      ],
+      "answer": 3,
+      "explanation": "t (1) and o (3) are merged first into node 4, which is merged with u (4) into node 8, which is merged with a (10) into node 18. Node 18 then joins e under 33, and 33 joins 25 at the root. The path is 58 → 33 → 18 → 8 → 4 → t, so t sits 3 levels below 18 and 5 below the root: code `11000`, 5 bits. The most frequent symbols i, s and e get 2-bit codes.",
+      "explanation_ar": "الـ t (1) والـ o (3) بيتدمجوا الأول في node قيمته 4، وده بيتدمج مع u (4) في node قيمته 8، وده بيتدمج مع a (10) في node قيمته 18. بعد كده node الـ 18 بينضم لـ e تحت 33، والـ 33 بينضم لـ 25 عند الـ root. الـ path هو 58 → 33 → 18 → 8 → 4 → t، فالـ t قاعد 3 مستويات تحت الـ 18 و5 مستويات تحت الـ root: الـ code بتاعه `11000`، يعني 5 bits. الـ symbols الأكتر تكرارًا i وs وe بياخدوا codes بـ 2 bits."
+    },
+    {
+      "id": "l3-s6-total-bits",
+      "type": "output",
+      "topic": "Huffman coding",
+      "prompt": "For the frequencies from the previous question (58 characters), how many bits does the Huffman encoding take? (Practice sheet Q6)",
+      "accept": [
+        "146"
+      ],
+      "explanation": "Code lengths: i, s, e 2 bits; a 3; u 4; t, o 5. Total `12×2 + 13×2 + 15×2 + 10×3 + 4×4 + 1×5 + 3×5 = 146` bits, against `58 × 3 = 174` with a 3-bit fixed-length code.",
+      "explanation_ar": "طول الـ code بتاع i وs وe بيبقى 2 bits، وa بـ 3، وu بـ 4، وt وo بـ 5. المجموع `12×2 + 13×2 + 15×2 + 10×3 + 4×4 + 1×5 + 3×5 = 146` من الـ bits، قصاد `58 × 3 = 174` لو استخدمت fixed-length code بـ 3 bits."
+    },
+    {
+      "id": "l3-decode-slides-tree",
+      "type": "output",
+      "topic": "Huffman decoding",
+      "prompt": "With the codes A = `10`, B = `11`, C = `00`, D = `010`, E = `011`, decode `011101100`.",
+      "accept": [
+        "EABC"
+      ],
+      "explanation": "Start at the root for each symbol: `011` reaches E, `10` reaches A, `11` reaches B, `00` reaches C. The message is EABC.",
+      "explanation_ar": "ابدأ من الـ root مع كل symbol: `011` بيوصل لـ E، و`10` بيوصل لـ A، و`11` بيوصل لـ B، و`00` بيوصل لـ C. الرسالة هي EABC."
+    },
+    {
+      "id": "l3-decode-why-no-separator",
+      "type": "mcq",
+      "topic": "Huffman decoding",
+      "prompt": "Why does a Huffman bit stream need no separator between codes?",
+      "options": [
+        "The code is prefix-free, so a code ends exactly when the decoder reaches a leaf",
+        "Every code has the same length",
+        "The decoder counts the bits of each character",
+        "The encoder adds a 0 after each code"
+      ],
+      "answer": 0,
+      "explanation": "All symbols sit at leaves, so no code is the start of another. The decoder walks from the root, and the moment it lands on a leaf, that code is complete and it starts over at the root.",
+      "explanation_ar": "كل الـ symbols قاعدين على leaves، فمفيش code هو بداية code تاني. الـ decoder بيمشي من الـ root، وأول ما يوصل لـ leaf يبقى الـ code ده خلص، فيبدأ من الأول عند الـ root."
+    },
+    {
+      "id": "l3-s3-decode",
+      "type": "output",
+      "topic": "Huffman decoding",
+      "prompt": "Frequencies a 1, b 1, c 2, d 3, e 5, f 8, g 13, h 21. Using their Huffman code (h = `0`, g = `10`, f = `110`, e = `1110`, d = `11110`, ...), decode `110111100111010`. (Practice sheet Q3)",
+      "accept": [
+        "fdheg"
+      ],
+      "explanation": "With these codes, follow 1s to the right from the root until a 0 reaches a leaf: `110 | 11110 | 0 | 1110 | 10` = f, d, h, e, g. A tree with different left/right choices gives different codes, so always decode with the encoder's tree.",
+      "explanation_ar": "بالـ codes دي، امشي مع الـ 1 يمين من الـ root لحد ما 0 يوصّلك لـ leaf: `110 | 11110 | 0 | 1110 | 10`، يعني f، وd، وh، وe، وg. لو الـ tree فيها اختيارات شمال ويمين مختلفة هتدي codes مختلفة، فدايمًا اعمل decode بالـ tree بتاعة الـ encoder."
+    },
+    {
+      "id": "l3-s3-chain",
+      "type": "mcq",
+      "topic": "Huffman decoding",
+      "prompt": "Why is the Huffman tree for frequencies 1, 1, 2, 3, 5, 8, 13, 21 a long chain, with codes `0`, `10`, `110`, ...? (Practice sheet Q3)",
+      "options": [
+        "The frequencies are sorted",
+        "Huffman trees are always chains",
+        "The symbols are letters of the alphabet",
+        "The node built so far is always one of the two smallest at the next step"
+      ],
+      "answer": 3,
+      "explanation": "With Fibonacci frequencies, the merged node (1+1 = 2, then 4, 7, 12, 20, 33) is always among the two smallest when compared with the next symbol, so each merge attaches one new symbol to it. Most frequency sets give a bushier tree.",
+      "explanation_ar": "مع frequencies من أرقام Fibonacci، الـ node اللي اتدمج (1+1 = 2، وبعدين 4، و7، و12، و20، و33) دايمًا بيبقى من أصغر اتنين لما يتقارن بالـ symbol اللي بعده، فكل merge بيعلّق symbol جديد واحد عليه. أغلب مجموعات الـ frequencies بتدي tree متفرعة أكتر من كده."
+    },
+    {
+      "id": "l3-s1-true-statement",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "Which of the following is true about Huffman coding? Here \"optimal\" means the fewest total bits among binary prefix codes that code one symbol at a time, for the given frequencies. (Practice sheet Q1)",
+      "options": [
+        "Huffman coding may become lossy in some cases",
+        "Huffman codes may not be optimal lossless codes in some cases",
+        "In Huffman coding, no code is a prefix of any other code",
+        "All of the above"
+      ],
+      "answer": 2,
+      "explanation": "Huffman coding is always lossless, and for the given frequencies it is optimal among binary prefix codes that code one symbol at a time, so the first two are false. Every symbol is at a leaf, so no code is a prefix of another, which is what lets the decoder split the bits without separators.",
+      "explanation_ar": "الـ Huffman coding دايمًا lossless، وللـ frequencies اللي عندك هو optimal من بين الـ binary prefix codes اللي بتعمل code لـ symbol واحد في المرة، فالجملتين الأولانيين غلط. كل symbol قاعد على leaf، فمفيش code هو prefix لـ code تاني، وده اللي بيخلي الـ decoder يقدر يقسم الـ bits من غير فواصل."
+    },
+    {
+      "id": "l3-huffman-ties",
+      "type": "truefalse",
+      "topic": "Huffman coding",
+      "prompt": "When two nodes have the same frequency, either tie-breaking choice gives the same total number of encoded bits.",
+      "answer": true,
+      "explanation": "Different tie-breaking gives different trees and codes, but every Huffman tree for the same frequencies has the same, optimal, total number of bits. For example, swapping s and i in `mississippi` swaps their codes and still gives 21 bits.",
+      "explanation_ar": "طرق كسر التعادل المختلفة بتدي trees وcodes مختلفة، بس كل Huffman tree لنفس الـ frequencies ليها نفس إجمالي عدد الـ bits، وهو الـ optimal. مثلًا، لو بدّلت s وi في `mississippi` الـ codes بتاعتهم هتتبدّل، والمجموع برضه 21 bit."
+    },
+    {
+      "id": "l3-s5-not-huffman",
+      "type": "mcq",
+      "topic": "Huffman coding",
+      "prompt": "Which of these codes cannot be a Huffman code for any probabilities: (a) `{0, 10, 11}`, (b) `{00, 01, 10, 110}`, (c) `{01, 10}`? (Practice sheet Q5)",
+      "options": [
+        "Only (a)",
+        "Only (c)",
+        "(b) and (c)",
+        "All three"
+      ],
+      "answer": 2,
+      "explanation": "In a Huffman tree every internal node has two children, so no codeword can be shortened. In (b) the node `11` has only the child `110`, so `110` could become `11`. In (c) `01` and `10` could become `0` and `1`. (a) is the Huffman code for probabilities 1/2, 1/4, 1/4.",
+      "explanation_ar": "في الـ Huffman tree كل internal node ليه اتنين children، فمفيش codeword ينفع يتقصّر. في (b) الـ node اللي عند `11` ليه child واحد بس هو `110`، فالـ `110` ممكن يبقى `11`. في (c) الـ `01` والـ `10` ممكن يبقوا `0` و`1`. أما (a) فهو الـ Huffman code للاحتمالات 1/2 و1/4 و1/4."
+    },
+    {
+      "id": "l3-s5-unique-longest",
+      "type": "truefalse",
+      "topic": "Huffman coding",
+      "prompt": "With at least two symbols, a Huffman code can have exactly one codeword of the greatest length. (Practice sheet Q5)",
+      "answer": false,
+      "explanation": "A Huffman tree is full: every internal node has two children, so the deepest leaves come in sibling pairs. The parent of a deepest leaf has a second child, nothing can hang below it, so it is a leaf at the same depth. With at least two symbols the greatest length always appears at least twice, so a single longest codeword, like `110` in `{00, 01, 10, 110}`, rules out a Huffman code.",
+      "explanation_ar": "الـ Huffman tree بتبقى full: كل internal node ليه اتنين children، فأعمق leaves بييجوا أزواج إخوات (siblings). الـ parent بتاع أعمق leaf ليه child تاني، ومفيش حاجة ممكن تتعلق تحت الـ child ده، فهو leaf في نفس العمق. ولو فيه اتنين symbols على الأقل، أكبر طول دايمًا بيظهر مرتين على الأقل، فلو فيه codeword واحد بس هو الأطول، زي `110` في `{00, 01, 10, 110}`، يبقى ده مش Huffman code."
+    }
+  ]
+}

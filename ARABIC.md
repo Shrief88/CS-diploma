@@ -30,7 +30,12 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | library, precedence | top, head, operand, token, record, exception, flag, container, resource, signature, copy assignment, push and pop (operations) |
 | cycle | cursor, link, traversal, tail |
 | tuple, tree, notation, Big-O | pseudocode, recurrence, timer, order of growth, linear search, binary search, bubble sort, insertion sort, sort, pass, swap, probe, range, permutation, median, dynamic programming, brute force, overhead, syntax, Python |
+| distance (and tentative distance), adjacency list, adjacency matrix, set, iteration, relaxation, visualization | vertex, edge, walk, score (Dijkstra score), entry (heap entry), dictionary, induction, counterexample, predecessor, base case, upper bound, label, quiz, digraph, source (starting vertex), weight, claim, reduction, destination, precondition, item, scan, relax (operation), minimum |
 | grid, cell, layer, call, run | rear, front, enqueue, dequeue, FIFO, LIFO, container adapter, buffer, event, processor, recursion, selection sort, counter, timestamp, BFS, path, binary number, statement, trace, owner, integer, assignment, declaration, dereference, pair, `new` and `delete` (operators) |
+| knapsack, leaf, activity, frequency, subset | symbol, character, codeword, root, child, parent, bit, byte, file, text, job, schedule, load, decoder, encoder, merge, optimum, lower bound, running time, heuristic, convention |
+| subtree, priority, note | prefix, stream, encoding, decoding, compression, depth |
+| matrix, hash function, state, move | hash table, bucket, row, column, neighbor, frontier, level, bug |
+| board, operation, version | DFS, self-loop, check, lookup, endpoint, degree, out-degree, ordering, limit, hyperlink |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

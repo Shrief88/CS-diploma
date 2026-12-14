@@ -1,0 +1,150 @@
+{
+  "lecture": 3,
+  "items": [
+    {
+      "topic": "Greedy basics",
+      "q": "What is the difference between a greedy algorithm and brute force?",
+      "a": "Brute force tries every possible solution and keeps the best one, so it is always correct but often exponential: `2ⁿ` subsets for the 0-1 knapsack, `pⁿ` assignments for `n` jobs on `p` processors. A greedy algorithm builds one solution, making the choice that looks best at each step and never going back. It is fast (usually a sort plus one pass), but it is only correct when the greedy choice is provably safe.",
+      "q_ar": "إيه الفرق بين الـ greedy algorithm والـ brute force؟",
+      "a_ar": "الـ brute force بيجرب كل الحلول الممكنة ويحتفظ بأحسن واحد، فهو دايمًا صح بس غالبًا exponential: `2ⁿ` من الـ subsets في الـ 0-1 knapsack، و`pⁿ` طريقة توزيع لـ `n` من الـ jobs على `p` من الـ processors. أما الـ greedy algorithm فبيبني حل واحد، وفي كل خطوة بياخد الاختيار اللي شكله الأحسن ومش بيرجع ورا أبدًا. هو سريع (غالبًا sort وبعده لفة واحدة)، بس مش بيبقى صح غير لما تقدر تثبت إن الاختيار الـ greedy آمن."
+    },
+    {
+      "topic": "Greedy basics",
+      "q": "How do I show that a greedy algorithm is wrong?",
+      "a": "Find one small input where it gives a worse answer than the best one. Try tiny cases by hand and compare with an answer you can check by trying everything. For largest-coin-first with coins 1, 3, 4, the amount 6 already breaks it: greedy pays `4 + 1 + 1`, but `3 + 3` uses one coin fewer.",
+      "code": "greedy_change(6, [4, 3, 1])   # [4, 1, 1]: 3 coins\n# optimal: [3, 3]               # 2 coins",
+      "q_ar": "إزاي أثبت إن greedy algorithm غلط؟",
+      "a_ar": "دوّر على input صغير واحد بيدي فيه إجابة أوحش من الأحسن. جرب حالات صغيرة جدًا بإيدك وقارنها بإجابة تقدر تتأكد منها بإنك تجرب كل حاجة. في قاعدة أكبر عملة الأول مع عملات 1 و3 و4، المبلغ 6 لوحده بيكسرها: الـ greedy بيدفع `4 + 1 + 1`، لكن `3 + 3` بتستخدم عملة أقل."
+    },
+    {
+      "topic": "Greedy basics",
+      "q": "How do I know when a greedy algorithm is correct?",
+      "a": "You need an argument with two parts. First, the greedy choice is safe at every step: some optimal solution starts with that choice, so it never rules out the best answer. Second, what is left is a smaller problem of the same kind, and solving it optimally and adding the greedy choice gives an optimal solution to the whole problem. In this lecture that holds for the fractional knapsack (best value per kg first), activity selection (earliest finish first) and Huffman coding (merge the two rarest first). Without such an argument, assume the rule may be wrong and look for a counterexample.",
+      "q_ar": "إزاي أعرف إن الـ greedy algorithm صح؟",
+      "a_ar": "محتاج إثبات من جزئين. الأول، إن الاختيار الـ greedy آمن في كل خطوة: فيه حل optimal بيبدأ بالاختيار ده، فعمره ما بيضيّع عليك أحسن إجابة. التاني، إن اللي فاضل مسألة أصغر من نفس النوع، ولو حليتها optimal وضفت عليها الاختيار الـ greedy هيطلعلك حل optimal للمسألة كلها. في المحاضرة دي ده بيتحقق في الـ fractional knapsack (أحسن قيمة لكل kg الأول)، والـ activity selection (الـ earliest finish الأول)، والـ Huffman coding (ادمج أقل اتنين تكرارًا الأول). من غير إثبات زي ده، افترض إن القاعدة ممكن تبقى غلط ودوّر على counterexample."
+    },
+    {
+      "topic": "Greedy basics",
+      "q": "Why does greedy change work for coins 25, 10, 5, 1 but not for 1, 3, 4?",
+      "a": "It is a property of the particular coin set, not of the greedy rule. For 25, 10, 5, 1 it can be proved that taking the largest coin never forces extra coins later. With 1, 3, 4, taking a 4 out of 6 leaves 2, which only 1s can pay, while two 3s would have finished in two coins. Small changes break it: drop the 5 from the US set and greedy pays 30 as `25 + 1 + 1 + 1 + 1 + 1` (6 coins) instead of `10 + 10 + 10` (3 coins).",
+      "q_ar": "ليه الفكة بالـ greedy بتشتغل مع عملات 25 و10 و5 و1، ومش بتشتغل مع 1 و3 و4؟",
+      "a_ar": "دي خاصية في مجموعة العملات نفسها، مش في قاعدة الـ greedy. مع 25 و10 و5 و1 ينفع تثبت إن أخد أكبر عملة عمره ما بيجبرك على عملات زيادة بعدين. مع 1 و3 و4، لو أخدت 4 من 6 هيفضل 2، ودول مفيش غير الـ 1 يدفعهم، في حين إن اتنين 3 كانوا هيخلصوها بعملتين. وتغييرات صغيرة بتكسرها: شيل الـ 5 من المجموعة الأمريكاني، والـ greedy هيدفع 30 كـ `25 + 1 + 1 + 1 + 1 + 1` (6 عملات) بدل `10 + 10 + 10` (3 عملات)."
+    },
+    {
+      "topic": "Knapsack and scheduling",
+      "q": "Why does greedy by value per kg work for the fractional knapsack but not for the 0-1 knapsack?",
+      "a": "In the fractional version, any leftover space can be filled with part of the next-best item, so every kilogram carries the highest value available and nothing is wasted. In the 0-1 version an item either fits whole or not at all. In the slides' example greedy takes gold and silver (30 kg, $160), and the 20 kg left can't hold the 30 kg bronze, so that space is wasted. Skipping the gold would have let silver + bronze fill all 50 kg for $220.",
+      "q_ar": "ليه الـ greedy بالقيمة لكل kg بيشتغل في الـ fractional knapsack ومش بيشتغل في الـ 0-1 knapsack؟",
+      "a_ar": "في النسخة الـ fractional، أي مكان فاضل تقدر تملاه بجزء من الـ item اللي بعده في الترتيب، فكل كيلو شايل أعلى قيمة متاحة ومفيش مكان بيضيع. في نسخة الـ 0-1 الـ item يا يدخل كله يا ميدخلش خالص. في مثال الـ slides الـ greedy بياخد الدهب والفضة (30 كيلو، $160)، والـ 20 كيلو الفاضلين مش هيشيلوا البرونز اللي وزنه 30 كيلو، فالمكان ده بيضيع. لو كنت سبت الدهب، كانت الفضة + البرونز هتملا الـ 50 كيلو كلهم بـ $220."
+    },
+    {
+      "topic": "Knapsack and scheduling",
+      "q": "Should I sort knapsack items by value or by value per kg?",
+      "a": "For the fractional knapsack, by **value per kg** (value divided by weight). Sorting by value alone fails: add an item X of 50 kg worth $121 to the slides' example, and greedy by value takes X first, fills the knapsack and stops at $121, while silver + bronze gives $220. For the 0-1 knapsack neither key is always optimal.",
+      "code": "sorted(items, key=lambda it: it[2] / it[1], reverse=True)   # (name, weight, value)",
+      "q_ar": "أرتب الـ items في الـ knapsack بالقيمة ولا بالقيمة لكل kg؟",
+      "a_ar": "في الـ fractional knapsack، رتب **بالقيمة لكل kg** (القيمة مقسومة على الوزن). الترتيب بالقيمة لوحدها بيفشل: ضيف item اسمه X لمثال الـ slides، وزنه 50 كيلو وقيمته $121، والـ greedy بالقيمة هياخد X الأول، ويملا الـ knapsack، ويقف عند $121، في حين إن الفضة + البرونز بيدوا $220. وفي الـ 0-1 knapsack ولا ترتيب من الاتنين بيطلع optimal دايمًا."
+    },
+    {
+      "topic": "Knapsack and scheduling",
+      "q": "Is the longest-job-first schedule optimal?",
+      "a": "Not always. On the slides' nine jobs it finishes at 35 minutes, but a schedule finishing at 34 exists. You don't need to try every schedule to know 34 is the best: add up all the work (102 minutes) and divide by the number of processors (3), and no schedule can beat that average, so a schedule that reaches 34 is optimal. Brute force over all `pⁿ` assignments would also find the optimum, but in exponential time. Longest first is a good heuristic that is often close to optimal.",
+      "q_ar": "هل الـ schedule بتاع الـ longest-job-first بيبقى optimal؟",
+      "a_ar": "مش دايمًا. مع التسع jobs بتوع الـ slides بيخلص عند 35 دقيقة، بس فيه schedule بيخلص عند 34. ومش محتاج تجرب كل الـ schedules عشان تعرف إن 34 هو الأحسن: اجمع الشغل كله (102 دقيقة) واقسمه على عدد الـ processors (3)، ومفيش schedule يقدر يخلص قبل المتوسط ده، فأي schedule يوصل لـ 34 يبقى optimal. الـ brute force على كل الـ `pⁿ` طريقة توزيع هيلاقي الـ optimum هو كمان، بس في وقت exponential. الـ longest first هو heuristic كويس وغالبًا بيبقى قريب من الـ optimal."
+    },
+    {
+      "topic": "Knapsack and scheduling",
+      "q": "In activity selection, why sort by finish time and not by start time or length?",
+      "a": "The activity that finishes first leaves the most time for everything after it, and you can always swap it into an optimal solution without losing anything. Earliest start fails when a long activity starts first and blocks several short ones: (0, 10) against (1, 2), (3, 4), (5, 6). Shortest first fails when a short activity overlaps two longer ones that fit together: (4, 6) against (0, 5) and (5, 10).",
+      "q_ar": "في الـ activity selection، ليه بنرتب حسب وقت الانتهاء، مش حسب وقت البداية أو الطول؟",
+      "a_ar": "الـ activity اللي بتخلص الأول بتسيب أكبر وقت لكل اللي بعدها، ودايمًا تقدر تحطها مكان واحدة في أي حل optimal من غير ما تخسر حاجة. الـ earliest start بيفشل لما activity طويلة تبدأ الأول وتقفل على كذا activity قصيرة: (0، 10) قصاد (1، 2) و(3، 4) و(5، 6). والـ shortest first بيفشل لما activity قصيرة تتداخل مع اتنين أطول منها بيدخلوا مع بعض: (4، 6) قصاد (0، 5) و(5، 10)."
+    },
+    {
+      "topic": "Codes",
+      "q": "How many bits does a fixed-length code need for `k` symbols?",
+      "a": "The smallest `b` with `2ᵇ ≥ k`, that is `⌈log₂ k⌉`. Five symbols need 3 bits (2 bits give only 4 patterns), 7 symbols need 3, and 9 symbols need 4. A message of `m` symbols then takes `m × b` bits, for example `12 × 3 = 36` for `DEAACAAAAABA`.",
+      "q_ar": "الـ fixed-length code محتاج كام bit لـ `k` من الـ symbols؟",
+      "a_ar": "أصغر `b` بحيث `2ᵇ ≥ k`، يعني `⌈log₂ k⌉`. خمسة symbols محتاجين 3 bits (الـ 2 bits بيدوا 4 patterns بس)، و7 symbols محتاجين 3، و9 symbols محتاجين 4. والرسالة اللي فيها `m` من الـ symbols بتاخد ساعتها `m × b` من الـ bits، مثلًا `12 × 3 = 36` لـ `DEAACAAAAABA`."
+    },
+    {
+      "topic": "Codes",
+      "q": "Are \"prefix code\" and \"prefix-free code\" the same thing?",
+      "a": "Yes. Both mean no codeword is the beginning of another codeword. The name \"prefix code\" is short for \"a code with the prefix property\". It matters because the decoder can then cut the bit stream into codes from left to right without separators.",
+      "q_ar": "هل \"prefix code\" و\"prefix-free code\" نفس الحاجة؟",
+      "a_ar": "آه. الاتنين معناهم إن مفيش codeword هو بداية codeword تاني. اسم \"prefix code\" اختصار لـ \"code عنده الـ prefix property\". ده مهم عشان الـ decoder ساعتها يقدر يقطّع الـ bit stream لـ codes من الشمال لليمين من غير فواصل."
+    },
+    {
+      "topic": "Codes",
+      "q": "How do I check quickly whether a set of codewords is prefix-free?",
+      "a": "Sort the codewords and compare each one only with the next: if any codeword is the start of the next one in sorted order, the code is not prefix-free. Or draw the code tree: the code is prefix-free exactly when every codeword ends at a leaf.",
+      "code": "def is_prefix_free(codes):\n    codes = sorted(codes)\n    return all(not codes[i + 1].startswith(codes[i])\n               for i in range(len(codes) - 1))\n\nprint(is_prefix_free([\"0\", \"10\", \"100\"]))   # False: 10 starts 100\nprint(is_prefix_free([\"0\", \"10\", \"11\"]))    # True",
+      "q_ar": "إزاي أشوف بسرعة إذا كانت مجموعة codewords هي prefix-free ولا لأ؟",
+      "a_ar": "رتب الـ codewords وقارن كل واحد باللي بعده بس: لو فيه codeword هو بداية اللي بعده في الترتيب، يبقى الـ code مش prefix-free. أو ارسم الـ code tree: الـ code بيبقى prefix-free بالظبط لما كل codeword يخلص عند leaf."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "Which child goes on the left when I merge two nodes, and does it matter?",
+      "a": "It doesn't affect optimality: swapping the two children of any node changes the codes but not their lengths. The usual rule, used by the slides' priority-queue example and the practice sheet's answer key, is that the first node removed (the smaller) becomes the left child, with left = 0 and right = 1. Pick one rule, use it for the whole tree, and use the same tree to decode.",
+      "q_ar": "لما أدمج اتنين nodes، أنهي child يروح على الشمال، وهل ده بيفرق؟",
+      "a_ar": "ده مش بيأثر على الـ optimality: لو بدّلت الاتنين children بتوع أي node الـ codes هتتغيّر بس أطوالها لأ. القاعدة المعتادة، اللي بيستخدمها مثال الـ priority queue في الـ slides ونموذج إجابة الـ practice sheet، إن أول node بيطلع (الأصغر) بيبقى الـ left child، والشمال = 0 واليمين = 1. اختار قاعدة واحدة، واستخدمها في الـ tree كلها، واعمل decode بنفس الـ tree."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "What do I do when two nodes have the same frequency?",
+      "a": "Pick either one; every choice leads to an optimal tree with the same total number of bits, though the codes can differ. A common convention is to take the node that has been waiting longer (older first), which is what the \"Eerie eyes\" slides do. If a question asks for specific codes, follow the tie rule it gives, or state the one you used.",
+      "q_ar": "أعمل إيه لما اتنين nodes يبقى ليهم نفس الـ frequency؟",
+      "a_ar": "اختار أي واحد فيهم؛ كل اختيار بيوصّل لـ optimal tree فيها نفس إجمالي عدد الـ bits، حتى لو الـ codes ممكن تختلف. فيه convention مشهور إنك تاخد الـ node اللي مستني من بدري (الأقدم الأول)، وده اللي بتعمله الـ slides في مثال \"Eerie eyes\". لو السؤال طالب codes معينة، امشي على قاعدة التعادل اللي هو بيديهالك، أو قول إنت استخدمت أنهي قاعدة."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "Is there a shortcut to get the total number of bits without listing every code?",
+      "a": "Yes: add up the frequencies of all the **new** nodes created by the merges, root included. Each symbol's frequency is counted once for every merge above it, which is exactly its code length. For `AAAAABBBBCCCDDE` the merges create 3, 6, 9 and 15, and `3 + 6 + 9 + 15 = 33` bits. For a 5, b 9, c 12, d 13, e 16, f 45 they create 14, 25, 30, 55, 100, which sum to 224. One exception: a text with a single distinct symbol has no merges, yet `aaaa` still takes 4 bits (one `0` per character).",
+      "q_ar": "فيه طريقة مختصرة أجيب بيها إجمالي عدد الـ bits من غير ما أكتب كل code؟",
+      "a_ar": "آه: اجمع الـ frequencies بتاعة كل الـ nodes **الجديدة** اللي اتعملت من الـ merges، ومعاهم الـ root. الـ frequency بتاعة كل symbol بتتحسب مرة لكل merge فوقه، وده بالظبط طول الـ code بتاعه. في `AAAAABBBBCCCDDE` الـ merges بتعمل 3 و6 و9 و15، و`3 + 6 + 9 + 15 = 33` من الـ bits. ومع a 5، وb 9، وc 12، وd 13، وe 16، وf 45 بتعمل 14 و25 و30 و55 و100، ومجموعهم 224. فيه استثناء واحد: الـ text اللي فيه نوع واحد بس من الـ symbols مفيهوش merges، ومع كده `aaaa` برضه بياخد 4 bits (`0` واحد لكل character)."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "Why does my `heapq` Huffman code crash with `TypeError: '<' not supported between instances of 'Node' and 'Node'`?",
+      "a": "When two entries have the same frequency, `heapq` compares the next item in the tuple, which is your `Node`, and Python doesn't know how to order two nodes. Put a unique counter between the frequency and the node. It also makes equal frequencies come out in insertion order.",
+      "code": "heapq.heappush(heap, (f, node))          # breaks on equal f\n\nheapq.heappush(heap, (f, order, node))   # order is unique, nodes never compared\norder += 1",
+      "q_ar": "ليه كود الـ Huffman بتاعي اللي بيستخدم `heapq` بيضرب بـ `TypeError: '<' not supported between instances of 'Node' and 'Node'`؟",
+      "a_ar": "لما اتنين entries يبقى ليهم نفس الـ frequency، الـ `heapq` بيقارن اللي بعدها في الـ tuple، اللي هو الـ `Node` بتاعك، والـ Python مش عارف يرتب اتنين nodes إزاي. حط counter مميز (unique) بين الـ frequency والـ node. وده كمان بيخلي الـ frequencies المتساوية تطلع بترتيب الإضافة."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "What if the text uses only one distinct character?",
+      "a": "The tree is a single leaf, so the root-to-leaf path is empty, and an empty code can't be decoded unless you also store how many symbols there are. The usual fix is a 1-bit code such as `0`: `aaaa` encodes as `0000`. The decoder must then handle the one-leaf tree itself, emitting the symbol once per bit, because the leaf has no children to walk to.",
+      "code": "codes[node.char] = path or \"0\"   # a one-symbol text still needs 1 bit\n\nif root.char is not None:         # in decode: the tree is a single leaf\n    return root.char * len(bits)",
+      "q_ar": "طب لو الـ text بيستخدم نوع واحد بس من الـ characters؟",
+      "a_ar": "الـ tree بتبقى leaf واحدة، فالـ path من الـ root للـ leaf بيبقى فاضي، والـ code الفاضي مش ممكن تعمله decode إلا لو خزّنت كمان عدد الـ symbols. الحل المعتاد إنك تدي code بـ 1 bit زي `0`: فالـ `aaaa` بيتعمله encode كـ `0000`. وساعتها الـ decoder لازم يتعامل بنفسه مع الـ tree اللي هي leaf واحدة، ويطلّع الـ symbol مرة لكل bit، عشان الـ leaf ملهاش children يمشي ليهم."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "How can I check that my Huffman tree is right?",
+      "a": "Check four things. The root's frequency equals the total number of characters. There were exactly `n − 1` merges for `n ≥ 1` distinct symbols. Every internal node has two children. And the most frequent symbol never has a longer code than a less frequent one. Then compute `Σ frequency × code length` and compare it with the sum of the merged nodes.",
+      "q_ar": "إزاي أتأكد إن الـ Huffman tree بتاعتي صح؟",
+      "a_ar": "اتأكد من أربع حاجات. الـ frequency بتاعة الـ root بتساوي إجمالي عدد الـ characters. عدد الـ merges بالظبط `n − 1` لـ `n ≥ 1` من الـ symbols المختلفة. كل internal node ليه اتنين children. والـ symbol الأكتر تكرارًا عمره ما بيبقى الـ code بتاعه أطول من code بتاع symbol أقل تكرارًا. بعد كده احسب `Σ frequency × code length` وقارنه بمجموع الـ nodes اللي اتدمجت."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "How do I tell whether a set of codewords could be a Huffman code? (Practice sheet Q5)",
+      "a": "Draw its tree. A Huffman tree is full: every internal node has two children, because each new node joins two nodes. If some node has only one child, a codeword can be shortened and the code isn't optimal, so it is not a Huffman code. A quick symptom follows from fullness: the parent of a deepest leaf has a second child, which must be a leaf at the same depth, so (with at least two symbols) the longest length appears at least twice. `{0, 10, 11}` passes, `{00, 01, 10, 110}` and `{01, 10}` fail.",
+      "q_ar": "إزاي أعرف إذا كانت مجموعة codewords ممكن تبقى Huffman code؟ (سؤال Q5 في الـ Practice sheet)",
+      "a_ar": "ارسم الـ tree بتاعتها. الـ Huffman tree بتبقى full: كل internal node ليه اتنين children، عشان كل node جديد بيجمع اتنين nodes. لو فيه node ليه child واحد بس، يبقى فيه codeword ينفع يتقصّر والـ code مش optimal، فهو مش Huffman code. فيه علامة سريعة جاية من إنها full: الـ parent بتاع أعمق leaf ليه child تاني، ولازم يبقى leaf في نفس العمق، فلو فيه اتنين symbols على الأقل، أكبر طول بيظهر مرتين على الأقل. الـ `{0, 10, 11}` بتعدي، أما `{00, 01, 10, 110}` و`{01, 10}` فبيفشلوا."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "Does Huffman coding always save space?",
+      "a": "Not always. If all symbols are equally frequent, for example four symbols each appearing equally often, Huffman gives every symbol 2 bits, exactly like a fixed-length code. And the tree or code table has to be stored or sent too, which can cost more than it saves on a small file. Huffman pays off when frequencies differ a lot.",
+      "q_ar": "هل الـ Huffman coding دايمًا بيوفر مساحة؟",
+      "a_ar": "مش دايمًا. لو كل الـ symbols متكررين بنفس القدر، مثلًا 4 symbols كل واحد فيهم بيظهر نفس عدد المرات، الـ Huffman بيدي كل symbol اتنين bits، بالظبط زي الـ fixed-length code. وكمان الـ tree أو جدول الـ codes لازم يتخزن أو يتبعت، وده ممكن يكلف أكتر من اللي بيوفره في file صغير. الـ Huffman بيفرق لما الـ frequencies تختلف عن بعض كتير."
+    },
+    {
+      "topic": "Huffman coding",
+      "q": "Why does my decoded message come out as garbage?",
+      "a": "The decoder must use exactly the same tree as the encoder, with the same left/right choices and tie-breaking. If you rebuild the tree with a different tie rule, codes like `10` and `11` can swap meanings. Also restart at the root after every leaf, and only output a character when you reach a leaf, never at an internal node.",
+      "q_ar": "ليه الرسالة بعد الـ decoding بتطلع garbage؟",
+      "a_ar": "الـ decoder لازم يستخدم نفس الـ tree اللي استخدمها الـ encoder بالظبط، بنفس اختيارات الشمال واليمين ونفس طريقة كسر التعادل. لو بنيت الـ tree تاني بقاعدة تعادل مختلفة، codes زي `10` و`11` ممكن معانيهم تتبدّل. وكمان ارجع للـ root بعد كل leaf، ومتطلّعش character غير لما توصل لـ leaf، وأبدًا مش عند internal node."
+    }
+  ]
+}

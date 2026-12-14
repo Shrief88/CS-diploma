@@ -4,14 +4,14 @@ course: "CS512"
 lecture: 2
 date: 2026-12-14
 source: "Lecture 2 Search and Sort.pdf"
-source_hash: 50ea1cb8c83c
+source_hash: 29a05c275061
 ---
 # المحاضرة 2: الـ Search والـ Sort
 
 > [!summary] الفكرة في سطر واحد
 > الـ **linear search** بيراجع الـ elements واحد واحد وبيشتغل على أي list في `O(n)`، والـ **binary search** بيقسم مساحة البحث نصين في كل خطوة ومحتاج `O(log n)` بس، لكن **على data مترتبة بس**. الـ sorts البسيطة التلاتة (bubble، وselection، وinsertion) كلهم بياخدوا وقت `O(n²)` في أسوأ حالة ومساحة زيادة `O(1)`. الـ bubble والـ insertion sort بيخلصوا في `O(n)` على list مترتبة أصلًا، أما الـ selection sort فدايمًا بيعمل حوالي `n²/2` مقارنة.
 
-اللي قبلها: [[Lecture 1 - Introduction]] · حل المسائل: [[Lecture 2 - Problem Solving]]
+اللي قبلها: [[Lecture 1 - Introduction]] · اللي بعدها: [[Lecture 3 - Greedy Algorithms]] · حل المسائل: [[Lecture 2 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides، وحل سؤالين 1 و2 من الـ practice sheet في [[Lecture 2 - Problem Solving]]. الـ slides بتعرض الـ binary search والـ insertion sort غالبًا كـ animations بس، فضفنا هنا الـ pseudocode والكود بالـ Python والـ traces والـ complexity بتوعهم، ومعاهم نسخ Python لباقي الـ algorithms. هتلاقي كل إضافة وكل تصحيح للـ slides متوضح في مكانه.

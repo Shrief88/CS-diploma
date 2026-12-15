@@ -44,6 +44,8 @@ export const COURSES: readonly Course[] = [
       { n: 3, title: 'Greedy Algorithms' },
       { n: 4, title: 'Graph Algorithms' },
       { n: 5, title: 'Dijkstra' },
+      { n: 6, title: 'Minimum Spanning Tree' },
+      { n: 7, title: 'Bellman-Ford' },
     ],
   },
 ];

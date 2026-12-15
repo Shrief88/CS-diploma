@@ -10,7 +10,7 @@ source: "Lecture 5 Dijkstra.pdf"
 > [!summary] One-line version
 > **Dijkstra's algorithm** finds the length of a shortest path from one starting vertex `s` to every other vertex of a graph whose edge lengths are **nonnegative**. It grows a set `X` of finished vertices one at a time, always adding the vertex reached by the crossing edge with the **smallest Dijkstra score** `len(v) + ℓ_vw`. With a heap it runs in `O((n + m) log n)`, but with **negative edge lengths** it can give wrong answers, and adding a constant to every edge does not fix that.
 
-Previous: [[Lecture 4 - Graph Algorithms]] · Problem solving: [[Lecture 5 - Problem Solving]]
+Previous: [[Lecture 4 - Graph Algorithms]] · Next: [[Lecture 6 - Minimum Spanning Tree]] · Problem solving: [[Lecture 5 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides, except that the slides on negative edge lengths, which the deck shows before the algorithm, are gathered in sections 8 and 9 after it. The practice sheet's questions 1 to 5 are worked on [[Lecture 5 - Problem Solving]]. Python code, a correctness argument, the running time analysis and a trace of the visualization graph are added; additions and slide fixes are marked in place.

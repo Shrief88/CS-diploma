@@ -36,6 +36,8 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | subtree, priority, note | prefix, stream, encoding, decoding, compression, depth |
 | matrix, hash function, state, move | hash table, bucket, row, column, neighbor, frontier, level, bug |
 | board, operation, version | DFS, self-loop, check, lookup, endpoint, degree, out-degree, ordering, limit, hyperlink |
+| edge list, chain | round, router, answer key, helper, target, initialization, best case, worst case, snapshot |
+| MST (and spanning tree), forest, star, arborescence, property (as in cut property) | cut, component, union-find, structure (as in union-find structure), representative, invariant, subgraph, sweep, candidate, trick, find and union (operations) |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

@@ -4,14 +4,14 @@ course: "CS512"
 lecture: 5
 date: 2026-12-14
 source: "Lecture 5 Dijkstra.pdf"
-source_hash: 79306cca6ed5
+source_hash: 78f1ecbd68f6
 ---
 # المحاضرة 5: Dijkstra
 
 > [!summary] الفكرة في سطر واحد
 > الـ **Dijkstra's algorithm** بيلاقي طول أقصر path من vertex بداية واحد `s` لكل vertex تاني في graph أطوال الـ edges فيه كلها **مش سالبة**. بيكبّر مجموعة `X` من الـ vertices اللي خلصت، vertex واحد في كل مرة، ودايمًا بيضيف الـ vertex اللي بيوصله الـ crossing edge صاحب **أصغر Dijkstra score**، وهو `len(v) + ℓ_vw`. لو استخدمت heap بياخد `O((n + m) log n)`، لكن مع **أطوال edges سالبة** ممكن يدي إجابات غلط، وإنك تزوّد رقم ثابت على كل edge مش بيصلّح ده.
 
-اللي قبلها: [[Lecture 4 - Graph Algorithms]] · حل المسائل: [[Lecture 5 - Problem Solving]]
+اللي قبلها: [[Lecture 4 - Graph Algorithms]] · اللي بعدها: [[Lecture 6 - Minimum Spanning Tree]] · حل المسائل: [[Lecture 5 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides، ما عدا الـ slides اللي عن أطوال الـ edges السالبة: الـ slides بتعرضها قبل الـ algorithm، وهنا متجمعة في القسمين 8 و9 بعده. حل أسئلة 1 لـ 5 من الـ practice sheet في [[Lecture 5 - Problem Solving]]. ضفنا كود Python، وإثبات إن الـ algorithm صح، وتحليل الـ running time، وtrace للـ graph بتاع الـ visualization، وهتلاقي كل إضافة وكل تصحيح للـ slides متوضح في مكانه.

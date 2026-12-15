@@ -34,6 +34,17 @@ export const COURSES: readonly Course[] = [
     ],
   },
   {
+    code: 'CS506',
+    title: 'Operating Systems',
+    description: 'Operating system concepts with C examples: system structure, processes, threads, CPU scheduling, synchronization and memory.',
+    lang: 'c',
+    lectures: [
+      { n: 1, title: 'Introduction' },
+      { n: 2, title: 'Processes' },
+      { n: 3, title: 'Threads and Concurrency' },
+    ],
+  },
+  {
     code: 'CS512',
     title: 'Design and Analysis of Algorithms',
     description: 'Designing and analyzing algorithms in Python: searching, sorting, greedy, graph algorithms and complexity.',

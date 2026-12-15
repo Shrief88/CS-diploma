@@ -1,0 +1,759 @@
+{
+  "lecture": 2,
+  "questions": [
+    {
+      "id": "l2-s25-program-vs-process",
+      "type": "truefalse",
+      "topic": "Process concept",
+      "prompt": "A program is an active entity while a process is a passive entity. (Practice sheet Q25)",
+      "answer": false,
+      "explanation": "It is the other way around. A **program** is a **passive** executable file on disk; a **process** is that program **in execution**, with a program counter and changing data, so it is **active**.",
+      "explanation_ar": "العكس هو الصح. الـ **program** هو executable file نوعه **passive** على الـ disk؛ والـ **process** هي البرنامج ده **وهو بيتنفذ**، ومعاها program counter وداتا بتتغير، فهي **active**."
+    },
+    {
+      "id": "l2-sequential",
+      "type": "truefalse",
+      "topic": "Process concept",
+      "prompt": "The instructions of a single-threaded process (one program counter) can be executed in parallel on several cores.",
+      "answer": false,
+      "explanation": "With one program counter, the process's execution progresses **sequentially**: its instructions run one after another. Running parts of one program at the same time needs several threads, each with its own program counter.",
+      "explanation_ar": "مع program counter واحد، تنفيذ الـ process بيمشي **sequentially**: الـ instructions بتاعتها بتشتغل واحدة ورا التانية. وعشان تشغّل أجزاء من برنامج واحد في نفس الوقت محتاج كذا thread، كل واحد ليه program counter بتاعه."
+    },
+    {
+      "id": "l2-s2-text-section",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "Which section of a process contains the executable code? (Practice sheet Q2)",
+      "options": [
+        "data section",
+        "heap section",
+        "text section",
+        "stack section"
+      ],
+      "answer": 2,
+      "explanation": "The program code is called the **text section**. Data holds globals, heap holds dynamic allocations, and stack holds function-call data.",
+      "explanation_ar": "كود البرنامج اسمه **text section**. الـ data بيشيل الـ globals، والـ heap بيشيل الـ dynamic allocations، والـ stack بتشيل داتا الـ function calls."
+    },
+    {
+      "id": "l2-s3-data-section",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "Which section of a process contains global variables? (Practice sheet Q3)",
+      "options": [
+        "data section",
+        "text section",
+        "stack section",
+        "heap section"
+      ],
+      "answer": 0,
+      "explanation": "Globals go in the **data section**. For a C program it is split into initialized data (`int y = 15;`) and uninitialized data (`int x;`).",
+      "explanation_ar": "الـ globals بتروح الـ **data section**. وفي برنامج C بيتقسم لـ initialized data (`int y = 15;`) وuninitialized data (`int x;`)."
+    },
+    {
+      "id": "l2-s1-dynamic-data",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "Which section contains dynamically allocated data during program run time? (Practice sheet Q1)",
+      "options": [
+        "text section",
+        "data section",
+        "stack section",
+        "heap section"
+      ],
+      "answer": 3,
+      "explanation": "The **heap** contains memory dynamically allocated while the program runs. The stack also changes at run time, but it holds function parameters, return addresses and local variables, not explicit allocations.",
+      "explanation_ar": "الـ **heap** فيه الـ memory اللي بتتعملها allocation بشكل dynamic والبرنامج شغال. الـ stack كمان بتتغير وقت التشغيل، بس هي بتشيل الـ function parameters والـ return addresses والـ local variables، مش allocations صريحة."
+    },
+    {
+      "id": "l2-s4-malloc-heap",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "In `int *values = (int *)malloc(sizeof(int) * 5);` inside `main`, where are the pointer `values` and the five `int`s it points to? (Practice sheet Q4)",
+      "options": [
+        "Both on the heap",
+        "`values` on the stack; the five `int`s on the heap",
+        "`values` in the data section; the five `int`s on the stack",
+        "Both on the stack"
+      ],
+      "answer": 1,
+      "explanation": "Memory from `malloc()` is on the **heap**. The pointer `values` is a local variable of `main`, so it lives on the **stack**; it only stores the heap block's address.",
+      "explanation_ar": "الـ memory اللي من `malloc()` بتبقى على الـ **heap**. أما الـ pointer اللي اسمه `values` فده local variable بتاع `main`، فهو عايش على الـ **stack**؛ وهو بس بيخزن الـ address بتاع الـ block اللي على الـ heap."
+    },
+    {
+      "id": "l2-s5-stack-grows-down",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "Which part of a process's memory grows from high memory toward low memory? (Practice sheet Q5)",
+      "options": [
+        "text section",
+        "heap section",
+        "data section",
+        "stack section"
+      ],
+      "answer": 3,
+      "explanation": "In the classic layout, the **stack** starts at the top (max) and grows downward with each function call, while the heap grows upward toward it, so the free space between them serves both. Text and data have a fixed size. (The direction is architecture-specific, but downward on common systems.)",
+      "explanation_ar": "في الـ layout الكلاسيكي، الـ **stack** بتبدأ من فوق (الـ max) وبتكبر لتحت مع كل function call، والـ heap بيكبر لفوق ناحيتها، فالمساحة الفاضية اللي بينهم بتخدم الاتنين. أما الـ text والـ data فحجمهم ثابت. (الاتجاه بيعتمد على الـ architecture، بس هو لتحت في الأنظمة المشهورة.)"
+    },
+    {
+      "id": "l2-c-layout-uninitialized",
+      "type": "mcq",
+      "topic": "Process concept",
+      "prompt": "In the slides' C program, where does the global `int x;` (declared with no initial value) go?",
+      "code": "int x;\nint y = 15;\n\nint main(int argc, char *argv[]) { /* ... */ }",
+      "options": [
+        "initialized data",
+        "uninitialized data",
+        "stack",
+        "heap"
+      ],
+      "answer": 1,
+      "explanation": "Both are globals, so both are in the data section, which C splits in two: `y = 15` goes to **initialized data** (its value is stored in the executable), and `x` (no initializer) to **uninitialized data**, which C guarantees starts at 0. `argc` and `argv` sit above the stack at the top of memory.",
+      "explanation_ar": "الاتنين globals، فالاتنين في الـ data section، اللي C بتقسمه لاتنين: `y = 15` بيروح **initialized data** (قيمته متخزنة في الـ executable)، و`x` (من غير initializer) بيروح **uninitialized data**، واللي C بتضمن إنه بيبدأ بـ 0. والـ `argc` والـ `argv` قاعدين فوق الـ stack في أعلى الـ memory."
+    },
+    {
+      "id": "l2-s20-states",
+      "type": "mcq",
+      "topic": "Process states",
+      "prompt": "Which state describes a process that is in memory, has everything it needs except the CPU, and is waiting to be assigned a processor? (Practice sheet Q20)",
+      "options": [
+        "Waiting",
+        "New",
+        "Ready",
+        "Running"
+      ],
+      "answer": 2,
+      "explanation": "That is **ready**. **Waiting** means blocked on an event (such as I/O) and unable to run even with the CPU. The five states are new, ready, running, waiting and terminated.",
+      "explanation_ar": "دي **ready**. أما **waiting** فمعناها إنها مستنية event (زي الـ I/O) ومش هتقدر تشتغل حتى لو معاها الـ CPU. والخمس states هما new، وready، وrunning، وwaiting، وterminated."
+    },
+    {
+      "id": "l2-s6-interrupt-ready",
+      "type": "mcq",
+      "topic": "Process states",
+      "prompt": "Which state does a running process switch to when an interrupt, such as the timer ending its time slice, preempts it? (Practice sheet Q6)",
+      "options": [
+        "ready",
+        "waiting",
+        "terminated",
+        "new"
+      ],
+      "answer": 0,
+      "explanation": "A preempting interrupt only takes the CPU away; the process could still run, so it goes to **ready**. Not every interrupt does this: after handling some interrupts, the operating system resumes the same process.",
+      "explanation_ar": "الـ interrupt اللي بيعمل preempt بياخد الـ CPU بس؛ الـ process لسه تقدر تشتغل، فبتروح **ready**. مش كل interrupt بيعمل كده: بعد ما يتعامل مع بعض الـ interrupts، الـ operating system بيكمّل نفس الـ process."
+    },
+    {
+      "id": "l2-s7-io-waiting",
+      "type": "mcq",
+      "topic": "Process states",
+      "prompt": "Which state does a running process switch to when it requests I/O and must wait for it to finish? (Practice sheet Q7)",
+      "options": [
+        "ready",
+        "new",
+        "terminated",
+        "waiting"
+      ],
+      "answer": 3,
+      "explanation": "With blocking I/O, the process can't continue until the I/O completes, so it moves to **waiting**. On completion it moves to ready, then waits to be dispatched.",
+      "explanation_ar": "مع الـ blocking I/O، الـ process ماتقدرش تكمّل غير لما الـ I/O يخلص، فبتروح **waiting**. ولما يخلص بتروح ready، وبعدين تستنى تتعملها dispatch."
+    },
+    {
+      "id": "l2-s8-ready-to-running",
+      "type": "mcq",
+      "topic": "Process states",
+      "prompt": "In the five-state model, a process in the ready state can switch to which state? (Practice sheet Q8)",
+      "options": [
+        "waiting",
+        "running",
+        "terminated",
+        "new"
+      ],
+      "answer": 1,
+      "explanation": "The only transition out of ready is the **scheduler dispatch** to **running**. Waiting and terminated can only be reached from running, because only a running process can request I/O or exit.",
+      "explanation_ar": "النقلة الوحيدة اللي بتخرج من ready هي الـ **scheduler dispatch** لـ **running**. والـ waiting والـ terminated مايتوصلوش غير من running، لأن الـ process الـ running بس هي اللي تقدر تطلب I/O أو تعمل exit."
+    },
+    {
+      "id": "l2-io-completion",
+      "type": "truefalse",
+      "topic": "Process states",
+      "prompt": "When the I/O that a waiting process asked for completes, the process moves straight back to the running state.",
+      "answer": false,
+      "explanation": "I/O completion moves it from waiting to **ready**. It runs again only when the scheduler dispatches it, which may be later if another process has the CPU.",
+      "explanation_ar": "لما الـ I/O يخلص، الـ process بتتنقل من waiting لـ **ready**. ومابتشتغلش تاني غير لما الـ scheduler يعملها dispatch، وده ممكن يبقى بعدين لو فيه process تانية معاها الـ CPU."
+    },
+    {
+      "id": "l2-s26-one-running",
+      "type": "truefalse",
+      "topic": "Process states",
+      "prompt": "In the slides' model with one logical CPU, at most one process can be in the running state at a time. (Practice sheet Q26)",
+      "answer": true,
+      "explanation": "One logical CPU handles one execution context at a time, so **at most one** process is running (possibly none, during a switch). Every other process is new, ready, waiting or terminated.",
+      "explanation_ar": "الـ logical CPU الواحد بيتعامل مع execution context واحد في المرة، فـ **process واحدة على الأكتر** بتبقى running (وممكن ولا واحدة، أثناء الـ switch). وكل process تانية بتبقى new، أو ready، أو waiting، أو terminated."
+    },
+    {
+      "id": "l2-s31-pcb-contents",
+      "type": "mcq",
+      "topic": "PCB",
+      "prompt": "What information is stored in the process control block (PCB)? (Practice sheet Q31)",
+      "options": [
+        "Only the program code",
+        "Only the list of open files",
+        "Process state, program counter, CPU registers, memory limits, and so on",
+        "Only the process priority"
+      ],
+      "answer": 2,
+      "explanation": "The PCB holds everything needed to manage and resume the process: state, pid, PC, registers, scheduling info (priority), memory-management info, accounting info and I/O status (open files). The code is in the text section.",
+      "explanation_ar": "الـ PCB بيشيل كل اللي محتاجينه عشان ندير الـ process ونكمّلها: الـ state، والـ pid، والـ PC، والـ registers، والـ scheduling info (الـ priority)، والـ memory-management info، والـ accounting info، والـ I/O status (الملفات المفتوحة). أما الكود فهو في الـ text section."
+    },
+    {
+      "id": "l2-pcb-printf-waiting",
+      "type": "mcq",
+      "topic": "PCB",
+      "prompt": "In the slides' PCB simulator, which treats every `printf` as blocking I/O, the process has run `x = 5;` and `y = x + 2;` and now calls `printf` to show `y`. What happens to the process?",
+      "options": [
+        "It stays running while the screen is updated.",
+        "It terminates, because output ends the program.",
+        "It moves to ready and keeps its registers on the CPU.",
+        "It moves to waiting, and its PC and registers (R1 = 5, R2 = 7) are saved."
+      ],
+      "answer": 3,
+      "explanation": "In this simulator, printing is blocking I/O, so the process moves to **waiting**, and its CPU state (PC, R1 = 5, R2 = 7) is saved so it can resume later. When the I/O completes, the state is restored, `7` appears, and it continues at `z = x + y * 2`. (A real `printf` usually only fills a buffer first, so it doesn't always block.)",
+      "explanation_ar": "في الـ simulator ده، الطباعة blocking I/O، فالـ process بتروح **waiting**، والـ CPU state بتاعتها (PC, R1 = 5, R2 = 7) بتتحفظ عشان تقدر تكمّل بعدين. ولما الـ I/O يخلص، الـ state بترجع، و`7` بيظهر، وبتكمّل عند `z = x + y * 2`. (الـ `printf` الحقيقية غالبًا بتملا buffer الأول وخلاص، فمش دايمًا بتعمل block.)"
+    },
+    {
+      "id": "l2-pcb-output",
+      "type": "output",
+      "topic": "PCB",
+      "prompt": "What does this program print?",
+      "code": "#include <stdio.h>\n\nint g = 10;\n\nint main()\n{\n    int x, y, z;\n    x = 5;\n    y = x + 2;\n    printf(\"%d\\n\", y);\n    z = x + y * 2;\n    return 0;\n}",
+      "accept": [
+        "7"
+      ],
+      "explanation": "`y = 5 + 2 = 7` is printed. `z = 5 + 7 * 2 = 19` is computed afterwards but never printed.",
+      "explanation_ar": "بيتطبع `y = 5 + 2 = 7`. أما `z = 5 + 7 * 2 = 19` فبيتحسب بعدها بس عمره ما بيتطبع."
+    },
+    {
+      "id": "l2-threads-shared",
+      "type": "mcq",
+      "topic": "Threads",
+      "prompt": "In a multithreaded process, which of these does each thread have its own copy of?",
+      "options": [
+        "Code",
+        "Registers, stack and program counter",
+        "Open files",
+        "Global data"
+      ],
+      "answer": 1,
+      "explanation": "The threads of one process **share** its code, data and files. Each thread has its **own registers, stack and program counter**, which is what lets several parts of the program execute at once.",
+      "explanation_ar": "الـ threads بتوع process واحدة **بيشاركوا** في الـ code والـ data والـ files بتوعها. وكل thread ليه **registers وstack وprogram counter بتوعه**، وده اللي بيخلي كذا جزء من البرنامج يتنفذوا في نفس الوقت."
+    },
+    {
+      "id": "l2-s10-task-struct",
+      "type": "mcq",
+      "topic": "PCB",
+      "prompt": "Which structure defines the process control block in Linux? (Practice sheet Q10)",
+      "options": [
+        "`files_struct`",
+        "`mm_struct`",
+        "`task_struct`",
+        "`schedu_entity`"
+      ],
+      "answer": 2,
+      "explanation": "`task_struct` is Linux's PCB. `files_struct` (open files) and `mm_struct` (address space) are pieces it points to.",
+      "explanation_ar": "الـ `task_struct` هو الـ PCB بتاع Linux. أما `files_struct` (الملفات المفتوحة) و`mm_struct` (الـ address space) فدول حتت بيشاور عليها."
+    },
+    {
+      "id": "l2-s9-linked-list",
+      "type": "mcq",
+      "topic": "PCB",
+      "prompt": "Which data structure does Linux use to keep track of all active processes? (Practice sheet Q9)",
+      "options": [
+        "tree",
+        "stack",
+        "hash map",
+        "linked list"
+      ],
+      "answer": 3,
+      "explanation": "The `task_struct`s are kept in a **doubly linked list**, with the `current` pointer marking the process that is executing.",
+      "explanation_ar": "الـ **doubly linked list** بتضم `task_struct` لكل process نشطة، والـ pointer اللي اسمه `current` بيشاور على الـ process اللي بتتنفذ."
+    },
+    {
+      "id": "l2-s14-cpu-scheduler",
+      "type": "mcq",
+      "topic": "Schedulers",
+      "prompt": "Which of the following selects a process from the ready queue and allocates the CPU to it? (Practice sheet Q14)",
+      "options": [
+        "CPU scheduler",
+        "job scheduler",
+        "swapping",
+        "context switch"
+      ],
+      "answer": 0,
+      "explanation": "The **short-term (CPU) scheduler** picks the next ready process and gives it the CPU. The job scheduler (long-term) fills the ready queue from disk.",
+      "explanation_ar": "الـ **short-term (CPU) scheduler** بيختار الـ ready process اللي جاية وبيدّيها الـ CPU. أما الـ job scheduler (الـ long-term) فبيملا الـ ready queue من الـ disk."
+    },
+    {
+      "id": "l2-s32-long-term",
+      "type": "mcq",
+      "topic": "Schedulers",
+      "prompt": "Which scheduler selects processes from the job pool and loads them into memory? (Practice sheet Q32)",
+      "options": [
+        "Short-term scheduler",
+        "Medium-term scheduler",
+        "Long-term scheduler",
+        "I/O scheduler"
+      ],
+      "answer": 2,
+      "explanation": "The **long-term (job) scheduler** admits jobs from the pool on disk into the ready queue, and so controls the degree of multiprogramming. The medium-term scheduler swaps processes that are already in memory out to disk and back.",
+      "explanation_ar": "الـ **long-term (job) scheduler** بيعمل admit للـ jobs من الـ pool اللي على الـ disk للـ ready queue، وبكده بيتحكم في الـ degree of multiprogramming. أما الـ medium-term scheduler فبيعمل swap للـ processes اللي في الـ memory أصلًا للـ disk ويرجّعها."
+    },
+    {
+      "id": "l2-s21-short-vs-long",
+      "type": "truefalse",
+      "topic": "Schedulers",
+      "prompt": "The short-term scheduler runs every few milliseconds and must be fast; the long-term scheduler runs far less often and controls the degree of multiprogramming. (Practice sheet Q21)",
+      "answer": true,
+      "explanation": "The key difference is **frequency**. Because the long-term scheduler decides how many jobs enter memory, it controls the degree of multiprogramming; the short-term one only chooses among processes already in memory.",
+      "explanation_ar": "الفرق الأساسي هو **بيشتغلوا كل قد إيه**. وبما إن الـ long-term scheduler بيقرر كام job يدخلوا الـ memory، فهو بيتحكم في الـ degree of multiprogramming؛ أما الـ short-term فبيختار بس من الـ processes اللي في الـ memory أصلًا."
+    },
+    {
+      "id": "l2-s36-medium-term",
+      "type": "mcq",
+      "topic": "Schedulers",
+      "prompt": "What is the purpose of the medium-term scheduler? (Practice sheet Q36)",
+      "options": [
+        "To choose which process runs on the CPU next",
+        "To perform swapping (moving processes between memory and disk)",
+        "To create new processes",
+        "To schedule I/O operations"
+      ],
+      "answer": 1,
+      "explanation": "The medium-term scheduler **swaps** processes out of memory to disk and back in, to decrease the degree of multiprogramming when needed.",
+      "explanation_ar": "الـ medium-term scheduler **بيعمل swap** للـ processes من الـ memory للـ disk وبيرجّعها تاني، عشان يقلل الـ degree of multiprogramming وقت الحاجة."
+    },
+    {
+      "id": "l2-s11-degree-multiprogramming",
+      "type": "mcq",
+      "topic": "Schedulers",
+      "prompt": "The degree of multiprogramming is controlled by the long-term scheduler. What does it count? (Practice sheet Q11)",
+      "options": [
+        "The number of processes in memory",
+        "The number of processes in the running state",
+        "The number of CPUs in the system",
+        "The number of context switches per second"
+      ],
+      "answer": 0,
+      "explanation": "It is the **number of processes in memory**: admitting jobs raises it and swapping out lowers it, and it can be many on one CPU. The test bank asks for its value on a single processor and keys 1, which really describes the most processes that can be **running** at once on one CPU.",
+      "explanation_ar": "هو **عدد الـ processes اللي في الـ memory**: الـ admit للـ jobs بيزوّده والـ swap out بيقلله، وممكن يبقوا كتير على CPU واحد. الـ test bank بيسأل عن قيمته على processor واحد وإجابته 1، ودي في الحقيقة بتوصف أقصى عدد processes ممكن يبقوا **running** في نفس الوقت على CPU واحد."
+    },
+    {
+      "id": "l2-simulator-swap",
+      "type": "mcq",
+      "topic": "Schedulers",
+      "prompt": "In the slides' simulator, the ready queue holds P6, P7, P8 and P9 while P5 runs. Which action is the medium-term scheduler's?",
+      "options": [
+        "Admitting P10 from the job pool into the ready queue",
+        "Swapping P8 and P9 out to the suspended list, then swapping P9 back in",
+        "Dispatching P6 to the CPU",
+        "Creating the job P10 on disk"
+      ],
+      "answer": 1,
+      "explanation": "**Swapping out** and **swapping in** are the medium-term scheduler's job. Admitting from the job pool is long-term, and dispatching to the CPU is short-term.",
+      "explanation_ar": "الـ **swap out** والـ **swap in** دول شغلانة الـ medium-term scheduler. أما الـ admit من الـ job pool فده long-term، والـ dispatch للـ CPU ده short-term."
+    },
+    {
+      "id": "l2-s13-ready-queue",
+      "type": "mcq",
+      "topic": "Scheduling queues",
+      "prompt": "The list of processes waiting to execute on a CPU is called a(n) ____. (Practice sheet Q13)",
+      "options": [
+        "device queue",
+        "ready queue",
+        "standby queue",
+        "interrupt queue"
+      ],
+      "answer": 1,
+      "explanation": "The **ready queue** holds the processes in memory that are ready and waiting for the CPU. A device (wait) queue holds processes waiting for I/O.",
+      "explanation_ar": "الـ **ready queue** بتشيل الـ processes اللي في الـ memory وجاهزة ومستنية الـ CPU. أما الـ device (wait) queue فبتشيل processes مستنية I/O."
+    },
+    {
+      "id": "l2-s12-leave-cpu",
+      "type": "mcq",
+      "topic": "Scheduling queues",
+      "prompt": "Which of the following can force a process off the CPU? (Practice sheet Q12)",
+      "options": [
+        "A blocking I/O request",
+        "Forking a child and waiting for it",
+        "An interrupt that preempts it, such as an expired time slice",
+        "All of the above"
+      ],
+      "answer": 3,
+      "explanation": "The queueing diagram shows all of them: a blocking I/O request (to an I/O wait queue), a preempting interrupt such as an expired time slice (back to the ready queue), creating a child **and waiting** for it (to the child-termination wait queue), and waiting for an interrupt. `fork()` alone doesn't make the parent wait.",
+      "explanation_ar": "الـ queueing diagram بيوضحهم كلهم: blocking I/O request (لـ I/O wait queue)، وinterrupt بيعمل preempt زي time slice خلص (بترجع للـ ready queue)، وإنك تعمل child **وتستناه** (للـ child-termination wait queue)، وإنك تستنى interrupt. والـ `fork()` لوحده مابيخليش الـ parent يستنى."
+    },
+    {
+      "id": "l2-time-slice-queue",
+      "type": "mcq",
+      "topic": "Scheduling queues",
+      "prompt": "A running process's time slice expires. Which queue does it go to?",
+      "options": [
+        "The I/O wait queue",
+        "The interrupt wait queue",
+        "The ready queue",
+        "The job pool on disk"
+      ],
+      "answer": 2,
+      "explanation": "It hasn't asked for anything; it just used up its turn. So it goes straight back to the **ready queue** to wait for the CPU again.",
+      "explanation_ar": "هي ماطلبتش أي حاجة؛ هي بس خلّصت دورها. فبترجع على طول للـ **ready queue** تستنى الـ CPU تاني."
+    },
+    {
+      "id": "l2-s15-pcb0-pcb1",
+      "type": "mcq",
+      "topic": "Context switch",
+      "prompt": "If the CPU switches from process P0 to process P1, P0's state is saved into ____ and state is reloaded from ____. (Practice sheet Q15)",
+      "options": [
+        "PCB0, PCB0",
+        "PCB1, PCB0",
+        "PCB1, PCB1",
+        "PCB0, PCB1"
+      ],
+      "answer": 3,
+      "explanation": "Each process's context lives in its own PCB: save P0's state into **PCB0**, then reload P1's from **PCB1**.",
+      "explanation_ar": "الـ context بتاع كل process عايش في الـ PCB بتاعها: احفظ الـ state بتاعة P0 في **PCB0**، وبعدين حمّل الـ state بتاعة P1 من **PCB1**."
+    },
+    {
+      "id": "l2-s22-overhead",
+      "type": "truefalse",
+      "topic": "Context switch",
+      "prompt": "During a context switch, the system does useful work for both processes, so a larger PCB makes no difference to the switch time. (Practice sheet Q22)",
+      "answer": false,
+      "explanation": "Context-switch time is **pure overhead**: no process makes progress while the state is saved and loaded. The more complex the operating system and the PCB, the **longer** the switch.",
+      "explanation_ar": "وقت الـ context switch ده **overhead صافي**: مفيش process بتتقدم والـ state بتتحفظ وتتحمّل. وكل ما الـ operating system والـ PCB يبقوا أعقد، الـ switch بياخد وقت **أطول**."
+    },
+    {
+      "id": "l2-s17-fork",
+      "type": "mcq",
+      "topic": "Process creation",
+      "prompt": "Which system call does a parent process use to create a child process? (Practice sheet Q17)",
+      "options": [
+        "`abort()`",
+        "`fork()`",
+        "`wait()`",
+        "`exec()`"
+      ],
+      "answer": 1,
+      "explanation": "`fork()` creates the child as a copy of the parent. `exec()` loads a new program into an existing process and `wait()` waits for a child. `abort()` creates nothing: in C it makes the **calling** process terminate abnormally.",
+      "explanation_ar": "الـ `fork()` بيعمل الـ child نسخة من الـ parent. والـ `exec()` بيحمّل برنامج جديد في process موجودة، و`wait()` بيستنى child. أما `abort()` فمابتعملش أي process: في C بتخلي الـ process **اللي عملت الـ call** تخلص بشكل غير طبيعي."
+    },
+    {
+      "id": "l2-s16-exec",
+      "type": "mcq",
+      "topic": "Process creation",
+      "prompt": "Which system call loads a new program into a process's memory space? (Practice sheet Q16)",
+      "options": [
+        "`exec()`",
+        "`fork()`",
+        "`wait()`",
+        "`exit()`"
+      ],
+      "answer": 0,
+      "explanation": "`exec()` replaces the process's memory space with a new program. It is normally called by the child right after `fork()`.",
+      "explanation_ar": "الـ `exec()` بيبدّل الـ memory space بتاعة الـ process ببرنامج جديد. وعادةً الـ child هو اللي بيعمله call على طول بعد `fork()`."
+    },
+    {
+      "id": "l2-s27-exec-no-new-process",
+      "type": "truefalse",
+      "topic": "Process creation",
+      "prompt": "The `exec()` system call creates a new process. (Practice sheet Q27)",
+      "answer": false,
+      "explanation": "`exec()` replaces the program **inside the existing process**; the pid stays the same. Only `fork()` creates a process.",
+      "explanation_ar": "الـ `exec()` بيبدّل البرنامج **جوه الـ process الموجودة**؛ والـ pid بيفضل هو هو. الـ `fork()` بس هو اللي بيعمل process."
+    },
+    {
+      "id": "l2-fork-return",
+      "type": "mcq",
+      "topic": "Process creation",
+      "prompt": "After `pid = fork();` succeeds, what is `pid` in the parent and in the child?",
+      "options": [
+        "0 in the parent; the parent's pid in the child",
+        "The child's pid in both",
+        "The child's pid (> 0) in the parent; 0 in the child",
+        "-1 in the parent; 0 in the child"
+      ],
+      "answer": 2,
+      "explanation": "`fork()` returns twice: **0 in the child** and the **child's pid (> 0) in the parent**. A negative value means the fork failed. That is how the `if (pid == 0)` branch runs only in the child.",
+      "explanation_ar": "الـ `fork()` بيرجع مرتين: **0 في الـ child**، و**الـ pid بتاع الـ child (أكبر من 0) في الـ parent**. والقيمة السالبة معناها إن الـ fork فشل. وده اللي بيخلي الـ branch بتاع `if (pid == 0)` يشتغل في الـ child بس."
+    },
+    {
+      "id": "l2-fork-twice-output",
+      "type": "output",
+      "topic": "Process creation",
+      "prompt": "What does this program print? Type the literal output (assume every `fork()` succeeds).",
+      "code": "#include <stdio.h>\n#include <unistd.h>\n\nint main() {\n    fork();\n    fork();\n    printf(\"hi\\n\");\n    return 0;\n}",
+      "accept": [
+        "hi hi hi hi",
+        "hihihihi",
+        "hi\nhi\nhi\nhi"
+      ],
+      "explanation": "The first `fork()` makes 2 processes; each of them runs the second `fork()`, making **4**. All four reach the `printf`, so the output is `hi` on **4 lines**. (The order in which the processes print can vary, but every line is the same.)",
+      "explanation_ar": "أول `fork()` بيعمل 2 processes؛ وكل واحدة فيهم بتشغّل تاني `fork()`، فيبقوا **4**. والأربعة بيوصلوا للـ `printf`، فالـ output بيبقى `hi` على **4 سطور**. (الترتيب اللي الـ processes بتطبع بيه ممكن يختلف، بس كل السطور زي بعض.)"
+    },
+    {
+      "id": "l2-fork-wait-output",
+      "type": "output",
+      "topic": "Process creation",
+      "prompt": "What does this program print? Assume `fork()` and `wait()` both succeed.",
+      "code": "#include <stdio.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main() {\n    pid_t pid = fork();\n    if (pid == 0) {\n        printf(\"child\\n\");\n        return 0;\n    }\n    wait(NULL);\n    printf(\"parent\\n\");\n    return 0;\n}",
+      "accept": [
+        "child parent",
+        "childparent",
+        "child\nparent"
+      ],
+      "explanation": "The child (`pid == 0`) prints `child` and returns. The parent blocks in `wait(NULL)` until the child has terminated, so `parent` is always printed **after** `child`. Without the `wait`, the order could be either.",
+      "explanation_ar": "الـ child (`pid == 0`) بيطبع `child` ويرجع. والـ parent بيعمل block جوه `wait(NULL)` لحد ما الـ child يخلص، فـ `parent` دايمًا بيتطبع **بعد** `child`. ومن غير الـ `wait`، الترتيب ممكن يبقى أي واحد فيهم."
+    },
+    {
+      "id": "l2-s23-exec-before-fork",
+      "type": "mcq",
+      "topic": "Process creation",
+      "prompt": "A programmer accidentally calls `execlp(\"/bin/ls\", \"ls\", (char *)NULL);` before `fork();`. Assuming the `execlp` succeeds, what happens? (Practice sheet Q23)",
+      "options": [
+        "Two processes run `ls`.",
+        "The process becomes `ls`, the `fork()` is never reached, and no child is created.",
+        "`fork()` runs first anyway, because the order of system calls doesn't matter.",
+        "The program crashes because `exec()` needs a child process."
+      ],
+      "answer": 1,
+      "explanation": "A successful `exec()` overwrites the process with the new program and **never returns**, so the code after it, including `fork()`, no longer exists. (If `exec()` failed, it would return and the `fork()` would run.)",
+      "explanation_ar": "الـ `exec()` الناجح بيكتب البرنامج الجديد فوق الـ process و**عمره ما بيرجع**، فالكود اللي بعده، ومنه `fork()`، مابقاش موجود. (لو `exec()` فشل، كان هيرجع والـ `fork()` كان هيشتغل.)"
+    },
+    {
+      "id": "l2-s28-init",
+      "type": "truefalse",
+      "topic": "Process creation",
+      "prompt": "The first userspace process on Linux has PID 1 and serves as `init`. (Practice sheet Q28)",
+      "answer": true,
+      "explanation": "PID 1 is the root of the userspace process tree. The slides show `systemd`, a common implementation of the init role.",
+      "explanation_ar": "الـ PID 1 هي الـ root بتاع الـ userspace process tree. والـ slides بتعرض `systemd`، وده implementation مشهور لدور الـ init."
+    },
+    {
+      "id": "l2-s35-exit",
+      "type": "mcq",
+      "topic": "Process termination",
+      "prompt": "Which C function normally terminates the calling process? (Practice sheet Q35)",
+      "options": [
+        "`abort()`",
+        "`kill()`",
+        "`terminate()`",
+        "`exit()`"
+      ],
+      "answer": 3,
+      "explanation": "`exit()` is the C library function for **normal** termination. The operating system then frees the process's resources. `abort()` raises `SIGABRT` in the caller and normally ends it abnormally. `kill()` sends a signal to a specified process, for example when a parent requests that its child terminate. `terminate()` is not a POSIX call.",
+      "explanation_ar": "الـ `exit()` هي الـ function اللي في الـ C library للإنهاء **العادي**. وبعدها الـ operating system بيحرر الـ resources بتاعة الـ process. أما `abort()` فبتطلّع `SIGABRT` في اللي عمل الـ call وعادةً بتنهيه بشكل غير طبيعي. والـ `kill()` بتبعت signal لـ process محددة، مثلًا لما parent يطلب إن الـ child بتاعه يخلص. والـ `terminate()` مش POSIX call."
+    },
+    {
+      "id": "l2-cascading",
+      "type": "mcq",
+      "topic": "Process termination",
+      "prompt": "On a system that does not allow a child to exist after its parent terminates, a parent exits. What happens to its children and grandchildren?",
+      "options": [
+        "They become orphans and are adopted by `init`.",
+        "They keep running until they finish.",
+        "They are all terminated by the operating system (cascading termination).",
+        "They become zombies forever."
+      ],
+      "answer": 2,
+      "explanation": "With **cascading termination**, the operating system terminates all children, grandchildren and so on. On Linux by default, live children become orphans and are adopted by a subreaper or by PID 1.",
+      "explanation_ar": "مع الـ **cascading termination**، الـ operating system بينهي كل الـ children، والأحفاد، وهكذا. أما على Linux بشكل default، فالـ children العايشين بيبقوا orphans وبيتبنّاهم subreaper أو PID 1."
+    },
+    {
+      "id": "l2-s29-zombie",
+      "type": "truefalse",
+      "topic": "Process termination",
+      "prompt": "Under normal reaping, a terminated child remains a zombie until its parent collects its exit status with `wait()`. (Practice sheet Q29)",
+      "answer": true,
+      "explanation": "A terminated process keeps its process-table entry (with its exit status) until the parent calls `wait()`. Until then, however briefly, it is a **zombie**. The test bank states this for \"all processes\", which is a simplification: a parent that sets `SIGCHLD` to be ignored (or uses `SA_NOCLDWAIT`) has its children reaped automatically.",
+      "explanation_ar": "الـ process اللي خلصت بتفضل محتفظة بالـ entry بتاعها في الـ process table (ومعاه الـ exit status بتاعتها) لحد ما الـ parent يعمل call لـ `wait()`. ولحد ساعتها، مهما كانت الفترة قصيرة، بتبقى **zombie**. الـ test bank بيقول ده على \"كل الـ processes\"، وده تبسيط: الـ parent اللي بيظبط إن `SIGCHLD` يتعمله ignore (أو بيستخدم `SA_NOCLDWAIT`) الـ children بتوعه بيتعملهم reap أوتوماتيك."
+    },
+    {
+      "id": "l2-s24-orphans",
+      "type": "mcq",
+      "topic": "Process termination",
+      "prompt": "How does Linux handle a child that is still alive when its parent terminates? (Practice sheet Q24)",
+      "options": [
+        "The child is terminated immediately.",
+        "The child becomes a zombie that is never cleaned up.",
+        "The child is swapped out to disk.",
+        "The child becomes an orphan and is adopted by a new parent (pid 1, `init`, or a subreaper), which reaps it when it terminates."
+      ],
+      "answer": 3,
+      "explanation": "The child is an **orphan**, whether or not the parent ever called `wait()` for other children. Linux reparents it to the nearest living subreaper ancestor or, if none, to pid 1 (`init`; `systemd` on the slides' system). The new parent calls `wait()`, so the orphan's exit status is collected and its process-table entry released.",
+      "explanation_ar": "الـ child بيبقى **orphan**، سواء الـ parent عمل call لـ `wait()` لـ children تانيين ولا لأ. Linux بيدّيه parent جديد هو أقرب جد عايش subreaper، أو لو مفيش، pid 1 (الـ `init`؛ واللي هو `systemd` على النظام اللي في الـ slides). والـ parent الجديد بيعمل call لـ `wait()`، فالـ exit status بتاعة الـ orphan بتتاخد والـ entry بتاعه في الـ process table بيتحرر."
+    },
+    {
+      "id": "l2-s37-cooperating",
+      "type": "mcq",
+      "topic": "IPC",
+      "prompt": "Which of the following requires cooperation between processes? (Practice sheet Q37)",
+      "options": [
+        "Independent processes calculating separate results",
+        "A process forking a child that runs a different program",
+        "A producer writing data to a buffer and a consumer reading from it",
+        "A process terminating itself"
+      ],
+      "answer": 2,
+      "explanation": "The producer and consumer share a buffer, so each affects the other: they are **cooperating processes** and need IPC.",
+      "explanation_ar": "الـ producer والـ consumer بيشاركوا في buffer، فكل واحد بيأثر في التاني: هما **cooperating processes** ومحتاجين IPC."
+    },
+    {
+      "id": "l2-s33-ipc-model",
+      "type": "mcq",
+      "topic": "IPC",
+      "prompt": "Which of the following is a model for interprocess communication (IPC)? (Practice sheet Q33)",
+      "options": [
+        "Direct execution",
+        "Shared memory",
+        "Memory mapping",
+        "Process hijacking"
+      ],
+      "answer": 1,
+      "explanation": "The two IPC models are **shared memory** and **message passing**.",
+      "explanation_ar": "الـ IPC models الاتنين هما **الـ shared memory** و**الـ message passing**."
+    },
+    {
+      "id": "l2-s30-shm-no-syscall",
+      "type": "truefalse",
+      "topic": "IPC",
+      "prompt": "Every access to POSIX shared memory requires a system call. (Practice sheet Q30)",
+      "answer": false,
+      "explanation": "System calls are needed to **set up** the shared region. After that, reading and writing it are ordinary memory accesses that don't go through the kernel, which is why shared-memory communication is controlled by the user processes, not the operating system.",
+      "explanation_ar": "الـ system calls محتاجينها عشان **نجهّز** المنطقة المشتركة. بعد كده، القراية والكتابة فيها بتبقى memory accesses عادية مابتعديش على الـ kernel، وعشان كده التواصل بالـ shared memory بيبقى تحت كنترول الـ user processes، مش الـ operating system."
+    },
+    {
+      "id": "l2-s18-distributed",
+      "type": "mcq",
+      "topic": "IPC",
+      "prompt": "Which IPC mechanism is easier to implement in a distributed system? (Practice sheet Q18)",
+      "options": [
+        "message passing",
+        "shared memory",
+        "an ordinary pipe",
+        "a shared global variable"
+      ],
+      "answer": 0,
+      "explanation": "Message passing needs no shared variables, only `send` and `receive`, so the processes can be on different computers. Shared memory (and a shared global variable) needs both to reach the same memory, and an ordinary pipe connects processes on one machine.",
+      "explanation_ar": "الـ message passing مش محتاج shared variables، بس `send` و`receive`، فالـ processes ممكن يبقوا على كمبيوترات مختلفة. أما الـ shared memory (والـ shared global variable) فمحتاجة الاتنين يوصلوا لنفس الـ memory، والـ ordinary pipe بيوصّل processes على جهاز واحد."
+    },
+    {
+      "id": "l2-bounded-unbounded",
+      "type": "mcq",
+      "topic": "Producer-consumer",
+      "prompt": "With an unbounded buffer, when must the producer wait?",
+      "options": [
+        "When the buffer is full",
+        "When the buffer is empty",
+        "Whenever the consumer is running",
+        "Never"
+      ],
+      "answer": 3,
+      "explanation": "An unbounded buffer places no practical limit on its size, so the producer **never waits**. In both variations the consumer waits when there is nothing to consume; only a **bounded** buffer makes the producer wait when it is full.",
+      "explanation_ar": "الـ unbounded buffer مالوش حد عملي في حجمه، فالـ producer **عمره ما بيستنى**. وفي النوعين الـ consumer بيستنى لما مايبقاش فيه حاجة يستهلكها؛ والـ buffer الـ **bounded** بس هو اللي بيخلي الـ producer يستنى لما يبقى مليان."
+    },
+    {
+      "id": "l2-straight-array-bug",
+      "type": "mcq",
+      "topic": "Producer-consumer",
+      "prompt": "With the slides' first bounded buffer (5 slots, `in = in + 1` with no wrap-around), the producer fills all 5 slots and the consumer takes one item. What goes wrong when the producer runs again?",
+      "options": [
+        "It waits forever, because the buffer still looks full.",
+        "It writes into slot 0, overwriting an unread item.",
+        "It writes to `buffer[5]`, past the end of the array, because `count` is 4 but `in` is 5.",
+        "Nothing; the buffer works correctly."
+      ],
+      "answer": 2,
+      "explanation": "`count` dropped to 4, so `isFull()` is false, but `in` is already 5. The write goes **out of bounds** while slot 0 sits free. The fix is the circular buffer: `in = (in + 1) % BUFFER_SIZE`.",
+      "explanation_ar": "الـ `count` نزل لـ 4، فـ `isFull()` بقت false، بس `in` قيمته أصلًا 5. الكتابة بتروح **out of bounds** والـ slot رقم 0 قاعد فاضي. والحل هو الـ circular buffer: `in = (in + 1) % BUFFER_SIZE`."
+    },
+    {
+      "id": "l2-circular-index-output",
+      "type": "output",
+      "topic": "Producer-consumer",
+      "prompt": "A circular buffer with `BUFFER_SIZE` 5 is empty, with `in = out = 3`. The producer adds 4 items (there is room for all of them). What is `in` now?",
+      "code": "#include <stdio.h>\n#define BUFFER_SIZE 5\n\nint main() {\n    int in = 3;\n    for (int k = 0; k < 4; k++)\n        in = (in + 1) % BUFFER_SIZE;\n    printf(\"%d\\n\", in);\n    return 0;\n}",
+      "accept": [
+        "2"
+      ],
+      "explanation": "The items go into slots 3, 4, 0 and 1, and `in` moves 3 → 4 → 0 → 1 → 2. The `% BUFFER_SIZE` makes it wrap from 4 back to 0.",
+      "explanation_ar": "الـ items بتروح الـ slots رقم 3 و4 و0 و1، و`in` بيتحرك من 3 لـ 4 لـ 0 لـ 1 لـ 2. والـ `% BUFFER_SIZE` هو اللي بيخليه يلف من 4 ويرجع لـ 0."
+    },
+    {
+      "id": "l2-s19-in-out-conditions",
+      "type": "mcq",
+      "topic": "Producer-consumer",
+      "prompt": "A circular buffer uses only `in` (next free slot) and `out` (first full slot), with no counter. Which is true? (Practice sheet Q19)",
+      "options": [
+        "Empty when `in == out`; full when `((in + 1) % BUFFER_SIZE) == out`.",
+        "Full when `in == out`; empty when `((in + 1) % BUFFER_SIZE) == out`.",
+        "All `BUFFER_SIZE` slots can be full at the same time.",
+        "Both the first and the third options."
+      ],
+      "answer": 0,
+      "explanation": "`in == out` means empty. The producer must stop one slot early, or `in == out` would also mean full, so at most `BUFFER_SIZE - 1` items are in the buffer at once and the third option is false.",
+      "explanation_ar": "`in == out` معناها فاضي. والـ producer لازم يقف قبلها بـ slot، وإلا `in == out` هتبقى معناها مليان برضه، فعلى الأكتر `BUFFER_SIZE - 1` items بيبقوا في الـ buffer في نفس الوقت، والاختيار التالت غلط."
+    },
+    {
+      "id": "l2-counter-order",
+      "type": "truefalse",
+      "topic": "Producer-consumer",
+      "prompt": "In the circular-buffer producer, it is safe to do `counter++` before `buffer[in] = next_produced`, because both happen in the same loop iteration.",
+      "answer": false,
+      "explanation": "In the textbook's model, where statements take effect in the order written, raising `counter` first lets the consumer see `counter > 0` and read the slot before the producer has written it. Write the buffer first, then update `counter` (and in the consumer, read first, then decrement). That still doesn't fix the lost update on `counter` or provide real synchronization, which also needs a guaranteed memory order (Lectures 5 to 7).",
+      "explanation_ar": "في الـ model بتاع الكتاب، اللي فيه الـ statements بتاخد تأثيرها بالترتيب اللي مكتوبة بيه، إنك تزوّد `counter` الأول بيخلي الـ consumer يشوف `counter > 0` ويقرا الـ slot قبل ما الـ producer يكتب فيه. اكتب في الـ buffer الأول، وبعدين حدّث `counter` (وفي الـ consumer، اقرا الأول، وبعدين قلل). ده برضه مابيصلّحش الـ lost update على `counter` ولا بيدّي synchronization حقيقي، واللي محتاج كمان ترتيب memory مضمون (المحاضرات من 5 لـ 7)."
+    },
+    {
+      "id": "l2-s34-race-definition",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "In the producer-consumer problem, what is a race condition? (Practice sheet Q34)",
+      "options": [
+        "When the producer is faster than the consumer",
+        "When the buffer is full",
+        "When multiple processes access and manipulate shared data concurrently, leading to inconsistent results",
+        "When the consumer consumes too quickly"
+      ],
+      "answer": 2,
+      "explanation": "A race condition is about **interleaving**: the result depends on the order in which concurrent accesses to shared data (here `counter`) happen, not on which process is faster.",
+      "explanation_ar": "الـ race condition موضوعها **الـ interleaving**: النتيجة بتعتمد على الترتيب اللي الـ concurrent accesses للداتا المشتركة (هنا `counter`) بتحصل بيه، مش على أنهي process أسرع."
+    },
+    {
+      "id": "l2-race-trace",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "Look only at the arithmetic on `counter`, which starts at 5. The producer's `counter++` and the consumer's `counter--` are modeled as load, modify, store, and the steps run in the order shown. What is `counter` at the end?",
+      "options": [
+        "5",
+        "4",
+        "6",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "Both read 5 before either writes. The producer stores 6, then the consumer stores its 4 over it. The correct value after one increment and one decrement is 5; the producer's update is **lost**.",
+      "explanation_ar": "الاتنين بيقروا 5 قبل ما أي واحد فيهم يكتب. الـ producer بيخزن 6، وبعدين الـ consumer بيخزن الـ 4 بتاعته فوقها. القيمة الصح بعد increment واحد وdecrement واحد هي 5؛ والـ update بتاع الـ producer **ضاع**.",
+      "code": "S0 producer: register1 = counter\nS1 producer: register1 = register1 + 1\nS2 consumer: register2 = counter\nS3 consumer: register2 = register2 - 1\nS4 producer: counter = register1\nS5 consumer: counter = register2",
+      "codeLang": "text"
+    },
+    {
+      "id": "l2-message-passing-ops",
+      "type": "mcq",
+      "topic": "IPC",
+      "prompt": "Which operations does a message-passing facility provide?",
+      "options": [
+        "`read(address)` and `write(address)`",
+        "`fork()` and `exec()`",
+        "`send(message)` and `receive(message)`",
+        "`acquire()` and `release()`"
+      ],
+      "answer": 2,
+      "explanation": "Processes communicate **without shared variables**, through `send(message)` and `receive(message)`; the message size is either fixed or variable.",
+      "explanation_ar": "الـ processes بتتواصل **من غير shared variables**، عن طريق `send(message)` و`receive(message)`؛ وحجم الرسالة يا إما ثابت يا إما متغير."
+    }
+  ]
+}

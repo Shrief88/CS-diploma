@@ -1,0 +1,803 @@
+{
+  "lecture": 1,
+  "questions": [
+    {
+      "id": "l1-s21-four-components",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "Which list gives the four components a computer system is divided into? (Practice sheet Q21)",
+      "options": [
+        "CPU, RAM, hard disk, operating system",
+        "Kernel, utilities, device drivers, applications",
+        "Hardware, operating system, application programs, users",
+        "Input, processing, output, storage"
+      ],
+      "answer": 2,
+      "explanation": "The four layers run from the machine to the people: **hardware** provides the resources, the **operating system** coordinates them, **application programs** use them to solve problems, and **users** (people, machines, other computers) use the applications.",
+      "explanation_ar": "الأربع layers ماشيين من الجهاز لحد الناس: **الـ hardware** بيوفر الـ resources، و**الـ operating system** بينظمها، و**الـ application programs** بتستخدمها عشان تحل المشاكل، و**الـ users** (ناس، أو أجهزة، أو كمبيوترات تانية) بيستخدموا الـ applications."
+    },
+    {
+      "id": "l1-s2-application-programs",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "Which component of a computer system defines the ways the system's resources are used to solve the users' computing problems? (Practice sheet Q2)",
+      "options": [
+        "Operating system",
+        "Application programs",
+        "Computer hardware",
+        "Users"
+      ],
+      "answer": 1,
+      "explanation": "That is the definition of **application programs** (word processors, compilers, browsers, databases). The operating system only controls and coordinates the hardware among them; it doesn't decide what problem is solved.",
+      "explanation_ar": "ده تعريف **الـ application programs** (الـ word processors، والـ compilers، والـ browsers، والـ databases). الـ operating system بس بيتحكم في الـ hardware وبينظمه بينهم؛ هو مش اللي بيقرر أنهي مشكلة تتحل."
+    },
+    {
+      "id": "l1-s26-bootstrap",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "Which statement about the bootstrap program is correct? (Practice sheet Q26)",
+      "options": [
+        "It is stored on the hard disk and loads application programs at startup.",
+        "It is part of the kernel and runs at all times.",
+        "It is stored in main memory so it can run as fast as possible.",
+        "It is stored in ROM or EEPROM (firmware), initializes the system and loads the kernel."
+      ],
+      "answer": 3,
+      "explanation": "At power-up memory is empty, so the bootstrap program must live in **nonvolatile firmware** (ROM or EEPROM). It initializes CPU registers, device controllers and memory, then loads the operating system **kernel** and starts it.",
+      "explanation_ar": "أول ما الجهاز يفتح الـ memory بتبقى فاضية، فالـ bootstrap program لازم يكون عايش في **firmware من نوع nonvolatile** (ROM أو EEPROM). بيعمل initialize للـ CPU registers والـ device controllers والـ memory، وبعدين يحمّل **الـ kernel** بتاع الـ operating system ويشغّله."
+    },
+    {
+      "id": "l1-s1-government",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "In what way is an operating system like a government? (Practice sheet Q1)",
+      "options": [
+        "It creates an environment within which other programs can do useful work.",
+        "It performs most useful functions by itself.",
+        "It is always concerned primarily with the individual's needs.",
+        "It seldom functions correctly."
+      ],
+      "answer": 0,
+      "explanation": "By itself the operating system does no useful work for you. Like a government, it provides the **environment** (resources, services, rules) in which programs do theirs, and it balances everyone's needs rather than one individual's.",
+      "explanation_ar": "الـ operating system لوحده مابيعملكش أي شغل مفيد. زي الحكومة، هو بيوفر **البيئة** (الـ resources، والخدمات، والقواعد) اللي البرامج بتعمل فيها شغلها، وبيوازن بين احتياجات الكل مش احتياجات فرد واحد."
+    },
+    {
+      "id": "l1-s38-primary-goal",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "Which best describes an operating system's primary goal? (Practice sheet Q38)",
+      "options": [
+        "To replace all application programs",
+        "To prevent all software errors",
+        "To act as an intermediary between user and hardware, executing programs efficiently",
+        "To maximize hardware cost"
+      ],
+      "answer": 2,
+      "explanation": "The operating system is an **intermediary** between the user and the hardware. Its goals are to execute user programs, make the computer convenient, and use the hardware efficiently. It runs applications rather than replacing them.",
+      "explanation_ar": "الـ operating system هو **وسيط** بين الـ user والـ hardware. أهدافه إنه يشغّل برامج الـ user، ويخلي الكمبيوتر مريح، ويستخدم الـ hardware بكفاءة. هو بيشغّل الـ applications مش بياخد مكانها."
+    },
+    {
+      "id": "l1-s39-user-view",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "From a single user's perspective, what matters most about an operating system? (Practice sheet Q39)",
+      "options": [
+        "Maximum resource utilization",
+        "Convenience, ease of use, and good performance",
+        "Detailed hardware control",
+        "Minimal memory footprint"
+      ],
+      "answer": 1,
+      "explanation": "In the **user view**, a user wants convenience, ease of use and good performance and does **not** care about resource utilization. Utilization matters on shared machines such as mainframes.",
+      "explanation_ar": "في **وجهة نظر الـ user**، الـ user عايز راحة وسهولة استخدام وأداء كويس، و**مش** فارق معاه الـ resource utilization. الـ utilization بيفرق في الأجهزة المشتركة زي الـ mainframes."
+    },
+    {
+      "id": "l1-s3-mainframe",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "____ operating systems are designed primarily to maximize resource utilization. (Practice sheet Q3)",
+      "options": [
+        "PC",
+        "Handheld computer",
+        "Network",
+        "Mainframe"
+      ],
+      "answer": 3,
+      "explanation": "A **mainframe** is shared by many users, so its operating system must keep all of them happy by using the CPU, memory and I/O fully and fairly. A PC or handheld serves one user, who cares about convenience instead.",
+      "explanation_ar": "الـ **mainframe** فيه users كتير بيشاركوا، فالـ operating system بتاعه لازم يرضيهم كلهم عن طريق إنه يستخدم الـ CPU والـ memory والـ I/O كلهم وبشكل عادل. أما الـ PC أو الـ handheld فبيخدم user واحد، واللي يهمه الراحة بدل كده."
+    },
+    {
+      "id": "l1-s22-resource-allocator",
+      "type": "truefalse",
+      "topic": "OS basics",
+      "prompt": "The operating system is called a resource allocator because it settles conflicting requests for CPU time, memory, storage and I/O devices, aiming for efficient and fair use. (Practice sheet Q22)",
+      "answer": true,
+      "explanation": "That is the **system view**: the operating system is the manager of the computer's resources and decides between conflicting requests for efficient and fair use.",
+      "explanation_ar": "دي **وجهة نظر النظام**: الـ operating system هو الـ manager بتاع resources الكمبيوتر، وبيفصل بين الطلبات المتعارضة عشان الاستخدام يبقى كفء وعادل."
+    },
+    {
+      "id": "l1-s4-kernel",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "Which of the following programs runs all the time on the computer? (Practice sheet Q4)",
+      "options": [
+        "compiler",
+        "kernel",
+        "text editor",
+        "assembler"
+      ],
+      "answer": 1,
+      "explanation": "The **kernel** is \"the one program running at all times on the computer\": it stays resident in memory and takes control whenever it is needed. Compilers, editors and assemblers run only when someone starts them.",
+      "explanation_ar": "الـ **kernel** هو \"البرنامج الوحيد اللي شغال طول الوقت على الكمبيوتر\": بيفضل موجود في الـ memory وبياخد الكنترول وقت ما يتحتاج. الـ compilers والـ editors والـ assemblers مابيشتغلوش غير لما حد يشغّلهم."
+    },
+    {
+      "id": "l1-s32-no-definition",
+      "type": "truefalse",
+      "topic": "OS basics",
+      "prompt": "There is no universally accepted definition of an operating system. (Practice sheet Q32)",
+      "answer": true,
+      "explanation": "There isn't one. The common working definition splits software into the **kernel** (always running), **system programs** and **application programs**, but where the operating system ends is debated.",
+      "explanation_ar": "مفيش تعريف واحد. التعريف الشغال المشهور بيقسم الـ software لـ **kernel** (شغال على طول)، و**system programs**، و**application programs**، بس الـ operating system بيخلص فين ده موضوع عليه خلاف."
+    },
+    {
+      "id": "l1-s23-system-program",
+      "type": "mcq",
+      "topic": "OS basics",
+      "prompt": "A utility that ships with the operating system and is associated with it, but is not part of the kernel, is called: (Practice sheet Q23)",
+      "options": [
+        "an application program",
+        "a device driver",
+        "a system program",
+        "the bootstrap program"
+      ],
+      "answer": 2,
+      "explanation": "**System programs** are associated with the operating system but not necessarily part of the kernel. **Application programs** are all programs not associated with operating the system.",
+      "explanation_ar": "**الـ System programs** مرتبطة بالـ operating system بس مش لازم تكون جزء من الـ kernel. و**الـ application programs** هي كل البرامج اللي مالهاش علاقة بتشغيل النظام."
+    },
+    {
+      "id": "l1-s27-device-driver",
+      "type": "mcq",
+      "topic": "System organization",
+      "prompt": "Which part is operating system software that understands a device controller and gives the rest of the operating system a uniform interface to the device? (Practice sheet Q27)",
+      "options": [
+        "The device driver",
+        "The device controller",
+        "The controller's local buffer",
+        "The system bus"
+      ],
+      "answer": 0,
+      "explanation": "The **device controller** is hardware in charge of one device type, with a local buffer. The **device driver** is the operating system's code for that controller, presenting one uniform interface to the rest of the operating system.",
+      "explanation_ar": "الـ **device controller** ده hardware مسؤول عن نوع واحد من الأجهزة، وليه local buffer. والـ **device driver** هو كود الـ operating system الخاص بالـ controller ده، وبيدّي باقي الـ operating system interface واحدة موحدة."
+    },
+    {
+      "id": "l1-local-buffer",
+      "type": "truefalse",
+      "topic": "System organization",
+      "prompt": "In basic I/O, data moves from the device into the device controller's local buffer, and the CPU moves it between that local buffer and main memory.",
+      "answer": true,
+      "explanation": "Each controller has a **local buffer**. I/O fills that buffer, and the CPU copies data between the buffer and main memory. (DMA, later in the lecture, removes the CPU from that copy for large blocks.)",
+      "explanation_ar": "كل controller ليه **local buffer**. الـ I/O بيملا الـ buffer ده، والـ CPU بينسخ الداتا بين الـ buffer والـ main memory. (الـ DMA، اللي جاي بعدين في المحاضرة، بيطلّع الـ CPU من النسخ ده في الـ blocks الكبيرة.)"
+    },
+    {
+      "id": "l1-s5-io-completion",
+      "type": "mcq",
+      "topic": "System organization",
+      "prompt": "Which of the following will trigger an interrupt? (Practice sheet Q5)",
+      "options": [
+        "kernel function",
+        "software execution",
+        "CPU execution",
+        "I/O completion"
+      ],
+      "answer": 3,
+      "explanation": "When a device controller **finishes its operation**, it informs the CPU by causing an interrupt. The other options are ordinary execution and signal nothing.",
+      "explanation_ar": "لما الـ device controller **يخلّص العملية بتاعته**، بيبلّغ الـ CPU عن طريق إنه يعمل interrupt. الاختيارات التانية تنفيذ عادي ومابتبعتش أي signal."
+    },
+    {
+      "id": "l1-s40-interrupt-purpose",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "What is the primary purpose of interrupts in a computer system? (Practice sheet Q40)",
+      "options": [
+        "To eliminate the need for device drivers",
+        "To enable communication between hardware/software and the CPU",
+        "To slow down system performance",
+        "To increase hardware cost"
+      ],
+      "answer": 1,
+      "explanation": "An interrupt is a signal to the CPU that says \"stop what you're doing, something important needs handling\". It is how devices and programs **communicate with the CPU**. Drivers are still needed: the interrupt handler belongs to them.",
+      "explanation_ar": "الـ interrupt هو signal للـ CPU بيقوله \"وقّف اللي بتعمله، فيه حاجة مهمة محتاجة تتعالج\". ده الطريقة اللي الأجهزة والبرامج **بتتواصل بيها مع الـ CPU**. الـ drivers لسه محتاجينها: الـ interrupt handler جزء منها."
+    },
+    {
+      "id": "l1-s41-hardware-interrupt",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "Which of the following is an example of a hardware interrupt? (Practice sheet Q41)",
+      "options": [
+        "A program making a system call",
+        "A division by zero error",
+        "A keyboard sending a signal when a key is pressed",
+        "An arithmetic overflow exception"
+      ],
+      "answer": 2,
+      "explanation": "Only the keyboard is a **physical device**. A system call is a trap, and division by zero and overflow are exceptions: all three are **software** interrupts generated by the running program.",
+      "explanation_ar": "الـ keyboard هو **الجهاز الفعلي** الوحيد. الـ system call ده trap، والقسمة على صفر والـ overflow دول exceptions: والتلاتة **software** interrupts البرنامج الشغال هو اللي بيطلّعهم."
+    },
+    {
+      "id": "l1-s37-syscall-hardware",
+      "type": "truefalse",
+      "topic": "Interrupts",
+      "prompt": "A system call is triggered by hardware. (Practice sheet Q37)",
+      "answer": false,
+      "explanation": "A system call is a **software interrupt** (a trap): the running program executes the instruction that requests the operating system service. Hardware interrupts come from devices.",
+      "explanation_ar": "الـ system call هو **software interrupt** (trap): البرنامج الشغال هو اللي بينفذ الـ instruction اللي بتطلب الخدمة من الـ operating system. أما الـ hardware interrupts فبتيجي من الأجهزة."
+    },
+    {
+      "id": "l1-interrupt-cycle",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "An interrupt arrives while the CPU is running a program. What does the CPU do before it runs the interrupt handler?",
+      "options": [
+        "It terminates the program.",
+        "It pauses the program and saves its state.",
+        "It polls every device to find the one that interrupted.",
+        "It finishes the whole program first."
+      ],
+      "answer": 1,
+      "explanation": "The cycle is: pause and **save the state**, run the interrupt handler, then **resume the program where it left off** (or, if the operating system decides, run another program first and resume this one later). Saving the state is what makes resuming possible.",
+      "explanation_ar": "الدورة هي: وقّف و**احفظ الـ state**، شغّل الـ interrupt handler، وبعدين **كمّل البرنامج من المكان اللي وقف فيه** (أو، لو الـ operating system قرر كده، شغّل برنامج تاني الأول وكمّل البرنامج ده بعدين). حفظ الـ state هو اللي بيخلي التكملة ممكنة."
+    },
+    {
+      "id": "l1-s42-polling",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "How do interrupts improve CPU efficiency compared to polling? (Practice sheet Q42)",
+      "options": [
+        "They increase the clock speed.",
+        "They reduce the number of device controllers needed.",
+        "They eliminate the need for memory.",
+        "They let the CPU keep working until a device signals it."
+      ],
+      "answer": 3,
+      "explanation": "With **polling**, the CPU actively keeps asking each device \"are you done?\": it stays busy, but every \"no\" is wasted work. With interrupts, the CPU does useful work and stops only when a device signals it.",
+      "explanation_ar": "مع الـ **polling**، الـ CPU بيفضل يسأل كل جهاز بنفسه \"خلصت؟\": هو مشغول على طول، بس كل \"لأ\" شغل ضايع. مع الـ interrupts، الـ CPU بيعمل شغل مفيد ومابيوقفش غير لما جهاز يبعتله signal."
+    },
+    {
+      "id": "l1-timeline-with-interrupts",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "A user program issues a `WRITE` to a device, and the I/O is short. With interrupt-driven I/O, what does the CPU do while the device performs the I/O?",
+      "options": [
+        "It goes back to running the user program's next instructions until the device's interrupt arrives.",
+        "It polls the device in a loop until the device is done.",
+        "It runs the interrupt handler repeatedly.",
+        "It shuts down until the I/O finishes."
+      ],
+      "answer": 0,
+      "explanation": "Without interrupts the CPU would poll the device and do no useful work until the I/O ended. With interrupts it returns to the user program right after issuing the I/O command, and runs the **interrupt handler** only when the device signals completion, so the I/O time overlaps with useful work.",
+      "explanation_ar": "من غير interrupts الـ CPU كان هيعمل polling على الجهاز ومش هيعمل أي شغل مفيد لحد ما الـ I/O يخلص. مع الـ interrupts بيرجع للـ user program على طول بعد ما يبعت الـ I/O command، ومابيشغّلش **الـ interrupt handler** غير لما الجهاز يبعت signal إنه خلّص، فوقت الـ I/O بيبقى ماشي بالتوازي مع شغل مفيد."
+    },
+    {
+      "id": "l1-s7-interrupt-vector",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "Which of the following contains the addresses of all the interrupt service routines? (Practice sheet Q7)",
+      "options": [
+        "page table",
+        "system call table",
+        "interrupt vector",
+        "file descriptor table"
+      ],
+      "answer": 2,
+      "explanation": "The **interrupt vector** is a table of pointers to the interrupt service routines, indexed by interrupt number, so the CPU can jump straight to the right one.",
+      "explanation_ar": "الـ **interrupt vector** هو جدول فيه pointers للـ interrupt service routines، والـ index بتاعه رقم الـ interrupt، عشان الـ CPU ينط على طول للـ routine الصح."
+    },
+    {
+      "id": "l1-s25-vector-purpose",
+      "type": "truefalse",
+      "topic": "Interrupts",
+      "prompt": "The interrupt vector speeds up interrupt handling by letting the CPU jump straight to the right handler by interrupt number. (Practice sheet Q25)",
+      "answer": true,
+      "explanation": "There is a fixed number of interrupt types, so a **table indexed by interrupt number** gives the handler's address in one lookup, instead of one general routine working out which device interrupted.",
+      "explanation_ar": "عدد أنواع الـ interrupts ثابت، فـ **جدول الـ index بتاعه رقم الـ interrupt** بيديك الـ address بتاع الـ handler في lookup واحد، بدل routine عامة واحدة تدوّر مين الجهاز اللي عمل interrupt."
+    },
+    {
+      "id": "l1-s8-interrupt-signaled",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "An I/O operation goes through these stages: I/O request, transfer done, interrupt signaled, interrupt handled. Which stage switches the CPU from the user program to interrupt processing? (Practice sheet Q8)",
+      "options": [
+        "I/O request",
+        "transfer done",
+        "interrupt handled",
+        "interrupt signaled"
+      ],
+      "answer": 3,
+      "explanation": "The CPU keeps running the user program during the request and the transfer. It switches to interrupt processing only when the controller **signals** the interrupt; \"handled\" is the end of that processing.",
+      "explanation_ar": "الـ CPU بيفضل يشغّل الـ user program أثناء الـ request والـ transfer. ومابيروحش لمعالجة الـ interrupt غير لما الـ controller **يبعت إشارة الـ interrupt** للـ CPU؛ و\"handled\" دي نهاية المعالجة دي."
+    },
+    {
+      "id": "l1-s9-raises",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "The device controller _____ an interrupt by asserting a signal on the interrupt request line. (Practice sheet Q9)",
+      "options": [
+        "raises",
+        "catches",
+        "dispatches",
+        "clears"
+      ],
+      "answer": 0,
+      "explanation": "The sequence is: the controller **raises**, the CPU **catches** and **dispatches**, the handler **clears**.",
+      "explanation_ar": "الترتيب هو: الـ controller **بيعمل raise**، والـ CPU **بيعمل catch** و**dispatch**، والـ handler **بيعمل clear**."
+    },
+    {
+      "id": "l1-s10-dispatches",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "The CPU catches the interrupt and ____ it to the interrupt handler. (Practice sheet Q10)",
+      "options": [
+        "raises",
+        "clears",
+        "dispatches",
+        "catches"
+      ],
+      "answer": 2,
+      "explanation": "After catching the interrupt, the CPU **dispatches** it: it looks up the handler in the interrupt vector and jumps to it.",
+      "explanation_ar": "بعد ما الـ CPU يعمل catch للـ interrupt، **بيعمله dispatch**: بيدوّر على الـ handler في الـ interrupt vector وينط له."
+    },
+    {
+      "id": "l1-s11-isr-clears",
+      "type": "mcq",
+      "topic": "Interrupts",
+      "prompt": "Which of the following clears the interrupt by servicing the device? (Practice sheet Q11)",
+      "options": [
+        "interrupt request line",
+        "interrupt service routine",
+        "interrupt vector",
+        "interrupt-controller hardware"
+      ],
+      "answer": 1,
+      "explanation": "The **interrupt service routine** (the handler) does the work the device needs, which clears the interrupt. The request line only carries the signal, and the vector only says where the routine is.",
+      "explanation_ar": "الـ **interrupt service routine** (الـ handler) هي اللي بتعمل الشغل اللي الجهاز محتاجه، وده بيعمل clear للـ interrupt. الـ request line بيشيل الـ signal بس، والـ vector بيقول الـ routine فين بس."
+    },
+    {
+      "id": "l1-byte",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "On most computers, what is the smallest convenient chunk of storage that an instruction can move?",
+      "options": [
+        "A bit",
+        "A word",
+        "A kilobyte",
+        "A byte"
+      ],
+      "answer": 3,
+      "explanation": "A **byte** (8 bits) is the smallest convenient chunk: most computers have an instruction to move a byte but not a single bit. A **word** is the architecture's native unit, one or more bytes (8 bytes on a 64-bit machine).",
+      "explanation_ar": "الـ **byte** (8 bits) هو أصغر حتة مريحة في التعامل: معظم الكمبيوترات فيها instruction تنقل byte بس مفيهاش واحدة تنقل bit لوحده. والـ **word** هو الوحدة الأصلية للـ architecture، وهي byte واحد أو أكتر (8 bytes على جهاز 64-bit)."
+    },
+    {
+      "id": "l1-s14-gigabyte",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Which unit denotes 1,024³ bytes? (Practice sheet Q14)",
+      "options": [
+        "KB",
+        "MB",
+        "GB",
+        "TB"
+      ],
+      "answer": 2,
+      "explanation": "In the course's notation, KB = 1,024, MB = 1,024², **GB = 1,024³**, TB = 1,024⁴ bytes. Strictly, 1,024³ bytes is a gibibyte (GiB); the metric gigabyte is 10⁹ bytes. GB is the expected answer here.",
+      "explanation_ar": "في الـ notation بتاعة الكورس، KB = 1,024، وMB = 1,024²، و**GB = 1,024³**، وTB = 1,024⁴ bytes. بالظبط، الـ 1,024³ bytes اسمها gibibyte (GiB)؛ والـ gigabyte الـ metric هو 10⁹ bytes. الإجابة المتوقعة هنا GB."
+    },
+    {
+      "id": "l1-network-bits",
+      "type": "truefalse",
+      "topic": "Storage",
+      "prompt": "Network measurements are usually given in bits rather than bytes, because networks move data a bit at a time.",
+      "answer": true,
+      "explanation": "Storage and most throughput are measured in bytes, but **networking is the exception**: link speeds are quoted in bits per second.",
+      "explanation_ar": "الـ storage ومعظم الـ throughput بيتقاسوا بالـ bytes، بس **الشبكات هي الاستثناء**: سرعات الـ links بتتقال بالـ bits في الثانية."
+    },
+    {
+      "id": "l1-s43-main-memory",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "What is the key characteristic of main memory (RAM)? (Practice sheet Q43)",
+      "options": [
+        "Non-volatile storage",
+        "Random access and typically volatile",
+        "Slow access but large capacity",
+        "Only accessible via device controllers"
+      ],
+      "answer": 1,
+      "explanation": "Main memory is **random access** (any byte is reached directly by its address), typically **volatile**, and typically DRAM. It is the only large storage the **CPU accesses directly**, so the last option is backwards.",
+      "explanation_ar": "الـ main memory نوعها **random access** (أي byte بتوصله مباشرة بالـ address بتاعه)، وعادةً **volatile**، وعادةً DRAM. وهي الـ storage الكبير الوحيد اللي **الـ CPU بيوصل له مباشرة**، فالاختيار الأخير معكوس."
+    },
+    {
+      "id": "l1-s6-not-secondary",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "The test bank asks which option is NOT a secondary storage device. Which of these is main memory, rather than storage below main memory? (Practice sheet Q6)",
+      "options": [
+        "solid state disks",
+        "optical disk",
+        "random access memory",
+        "magnetic tape"
+      ],
+      "answer": 2,
+      "explanation": "Random access memory is **main memory**: volatile and directly accessible by the CPU. The others are nonvolatile storage below it. The test bank calls them all secondary storage, using the term broadly; in the narrower taxonomy, magnetic tape and optical disks are **tertiary** storage.",
+      "explanation_ar": "الـ random access memory هي **الـ main memory**: نوعها volatile والـ CPU يقدر يوصلها مباشرة. الباقيين storage من نوع nonvolatile تحتها. الـ test bank بيسميهم كلهم secondary storage، مستخدم المصطلح بمعنى واسع؛ أما في التقسيم الأضيق، فالـ magnetic tape والـ optical disks دول **tertiary** storage."
+    },
+    {
+      "id": "l1-s24-disk-disadvantage",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Main memory is not suitable for permanent storage or backups. Why not, and what is the main disadvantage of a disk drive compared with main memory? (Practice sheet Q24)",
+      "options": [
+        "Main memory is too slow; a disk holds less data.",
+        "Main memory is volatile, so power loss erases it; a disk is much slower.",
+        "Main memory can't be accessed by the CPU; a disk is volatile.",
+        "Main memory is read-only; a disk needs a bootstrap program."
+      ],
+      "answer": 1,
+      "explanation": "Main memory is **volatile**: power loss erases it. A disk keeps data permanently and holds far more, but it is **much slower** to access, and the CPU can't reach it directly.",
+      "explanation_ar": "الـ main memory نوعها **volatile**: انقطاع الكهربا بيمسحها. الـ disk بيحتفظ بالداتا بشكل دايم وبيشيل أكتر بكتير، بس الوصول ليه **أبطأ بكتير**، والـ CPU مايقدرش يوصله مباشرة."
+    },
+    {
+      "id": "l1-hdd-tracks",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "How is the surface of a hard disk drive logically divided?",
+      "options": [
+        "Into pages, which are subdivided into frames",
+        "Into words, which are subdivided into bytes",
+        "Into tracks, which are subdivided into sectors",
+        "Into sectors, which are subdivided into tracks"
+      ],
+      "answer": 2,
+      "explanation": "An HDD's platters are divided into **tracks** (circles), and each track into **sectors**.",
+      "explanation_ar": "الأطباق بتاعة الـ HDD متقسمة لـ **tracks** (دواير)، وكل track متقسم لـ **sectors**."
+    },
+    {
+      "id": "l1-s33-ssd-faster",
+      "type": "truefalse",
+      "topic": "Storage",
+      "prompt": "Solid state disks are generally faster than magnetic disks. (Practice sheet Q33)",
+      "answer": true,
+      "explanation": "An SSD has no moving parts, so it sits **above** the hard disk in the storage hierarchy.",
+      "explanation_ar": "الـ SSD مفيهوش أجزاء بتتحرك، فهو قاعد **فوق** الـ hard disk في الـ storage hierarchy."
+    },
+    {
+      "id": "l1-s34-ssd-volatile",
+      "type": "truefalse",
+      "topic": "Storage",
+      "prompt": "Solid state disks are considered volatile storage. (Practice sheet Q34)",
+      "answer": false,
+      "explanation": "SSDs are **nonvolatile**: they keep data without power. The volatile line in the hierarchy is between main memory and the SSD.",
+      "explanation_ar": "الـ SSDs نوعها **nonvolatile**: بتحتفظ بالداتا من غير كهربا. خط الـ volatile في الـ hierarchy بين الـ main memory والـ SSD."
+    },
+    {
+      "id": "l1-s12-nonvolatile",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Which of the following is nonvolatile? (Practice sheet Q12)",
+      "options": [
+        "register",
+        "cache",
+        "hard-disk drive",
+        "main memory"
+      ],
+      "answer": 2,
+      "explanation": "Registers, cache and main memory are **volatile** and lose their contents without power. The **hard disk** is below the volatile line.",
+      "explanation_ar": "الـ registers والـ cache والـ main memory كلهم **volatile** ومحتواهم بيضيع من غير كهربا. أما **الـ hard disk** فتحت خط الـ volatile."
+    },
+    {
+      "id": "l1-s44-registers",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Which storage is typically the fastest but has the smallest capacity? (Practice sheet Q44)",
+      "options": [
+        "CPU registers",
+        "Main memory (RAM)",
+        "Solid state disks (SSD)",
+        "Hard disk drives (HDD)"
+      ],
+      "answer": 0,
+      "explanation": "**Registers** are at the top of the hierarchy. Each level down is slower and larger.",
+      "explanation_ar": "الـ **Registers** في قمة الـ hierarchy. وكل مستوى لتحت أبطأ وأكبر."
+    },
+    {
+      "id": "l1-s15-slowest",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Which of the following storage media is the slowest to access? (Practice sheet Q15)",
+      "options": [
+        "cache",
+        "register",
+        "main memory",
+        "solid state drive"
+      ],
+      "answer": 3,
+      "explanation": "From fastest to slowest: register, cache, main memory, then the **SSD**, the only nonvolatile option of the four.",
+      "explanation_ar": "من الأسرع للأبطأ: الـ register، وبعده الـ cache، وبعده الـ main memory، وبعدها **الـ SSD**، الاختيار الوحيد اللي nonvolatile في الأربعة."
+    },
+    {
+      "id": "l1-s13-tertiary",
+      "type": "mcq",
+      "topic": "Storage",
+      "prompt": "Which of the following is a tertiary storage medium? (Practice sheet Q13)",
+      "options": [
+        "register",
+        "main memory",
+        "hard-disk drive",
+        "magnetic tapes"
+      ],
+      "answer": 3,
+      "explanation": "**Magnetic tape** is at the bottom of the hierarchy, slow and large, used for backups and archives: that is tertiary storage. A hard disk is secondary storage, and registers and main memory are primary storage (what the CPU accesses directly).",
+      "explanation_ar": "الـ **Magnetic tape** في قاع الـ hierarchy، بطيء وكبير، وبيتستخدم للـ backups والأرشيف: وده الـ tertiary storage. الـ hard disk ده secondary storage، والـ registers والـ main memory دول primary storage (اللي الـ CPU بيوصله مباشرة)."
+    },
+    {
+      "id": "l1-s19-dma",
+      "type": "mcq",
+      "topic": "System organization",
+      "prompt": "Which technology reduces the overhead of bulk data movement? (Practice sheet Q19)",
+      "options": [
+        "Non-uniform Memory Access (NUMA)",
+        "Direct Memory Access (DMA)",
+        "Symmetric Multiprocessing (SMP)",
+        "Storage Area Network (SAN)"
+      ],
+      "answer": 1,
+      "explanation": "With **DMA**, the device controller moves a whole block between the device and memory without the CPU, and raises **one interrupt per block** instead of one per small piece.",
+      "explanation_ar": "مع الـ **DMA**، الـ device controller بينقل block كامل بين الجهاز والـ memory من غير الـ CPU، وبيطلّع **interrupt واحد لكل block** بدل واحد لكل حتة صغيرة."
+    },
+    {
+      "id": "l1-s28-dma-efficient",
+      "type": "truefalse",
+      "topic": "System organization",
+      "prompt": "DMA is efficient for large transfers because the CPU copies each byte itself but receives fewer interrupts. (Practice sheet Q28)",
+      "answer": false,
+      "explanation": "With DMA the CPU does **not** copy the bytes. It only sets up the transfer; the **device controller** moves the block directly to or from memory, and the CPU is free for other work until the one interrupt at the end.",
+      "explanation_ar": "مع الـ DMA الـ CPU **مش** بينسخ الـ bytes. هو بس بيجهّز الـ transfer؛ والـ **device controller** هو اللي بينقل الـ block مباشرة من الـ memory أو ليها، والـ CPU بيبقى فاضي لشغل تاني لحد الـ interrupt الوحيد اللي في الآخر."
+    },
+    {
+      "id": "l1-s45-multiprogramming",
+      "type": "mcq",
+      "topic": "Multiprogramming",
+      "prompt": "What is the main advantage of multiprogramming? (Practice sheet Q45)",
+      "options": [
+        "It eliminates the need for secondary storage.",
+        "It makes all programs run faster automatically.",
+        "It allows multiple users to use the same computer simultaneously.",
+        "It organizes jobs so the CPU always has something to execute."
+      ],
+      "answer": 3,
+      "explanation": "Several jobs are kept in memory, and when the running job has to wait (for I/O, say), the operating system **switches to another job**, so the CPU is never idle while there is work.",
+      "explanation_ar": "كذا job بيتحفظوا في الـ memory، ولما الـ job الشغال يضطر يستنى (مثلًا عشان I/O)، الـ operating system **بيقلب على job تاني**، فالـ CPU عمره ما بيقعد فاضي طول ما فيه شغل."
+    },
+    {
+      "id": "l1-s46-multitasking",
+      "type": "mcq",
+      "topic": "Multiprogramming",
+      "prompt": "How does multitasking (timesharing) differ from multiprogramming? (Practice sheet Q46)",
+      "options": [
+        "Multitasking only runs one program at a time.",
+        "Multitasking switches jobs so frequently that users can interact with each job.",
+        "Multitasking doesn't use memory.",
+        "Multitasking doesn't require an operating system."
+      ],
+      "answer": 1,
+      "explanation": "Multitasking extends multiprogramming: the CPU switches so often that each user can **interact** with a running job, with a response time under one second.",
+      "explanation_ar": "الـ multitasking امتداد للـ multiprogramming: الـ CPU بيقلب كتير لدرجة إن كل user يقدر **يتفاعل** مع job شغال، والـ response time أقل من ثانية."
+    },
+    {
+      "id": "l1-virtual-memory",
+      "type": "mcq",
+      "topic": "Multiprogramming",
+      "prompt": "In a timesharing system, which technique allows a process to execute even when it is not completely in memory?",
+      "options": [
+        "Swapping",
+        "CPU scheduling",
+        "Virtual memory",
+        "Job scheduling"
+      ],
+      "answer": 2,
+      "explanation": "**Virtual memory** lets a process run with only part of it in memory. **Swapping** moves whole processes in and out of memory, and CPU scheduling picks which ready job runs next.",
+      "explanation_ar": "الـ **Virtual memory** بتخلي الـ process تشتغل وجزء منها بس في الـ memory. أما الـ **swapping** فبيدخّل ويطلّع processes كاملة من الـ memory، والـ CPU scheduling بيختار أنهي job جاهز يشتغل بعد كده."
+    },
+    {
+      "id": "l1-s20-two-modes",
+      "type": "mcq",
+      "topic": "Dual mode and timer",
+      "prompt": "The two separate modes of operation in a system are: (Practice sheet Q20)",
+      "options": [
+        "user mode and kernel mode",
+        "kernel mode and privileged mode",
+        "supervisor mode and system mode",
+        "physical mode and logical mode"
+      ],
+      "answer": 0,
+      "explanation": "The mode bit separates **user mode** from **kernel mode**. Supervisor, system and privileged mode are other names for kernel mode, so two of the options name the same mode twice.",
+      "explanation_ar": "الـ mode bit بيفصل بين **الـ user mode** و**الـ kernel mode**. الـ supervisor والـ system والـ privileged mode دي أسامي تانية للـ kernel mode، فاتنين من الاختيارات بيذكروا نفس الـ mode مرتين."
+    },
+    {
+      "id": "l1-s30-mode-bit",
+      "type": "mcq",
+      "topic": "Dual mode and timer",
+      "prompt": "A user program makes a system call. What is the mode bit while the kernel executes the call, and what is it after the call returns? (Practice sheet Q30)",
+      "options": [
+        "1 during the call, 0 after it",
+        "0 during the call, 1 after it",
+        "0 during and after the call",
+        "1 during and after the call"
+      ],
+      "answer": 1,
+      "explanation": "In the textbook's convention, kernel mode is **0** and user mode is **1**. The system call **traps** to the kernel (mode bit 0), and the **return** sets it back to 1 before control goes back to the user program.",
+      "explanation_ar": "في الـ convention بتاع الكتاب، الـ kernel mode قيمته **0** والـ user mode قيمته **1**. الـ system call **بيعمل trap** للـ kernel (والـ mode bit بيبقى 0)، والـ **return** بيرجّعه لـ 1 قبل ما الكنترول يرجع للـ user program."
+    },
+    {
+      "id": "l1-s36-syscall-kernel",
+      "type": "truefalse",
+      "topic": "Dual mode and timer",
+      "prompt": "A system call runs in kernel mode only. (Practice sheet Q36)",
+      "answer": true,
+      "explanation": "The program asks for the service in user mode, but the call traps to the kernel and the service itself executes in **kernel mode**; the mode switches back to user on return.",
+      "explanation_ar": "البرنامج بيطلب الخدمة وهو في الـ user mode، بس الـ system call بيعمل trap للـ kernel والخدمة نفسها بتتنفذ في **الـ kernel mode**؛ والـ mode بيرجع user مع الـ return."
+    },
+    {
+      "id": "l1-perf-stat",
+      "type": "mcq",
+      "topic": "Dual mode and timer",
+      "prompt": "`perf stat` reports how long a program spent in user mode (user time) and in the kernel (sys time). `hello` only calls `printf` once; `cal` runs a loop of a billion floating-point additions, then prints the result. Which result do you expect?",
+      "options": [
+        "Both spend most of their time in the kernel.",
+        "`hello` spends most of its time in user mode; `cal` in the kernel.",
+        "`hello`'s small total is mostly sys time; `cal` spends seconds in user mode and only milliseconds in sys.",
+        "Both spend all of their time in user mode."
+      ],
+      "answer": 2,
+      "explanation": "`hello` does almost no computing of its own: its few milliseconds go to the kernel (loading it, and the `write` system call that outputs `printf`'s text). `cal`'s loop is ordinary arithmetic, which runs in **user mode**, so its user time is seconds (over 7 s in the slides' measurement) while sys stays at a few milliseconds.",
+      "explanation_ar": "الـ `hello` تقريبًا مابيعملش حسابات بتاعته هو: الكام millisecond بتوعه بيروحوا للـ kernel (تحميله، والـ system call اللي اسمه `write` اللي بيطلّع النص بتاع `printf`). أما الـ loop بتاعة `cal` فحسابات عادية، بتشتغل في **الـ user mode**، فالـ user time بتاعه بالثواني (أكتر من 7 s في القياس اللي في الـ slides) والـ sys بيفضل كام millisecond."
+    },
+    {
+      "id": "l1-s48-timer",
+      "type": "mcq",
+      "topic": "Dual mode and timer",
+      "prompt": "What mechanism does an operating system use to prevent a process from hogging the CPU indefinitely? (Practice sheet Q48)",
+      "options": [
+        "Dual-mode operation",
+        "Virtual memory",
+        "Multiprogramming",
+        "A timer that generates interrupts"
+      ],
+      "answer": 3,
+      "explanation": "The **timer**'s counter is decremented by the clock; at zero it interrupts, and the operating system regains control. Dual mode alone can't stop a user-mode infinite loop, because the loop uses no privileged instructions.",
+      "explanation_ar": "الـ counter بتاع **الـ timer** الـ clock بيقلله؛ ولما يوصل لصفر بيعمل interrupt، والـ operating system بياخد الكنترول تاني. الـ dual mode لوحده مايقدرش يوقف infinite loop في الـ user mode، لأن الـ loop دي مابتستخدمش أي privileged instructions."
+    },
+    {
+      "id": "l1-timer-counter",
+      "type": "truefalse",
+      "topic": "Dual mode and timer",
+      "prompt": "A user program sets the timer's counter, and the timer interrupts when the counter reaches its maximum value.",
+      "answer": false,
+      "explanation": "The **operating system** sets the counter (a privileged instruction), the physical clock **decrements** it, and the timer interrupts when it reaches **zero**. If user programs could set it, any program could disable the protection.",
+      "explanation_ar": "**الـ operating system** هو اللي بيظبط الـ counter (وده privileged instruction)، والـ physical clock **بيقلله**، والـ timer بيعمل interrupt لما يوصل لـ **صفر**. لو الـ user programs كانت تقدر تظبطه، أي برنامج كان هيقدر يعطّل الحماية."
+    },
+    {
+      "id": "l1-s31-protection-security",
+      "type": "mcq",
+      "topic": "Protection and security",
+      "prompt": "Which pair of definitions is correct? (Practice sheet Q31)",
+      "options": [
+        "Protection defends against external attacks; security controls access to files.",
+        "Protection and security are two names for the same mechanism.",
+        "Protection controls access of processes or users to resources; security defends the system against internal and external attacks.",
+        "Protection is done by hardware only; security by the operating system only."
+      ],
+      "answer": 2,
+      "explanation": "**Protection** is any mechanism for controlling access to the resources the operating system defines. **Security** is the defense of the system against internal and external attacks.",
+      "explanation_ar": "الـ **Protection** هي أي mechanism بيتحكم في الوصول للـ resources اللي الـ operating system معرّفها. والـ **Security** هي الدفاع عن النظام ضد الهجمات اللي من جوه ومن برا."
+    },
+    {
+      "id": "l1-graceful-degradation",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "One processor in a multiprocessor system fails and the system keeps working, only slower. Which advantage of multiprocessors is this?",
+      "options": [
+        "Increased throughput",
+        "Increased reliability (graceful degradation)",
+        "Economy of scale",
+        "Symmetric multiprocessing"
+      ],
+      "answer": 1,
+      "explanation": "**Increased reliability**, also called graceful degradation or fault tolerance. Throughput is about getting more work done; economy of scale is about sharing peripherals, memory and power.",
+      "explanation_ar": "**الـ Reliability الأعلى**، واسمها كمان graceful degradation أو fault tolerance. الـ throughput موضوعه إنك تخلّص شغل أكتر؛ والـ economy of scale موضوعها المشاركة في الـ peripherals والـ memory والكهربا."
+    },
+    {
+      "id": "l1-s47-smp",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "In symmetric multiprocessing (SMP), how are tasks typically handled? (Practice sheet Q47)",
+      "options": [
+        "Each processor is assigned a specific, dedicated task.",
+        "Processors only handle I/O operations.",
+        "One master processor controls all others.",
+        "Each processor can perform all tasks."
+      ],
+      "answer": 3,
+      "explanation": "In **SMP** every processor performs all tasks. A dedicated task per processor, directed by a main processor, is **asymmetric** multiprocessing.",
+      "explanation_ar": "في **الـ SMP** كل processor بيعمل كل المهام. إن كل processor يبقى ليه مهمة مخصوصة، وprocessor رئيسي بيوجّههم، ده **الـ asymmetric** multiprocessing."
+    },
+    {
+      "id": "l1-s35-smp-support",
+      "type": "truefalse",
+      "topic": "System architecture",
+      "prompt": "Virtually all modern operating systems provide support for SMP. (Practice sheet Q35)",
+      "answer": true,
+      "explanation": "Symmetric multiprocessing is the standard design; Windows, macOS and Linux all support it.",
+      "explanation_ar": "الـ symmetric multiprocessing هو التصميم الـ standard؛ وWindows وmacOS وLinux كلهم بيدعموه."
+    },
+    {
+      "id": "l1-s18-loosely-coupled",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "Which of the following is loosely coupled? (Practice sheet Q18)",
+      "options": [
+        "multiprocessor systems",
+        "clustered system",
+        "multi-core processor",
+        "single-processor system"
+      ],
+      "answer": 1,
+      "explanation": "Multiprocessors, multicore chips included, are **tightly coupled**: one computer with shared memory. A **clustered system** joins separate computers over a network, so it is loosely coupled.",
+      "explanation_ar": "الـ multiprocessors، ومعاهم الـ multicore chips، بتكون **tightly coupled**: كمبيوتر واحد بـ memory مشتركة. أما الـ **clustered system** فبيوصّل كمبيوترات منفصلة على شبكة، فهو loosely coupled."
+    },
+    {
+      "id": "l1-s16-processor",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "Which of the following is the definition of a processor? (Practice sheet Q16)",
+      "options": [
+        "the basic computation unit of the CPU",
+        "including multiple computing cores on the same CPU",
+        "a physical chip that contains one or more CPUs",
+        "the hardware that executes instructions"
+      ],
+      "answer": 2,
+      "explanation": "A **processor** is the physical chip. \"The basic computation unit of the CPU\" defines a **core**, and \"multiple computing cores on the same CPU\" defines **multicore**.",
+      "explanation_ar": "الـ **processor** هو الـ chip الفعلي. \"The basic computation unit of the CPU\" ده تعريف الـ **core**، و\"multiple computing cores on the same CPU\" ده تعريف الـ **multicore**."
+    },
+    {
+      "id": "l1-s17-l1-cache",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "In the dual-core design, where is the L1 cache? (Practice sheet Q17)",
+      "options": [
+        "inside the processor but outside the CPU cores",
+        "inside main memory",
+        "inside the registers",
+        "inside each CPU core"
+      ],
+      "answer": 3,
+      "explanation": "Each core has its own registers and **L1 cache**. The **L2** cache is inside the processor but outside the cores, shared by both.",
+      "explanation_ar": "كل core ليه registers بتاعته و**L1 cache** بتاعه. أما الـ **L2** cache فجوه الـ processor بس برا الـ cores، والاتنين بيشاركوا فيه."
+    },
+    {
+      "id": "l1-s29-multicore",
+      "type": "mcq",
+      "topic": "System architecture",
+      "prompt": "Why is a multicore chip more efficient than placing each processor on its own chip? (Practice sheet Q29)",
+      "options": [
+        "Communication between cores on the same chip is faster, and one chip uses less power.",
+        "Each core has its own main memory.",
+        "Cores don't need caches.",
+        "Only one core can run at a time, so there are no conflicts."
+      ],
+      "answer": 0,
+      "explanation": "Signals between cores stay **on the chip**, which is faster than going between separate chips, and one multicore chip draws less power than several single-core chips.",
+      "explanation_ar": "الـ signals اللي بين الـ cores بتفضل **على الـ chip**، وده أسرع من إنها تتنقل بين chips منفصلة، وmulticore chip واحد بيسحب كهربا أقل من كذا chip كل واحد فيه core واحد."
+    }
+  ]
+}

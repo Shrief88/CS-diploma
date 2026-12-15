@@ -1,0 +1,127 @@
+{
+  "lecture": 3,
+  "items": [
+    {
+      "topic": "Thread basics",
+      "q": "Is a thread just a small process?",
+      "q_ar": "هو الـ thread مجرد process صغيرة؟",
+      "a": "Not quite. A thread always lives **inside** a process and can't exist on its own. The process owns the memory and the open files; its threads share them, and each thread adds only its own registers, program counter and stack. That is why a thread is called a **lightweight process**: it is a separate flow of execution, but without a memory image of its own.",
+      "a_ar": "مش بالظبط. الـ thread دايمًا عايش **جوه** process، ومايقدرش يبقى موجود لوحده. الـ process هي اللي بتملك الـ memory والـ open files؛ والـ threads بتوعها بيشاركوا فيهم، وكل thread بيضيف بس الـ registers والـ program counter والـ stack بتوعه. وعشان كده الـ thread بيتقال عليه **lightweight process**: هو flow of execution منفصل، بس من غير memory image خاصة بيه."
+    },
+    {
+      "topic": "Thread basics",
+      "q": "If threads share the data section, why does each one need its own stack?",
+      "q_ar": "لو الـ threads بيشاركوا في الـ data section، ليه كل واحد فيهم محتاج stack خاصة بيه؟",
+      "a": "The stack holds the chain of function calls a thread is in the middle of: local variables, parameters and return addresses. Two threads run different calls at the same time (or the same function with different arguments), so if they shared one stack, each call would overwrite the other's locals and return addresses. Globals and heap memory are shared; locals belong to the thread whose stack they are on.",
+      "a_ar": "الـ stack بتشيل سلسلة الـ function calls اللي الـ thread في نصها: الـ local variables، والـ parameters، والـ return addresses. اتنين threads بيشغّلوا calls مختلفة في نفس الوقت (أو نفس الـ function بـ arguments مختلفة)، فلو كانوا بيشاركوا في stack واحدة، كل call كانت هتكتب فوق الـ locals والـ return addresses بتوع التانية. الـ globals والـ heap memory مشتركين؛ أما الـ locals فبتاعة الـ thread اللي هي على الـ stack بتاعته."
+    },
+    {
+      "topic": "Thread basics",
+      "q": "Can a thread read another thread's local variables?",
+      "q_ar": "ينفع thread يقرا الـ local variables بتوع thread تاني؟",
+      "a": "Yes, through a pointer to the local variable. Every thread's stack is in the same process address space. If `main` passes `&y` to `pthread_create`, the worker can read or write `y` while the variable is still alive. If either thread writes to `y`, order the conflicting accesses using synchronization. For example, `main` can wait for `pthread_join` to return before reading the worker's result. Two threads can read the same value safely while nobody writes to it.",
+      "a_ar": "آه، عن طريق pointer للـ local variable. الـ stack بتاعة كل thread موجودة في نفس الـ address space بتاع الـ process. لو `main` بعتت `&y` لـ `pthread_create`، الـ worker يقدر يقرا أو يكتب في `y` طول ما الـ variable لسه عايش. ولو أي thread من الاتنين بيكتب في `y`، لازم ترتّب الـ accesses المتعارضة باستخدام synchronization. مثلًا، الـ `main` تقدر تستنى `pthread_join` ترجع قبل ما تقرا النتيجة بتاعة الـ worker. واتنين threads يقدروا يقروا نفس القيمة بأمان طول ما محدش بيكتب فيها.",
+      "code": "int y = 2;                             /* on main's stack */\npthread_create(&t, NULL, worker, &y);  /* worker can change y */\npthread_join(t, NULL);                 /* y still exists here */"
+    },
+    {
+      "topic": "Thread basics",
+      "q": "If one thread crashes, why do the other threads die with it?",
+      "q_ar": "لو thread واحد عمل crash، ليه الـ threads التانيين بيموتوا معاه؟",
+      "a": "Because they are all one process. A fatal error such as a segmentation fault happens in the address space every thread uses, and on POSIX systems the signal it raises terminates the **whole process** by default. Separate processes don't have this problem: when the slides divide the work with `fork()` and `execl`, a crash in one child leaves the other running. Sharing memory is the benefit of threads and isolation is the benefit of processes.",
+      "a_ar": "عشان كلهم process واحدة. الـ fatal error زي الـ segmentation fault بيحصل في الـ address space اللي كل الـ threads بيستخدموه، وفي أنظمة POSIX الـ signal اللي بيطلع منه بينهي **الـ process كلها** by default. الـ processes المنفصلة مافيهاش المشكلة دي: لما الـ slides بتقسم الشغل بـ `fork()` و`execl`، الـ crash في child واحد بيسيب التاني شغال. المشاركة في الـ memory هي ميزة الـ threads، والعزل هو ميزة الـ processes."
+    },
+    {
+      "topic": "Pthreads",
+      "q": "Why does the code check `pthread_create`'s return value instead of calling `perror`?",
+      "q_ar": "ليه الكود بيشيّك على الـ return value بتاعة `pthread_create` بدل ما يعمل call لـ `perror`؟",
+      "a": "Pthreads functions report errors differently from most system calls. A system call such as `fork()` returns -1 and stores an **error number** (such as `EAGAIN`) in the variable `errno`, and `perror` prints the message for `errno`. Pthreads functions instead return **0 on success** and the **error number itself** on failure, and they don't set `errno`, so `errno` may hold a leftover value from something else. Save the result and turn it into text with `strerror`, which returns the message for any error number:",
+      "a_ar": "الـ functions بتاعة Pthreads بتبلّغ عن الـ errors بشكل مختلف عن أغلب الـ system calls. الـ system call زي `fork()` بيرجّع -1، وبيخزن **error number** (زي `EAGAIN`) في الـ variable اللي اسمه `errno`، والـ `perror` بتطبع الرسالة بتاعة `errno`. أما الـ functions بتاعة Pthreads فبترجّع **0 لو نجحت**، و**الـ error number نفسه** لو فشلت، ومابتغيّرش `errno`، فممكن يكون `errno` شايل قيمة قديمة من حاجة تانية. احفظ النتيجة وحوّلها لنص بـ `strerror`، اللي بترجّع الرسالة بتاعة أي error number:",
+      "code": "int err = pthread_create(&t, NULL, worker, NULL);\nif (err != 0) {\n    fprintf(stderr, \"pthread_create: %s\\n\", strerror(err));\n    return 1;\n}"
+    },
+    {
+      "topic": "Pthreads",
+      "q": "Why pass `&ids[i]` to each thread instead of `&i`?",
+      "q_ar": "ليه بنبعت `&ids[i]` لكل thread بدل `&i`؟",
+      "a": "With `&i`, all the threads receive the address of the same loop variable. The workers read `i` and `main` updates it without synchronization. That is a **data race**, which has undefined behavior in C even on one logical CPU. `i` also stops existing when the loop ends, so a late worker may read through a **dangling pointer**. With `ids`, `main` stores each value before creating its worker, leaves it unchanged, and keeps the array alive until after all the joins.",
+      "a_ar": "مع `&i`، كل الـ threads بياخدوا الـ address بتاع نفس الـ loop variable. الـ workers بيقروا `i` والـ `main` بتحدّثه من غير synchronization. ده **data race**، والـ behavior بتاعه undefined في C حتى على logical CPU واحد. وكمان `i` بيبطل يبقى موجود لما الـ loop تخلص، فالـ worker اللي بيتأخر ممكن يقرا عن طريق **dangling pointer**. أما مع `ids`، فالـ `main` بتخزن كل قيمة قبل ما تعمل الـ worker بتاعها، وبتسيبها زي ما هي، وبتخلي الـ array عايشة لحد ما كل الـ joins تخلص.",
+      "code": "for (int i = 0; i < NUM_THREADS; i++) {\n    ids[i] = i;\n    pthread_create(&threads[i], NULL, sum_chunk, &ids[i]); /* not &i */\n}"
+    },
+    {
+      "topic": "Pthreads",
+      "q": "What happens if `main` returns without calling `pthread_join`?",
+      "q_ar": "إيه اللي بيحصل لو `main` رجعت من غير ما تعمل call لـ `pthread_join`؟",
+      "a": "Returning from `main` ends the **whole process**, and every thread still running is killed with it, possibly before it has printed or saved anything. `pthread_join` makes `main` wait until the thread has finished, and it also guarantees that whatever the thread wrote (such as `partial[id]`) is complete and visible when `main` reads it.",
+      "a_ar": "الرجوع من `main` بينهي **الـ process كلها**، وكل thread لسه شغال بيتقتل معاها، وممكن ده يحصل قبل ما يكون طبع أو حفظ أي حاجة. الـ `pthread_join` بتخلي `main` تستنى لحد ما الـ thread يخلص، وكمان بتضمن إن أي حاجة الـ thread كتبها (زي `partial[id]`) تكون كاملة وظاهرة لما `main` تقراها."
+    },
+    {
+      "topic": "Pthreads",
+      "q": "Why does my threaded program print its lines in a different order each run, and sometimes mix lines?",
+      "q_ar": "ليه البرنامج الـ threaded بتاعي بيطبع السطور بترتيب مختلف كل run، وساعات بيلخبط السطور في بعض؟",
+      "a": "A new thread can start running as soon as it is created, even before `pthread_create` returns, and from then on the scheduler decides who runs when, so the order can change every run. In C, each `printf` call writes its text as one unit, so a line printed by one call stays whole. The slides' C++ version builds each line from several `<<` calls, and another thread can print between two of them, giving mixed lines like `Sum = Average = 499500`. The only order you can count on is the one the joins create: to get a fixed order, print only from one thread after `pthread_join`, as the data-splitting program does.",
+      "a_ar": "الـ thread الجديد ممكن يبدأ يشتغل أول ما يتعمل، حتى قبل ما `pthread_create` ترجع، ومن ساعتها الـ scheduler هو اللي بيقرر مين يشتغل إمتى، فالترتيب ممكن يتغير كل run. في C، كل call لـ `printf` بتكتب النص بتاعها كوحدة واحدة، فالسطر اللي بيتطبع بـ call واحدة بيفضل سليم. أما نسخة الـ C++ اللي في الـ slides فبتبني كل سطر من كذا call بـ `<<`، وthread تاني ممكن يطبع بين اتنين منهم، فتطلع سطور ملخبطة زي `Sum = Average = 499500`. الترتيب الوحيد اللي تقدر تعتمد عليه هو اللي الـ joins بتعمله: عشان تاخد ترتيب ثابت، اطبع من thread واحد بس بعد `pthread_join`، زي ما برنامج الـ data splitting بيعمل."
+    },
+    {
+      "topic": "Concurrency and parallelism",
+      "q": "Can a single-core computer run two threads in parallel?",
+      "q_ar": "ينفع كمبيوتر single-core يشغّل اتنين threads بالتوازي؟",
+      "a": "Not if the core has no hardware multithreading, which is what the slides mean by single core: that core is one **logical CPU** and executes one thread at a time. It can run threads **concurrently**, switching between them quickly so both make progress, but **parallelism** (two threads executing at the same instant) needs more than one logical CPU. A core with hardware multithreading (such as Hyper-Threading) appears as two logical CPUs, and a chip usually has several cores, so check what \"single\" refers to. Concurrency without parallelism is exactly what the single-core timeline shows: T1, T2, T3, T4, T1, ...",
+      "a_ar": "لأ، لو الـ core مافيهوش hardware multithreading، وده اللي الـ slides تقصده بـ single core: الـ core ده عبارة عن **logical CPU** واحد، وبينفّذ thread واحد في المرة. يقدر يشغّل الـ threads **بشكل concurrent**، إنه يقلب بينهم بسرعة عشان الاتنين يتقدموا، بس الـ **parallelism** (إن اتنين threads يتنفذوا في نفس اللحظة) محتاجة أكتر من logical CPU. الـ core اللي فيه hardware multithreading (زي الـ Hyper-Threading) بيظهر على إنه اتنين logical CPUs، والـ chip عادةً فيه كذا core، فشوف كلمة \"single\" راجعة على إيه. والـ concurrency من غير parallelism هي بالظبط اللي الـ single-core timeline بيوريه: T1، وT2، وT3، وT4، وT1، ..."
+    },
+    {
+      "topic": "Concurrency and parallelism",
+      "q": "If a single core can't run threads in parallel, are threads useless on it?",
+      "q_ar": "لو الـ single core مايقدرش يشغّل threads بالتوازي، يبقى الـ threads مالهاش لازمة عليه؟",
+      "a": "No. Concurrency still gives **responsiveness**: while one thread waits for the disk or the network, another can run, and a user interface stays responsive while a background thread works. What you don't get on one logical CPU is a speedup for pure computation, because the computing threads just take turns.",
+      "a_ar": "لأ. الـ concurrency برضه بتدّي **responsiveness**: وthread مستني الـ disk أو الـ network، thread تاني يقدر يشتغل، والـ user interface بتفضل ترد وthread في الخلفية شغال. اللي مش هتاخده على logical CPU واحد هو speedup للحسابات البحتة، عشان الـ threads اللي بتحسب بياخدوا أدوار وبس."
+    },
+    {
+      "topic": "Concurrency and parallelism",
+      "q": "Does adding more threads always make a program faster?",
+      "q_ar": "هو زيادة عدد الـ threads دايمًا بتخلي البرنامج أسرع؟",
+      "a": "No. Threads help only up to the number of logical CPUs that can run them at once; beyond that they take turns. The work also has to be **balanced** (the job ends when the slowest thread does), **data dependencies** can force threads to wait for each other, and creating threads costs time. A thread pool shows the other side of the trade-off: with only 3 workers for 6 tasks, the slides' simulator shows tasks waiting in the queue for a free worker.",
+      "a_ar": "لأ. الـ threads بتفيد بس لحد عدد الـ logical CPUs اللي تقدر تشغّلهم في نفس الوقت؛ وبعد كده بياخدوا أدوار. وكمان الشغل لازم يبقى **balanced** (الشغلانة بتخلص لما أبطأ thread يخلص)، والـ **data dependencies** ممكن تجبر الـ threads يستنوا بعض، وإنشاء الـ threads بياخد وقت. والـ thread pool بيوري الناحية التانية من الـ trade-off: مع 3 workers بس لـ 6 tasks، الـ simulator بتاع الـ slides بيوري tasks مستنية في الـ queue لحد ما worker يفضى."
+    },
+    {
+      "topic": "Concurrency and parallelism",
+      "q": "How do I tell data parallelism from task parallelism in an exam question?",
+      "q_ar": "أفرق إزاي بين الـ data parallelism والـ task parallelism في سؤال امتحان؟",
+      "a": "Ask what is being split. If the **data** is divided and every thread runs the **same** operation on its own part (four threads each summing a quarter of an array), it is data parallelism. If the **work** is divided into **different** operations (one thread computes a sum, another an average, of the same numbers), it is task parallelism. Task parallelism doesn't require splitting the data: its tasks may share data or happen to use different data, so a statement that task parallelism must split the data is false.",
+      "a_ar": "اسأل نفسك إيه اللي بيتقسم. لو الـ **data** هي اللي بتتقسم، وكل thread بيشغّل **نفس** العملية على الجزء بتاعه (أربع threads كل واحد بيجمع ربع array)، يبقى ده data parallelism. ولو **الشغل** هو اللي بيتقسم لعمليات **مختلفة** (thread بيحسب المجموع، وتاني بيحسب المتوسط، لنفس الأرقام)، يبقى ده task parallelism. الـ task parallelism مش محتاجة تقسيم الـ data: الـ tasks بتاعتها ممكن تشارك في الـ data، أو يصادف إنها تستخدم data مختلفة، فأي جملة بتقول إن الـ task parallelism لازم تقسم الـ data تبقى غلط."
+    },
+    {
+      "topic": "Multithreading models",
+      "q": "Why does one blocking call stop every thread in the many-to-one model?",
+      "q_ar": "ليه blocking call واحدة بتوقف كل الـ threads في الـ many-to-one model؟",
+      "a": "The kernel only knows about **one** kernel thread for the whole process; the user threads exist only inside the thread library. When a user thread makes a blocking system call, that kernel thread blocks, and the kernel has nothing else from this process to run, so the library can't switch to another user thread until the call returns. The same single kernel thread is why many-to-one can't use more than one core.",
+      "a_ar": "الـ kernel مايعرفش غير **kernel thread واحد** للـ process كلها؛ والـ user threads موجودين بس جوه الـ thread library. لما user thread يعمل blocking system call، الـ kernel thread ده بيعمل block، والـ kernel مافيش عنده أي حاجة تانية من الـ process دي يشغّلها، فالـ library ماتقدرش تقلب على user thread تاني لحد ما الـ call ترجع. ونفس الـ kernel thread الوحيد ده هو السبب إن الـ many-to-one مايقدرش يستخدم أكتر من core."
+    },
+    {
+      "topic": "Multithreading models",
+      "q": "Linux and Windows use one-to-one. Why not many-to-many, if it combines the advantages?",
+      "q_ar": "الـ Linux والـ Windows بيستخدموا الـ one-to-one. ليه مش many-to-many، لو هو بيجمع المميزات؟",
+      "a": "Many-to-many is hard to implement well: two schedulers have to cooperate. The library decides which user thread runs on which kernel thread, the kernel decides which kernel thread runs on which CPU, and when a kernel thread blocks, the kernel must tell the library so it can move its other ready user threads to a kernel thread that can still run. As machines got more cores and kernel threads got cheaper, the simpler one-to-one model became good enough, so many-to-many is **not very common**. Its slide example is Windows with the ThreadFiber package.",
+      "a_ar": "الـ Many-to-many صعب يتعمله implement كويس: لازم اتنين schedulers يتعاونوا. الـ library بتقرر أنهي user thread يشتغل على أنهي kernel thread، والـ kernel بيقرر أنهي kernel thread يشتغل على أنهي CPU، ولما kernel thread يعمل block، الـ kernel لازم يبلّغ الـ library عشان تنقل الـ user threads التانيين الجاهزين بتوعها لـ kernel thread لسه يقدر يشتغل. ومع زيادة عدد الـ cores في الأجهزة، والـ kernel threads بقت أرخص، الـ one-to-one model الأبسط بقى كفاية، فالـ many-to-many **مش منتشر أوي**. والمثال بتاعه في الـ slides هو Windows مع الـ ThreadFiber package."
+    },
+    {
+      "topic": "Multithreading models",
+      "q": "What exactly is \"bound\" in the two-level model, and is it the same as CPU affinity?",
+      "q_ar": "إيه بالظبط اللي \"bound\" في الـ two-level model، وهل هو نفس الـ CPU affinity؟",
+      "a": "In the two-level model, a **bound** user thread has a **kernel thread** of its own instead of sharing the multiplexed ones. CPU affinity is different: it restricts which **CPUs** a thread may run on. The slides show `pthread_setaffinity_np` under a \"Two-level Model\" title, but that code pins thread 0 to CPU 0; it doesn't change how user threads map to kernel threads.",
+      "a_ar": "في الـ two-level model، الـ user thread الـ **bound** بيبقى ليه **kernel thread** خاص بيه، بدل ما يشارك في الـ kernel threads اللي بيتعملهم multiplex. أما الـ CPU affinity فحاجة مختلفة: بتحدد أنهي **CPUs** الـ thread مسموحله يشتغل عليها. الـ slides بتعرض `pthread_setaffinity_np` تحت عنوان \"Two-level Model\"، بس الكود ده بيثبّت thread 0 على CPU 0؛ ومابيغيّرش الـ user threads بيتعملهم map على الـ kernel threads إزاي."
+    },
+    {
+      "topic": "Multithreading models",
+      "q": "What is a \"CPU\" when `sched_getcpu()` returns 0 or 3?",
+      "q_ar": "الـ \"CPU\" يبقى إيه لما `sched_getcpu()` ترجّع 0 أو 3؟",
+      "a": "It is a **logical CPU**: one unit the operating system can schedule a thread on. One chip (socket) usually holds several cores. On a core without hardware multithreading, the core is one logical CPU; with hardware multithreading (such as Hyper-Threading), one physical core appears as two logical CPUs that share the core's execution units and caches. At any instant each logical CPU runs at most one thread, and `CPU_SET(0, &cpuset)` picks logical CPU 0, which must be online and allowed for the process (a container or cpuset may exclude it).",
+      "a_ar": "هو **logical CPU**: وحدة واحدة الـ operating system يقدر يعمل عليها schedule لـ thread. الـ chip الواحد (الـ socket) عادةً فيه كذا core. الـ core اللي مافيهوش hardware multithreading بيبقى logical CPU واحد؛ أما مع hardware multithreading (زي الـ Hyper-Threading)، الـ physical core الواحد بيظهر على إنه اتنين logical CPUs بيشاركوا في الـ execution units والـ caches بتوع الـ core. وفي أي لحظة، كل logical CPU بيشغّل thread واحد على الأكتر، والـ `CPU_SET(0, &cpuset)` بتختار logical CPU 0، اللي لازم يكون online ومسموح بيه للـ process (الـ container أو الـ cpuset ممكن يستبعده)."
+    },
+    {
+      "topic": "Thread pools",
+      "q": "Why did the thread pool take longer in the slides' simulator, if pools are supposed to be faster?",
+      "q_ar": "ليه الـ thread pool خد وقت أطول في الـ simulator بتاع الـ slides، لو المفروض إن الـ pools أسرع؟",
+      "a": "The two screenshots aren't a controlled benchmark: the same tasks have different durations in each run (T1 is the longest bar without the pool but about as long as T2 with it), so the totals, 1.51 s without a pool and 2.18 s with one, don't show which approach is faster. What the pool chart does show is **waiting**: with 3 workers and 6 tasks, T4 to T6 sit in the queue and start only when T3, T2 and T1 finish. A pool's per-request saving is small (no thread creation), and its real job is the **cap**: the pool never runs more worker threads than its size. That stops a burst of requests from creating unlimited threads, though requests can still pile up in the queue if they arrive faster than the workers finish.",
+      "a_ar": "الاتنين screenshots مش benchmark متظبط: نفس الـ tasks ليها مدد مختلفة في كل run (الـ T1 هي أطول bar من غير الـ pool، بس تقريبًا قد T2 بالـ pool)، فالأوقات الكلية، 1.51 s من غير pool و2.18 s بالـ pool، مابتوريش أنهي طريقة أسرع. اللي الـ chart بتاع الـ pool بيوريه فعلًا هو **الانتظار**: مع 3 workers و6 tasks، من T4 لـ T6 بيقعدوا في الـ queue، ومابيبدأوش غير لما T3 وT2 وT1 يخلصوا. التوفير اللي الـ pool بيعمله لكل request صغير (مفيش إنشاء thread)، والشغلانة الحقيقية بتاعته هي **الحد**: الـ pool عمره ما بيشغّل worker threads أكتر من حجمه. وده بيمنع موجة requests إنها تعمل threads من غير حد، مع إن الـ requests ممكن برضه تتكوّم في الـ queue لو بتوصل أسرع ما الـ workers بيخلصوها."
+    }
+  ]
+}

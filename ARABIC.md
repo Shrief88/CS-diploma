@@ -36,8 +36,14 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | subtree, priority, note | prefix, stream, encoding, decoding, compression, depth |
 | matrix, hash function, state, move | hash table, bucket, row, column, neighbor, frontier, level, bug |
 | board, operation, version | DFS, self-loop, check, lookup, endpoint, degree, out-degree, ordering, limit, hyperlink |
+| process, instruction, routine (and interrupt service routine), page | interrupt, kernel, CPU, core, chip, register, cache, disk, bus, device, controller, driver, firmware |
+| status (and exit status), medium (storage medium), packet, policy | system call, trap, handler, signal, mode (and mode bit), thread, program counter, scheduler, PCB, context switch, time slice, quantum |
+| | user, mechanism, section, layout, simulator, word, track, sector, transfer, zombie, orphan, pipe, socket |
 | edge list, chain | round, router, answer key, helper, target, initialization, best case, worst case, snapshot |
 | MST (and spanning tree), forest, star, arborescence, property (as in cut property) | cut, component, union-find, structure (as in union-find structure), representative, invariant, subgraph, sweep, candidate, trick, find and union (operations) |
+| task, concurrency, parallelism, synchronization, dependency (and data dependency), affinity (and CPU affinity) | application, address space, request, client, server, worker, pool (and thread pool), TCB, API, model (and multithreading model), mapping, trade-off, flow (flow of execution) |
+| specification, machine, value (and return value), balance | attribute (and attributes object), setting, error number, mask (and affinity mask), cpuset, suffix, race (and data race), join, access, behavior, package, bookkeeping |
+| | timeline, screenshot, tab, chart (and Gantt chart), bar, slot, sum (and partial sum), document, workload, overload |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

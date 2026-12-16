@@ -70,7 +70,8 @@ describe('render-diagrams --check', () => {
 // but never in CI, which installs it first.
 const hasChromium = existsSync(chromium.executablePath()) || !!process.env.CI;
 
-describe.skipIf(!hasChromium)('render-diagrams', () => {
+// Rendering launches headless Chromium, which can exceed Vitest's 5s default on CI runners.
+describe.skipIf(!hasChromium)('render-diagrams', { timeout: 30_000 }, () => {
   it('renders a light and a dark SVG, then deletes them once unused', () => {
     const root = makeRepo({ 'CS1/Notes/Lecture 1 - Topic.md': note(fence(code)) });
     let r = render(root);

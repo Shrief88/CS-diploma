@@ -1,0 +1,955 @@
+---
+// The AI study assistant: a floating "Ask AI" button and a slide-over chat grounded on the current
+// lecture (its Notes, Problem solving page and FAQ). Mounted only on those three pages, never on the
+// quiz or the index pages. Nothing is fetched until the reader opens it: then the lecture's
+// /chat-context/<course>/<n>.json, the public settings from GET /api/chat (functions/api/chat.ts) and,
+// only if a site key comes back, Cloudflare Turnstile.
+//
+// Site rules this keeps: an <h2> title (one <h1> per page), the site's colour tokens in both themes,
+// and English text only on English pages, so they never download the Arabic web font (Arabic pages get
+// Arabic starter chips). Logic lives in src/lib/chat-client.ts and src/lib/chat-context.ts.
+import type { LectureStatus } from '../lib/lectures';
+import type { Lang } from '../lib/lang';
+import type { ChatTab } from '../lib/chat-context';
+
+interface Props {
+  lecture: LectureStatus;
+  lang: Lang;
+  tab: ChatTab;
+}
+const { lecture, lang, tab } = Astro.props;
+const ar = lang === 'ar';
+const t = ar
+  ? {
+      hint: 'اسأل أي حاجة عن المحاضرة دي، أو ابدأ بسؤال من دول:',
+      placeholder: 'اكتب سؤالك هنا…',
+      chips: ['اشرح الجزء ده ببساطة', 'اديني مثال كود قصير', 'إيه الأخطاء الشائعة هنا؟', 'اسألني سؤال على الجزء ده'],
+    }
+  : {
+      hint: 'Ask anything about this lecture, or start with one of these:',
+      placeholder: 'Ask about this lecture…',
+      chips: [
+        'Explain this section simply',
+        'Show me a short code example',
+        'What are the common mistakes here?',
+        'Quiz me on this section',
+      ],
+    };
+const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
+---
+
+<div
+  class="chat"
+  data-chat
+  data-context-url={`/chat-context/${lecture.course.slug}/${lecture.n}.json`}
+  data-course={lecture.course.code}
+  data-course-title={lecture.course.title}
+  data-lecture={lecture.n}
+  data-title={lecture.title}
+  data-code-lang={String(lecture.course.lang)}
+  data-lang={lang}
+  data-tab={tab}
+>
+  <button class="chat-fab" type="button" aria-haspopup="dialog" aria-controls="chat-dialog" aria-expanded="false">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span>Ask AI</span>
+  </button>
+
+  <dialog id="chat-dialog" class="chat-dialog" aria-labelledby="chat-title">
+    <div class="chat-panel">
+      <header class="chat-head">
+        <div class="chat-titles">
+          <h2 id="chat-title">Study assistant</h2>
+          <p class="chat-sub">
+            Lecture {lecture.n}: {lecture.title}
+          </p>
+        </div>
+        <div class="chat-actions">
+          <button class="chat-text-btn" type="button" data-clear>
+            Clear chat
+          </button>
+          <button class="chat-close" type="button" data-close aria-label="Close chat" title="Close (Esc)">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <p class="chat-reading" data-reading hidden>
+        <span class="chat-reading-label">Reading:</span>
+        <span class="chat-reading-text" data-reading-text dir="auto"></span>
+      </p>
+
+      <div class="chat-log" data-log role="log" aria-live="polite" aria-label="Conversation">
+        <div class="chat-empty" data-empty>
+          <p class="chat-hint" {...arAttrs}>
+            {t.hint}
+          </p>
+          <div class="chat-chips" {...arAttrs}>
+            {t.chips.map((c) => (
+              <button class="chip chat-chip" type="button" data-chip>
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-fallback" data-fallback role="alert" hidden>
+        <p data-fallback-text></p>
+        <div class="chat-fallback-actions">
+          <button class="btn" type="button" data-retry>
+            Retry
+          </button>
+          <button class="btn" type="button" data-copy>
+            Copy prompt
+          </button>
+        </div>
+        <textarea
+          class="chat-prompt-copy"
+          data-prompt-copy
+          readonly
+          rows="5"
+          aria-label="Prompt to copy"
+          hidden
+        ></textarea>
+      </div>
+
+      <div class="chat-turnstile" data-turnstile></div>
+
+      <form class="chat-form" data-form>
+        <textarea
+          class="chat-input"
+          data-input
+          rows="2"
+          maxlength="1000"
+          dir="auto"
+          placeholder={t.placeholder}
+          aria-label="Your question"
+          {...(ar ? { lang: 'ar' } : {})}
+        ></textarea>
+        <button class="btn btn-primary chat-send" type="submit" data-send>
+          Send
+        </button>
+        <button class="btn chat-stop" type="button" data-stop hidden>
+          Stop
+        </button>
+      </form>
+      <p class="chat-privacy">
+        Uses free AI tiers — don't share personal info. Answers can be wrong: check them against the notes.
+      </p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { buildExternalFallbackPrompt, detectTextDir, parseSseChunk, renderChatMarkdown } from '../lib/chat-client';
+  import { selectContextChunks, type ChatTab, type LectureChatContext } from '../lib/chat-context';
+
+  type Turn = { role: 'user' | 'assistant'; content: string };
+  type Config = { enabled: boolean; turnstileSiteKey: string | null };
+  type Excerpt = { heading: string; tab: string; href: string; text: string };
+  interface TurnstileApi {
+    render(el: HTMLElement, opts: Record<string, unknown>): string;
+    reset(id?: string): void;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-chat]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const d = root.dataset;
+    const lang = d.lang === 'ar' ? 'ar' : 'en';
+    const tab = (d.tab ?? 'notes') as ChatTab;
+    const lecture = Number(d.lecture);
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const fab = $<HTMLButtonElement>('.chat-fab');
+    const dialog = $<HTMLDialogElement>('dialog');
+    const log = $<HTMLElement>('[data-log]');
+    const empty = $<HTMLElement>('[data-empty]');
+    const form = $<HTMLFormElement>('[data-form]');
+    const input = $<HTMLTextAreaElement>('[data-input]');
+    const send = $<HTMLButtonElement>('[data-send]');
+    const stop = $<HTMLButtonElement>('[data-stop]');
+    const fallback = $<HTMLElement>('[data-fallback]');
+    const fallbackText = $<HTMLElement>('[data-fallback-text]');
+    const copyBtn = $<HTMLButtonElement>('[data-copy]');
+    const promptCopy = $<HTMLTextAreaElement>('[data-prompt-copy]');
+    const reading = $<HTMLElement>('[data-reading]');
+    const readingText = $<HTMLElement>('[data-reading-text]');
+    const turnstileBox = $<HTMLElement>('[data-turnstile]');
+
+    const history: Turn[] = [];
+    let controller: AbortController | null = null;
+    let last: {
+      question: string;
+      excerpts: Excerpt[];
+      bubble: HTMLElement;
+      answerBubble?: HTMLElement;
+      code?: string;
+    } | null = null;
+    let contextPromise: Promise<LectureChatContext | null> | null = null;
+    let configPromise: Promise<Config> | null = null;
+
+    // ---- Lazy loading (only once the drawer opens) ----
+    const loadContext = () =>
+      (contextPromise ??= fetch(d.contextUrl!)
+        .then((r) => (r.ok ? (r.json() as Promise<LectureChatContext>) : null))
+        .catch(() => null));
+
+    // `astro preview` and other static hosts have no /api/chat: any failure just means "unavailable".
+    const loadConfig = () =>
+      (configPromise ??= fetch('/api/chat', { headers: { Accept: 'application/json' } })
+        .then(async (r) => {
+          if (!r.ok || !/json/.test(r.headers.get('Content-Type') ?? ''))
+            return { enabled: false, turnstileSiteKey: null };
+          const j = (await r.json()) as Partial<Config>;
+          const config = { enabled: j.enabled === true, turnstileSiteKey: j.turnstileSiteKey || null };
+          if (config.enabled && config.turnstileSiteKey) loadTurnstile(config.turnstileSiteKey);
+          return config;
+        })
+        .catch(() => ({ enabled: false, turnstileSiteKey: null })));
+
+    // ---- Turnstile (single-use tokens: fetch a fresh token on demand per question) ----
+    let turnstile: TurnstileApi | null = null;
+    let widgetId: string | undefined;
+    let token: string | null = null;
+    let widgetState: 'idle' | 'ready' | 'used' | 'expired' | 'error' = 'idle';
+    let waiters: ((t: string | null) => void)[] = [];
+    let turnstileLoading = false;
+    function loadTurnstile(siteKey: string) {
+      if (turnstileLoading || widgetId) return;
+      const existing = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (existing) {
+        mountTurnstile(existing, siteKey);
+        return;
+      }
+      turnstileLoading = true;
+      widgetState = 'idle';
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.onload = () => {
+        turnstileLoading = false;
+        const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile ?? null;
+        if (!api) {
+          widgetState = 'error';
+          failWaiters();
+          return;
+        }
+        mountTurnstile(api, siteKey);
+      };
+      s.onerror = () => {
+        turnstileLoading = false;
+        s.remove();
+        widgetState = 'error';
+        failWaiters();
+      };
+      document.head.append(s);
+    }
+    function mountTurnstile(api: TurnstileApi, siteKey: string) {
+      turnstile = api;
+      widgetState = 'idle';
+      widgetId = api.render(turnstileBox, {
+        sitekey: siteKey,
+        appearance: 'interaction-only',
+        size: 'flexible',
+        callback: (t: string) => {
+          const w = waiters.shift();
+          if (w) {
+            widgetState = 'used';
+            w(t);
+          } else {
+            token = t;
+            widgetState = 'ready';
+          }
+        },
+        'expired-callback': () => {
+          token = null;
+          widgetState = 'expired';
+        },
+        'error-callback': () => {
+          token = null;
+          widgetState = 'error';
+          failWaiters();
+          return true;
+        },
+      });
+    }
+    function failWaiters() {
+      waiters.splice(0).forEach((w) => w(null));
+    }
+    function getToken(siteKey: string, signal: AbortSignal): Promise<string | null> {
+      if (signal.aborted) return Promise.resolve(null);
+      if (token) {
+        const t = token;
+        token = null;
+        widgetState = 'used';
+        return Promise.resolve(t);
+      }
+      if (!widgetId) {
+        loadTurnstile(siteKey);
+      } else if (widgetState !== 'idle') {
+        widgetState = 'idle';
+        turnstile?.reset(widgetId);
+      }
+      return new Promise((resolve) => {
+        const finish = (value: string | null) => {
+          clearTimeout(timer);
+          signal.removeEventListener('abort', onAbort);
+          waiters = waiters.filter((w) => w !== finish);
+          resolve(value);
+        };
+        const onAbort = () => finish(null);
+        const timer = setTimeout(() => {
+          widgetState = 'error';
+          finish(null);
+        }, 20_000);
+        signal.addEventListener('abort', onAbort, { once: true });
+        waiters.push(finish);
+      });
+    }
+
+    // ---- The section the reader is on ----
+    function currentSection() {
+      const a = document.querySelector<HTMLAnchorElement>('.toc li a.active');
+      if (a) return { slug: decodeURIComponent(a.hash.slice(1)), heading: a.textContent?.trim() ?? '' };
+      return { slug: undefined, heading: tab === 'faq' ? 'Common questions' : '' };
+    }
+    function showReading() {
+      const { heading } = currentSection();
+      readingText.textContent = heading;
+      reading.hidden = !heading;
+    }
+
+    // ---- Open / close ----
+    let skipFocusReturn = false;
+    function open() {
+      showReading();
+      if (!dialog.open) dialog.showModal();
+      fab.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('chat-open');
+      void loadContext();
+      void loadConfig();
+      input.focus();
+    }
+    fab.addEventListener('click', open);
+    $<HTMLButtonElement>('[data-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      fab.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('chat-open');
+      if (!skipFocusReturn) fab.focus();
+      skipFocusReturn = false;
+    });
+    // Clicking an in-page section citation closes the drawer and scrolls straight to that heading.
+    log.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!a) return;
+      let url: URL;
+      try {
+        url = new URL(a.href, location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      skipFocusReturn = true;
+      dialog.close();
+      window.history.replaceState(null, '', url.hash);
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    // A click on the backdrop lands on the <dialog> itself, outside the panel.
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+
+    // ---- Messages ----
+    const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    function bubble(role: Turn['role'], text: string) {
+      const el = document.createElement('div');
+      el.className = `chat-msg chat-msg-${role}`;
+      setText(el, role, text);
+      log.append(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+    function setText(el: HTMLElement, role: Turn['role'], text: string) {
+      const dir = detectTextDir(text);
+      el.dir = dir;
+      if (dir === 'rtl') el.lang = 'ar';
+      else el.removeAttribute('lang');
+      if (role === 'user') el.textContent = text;
+      else el.innerHTML = renderChatMarkdown(text);
+    }
+    function setBusy(busy: boolean) {
+      send.hidden = busy;
+      stop.hidden = !busy;
+      input.readOnly = busy;
+      root!.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((c) => (c.disabled = busy));
+    }
+
+    const messages: Record<string, string> = {
+      providers_exhausted:
+        "The free AI providers are busy or have used up today's quota. Retry in a minute, or copy the prompt into ChatGPT or Gemini.",
+      turnstile_failed: "Couldn't verify this browser. Retry, or copy the prompt into ChatGPT or Gemini.",
+      unavailable:
+        "The study assistant isn't available here right now. You can copy the prompt into ChatGPT or Gemini instead.",
+      network: "Couldn't reach the study assistant. Check your connection and retry, or copy the prompt.",
+      interrupted: 'The answer was cut off. Retry, or copy the prompt into ChatGPT or Gemini.',
+      error: 'Something went wrong. Retry, or copy the prompt into ChatGPT or Gemini.',
+    };
+    function showFallback(kind: string) {
+      if (last) last.code = kind;
+      fallbackText.textContent = messages[kind] ?? messages.error;
+      promptCopy.hidden = true;
+      copyBtn.textContent = 'Copy prompt';
+      fallback.hidden = false;
+      fallback.scrollIntoView({ block: 'nearest' });
+    }
+
+    /** Bumped by "Clear chat", so an answer still finishing doesn't write into the cleared history. */
+    let epoch = 0;
+
+    async function ask(question: string) {
+      question = question.trim().slice(0, 1000);
+      if (!question || controller) return;
+      controller = new AbortController();
+      const signal = controller.signal;
+      const mine = epoch;
+      setBusy(true);
+      fallback.hidden = true;
+      empty.hidden = true;
+      const userBubble = bubble('user', question);
+      const section = currentSection();
+      showReading();
+      let answer: HTMLElement | null = null;
+      let text = '';
+      let frame = 0;
+      const paint = () => {
+        frame = 0;
+        if (!answer) return;
+        const stick = nearBottom();
+        setText(answer, 'assistant', text);
+        if (stick) log.scrollTop = log.scrollHeight;
+      };
+      const remember = () => {
+        if (mine === epoch && text.trim())
+          history.push({ role: 'user', content: question }, { role: 'assistant', content: text });
+      };
+      try {
+        const ctx = await loadContext();
+        // Follow-ups ("another example?") search with the previous question too.
+        const prev = [...history].reverse().find((t) => t.role === 'user')?.content ?? '';
+        const chunks = ctx
+          ? selectContextChunks(ctx, `${prev} ${question}`, { lang, activeSlug: section.slug, activeTab: tab })
+          : [];
+        const excerpts: Excerpt[] = chunks.map((c) => ({
+          heading: c.subheading ? `${c.heading} › ${c.subheading}` : c.heading,
+          tab: c.tab,
+          href: c.href,
+          text: c.text,
+        }));
+        last = { question, excerpts, bubble: userBubble };
+
+        const config = await loadConfig();
+        if (signal.aborted) return;
+        if (!config.enabled) return showFallback('unavailable');
+
+        answer = bubble('assistant', '');
+        last.answerBubble = answer;
+        answer.classList.add('chat-pending');
+        log.setAttribute('aria-busy', 'true');
+        const turnstileToken = config.turnstileSiteKey ? await getToken(config.turnstileSiteKey, signal) : undefined;
+        if (signal.aborted) {
+          answer.remove();
+          return;
+        }
+        if (config.turnstileSiteKey && !turnstileToken) {
+          answer.remove();
+          return showFallback('turnstile_failed');
+        }
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+          signal,
+          body: JSON.stringify({
+            message: question,
+            history: history.slice(-6),
+            turnstileToken: turnstileToken ?? undefined,
+            context: {
+              course: d.course,
+              courseTitle: d.courseTitle,
+              lecture,
+              title: d.title,
+              lang,
+              tab,
+              activeHeading: section.heading || undefined,
+              codeLang: d.codeLang,
+              excerpts,
+            },
+          }),
+        });
+        if (!res.ok || !res.body) {
+          let code = '';
+          try {
+            code = ((await res.json()) as { code?: string }).code ?? '';
+          } catch {}
+          answer.remove();
+          const known = code === 'providers_exhausted' || code === 'turnstile_failed';
+          return showFallback(known ? code : res.status === 404 || res.status === 405 ? 'unavailable' : 'error');
+        }
+        answer.classList.remove('chat-pending');
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let failed = false;
+        const consume = (events: { event: string; data: unknown }[]) => {
+          for (const ev of events) {
+            const data = ev.data as { text?: unknown };
+            if (ev.event === 'delta' && typeof data?.text === 'string') {
+              text += data.text;
+              frame ||= requestAnimationFrame(paint);
+            } else if (ev.event === 'error') failed = true;
+          }
+        };
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) {
+            buffer += decoder.decode();
+            if (buffer.trim()) consume(parseSseChunk(`${buffer}\n\n`).events);
+            break;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          const parsed = parseSseChunk(buffer);
+          buffer = parsed.rest;
+          consume(parsed.events);
+        }
+        if (frame) cancelAnimationFrame(frame);
+        paint();
+        if (!failed) remember();
+        if (!text.trim()) answer.remove();
+        if (failed || !text.trim()) showFallback(text.trim() ? 'interrupted' : 'error');
+      } catch {
+        if (frame) cancelAnimationFrame(frame);
+        if (signal.aborted) {
+          // Stopped: keep what arrived, so it can still be read and followed up on.
+          if (text.trim() && mine === epoch) {
+            text += '\n\n*(stopped)*';
+            paint();
+            remember();
+          } else answer?.remove();
+        } else {
+          answer?.remove();
+          showFallback('network');
+        }
+      } finally {
+        answer?.classList.remove('chat-pending');
+        if (controller?.signal === signal) {
+          log.removeAttribute('aria-busy');
+          controller = null;
+          setBusy(false);
+          if (dialog.open) input.focus();
+        }
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value;
+      if (!q.trim() || controller) return;
+      input.value = '';
+      void ask(q);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-chip]')
+      .forEach((c) => c.addEventListener('click', () => void ask(c.textContent ?? '')));
+    stop.addEventListener('click', () => controller?.abort());
+    $<HTMLButtonElement>('[data-retry]').addEventListener('click', () => {
+      if (!last || controller) return;
+      const { question, bubble: b, answerBubble, code } = last;
+      b.remove();
+      answerBubble?.remove();
+      if (code === 'turnstile_failed') {
+        token = null;
+        widgetState = 'expired';
+      }
+      fallback.hidden = true;
+      // Ask the settings again too: a failed GET may have been a blip.
+      configPromise = null;
+      void ask(question);
+    });
+    copyBtn.addEventListener('click', async () => {
+      const prompt = buildExternalFallbackPrompt({
+        course: d.course ?? '',
+        courseTitle: d.courseTitle,
+        lecture,
+        title: d.title ?? '',
+        question: last?.question ?? input.value,
+        excerpts: last?.excerpts ?? [],
+        history,
+        lang: last && detectTextDir(last.question) === 'rtl' ? 'ar' : lang,
+      });
+      try {
+        await navigator.clipboard.writeText(prompt);
+        copyBtn.textContent = 'Copied!';
+      } catch {
+        // No clipboard access: show the prompt to copy by hand.
+        promptCopy.value = prompt;
+        promptCopy.hidden = false;
+        promptCopy.select();
+      }
+    });
+    $<HTMLButtonElement>('[data-clear]').addEventListener('click', () => {
+      const prev = controller;
+      controller = null;
+      epoch++;
+      prev?.abort();
+      setBusy(false);
+      log.removeAttribute('aria-busy');
+      history.length = 0;
+      last = null;
+      log.querySelectorAll('.chat-msg').forEach((m) => m.remove());
+      fallback.hidden = true;
+      empty.hidden = false;
+      input.focus();
+    });
+  }
+</script>
+
+<style>
+  .chat-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  }
+  :global(:root[data-theme='dark']) .chat-fab {
+    color: #0d1117;
+  }
+  .chat-fab:hover {
+    filter: brightness(1.08);
+  }
+  @media (max-width: 560px) {
+    .chat-fab {
+      right: 16px;
+      bottom: 16px;
+      padding: 10px 14px;
+    }
+  }
+  :global(html.chat-open) {
+    overflow: hidden;
+  }
+
+  .chat-dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(440px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: -8px 0 32px rgb(0 0 0 / 0.16);
+  }
+  .chat-dialog[open] {
+    animation: chat-in 0.18s ease-out;
+  }
+  .chat-dialog::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+  @keyframes chat-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-dialog[open] {
+      animation: none;
+    }
+  }
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-size: 0.95rem;
+  }
+  .chat-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .chat-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .chat-sub {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .chat-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .chat-text-btn,
+  .chat-close {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .chat-text-btn {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+  }
+  .chat-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+  .chat-text-btn:hover,
+  .chat-close:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .chat-reading {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    margin: 10px 16px 0;
+    padding: 4px 12px;
+    align-self: flex-start;
+    max-width: calc(100% - 32px);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.82rem;
+  }
+  .chat-reading[hidden] {
+    display: none;
+  }
+  .chat-reading-label {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .chat-reading-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chat-hint {
+    margin: 0 0 10px;
+    color: var(--muted);
+  }
+  .chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chat-chip {
+    padding: 6px 12px;
+    text-align: start;
+  }
+  .chat-chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .chat-chip:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .chat-msg {
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .chat-msg-user {
+    align-self: flex-end;
+    max-width: 88%;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    white-space: pre-wrap;
+  }
+  .chat-msg-assistant {
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .chat-msg-assistant.chat-pending::after {
+    content: '…';
+    color: var(--muted);
+    animation: chat-blink 1s steps(2) infinite;
+  }
+  @keyframes chat-blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  .chat-msg :global(p) {
+    margin: 0 0 8px;
+  }
+  .chat-msg :global(:is(ul, ol)) {
+    margin: 0 0 8px;
+    padding-inline-start: 22px;
+  }
+  .chat-msg :global(li) {
+    margin: 2px 0;
+  }
+  .chat-msg :global(> :last-child) {
+    margin-bottom: 0;
+  }
+  .chat-msg :global(pre) {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: left;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .chat-msg :global(pre code) {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+  .chat-fallback {
+    margin: 0 16px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-warning);
+    border-radius: 10px;
+    background: var(--c-warning-bg);
+  }
+  .chat-fallback[hidden] {
+    display: none;
+  }
+  .chat-fallback p {
+    margin: 0 0 8px;
+  }
+  .chat-fallback-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chat-prompt-copy {
+    width: 100%;
+    margin-top: 8px;
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .chat-turnstile:empty {
+    display: none;
+  }
+  .chat-turnstile {
+    margin: 0 16px 8px;
+  }
+  .chat-form {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    padding: 10px 16px 6px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .chat-input {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    font: inherit;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    max-height: 30vh;
+  }
+  .chat-send,
+  .chat-stop {
+    flex-shrink: 0;
+  }
+  .chat-send[hidden],
+  .chat-stop[hidden] {
+    display: none;
+  }
+  .chat-privacy {
+    margin: 0;
+    padding: 0 16px 12px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+</style>

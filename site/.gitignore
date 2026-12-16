@@ -3,3 +3,7 @@ dist/
 .astro/
 test-results/
 playwright-report/
+
+# Cloudflare (wrangler pages dev): local secrets and state
+.dev.vars
+.wrangler/

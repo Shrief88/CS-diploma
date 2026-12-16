@@ -1,0 +1,692 @@
+{
+  "lecture": 3,
+  "questions": [
+    {
+      "id": "l3-s24-what-is-thread",
+      "type": "mcq",
+      "topic": "Threads",
+      "prompt": "What is a thread in an operating system? (Practice sheet Q24)",
+      "options": [
+        "A complete program in execution",
+        "A hardware component of the CPU",
+        "A lightweight process that shares resources with other threads in the same process",
+        "A kernel-level process that cannot communicate with others"
+      ],
+      "answer": 2,
+      "explanation": "A thread is one flow of execution **inside** a process, which is why it is called a lightweight process: it shares the process's code, data and open files with the other threads and adds only its own registers, PC and stack. A complete program in execution is a **process**, not a thread.",
+      "explanation_ar": "الـ thread هو flow of execution واحد **جوه** process، وعشان كده بيتقال عليه lightweight process: بيشارك الـ threads التانيين في الـ code، والـ data، والـ open files بتوع الـ process، وبيضيف بس الـ registers والـ PC والـ stack بتوعه. أما البرنامج الكامل وهو بيتنفذ فده **process**، مش thread."
+    },
+    {
+      "id": "l3-s33-lightweight-creation",
+      "type": "mcq",
+      "topic": "Threads",
+      "prompt": "Why is thread creation considered \"lightweight\" compared to process creation? (Practice sheet Q33)",
+      "options": [
+        "Threads share the process's address space, so no separate address space has to be set up",
+        "Threads do not require any memory at all",
+        "Threads are managed only by the kernel",
+        "Threads cannot communicate with each other"
+      ],
+      "answer": 0,
+      "explanation": "A new process needs a new PCB and a **separate address space**. `fork()` doesn't copy all the parent's memory at once (copy-on-write copies a page only when it is written), but the new address space still has to be set up. A new thread lives inside an existing process and reuses its address space, so only a stack and a register set are set up. Threads still need some memory (their stack), and they communicate easily through shared variables.",
+      "explanation_ar": "الـ process الجديدة محتاجة PCB جديد و**address space منفصل**. الـ `fork()` مابتنسخش كل الـ memory بتاعة الـ parent مرة واحدة (الـ copy-on-write بتنسخ الـ page بس لما حد يكتب فيها)، بس لسه الـ address space الجديد لازم يتجهز. أما الـ thread الجديد فعايش جوه process موجودة أصلًا، وبيستخدم الـ address space بتاعها، فاللي بيتجهز بس stack وset من الـ registers. والـ threads برضه محتاجة شوية memory (الـ stack بتاعتها)، وبيتواصلوا مع بعض بسهولة عن طريق الـ shared variables."
+    },
+    {
+      "id": "l3-s1-shared-items",
+      "type": "mcq",
+      "topic": "Threads",
+      "prompt": "Which of the following items are shared across multiple threads belonging to the same process? (Practice sheet Q1)",
+      "options": [
+        "registers",
+        "code, data, files",
+        "stack",
+        "all of the above"
+      ],
+      "answer": 1,
+      "explanation": "Threads of one process share its **code, data and open files**. Each thread has its **own** registers, program counter and stack, because each is at a different point in the code with its own calculation and its own chain of function calls. So \"all of the above\" is wrong.",
+      "explanation_ar": "الـ threads بتوع process واحدة بيشاركوا في **الـ code، والـ data، والـ open files** بتوعها. وكل thread ليه registers وprogram counter وstack **خاصين بيه**، عشان كل واحد واقف في نقطة مختلفة في الكود، وعنده الحسبة بتاعته، وسلسلة الـ function calls بتاعته. فإجابة \"all of the above\" غلط."
+    },
+    {
+      "id": "l3-shared-global-output",
+      "type": "output",
+      "topic": "Pthreads",
+      "prompt": "What does this program print? Assume `pthread_create` and `pthread_join` succeed.",
+      "code": "#include <pthread.h>\n#include <stdio.h>\n\nint x = 1;                      /* global */\n\nstatic void *worker(void *arg) {\n    int *p = arg;\n    x = x * 10;\n    *p = *p + 5;\n    return NULL;\n}\n\nint main(void) {\n    int y = 2;                  /* main's local */\n    pthread_t t;\n    pthread_create(&t, NULL, worker, &y);\n    pthread_join(t, NULL);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}",
+      "accept": [
+        "10 7",
+        "10,7"
+      ],
+      "explanation": "The global `x` is in the data section, which both threads share, so the worker's `x = x * 10` changes the `x` that `main` prints: 10. `y` is a local on main's stack, but the stack is inside the shared address space and main passed its **address**, so the worker writes `2 + 5 = 7` straight into it. This is safe because `y` still exists (main hasn't returned) and main doesn't touch `y` until `pthread_join` has returned, so the two threads never use it at the same time.",
+      "explanation_ar": "الـ global اللي اسمه `x` موجود في الـ data section، والـ threads الاتنين بيشاركوا فيه، فالـ `x = x * 10` اللي بيعملها الـ worker بتغيّر نفس الـ `x` اللي `main` بتطبعه: يعني 10. أما `y` فهو local على الـ stack بتاعة main، بس الـ stack دي جوه الـ address space المشترك، والـ main بعتت الـ **address** بتاعه، فالـ worker بيكتب `2 + 5 = 7` فيه على طول. وده آمن عشان `y` لسه موجود (الـ main لسه مارجعتش)، والـ main مابتلمسش `y` غير بعد ما `pthread_join` ترجع، فالاتنين threads عمرهم ما بيستخدموه في نفس الوقت."
+    },
+    {
+      "id": "l3-join-last-line",
+      "type": "mcq",
+      "topic": "Pthreads",
+      "prompt": "In the note's sum/average program, `main` creates both threads, prints `Main thread waiting for child threads...`, joins both threads and prints `All threads done!`. Which output order is **impossible**?",
+      "options": [
+        "`Sum = 499500`, `Main thread waiting...`, `Average = 499`, `All threads done!`",
+        "`Main thread waiting...`, `Average = 499`, `Sum = 499500`, `All threads done!`",
+        "`Main thread waiting...`, `Sum = 499500`, `All threads done!`, `Average = 499`",
+        "`Average = 499`, `Sum = 499500`, `Main thread waiting...`, `All threads done!`"
+      ],
+      "answer": 2,
+      "explanation": "A thread can run as soon as it is created, even before `pthread_create` returns, so the sum, average and main lines can come out in any order. But `All threads done!` is printed only after **both** `pthread_join` calls return, that is, after both threads have finished printing. So it must be the last line, and the order with `Average = 499` after it can't happen.",
+      "explanation_ar": "الـ thread ممكن يشتغل أول ما يتعمل، حتى قبل ما `pthread_create` ترجع، فسطور الـ sum والـ average والـ main ممكن تطلع بأي ترتيب. بس `All threads done!` مابتتطبعش غير بعد ما الـ calls بتوع `pthread_join` **الاتنين** يرجعوا، يعني بعد ما الاتنين threads يخلصوا طباعة. فلازم يكون هو آخر سطر، والترتيب اللي فيه `Average = 499` بعده مستحيل يحصل."
+    },
+    {
+      "id": "l3-s10-pthreads-api",
+      "type": "mcq",
+      "topic": "Pthreads",
+      "prompt": "Which of the following is a function that can be provided by the Pthreads API for constructing a multithreaded program? (Practice sheet Q10)",
+      "options": [
+        "`pthread_attr_init`",
+        "`pthread_create`",
+        "`pthread_join`",
+        "all of the above"
+      ],
+      "answer": 3,
+      "explanation": "All three are Pthreads calls. `pthread_attr_init` fills an attributes object with the default settings, `pthread_create` starts a new thread running a given function, and `pthread_join` waits for a thread to finish.",
+      "explanation_ar": "التلاتة calls بتوع Pthreads. الـ `pthread_attr_init` بتملا attributes object بالـ settings الـ default، و`pthread_create` بتبدأ thread جديد بيشغّل function معينة، و`pthread_join` بتستنى thread لحد ما يخلص."
+    },
+    {
+      "id": "l3-pthread-error",
+      "type": "mcq",
+      "topic": "Pthreads",
+      "prompt": "How should a C program detect that `pthread_create` failed?",
+      "options": [
+        "Check whether it returned -1, then call `perror`",
+        "Check whether `errno` is nonzero after the call",
+        "Check whether the returned value is nonzero, and print it with `strerror`",
+        "It can't fail, so no check is needed"
+      ],
+      "answer": 2,
+      "explanation": "Pthreads functions return **0 on success and an error number on failure** (for example `EAGAIN` when the system can't create another thread). They don't return -1 and don't set `errno`, the variable most system calls use for their error number, so `perror` (which prints the message for `errno`) would print an unrelated message. Save the return value and turn it into text with `strerror`: `err = pthread_create(...); if (err != 0) fprintf(stderr, \"%s\\n\", strerror(err));`.",
+      "explanation_ar": "الـ functions بتاعة Pthreads بترجّع **0 لو نجحت، وerror number لو فشلت** (مثلًا `EAGAIN` لما السيستم مايقدرش يعمل thread كمان). مابترجّعش -1، ومابتغيّرش `errno`، اللي هو الـ variable اللي أغلب الـ system calls بتحط فيه الـ error number بتاعها، فالـ `perror` (اللي بتطبع الرسالة بتاعة `errno`) هتطبع رسالة مالهاش علاقة. احفظ الـ return value وحوّلها لنص بـ `strerror` بالشكل ده: `err = pthread_create(...); if (err != 0) fprintf(stderr, \"%s\\n\", strerror(err));`."
+    },
+    {
+      "id": "l3-s31-pthreads-posix",
+      "type": "mcq",
+      "topic": "Pthreads",
+      "prompt": "Which library is commonly used for thread management in POSIX systems? (Practice sheet Q31)",
+      "options": [
+        "Windows threads",
+        "Java threads",
+        "OpenMP",
+        "Pthreads"
+      ],
+      "answer": 3,
+      "explanation": "Pthreads (POSIX threads) is the standard thread API on UNIX-like systems such as Linux and macOS. Windows threads and Java threads are the other two primary thread libraries, for Windows and the Java virtual machine.",
+      "explanation_ar": "الـ Pthreads (يعني POSIX threads) هو الـ thread API الـ standard على الأنظمة اللي شبه UNIX، زي Linux وmacOS. والـ Windows threads والـ Java threads هما الاتنين التانيين من أهم الـ thread libraries، واحدة لـ Windows والتانية للـ Java virtual machine."
+    },
+    {
+      "id": "l3-sim-concurrent",
+      "type": "mcq",
+      "topic": "Concurrency and parallelism",
+      "prompt": "One process has five threads that never block, and they run on a **single logical CPU** (one core, no hardware multithreading) whose scheduler switches between them. You look partway through the run, after several switches but before any thread has finished. What do you see?",
+      "options": [
+        "All five threads Running at the same time",
+        "Thread 1 finished before thread 2 started, and threads 3 to 5 haven't started",
+        "Four threads Running and one Ready",
+        "Exactly one thread Running, the other four Ready, and all five having made some progress"
+      ],
+      "answer": 3,
+      "explanation": "One logical CPU runs one thread at any instant, so exactly one thread is Running and the other four are Ready (none is waiting for I/O, because none blocks). The scheduler keeps switching, so each thread has moved forward a little: that is concurrency without parallelism. Finishing one task before starting the next is sequential execution, as in the simulator's single-threaded tab.",
+      "explanation_ar": "الـ logical CPU الواحد بيشغّل thread واحد في أي لحظة، فبالظبط thread واحد بيبقى Running، والأربعة التانيين Ready (ومفيش حد فيهم مستني I/O، عشان مفيش حد بيعمل block). والـ scheduler بيفضل يقلب بينهم، فكل thread اتقدم شوية: ودي concurrency من غير parallelism. أما إنك تخلّص task قبل ما تبدأ اللي بعدها فده sequential execution، زي الـ single-threaded tab بتاع الـ simulator."
+    },
+    {
+      "id": "l3-s2-server-new-thread",
+      "type": "mcq",
+      "topic": "Server architecture",
+      "prompt": "In a multithreaded server architecture, which of the following is used to service a new user request? (Practice sheet Q2)",
+      "options": [
+        "the same process for prior users",
+        "a newly created thread",
+        "a newly created process",
+        "none of the above"
+      ],
+      "answer": 1,
+      "explanation": "In the slides' design, the server (1) receives the request, (2) creates a new **thread** to service it, and (3) goes back to listening for more requests. A thread is used instead of a process because it is much cheaper to create and shares the server's code and data.",
+      "explanation_ar": "في التصميم بتاع الـ slides، الـ server بيعمل كده: (1) بيستقبل الـ request، و(2) بيعمل **thread** جديد يخدمه، و(3) بيرجع يسمع لـ requests تانية. وبنستخدم thread بدل process عشان هو أرخص بكتير في الإنشاء، وبيشارك الـ server في الكود والـ data بتوعه."
+    },
+    {
+      "id": "l3-s11-single-threaded-server",
+      "type": "mcq",
+      "topic": "Server architecture",
+      "prompt": "Why should a web server that handles each request with blocking calls not run as a single-threaded process? (Practice sheet Q11)",
+      "options": [
+        "It could service only one client at a time, so a busy server would keep clients waiting a long time",
+        "A single-threaded process can't open network connections",
+        "The kernel doesn't allow single-threaded processes to receive requests",
+        "Single-threaded servers need more memory than multithreaded ones"
+      ],
+      "answer": 0,
+      "explanation": "With one thread and blocking calls, the server handles one request from start to finish (waiting for each read and write) before it can even accept the next one. Every other client waits, so under load the wait times become enormous. A multithreaded server gives each request its own thread and keeps listening. (A single-threaded server built on an event loop with nonblocking calls can keep many requests in progress, but that is a different design from the slides'.)",
+      "explanation_ar": "مع thread واحد وblocking calls، الـ server بيتعامل مع request واحد من أوله لآخره (وبيستنى كل read وكل write) قبل ما يقدر حتى يستقبل اللي بعده. وكل الـ clients التانيين بيستنوا، فلما يبقى فيه ضغط أوقات الانتظار بتبقى ضخمة. أما الـ multithreaded server فبيدّي كل request الـ thread بتاعه ويفضل يسمع. (الـ single-threaded server المبني على event loop وnonblocking calls يقدر يخلي requests كتير ماشية مع بعض، بس ده تصميم مختلف عن بتاع الـ slides.)"
+    },
+    {
+      "id": "l3-s3-benefits",
+      "type": "mcq",
+      "topic": "Benefits",
+      "prompt": "Which of the following benefits go to multithreaded programming? (Practice sheet Q3)",
+      "options": [
+        "responsiveness",
+        "resource sharing",
+        "economy",
+        "scalability",
+        "all of the above"
+      ],
+      "answer": 4,
+      "explanation": "These are the slides' four benefits: **responsiveness** (keep running while part of the program is blocked), **resource sharing** (threads share the process's resources automatically), **economy** (cheaper creation and switching than processes) and **scalability** (use several cores).",
+      "explanation_ar": "دي الأربع مميزات بتوع الـ slides: الـ **responsiveness** (البرنامج يفضل شغال وجزء منه blocked)، والـ **resource sharing** (الـ threads بيشاركوا في الـ resources بتوع الـ process أوتوماتيك)، والـ **economy** (الإنشاء والتنقل أرخص من الـ processes)، والـ **scalability** (استخدام كذا core)."
+    },
+    {
+      "id": "l3-s12-responsiveness",
+      "type": "mcq",
+      "topic": "Benefits",
+      "prompt": "A photo editor applies a slow filter in one thread while its user-interface thread keeps reacting to clicks. Which benefit of multithreading is this? (Practice sheet Q12)",
+      "options": [
+        "Economy",
+        "Scalability",
+        "Responsiveness",
+        "Resource sharing"
+      ],
+      "answer": 2,
+      "explanation": "**Responsiveness** means the program keeps running even if part of it is blocked or busy, which matters most for user interfaces. The filter thread is busy, but the interface thread still responds.",
+      "explanation_ar": "الـ **Responsiveness** معناها إن البرنامج يفضل شغال حتى لو جزء منه blocked أو مشغول، ودي أهم حاجة في الـ user interfaces. الـ filter thread مشغول، بس الـ interface thread لسه بيرد."
+    },
+    {
+      "id": "l3-s12-scalability",
+      "type": "mcq",
+      "topic": "Benefits",
+      "prompt": "A single-threaded program runs on only one core at a time on an 8-core machine. Rewritten with 8 threads, it can use all 8 cores at once. Which benefit of multithreading is this? (Practice sheet Q12)",
+      "options": [
+        "Scalability",
+        "Responsiveness",
+        "Economy",
+        "Resource sharing"
+      ],
+      "answer": 0,
+      "explanation": "**Scalability** is the ability to take advantage of multicore architectures. A single-threaded process runs on only one core at a time, however many the machine has; several threads can run on several cores at once.",
+      "explanation_ar": "الـ **Scalability** هي القدرة إنك تستفيد من الـ multicore architectures. الـ single-threaded process بتشتغل على core واحد بس في المرة، مهما كان عدد الـ cores اللي في الـ machine؛ أما كذا thread فيقدروا يشتغلوا على كذا core في نفس الوقت."
+    },
+    {
+      "id": "l3-s28-not-benefit",
+      "type": "mcq",
+      "topic": "Benefits",
+      "prompt": "Which of the following is **not** a benefit of multithreading? (Practice sheet Q28)",
+      "options": [
+        "Resource sharing",
+        "Economy (lower overhead than processes)",
+        "Scalability on multicore systems",
+        "Increased complexity and difficulty in debugging"
+      ],
+      "answer": 3,
+      "explanation": "Harder testing and debugging is a **challenge** of multithreaded and multicore programming: many execution orders are possible, so a bug may appear only in some runs. The other three are among the slides' four benefits.",
+      "explanation_ar": "صعوبة الـ testing والـ debugging **تحدي** من تحديات الـ multithreaded والـ multicore programming: فيه ترتيبات تنفيذ كتير ممكنة، فالـ bug ممكن يظهر في بعض الـ runs بس. والتلاتة التانيين من ضمن الأربع مميزات بتوع الـ slides."
+    },
+    {
+      "id": "l3-s5-not-challenge",
+      "type": "mcq",
+      "topic": "Multicore programming",
+      "prompt": "_____ is not considered a challenge when designing applications for multicore systems. (Practice sheet Q5)",
+      "options": [
+        "Deciding which activities can be run in parallel",
+        "Ensuring there is a sufficient number of cores",
+        "Determining if data can be separated so that it is accessed on separate cores",
+        "Identifying data dependencies between tasks"
+      ],
+      "answer": 1,
+      "explanation": "The challenges are about how the program uses the cores it has: dividing activities, data splitting, balance, data dependency, and testing and debugging. The cores are already provided by the hardware, so having enough of them isn't a program design challenge.",
+      "explanation_ar": "التحديات كلها عن البرنامج بيستخدم الـ cores اللي عنده إزاي: الـ dividing activities، والـ data splitting، والـ balance، والـ data dependency، والـ testing and debugging. والـ cores الـ hardware هو اللي بيوفرها أصلًا، فإن يبقى عندك عدد كفاية منها مش تحدي في تصميم البرنامج."
+    },
+    {
+      "id": "l3-s14-balance",
+      "type": "mcq",
+      "topic": "Multicore programming",
+      "prompt": "A program splits a 1000-element array between four threads as 700, 100, 100 and 100 elements. Which multicore programming challenge did it handle badly? (Practice sheet Q14)",
+      "options": [
+        "Data dependency",
+        "Dividing activities",
+        "Testing and debugging",
+        "Balance"
+      ],
+      "answer": 3,
+      "explanation": "**Balance** asks whether each task does about the same amount of work. Here three threads finish quickly and sit idle while the first one does 70% of the work, and the job ends only when that slowest thread does. Four ranges of 250 elements would be balanced.",
+      "explanation_ar": "الـ **Balance** بتسأل إذا كانت كل task بتعمل تقريبًا نفس كمية الشغل. هنا تلات threads بيخلصوا بسرعة ويقعدوا فاضيين، والأول بيعمل 70% من الشغل، والشغلانة مابتخلصش غير لما الـ thread الأبطأ ده يخلص. لو قسمت أربع ranges كل واحد فيه 250 element، الشغل هيبقى balanced."
+    },
+    {
+      "id": "l3-s14-data-dependency",
+      "type": "mcq",
+      "topic": "Multicore programming",
+      "prompt": "Task B needs the result that task A computes, so B must not read it before A has written it. Which multicore programming challenge is this? (Practice sheet Q14)",
+      "options": [
+        "Data dependency",
+        "Balance",
+        "Data splitting",
+        "Dividing activities"
+      ],
+      "answer": 0,
+      "explanation": "A **data dependency** exists when one task needs data another task produces. Such tasks must be ordered or synchronized, for example by having B's thread wait with `pthread_join` for A's thread before reading the result.",
+      "explanation_ar": "الـ **data dependency** بتبقى موجودة لما task تكون محتاجة data بتطلّعها task تانية. والـ tasks دي لازم تترتب أو تبقى synchronized، مثلًا إن الـ thread بتاع B يستنى الـ thread بتاع A بـ `pthread_join` قبل ما يقرا النتيجة."
+    },
+    {
+      "id": "l3-s32-thread-crash",
+      "type": "mcq",
+      "topic": "Threads",
+      "prompt": "In a multithreaded program, one thread dereferences a bad pointer and crashes with a segmentation fault. What typically happens? (Practice sheet Q32)",
+      "options": [
+        "Only that thread terminates; the others continue",
+        "The entire process terminates, including its other threads",
+        "The kernel automatically restarts the process",
+        "The thread is paused indefinitely"
+      ],
+      "answer": 1,
+      "explanation": "The threads share one address space, and on POSIX systems the signal raised by a fatal error ends the **whole process** by default. That is the price of sharing. With separate processes, as in the slides' `fork()`/`execl` version, one crashing child doesn't take the other down, and the parent can see the crash with `WIFSIGNALED(status)`.",
+      "explanation_ar": "الـ threads بيشاركوا في address space واحد، وفي أنظمة POSIX الـ signal اللي بيطلع من الـ fatal error بينهي **الـ process كلها** by default. وده تمن المشاركة. أما مع processes منفصلة، زي نسخة الـ `fork()` والـ `execl` اللي في الـ slides، الـ child اللي بيعمل crash مابيوقّعش التاني معاه، والـ parent يقدر يعرف بالـ crash من `WIFSIGNALED(status)`."
+    },
+    {
+      "id": "l3-pass-address-of-i",
+      "type": "mcq",
+      "topic": "Pthreads",
+      "prompt": "This loop passes `&i` instead of `&ids[i]` to `pthread_create`, and each thread starts with `int id = *(int *)arg;`. What is wrong with it?",
+      "options": [
+        "Nothing: each thread gets its own copy of `i`",
+        "The program doesn't compile",
+        "Every thread gets the address of the one loop variable: reading it while `main` changes it is a data race, and after the loop ends `i` no longer exists, so a late thread reads a dangling pointer",
+        "Each thread receives the value of `i`, not its address"
+      ],
+      "answer": 2,
+      "explanation": "`pthread_create` passes a **pointer**, not a copy, so all four threads point at the one loop variable. A thread reading `*(int *)arg` while `main` runs `i++` is a **data race**, which is undefined behavior in C; in practice two threads often get the same id, so part of the array is summed twice and another part never. And `i` exists only inside the loop, so a thread that reads it after the loop ends uses a **dangling pointer**. With `&ids[i]`, `main` stores each id before creating the thread, never changes it, and `ids` lives until after all the joins.",
+      "explanation_ar": "الـ `pthread_create` بتبعت **pointer**، مش نسخة، فالأربع threads بيشاوروا على نفس الـ loop variable. والـ thread اللي بيقرا `*(int *)arg` في نفس الوقت اللي `main` بتعمل فيه `i++` ده **data race**، وده undefined behavior في C؛ وعمليًا كتير بيحصل إن اتنين threads ياخدوا نفس الـ id، فجزء من الـ array يتجمع مرتين وجزء تاني عمره ما يتجمع. وكمان `i` موجود بس جوه الـ loop، فالـ thread اللي بيقراه بعد ما الـ loop تخلص بيستخدم **dangling pointer**. أما مع `&ids[i]`، فالـ `main` بتخزن كل id قبل ما تعمل الـ thread، وعمرها ما بتغيّره، والـ array اللي اسمها `ids` بتفضل عايشة لحد ما كل الـ joins تخلص.",
+      "code": "for (int i = 0; i < NUM_THREADS; i++)\n    pthread_create(&threads[i], NULL, sum_chunk, &i);"
+    },
+    {
+      "id": "l3-s4-concurrency",
+      "type": "mcq",
+      "topic": "Concurrency and parallelism",
+      "prompt": "Which term describes multiple tasks making progress as they take turns on one logical CPU? (Practice sheet Q4)",
+      "options": [
+        "parallelism",
+        "data parallelism",
+        "concurrency",
+        "task parallelism"
+      ],
+      "answer": 2,
+      "explanation": "With **concurrency**, several tasks can make progress over the same period. One logical CPU supports this by switching between tasks. To execute multiple OS threads at the same instant, the system needs multiple logical CPUs.",
+      "explanation_ar": "مع الـ **concurrency**، كذا task يقدروا يتقدموا في نفس الفترة. والـ logical CPU الواحد بيدعم ده عن طريق إنه يقلب بين الـ tasks. أما عشان تنفّذ كذا OS thread في نفس اللحظة، فالسيستم محتاج كذا logical CPU."
+    },
+    {
+      "id": "l3-s13-parallel-vs-concurrent",
+      "type": "mcq",
+      "topic": "Concurrency and parallelism",
+      "prompt": "Which statement correctly distinguishes parallelism from concurrency? (Practice sheet Q13)",
+      "options": [
+        "A parallel system can perform more than one task simultaneously; a concurrent system supports more than one task by allowing all of them to make progress",
+        "Concurrency needs multiple logical CPUs, while parallelism can happen on one logical CPU",
+        "Concurrency and parallelism mean the same thing",
+        "Parallelism is possible only with processes; concurrency only with threads"
+      ],
+      "answer": 0,
+      "explanation": "Parallelism means tasks execute **at the same instant**, which needs more than one logical CPU when scheduling threads. Concurrency means several tasks **make progress** over the same period, which one logical CPU can do by interleaving them. Both apply to threads and to single-threaded processes.",
+      "explanation_ar": "الـ Parallelism معناها إن الـ tasks بتتنفذ **في نفس اللحظة**، وده محتاج أكتر من logical CPU لما بنعمل schedule للـ threads. أما الـ Concurrency فمعناها إن كذا task **بيتقدموا** في نفس الفترة، وده الـ logical CPU الواحد يقدر يعمله عن طريق إنه يعمل interleave بينهم. والاتنين بينطبقوا على الـ threads وعلى الـ single-threaded processes."
+    },
+    {
+      "id": "l3-s19-not-equivalent",
+      "type": "truefalse",
+      "topic": "Concurrency and parallelism",
+      "prompt": "Concurrency is inherently equivalent to parallelism. (Practice sheet Q19)",
+      "answer": false,
+      "explanation": "They are different. One logical CPU switching between two threads is concurrent but not parallel. Parallelism implies concurrency (the tasks all make progress), but concurrency doesn't imply parallelism.",
+      "explanation_ar": "هما مختلفين. الـ logical CPU الواحد اللي بيقلب بين اتنين threads ده concurrent بس مش parallel. الـ parallelism معناها إن فيه concurrency (كل الـ tasks بتتقدم)، بس الـ concurrency مش معناها إن فيه parallelism."
+    },
+    {
+      "id": "l3-s20-single-core-parallelism",
+      "type": "truefalse",
+      "topic": "Concurrency and parallelism",
+      "prompt": "Parallelism can be achieved on single-processor systems, meaning one core without hardware multithreading. (Practice sheet Q20)",
+      "answer": false,
+      "explanation": "Such a processor is one logical CPU, and it executes one task at a time. However fast it switches, that is only concurrency. (A single chip with several cores, or a core with hardware multithreading, provides several logical CPUs, which is why the question fixes the meaning of \"single processor\".)",
+      "explanation_ar": "الـ processor ده عبارة عن logical CPU واحد، وبينفّذ task واحدة في المرة. ومهما كان بيقلب بسرعة، ده concurrency وبس. (الـ chip الواحد اللي فيه كذا core، أو الـ core اللي فيه hardware multithreading، بيدّي كذا logical CPU، وعشان كده السؤال بيحدد معنى \"single processor\".)"
+    },
+    {
+      "id": "l3-timeline-core2",
+      "type": "mcq",
+      "topic": "Concurrency and parallelism",
+      "prompt": "Four threads, T1 to T4, are split evenly between two cores, and each core interleaves its own pair. Core 1 runs T1, T3, T1, T3, T1. Which threads run on core 2?",
+      "options": [
+        "T1 and T2",
+        "T2 and T4",
+        "T3 and T4",
+        "Only T2"
+      ],
+      "answer": 1,
+      "explanation": "T1 and T3 are core 1's pair, so core 2 gets the other two and runs T2, T4, T2, T4, T2. Two threads run in parallel at every moment (one per core), and each core still interleaves its own two threads, so the timeline shows parallelism and concurrency together.",
+      "explanation_ar": "الـ T1 والـ T3 هما الاتنين بتوع core 1، فالـ core 2 بياخد الاتنين التانيين، وبيشغّل T2، وT4، وT2، وT4، وT2. فيه اتنين threads بيشتغلوا بالتوازي في كل لحظة (واحد على كل core)، وكل core برضه بيعمل interleave للاتنين threads بتوعه، فالـ timeline بيوري parallelism وconcurrency مع بعض."
+    },
+    {
+      "id": "l3-s15-sum-avg-task",
+      "type": "mcq",
+      "topic": "Data and task parallelism",
+      "prompt": "One thread computes the sum of the numbers 0 to 999 and another computes their average, each on its own core. Which kind of parallelism is this? (Practice sheet Q15)",
+      "options": [
+        "Data parallelism",
+        "Concurrency without parallelism",
+        "Data splitting",
+        "Task parallelism"
+      ],
+      "answer": 3,
+      "explanation": "**Task parallelism** distributes threads across cores, each performing a **unique operation**. Here the two threads do different operations (sum and average) on the same numbers. Data parallelism would run the **same** operation on different parts of the data.",
+      "explanation_ar": "الـ **Task parallelism** بتوزّع الـ threads على الـ cores، وكل thread بيعمل **unique operation**. هنا الاتنين threads بيعملوا عمليتين مختلفتين (الـ sum والـ average) على نفس الأرقام. أما الـ data parallelism فكانت هتشغّل **نفس** العملية على أجزاء مختلفة من الـ data."
+    },
+    {
+      "id": "l3-s15-split-data",
+      "type": "mcq",
+      "topic": "Data and task parallelism",
+      "prompt": "Four threads each sum a different quarter of the same 1000-element array, using the same `sum_chunk` function. Which kind of parallelism is this? (Practice sheet Q15)",
+      "options": [
+        "Data parallelism",
+        "Task parallelism",
+        "Many-to-one parallelism",
+        "Concurrency only"
+      ],
+      "answer": 0,
+      "explanation": "**Data parallelism** distributes subsets of the same data across cores and performs the **same operation** on each subset. The operation (summing) is the same; only the range of the array differs.",
+      "explanation_ar": "الـ **Data parallelism** بتوزّع subsets من نفس الـ data على الـ cores، وبتعمل **نفس العملية** على كل subset. العملية (الجمع) واحدة؛ اللي بيختلف بس هو الـ range بتاع الـ array."
+    },
+    {
+      "id": "l3-s21-task-parallelism-data",
+      "type": "truefalse",
+      "topic": "Data and task parallelism",
+      "prompt": "Task parallelism requires splitting the data across multiple computing cores, along with the threads. (Practice sheet Q21)",
+      "answer": false,
+      "explanation": "Task parallelism distributes **threads**, each performing a unique operation. The threads may use the same data or happen to use different data, but splitting the data isn't required. Dividing one data set into subsets is what defines **data parallelism**.",
+      "explanation_ar": "الـ Task parallelism بتوزّع **الـ threads**، وكل واحد فيهم بيعمل unique operation. الـ threads ممكن يستخدموا نفس الـ data، أو يصادف إنهم يستخدموا data مختلفة، بس تقسيم الـ data مش شرط. أما تقسيم data set واحدة لـ subsets فده اللي بيعرّف الـ **data parallelism**."
+    },
+    {
+      "id": "l3-data-sim",
+      "type": "mcq",
+      "topic": "Data and task parallelism",
+      "prompt": "In the slides' data-parallelism simulator, 12 items (Data 0 to Data 11) are split evenly between Thread 0 to Thread 3 in contiguous blocks. Which items does Thread 2 process?",
+      "options": [
+        "Data 2, 6 and 10",
+        "Data 8, 9 and 10",
+        "Data 6, 7 and 8",
+        "Data 0 to 5"
+      ],
+      "answer": 2,
+      "explanation": "Each thread gets a contiguous block of 12 / 4 = 3 items: Thread 0 gets 0 to 2, Thread 1 gets 3 to 5, Thread 2 gets 6 to 8 and Thread 3 gets 9 to 11, the same pattern as the four 250-element ranges of the 1000-element array.",
+      "explanation_ar": "كل thread بياخد block متصل فيه 12 / 4 = 3 items: الـ Thread 0 بياخد من 0 لـ 2، والـ Thread 1 من 3 لـ 5، والـ Thread 2 من 6 لـ 8، والـ Thread 3 من 9 لـ 11، وده نفس النمط بتاع الأربع ranges اللي كل واحد فيهم 250 element في الـ array اللي فيها 1000 element."
+    },
+    {
+      "id": "l3-split-output",
+      "type": "output",
+      "topic": "Data and task parallelism",
+      "prompt": "Like the slides' data-parallelism simulator, this program splits 12 items (`data[0]` to `data[11]`, with `data[i] = i`) between 4 threads, giving each thread a contiguous block of `CHUNK` items. What does it print? Assume the Pthreads calls succeed.",
+      "code": "#include <pthread.h>\n#include <stdio.h>\n\n#define N 12\n#define NUM_THREADS 4\n#define CHUNK (N / NUM_THREADS)\n\nstatic int data[N];\nstatic int partial[NUM_THREADS];\n\nstatic void *sum_chunk(void *arg) {\n    int id = *(int *)arg;\n    for (int i = id * CHUNK; i < (id + 1) * CHUNK; i++)\n        partial[id] += data[i];\n    return NULL;\n}\n\nint main(void) {\n    pthread_t threads[NUM_THREADS];\n    int ids[NUM_THREADS];\n    for (int i = 0; i < N; i++)\n        data[i] = i;\n    for (int i = 0; i < NUM_THREADS; i++) {\n        ids[i] = i;\n        pthread_create(&threads[i], NULL, sum_chunk, &ids[i]);\n    }\n    int total = 0;\n    for (int i = 0; i < NUM_THREADS; i++) {\n        pthread_join(threads[i], NULL);\n        printf(\"%d \", partial[i]);\n        total += partial[i];\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+      "accept": [
+        "3 12 21 30 66",
+        "3,12,21,30,66"
+      ],
+      "explanation": "`CHUNK` is 12 / 4 = 3, so thread 0 adds items 0 to 2 (0 + 1 + 2 = 3), thread 1 adds 3 to 5 (12), thread 2 adds 6 to 8 (21) and thread 3 adds 9 to 11 (30). Each thread writes only its own `partial[id]`, and `main` prints each slot only after joining that thread, in index order, so the output is the same on every run. The total is 66.",
+      "explanation_ar": "الـ `CHUNK` قيمته 12 / 4 = 3، فالـ thread 0 بيجمع الـ items من 0 لـ 2 (يعني 0 + 1 + 2 = 3)، والـ thread 1 بيجمع من 3 لـ 5 (مجموعهم 12)، والـ thread 2 من 6 لـ 8 (مجموعهم 21)، والـ thread 3 من 9 لـ 11 (مجموعهم 30). وكل thread بيكتب بس في الـ `partial[id]` بتاعه، والـ `main` بتطبع كل slot بس بعد ما تعمل join للـ thread بتاعه، وبترتيب الـ index، فالـ output بيبقى هو هو في كل run. والمجموع الكلي 66."
+    },
+    {
+      "id": "l3-s26-user-threads",
+      "type": "mcq",
+      "topic": "User and kernel threads",
+      "prompt": "What are user threads? (Practice sheet Q26)",
+      "options": [
+        "Threads managed directly by the operating system kernel",
+        "Threads that a program creates and manages at the user level, by calling a thread library's API",
+        "Threads that cannot be created by applications",
+        "Threads that run only in kernel mode"
+      ],
+      "answer": 1,
+      "explanation": "User threads are the threads a program creates and manages through a **user-level thread library's API**, such as Pthreads, Windows threads or Java threads. That describes how the program sees them, not how they are implemented: how much the kernel is involved, and how user threads map onto kernel threads, depends on the library and the OS (on Linux, every Pthread is backed by its own kernel thread). Threads managed directly by the kernel are **kernel threads**.",
+      "explanation_ar": "الـ User threads هما الـ threads اللي البرنامج بيعملهم ويديرهم عن طريق **الـ API بتاع user-level thread library**، زي Pthreads، أو Windows threads، أو Java threads. ده بيوصف البرنامج بيشوفهم إزاي، مش هما متعملين implement إزاي: الـ kernel داخل في الموضوع قد إيه، والـ user threads بيتعملهم map على الـ kernel threads إزاي، ده بيعتمد على الـ library والـ OS (في Linux، كل Pthread وراه kernel thread خاص بيه). أما الـ threads اللي الـ kernel بيديرهم مباشرةً فدول **kernel threads**."
+    },
+    {
+      "id": "l3-s18-kernel-thread-support",
+      "type": "truefalse",
+      "topic": "User and kernel threads",
+      "prompt": "Virtually all contemporary operating systems support kernel threads. (Practice sheet Q18)",
+      "answer": true,
+      "explanation": "The slides list Windows, Linux, Mac OS X, iOS and Android as examples: virtually all general-purpose operating systems support kernel threads.",
+      "explanation_ar": "الـ slides بتدّي Windows، وLinux، وMac OS X، وiOS، وAndroid كأمثلة: تقريبًا كل الـ general-purpose operating systems بتدعم الـ kernel threads."
+    },
+    {
+      "id": "l3-s16-library-implementations",
+      "type": "mcq",
+      "topic": "User and kernel threads",
+      "prompt": "What are the two different ways in which a thread library could be implemented? (Practice sheet Q16)",
+      "options": [
+        "As a set of processes or as a set of signals",
+        "Only in hardware, or only in the compiler",
+        "Entirely in user space with no kernel support, or as a kernel-level library supported directly by the operating system",
+        "As a many-to-one library or as a two-level library"
+      ],
+      "answer": 2,
+      "explanation": "A user-space library keeps all its code and data structures in the process, so its calls are ordinary function calls and the kernel doesn't see the threads. A kernel-level library keeps them in kernel space, so its calls are usually system calls. Real libraries can mix the two: Linux's Pthreads is user-space code that asks the kernel for a kernel thread per thread. Many-to-one and two-level are multithreading models, not ways to build a library.",
+      "explanation_ar": "الـ library اللي في الـ user space بتحط كل الكود والـ data structures بتوعها جوه الـ process، فالـ calls بتاعتها بتبقى function calls عادية، والـ kernel مابيشوفش الـ threads. أما الـ kernel-level library فبتحطهم في الـ kernel space، فالـ calls بتاعتها غالبًا بتبقى system calls. والـ libraries الحقيقية ممكن تخلط الاتنين: الـ Pthreads library بتاعة Linux كود user-space بيطلب من الـ kernel إنه يدّيله kernel thread لكل thread. والـ many-to-one والـ two-level دول multithreading models، مش طرق لبناء library."
+    },
+    {
+      "id": "l3-s6-models",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "Which of the following models are possible for the relationship between the user threads and kernel threads? (Practice sheet Q6)",
+      "options": [
+        "many-to-one model",
+        "one-to-one model",
+        "many-to-many model",
+        "two-level model",
+        "all of the above"
+      ],
+      "answer": 4,
+      "explanation": "The slides list all four multithreading models: many-to-one, one-to-one, many-to-many, and the two-level model (many-to-many plus user threads bound to their own kernel thread).",
+      "explanation_ar": "الـ slides بتعدّ الأربع multithreading models كلهم: الـ many-to-one، والـ one-to-one، والـ many-to-many، والـ two-level model (يعني many-to-many ومعاه user threads متعملهم bind كل واحد على kernel thread خاص بيه)."
+    },
+    {
+      "id": "l3-s25-many-to-one-blocks",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "In the many-to-one multithreading model, what happens if one user thread makes a blocking system call? (Practice sheet Q25)",
+      "options": [
+        "Only that thread blocks; the others continue",
+        "The kernel creates a new kernel thread automatically",
+        "All the user threads of the process block",
+        "The process terminates"
+      ],
+      "answer": 2,
+      "explanation": "All the user threads share a **single kernel thread**. When one of them blocks in a system call, that kernel thread blocks, and the kernel has no other thread of this process to run, so every user thread stops until the call returns.",
+      "explanation_ar": "كل الـ user threads بيشاركوا في **kernel thread واحد**. لما واحد فيهم يعمل block في system call، الـ kernel thread ده بيعمل block، والـ kernel مافيش عنده أي thread تاني من الـ process دي يشغّله، فكل الـ user threads بيقفوا لحد ما الـ call ترجع."
+    },
+    {
+      "id": "l3-many-to-one-multicore",
+      "type": "truefalse",
+      "topic": "Multithreading models",
+      "prompt": "Under the many-to-one model, the threads of one process can run in parallel on a four-core machine.",
+      "answer": false,
+      "explanation": "The kernel sees only **one** kernel thread for the process and schedules it on one core at a time, so only one user thread can run at any moment, however many cores there are.",
+      "explanation_ar": "الـ kernel شايف kernel thread **واحد** بس للـ process، وبيعمله schedule على core واحد في المرة، فـ user thread واحد بس يقدر يشتغل في أي لحظة، مهما كان عدد الـ cores."
+    },
+    {
+      "id": "l3-s7-green-threads",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "____ is a thread library for Solaris that maps many user-level threads to one kernel thread. (Practice sheet Q7)",
+      "options": [
+        "Pthreads",
+        "Green threads",
+        "Sthreads",
+        "Java threads"
+      ],
+      "answer": 1,
+      "explanation": "Solaris **Green Threads** is the slides' first example of the many-to-one model (GNU Portable Threads is the second). Pthreads is an API that can be implemented with different models; on Linux it is one-to-one.",
+      "explanation_ar": "الـ Solaris **Green Threads** هي أول مثال في الـ slides على الـ many-to-one model (والتاني هو GNU Portable Threads). أما Pthreads فده API ممكن يتعمله implement بـ models مختلفة؛ وفي Linux هو one-to-one."
+    },
+    {
+      "id": "l3-s8-one-to-one",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "The _____ model maps each user-level thread to one kernel thread. (Practice sheet Q8)",
+      "options": [
+        "many-to-many",
+        "two-level",
+        "many-to-one",
+        "one-to-one"
+      ],
+      "answer": 3,
+      "explanation": "In the **one-to-one** model, creating a user-level thread creates its own kernel thread. That gives more concurrency and allows parallelism, but the kernel-thread overhead means the number of threads per process is sometimes restricted.",
+      "explanation_ar": "في الـ **one-to-one** model، إنشاء user-level thread بيعمل kernel thread خاص بيه. ده بيدّي concurrency أكتر وبيسمح بالـ parallelism، بس الـ overhead بتاع الـ kernel threads معناه إن عدد الـ threads في الـ process ساعات بيبقى محدود."
+    },
+    {
+      "id": "l3-s22-one-to-one-blocking",
+      "type": "truefalse",
+      "topic": "Multithreading models",
+      "prompt": "The one-to-one model provides more concurrency than the many-to-one model by allowing another thread to run when a thread makes a blocking system call. (Practice sheet Q22)",
+      "answer": true,
+      "explanation": "Each user thread has its own kernel thread, so a blocking call blocks only that kernel thread and the kernel can schedule another thread of the process. Under many-to-one, the same call would block every thread.",
+      "explanation_ar": "كل user thread ليه kernel thread خاص بيه، فالـ blocking call بتعمل block للـ kernel thread ده بس، والـ kernel يقدر يعمل schedule لـ thread تاني من الـ process. أما في الـ many-to-one، فنفس الـ call كانت هتعمل block لكل الـ threads."
+    },
+    {
+      "id": "l3-s27-one-to-one-examples",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "Which of the following is an example of the one-to-one threading model? (Practice sheet Q27)",
+      "options": [
+        "Solaris Green Threads",
+        "GNU Portable Threads",
+        "Windows and Linux threads",
+        "Windows with the ThreadFiber package"
+      ],
+      "answer": 2,
+      "explanation": "The slides give **Windows** and **Linux** as one-to-one examples. Solaris Green Threads and GNU Portable Threads are many-to-one, and Windows with the ThreadFiber package is the many-to-many example.",
+      "explanation_ar": "الـ slides بتدّي **Windows** و**Linux** كأمثلة على الـ one-to-one. أما Solaris Green Threads وGNU Portable Threads فدول many-to-one، وWindows مع الـ ThreadFiber package هو المثال بتاع الـ many-to-many."
+    },
+    {
+      "id": "l3-s9-many-to-many",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "The _____ model multiplexes many user-level threads to a smaller or equal number of kernel threads, with no user thread bound to a dedicated kernel thread. (Practice sheet Q9)",
+      "options": [
+        "many-to-many",
+        "two-level",
+        "one-to-one",
+        "many-to-one"
+      ],
+      "answer": 0,
+      "explanation": "**Many-to-many** lets the library assign many user threads to however many kernel threads the operating system creates, usually no more than the number of user threads. The two-level model also multiplexes, but it lets some user threads be bound to a dedicated kernel thread, which the prompt rules out.",
+      "explanation_ar": "الـ **Many-to-many** بيخلي الـ library تدّي user threads كتير لأي عدد من الـ kernel threads الـ operating system يعمله، وغالبًا مابيزيدش عن عدد الـ user threads. الـ two-level model كمان بيعمل multiplex، بس بيسمح إن شوية user threads يتعملهم bind على kernel thread مخصوص ليهم، والسؤال مستبعد ده."
+    },
+    {
+      "id": "l3-s29-two-level",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "What does the two-level multithreading model allow? (Practice sheet Q29)",
+      "options": [
+        "Mapping many user threads to a single kernel thread only",
+        "Binding some user threads to their own kernel threads while the others are multiplexed as in many-to-many",
+        "Running threads without any kernel support",
+        "Preventing any thread from blocking"
+      ],
+      "answer": 1,
+      "explanation": "The two-level model is many-to-many plus the option to **bind** a user thread to a kernel thread that only it uses. A single kernel thread for all user threads is many-to-one.",
+      "explanation_ar": "الـ two-level model هو many-to-many، ومعاه إمكانية إنك تعمل **bind** لـ user thread على kernel thread هو بس اللي بيستخدمه. أما kernel thread واحد لكل الـ user threads فده many-to-one."
+    },
+    {
+      "id": "l3-s30-cpu-affinity",
+      "type": "mcq",
+      "topic": "CPU affinity",
+      "prompt": "The slides' code pins thread 0 to logical CPU 0 with `pthread_setaffinity_np`. Threads 1 to 3 keep their inherited CPU affinity. What is the purpose of setting CPU affinity? (Practice sheet Q30)",
+      "options": [
+        "To force all threads of a process to run on one core",
+        "To prevent threads from sharing memory",
+        "To balance the load automatically, without the programmer choosing anything",
+        "To restrict a specific thread to particular logical CPUs, usually to improve cache reuse"
+      ],
+      "answer": 3,
+      "explanation": "CPU affinity restricts which logical CPUs a thread may run on. Keeping a thread on the same CPU makes it likely, though not certain, that data it loaded into that core's cache is still there when it runs again. It doesn't apply to all threads (threads 1 to 3 stay free), it doesn't change what memory the threads share, and the programmer chooses it explicitly, so it isn't automatic load balancing.",
+      "explanation_ar": "الـ CPU affinity بتحدد أنهي logical CPUs الـ thread مسموحله يشتغل عليها. لو الـ thread فضل على نفس الـ CPU، غالبًا (بس مش أكيد) الـ data اللي حمّلها في الـ cache بتاع الـ core ده هتكون لسه موجودة لما يشتغل تاني. والـ affinity دي مش بتنطبق على كل الـ threads (الـ threads من 1 لـ 3 بيفضلوا أحرار)، ومابتغيّرش الـ memory اللي الـ threads بيشاركوا فيها، والمبرمج هو اللي بيختارها بنفسه، فهي مش automatic load balancing."
+    },
+    {
+      "id": "l3-affinity-not-bound",
+      "type": "truefalse",
+      "topic": "CPU affinity",
+      "prompt": "Pinning thread 0 to CPU 0 with `pthread_setaffinity_np`, as on the slides' \"Two-level Model\" code slide, is what the two-level model means by a **bound** thread.",
+      "answer": false,
+      "explanation": "They are different kinds of binding. The two-level model binds a **user thread to a kernel thread**. CPU affinity pins a thread to a **CPU**. The slide shows affinity code under the two-level title, but the code doesn't change how user threads map to kernel threads.",
+      "explanation_ar": "دول نوعين مختلفين من الـ binding. الـ two-level model بيعمل bind لـ **user thread على kernel thread**. أما الـ CPU affinity فبتثبّت الـ thread على **CPU**. الـ slide بتعرض كود الـ affinity تحت عنوان الـ two-level، بس الكود ده مابيغيّرش الـ user threads بيتعملهم map على الـ kernel threads إزاي."
+    },
+    {
+      "id": "l3-affinity-race",
+      "type": "mcq",
+      "topic": "CPU affinity",
+      "prompt": "The slides' code pins thread 0 to logical CPU 0 only after creating it. Assume every call succeeds and CPU 0 is allowed. Why might thread 0's **first** line report a CPU other than 0?",
+      "options": [
+        "`sched_getcpu()` always returns the wrong CPU for the first call",
+        "Thread 0 may already be running on a different CPU allowed by its inherited affinity mask",
+        "`CPU_SET(0, &cpuset)` selects every CPU except CPU 0",
+        "Affinity takes effect only after the thread calls `sleep`"
+      ],
+      "answer": 1,
+      "explanation": "Thread 0 can start on any CPU allowed by the affinity mask it inherits from `main`. It may print that CPU before `main` reaches `pthread_setaffinity_np`. `sched_getcpu()` reports the CPU at the moment of the call. `CPU_ZERO` followed by `CPU_SET(0, ...)` makes a mask containing only CPU 0. Set that mask with `pthread_attr_setaffinity_np` before `pthread_create` to make it effective before the thread's start routine begins.",
+      "explanation_ar": "الـ thread 0 ممكن يبدأ على أي CPU مسموح بيه في الـ affinity mask اللي ورثه من `main`. وممكن يطبع الـ CPU ده قبل ما `main` توصل لـ `pthread_setaffinity_np`. والـ `sched_getcpu()` بتقول الـ CPU في لحظة الـ call. والـ `CPU_ZERO` وبعدها `CPU_SET(0, ...)` بيعملوا mask فيه CPU 0 بس. حط الـ mask ده بـ `pthread_attr_setaffinity_np` قبل `pthread_create`، عشان يبقى شغال قبل ما الـ start routine بتاعة الـ thread تبدأ.",
+      "code": "pthread_create(&threads[i], NULL, threadFunc, &ids[i]);\nif (i == 0) {\n    cpu_set_t cpuset;\n    CPU_ZERO(&cpuset);        /* empty set */\n    CPU_SET(0, &cpuset);      /* add CPU 0 */\n    pthread_setaffinity_np(threads[i], sizeof(cpu_set_t), &cpuset);\n}\n/* threadFunc prints sched_getcpu() five times, sleeping 1 s between */"
+    },
+    {
+      "id": "l3-models-sim",
+      "type": "mcq",
+      "topic": "Multithreading models",
+      "prompt": "In the slides' thread models simulator, the many-to-many column shows T0 and T1 Finished, T2 and T3 Running and T4 Ready. Why is T4 not running?",
+      "options": [
+        "The five user threads share a smaller number of kernel threads, two in this run, and both are busy",
+        "Many-to-many allows only one thread to run at a time",
+        "T4 made a blocking system call, which blocked every thread",
+        "T4 is bound to a kernel thread that hasn't been created"
+      ],
+      "answer": 0,
+      "explanation": "Many-to-many multiplexes many user threads onto a smaller or equal number of kernel threads. With two kernel threads (and a logical CPU for each, as the simulator assumes), two user threads run at a time, and T4 waits for one to become free. One-to-one ran all five at once, and many-to-one ran only one.",
+      "explanation_ar": "الـ Many-to-many بيعمل multiplex لـ user threads كتير على عدد أقل أو مساوي من الـ kernel threads. ومع اتنين kernel threads (ومعاهم logical CPU لكل واحد، زي ما الـ simulator بيفترض)، اتنين user threads بيشتغلوا في المرة، والـ T4 بيستنى واحد فيهم يفضى. الـ One-to-one شغّل الخمسة مع بعض، والـ many-to-one شغّل واحد بس."
+    },
+    {
+      "id": "l3-s17-thread-pool",
+      "type": "mcq",
+      "topic": "Thread pools",
+      "prompt": "What is a thread pool, and why is it used? (Practice sheet Q17)",
+      "options": [
+        "A memory area shared by all threads, used to save memory",
+        "A queue of kernel threads only, used to schedule them",
+        "A collection of processes waiting to execute, used to replace threads",
+        "A set of threads created in advance that wait for work, used to avoid creating a thread per request and to bound the number of threads"
+      ],
+      "answer": 3,
+      "explanation": "A pool's threads are created at startup and wait for work. Servicing a request with an existing thread is usually slightly faster than creating a new one, and the number of worker threads the pool runs can never exceed its size; extra requests wait in a queue.",
+      "explanation_ar": "الـ threads بتوع الـ pool بيتعملوا أول ما البرنامج يبدأ وبيستنوا شغل. خدمة الـ request بـ thread موجود أصلًا غالبًا أسرع شوية من إنك تعمل thread جديد، وعدد الـ worker threads اللي الـ pool بيشغّلهم عمره ما يزيد عن حجمه؛ والـ requests الزيادة بتستنى في queue."
+    },
+    {
+      "id": "l3-s23-pool-single-benefit",
+      "type": "truefalse",
+      "topic": "Thread pools",
+      "prompt": "The single benefit of a thread pool is to control the number of threads. (Practice sheet Q23)",
+      "answer": false,
+      "explanation": "The slides give **two** advantages: servicing a request with an existing thread is usually slightly faster than creating a new thread, **and** the number of threads is bounded by the size of the pool (the cap applies to the pool's worker threads).",
+      "explanation_ar": "الـ slides بتدّي ميزتين **اتنين**: خدمة الـ request بـ thread موجود أصلًا غالبًا أسرع شوية من إنك تعمل thread جديد، **وكمان** عدد الـ threads محدود بحجم الـ pool (والحد ده بينطبق على الـ worker threads بتوع الـ pool)."
+    },
+    {
+      "id": "l3-pool-sim-time",
+      "type": "mcq",
+      "topic": "Thread pools",
+      "prompt": "In the slides' simulator, a pool of 3 workers runs six tasks. Its Gantt chart shows T1, T2 and T3 starting at once, then T4 starting the moment T3 ends, T5 the moment T2 ends and T6 the moment T1 ends. What does this show?",
+      "options": [
+        "Reusing a thread costs more than creating a new one",
+        "T4 to T6 waited in the queue because all 3 workers were busy, and each started when a worker became free",
+        "The pool created a new thread for each of T4 to T6",
+        "T4 to T6 needed the results of T1 to T3"
+      ],
+      "answer": 1,
+      "explanation": "The pool has only 3 workers, so while T1 to T3 run, T4 to T6 wait in the queue; each starts on whichever worker frees up first. The chart is a picture of that waiting, not a benchmark: the two screenshots give the same tasks different durations, so their totals (1.51 s without a pool, 2.18 s with it) don't show which approach is faster, or how much creation time each task saved.",
+      "explanation_ar": "الـ pool فيه 3 workers بس، فطول ما من T1 لـ T3 شغالين، من T4 لـ T6 بيستنوا في الـ queue؛ وكل واحدة فيهم بتبدأ على أول worker يفضى. الـ chart ده صورة للانتظار ده، مش benchmark: الاتنين screenshots بيدّوا نفس الـ tasks مدد مختلفة، فالأوقات الكلية بتاعتهم (1.51 s من غير pool، و2.18 s بالـ pool) مابتوريش أنهي طريقة أسرع، ولا كل task وفّرت قد إيه من وقت الإنشاء."
+    }
+  ]
+}

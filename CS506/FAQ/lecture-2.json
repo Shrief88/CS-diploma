@@ -1,0 +1,146 @@
+{
+  "lecture": 2,
+  "items": [
+    {
+      "topic": "Process basics",
+      "q": "If two users run the same program, is that one process or two?",
+      "q_ar": "لو اتنين users شغّلوا نفس البرنامج، تبقى process واحدة ولا اتنين؟",
+      "a": "Two. The **program** is one passive file on disk; each time it is loaded and run, a new **process** is created, with its own program counter, stack, data, heap and PCB. The two processes may even share the read-only code, but their activity and data are separate.",
+      "a_ar": "اتنين. الـ **program** هو ملف واحد passive على الـ disk؛ وكل مرة بيتحمّل ويشتغل، بتتعمل **process** جديدة، ليها program counter وstack وdata وheap وPCB بتوعها. والـ processes الاتنين ممكن كمان يشاركوا في الكود الـ read-only، بس النشاط والداتا بتوعهم منفصلين."
+    },
+    {
+      "topic": "Process basics",
+      "q": "Why do the stack and the heap grow toward each other?",
+      "q_ar": "ليه الـ stack والـ heap بيكبروا ناحية بعض؟",
+      "a": "Neither size is known in advance: the stack grows with each function call and the heap with each allocation. In the classic layout, they sit at opposite ends of one free region and grow toward each other, so that space is reserved for **both** and either one can use as much of it as it needs. Text and data don't need this, because their size is fixed when the program is loaded. The exact direction is architecture-specific, but on common systems the stack grows downward.",
+      "a_ar": "ولا حجم فيهم معروف من الأول: الـ stack بتكبر مع كل function call، والـ heap مع كل allocation. في الـ layout الكلاسيكي، هما قاعدين في الطرفين المعاكسين لمنطقة فاضية واحدة وبيكبروا ناحية بعض، فالمساحة دي بتبقى محجوزة للـ **اتنين** وأي واحد فيهم يقدر ياخد منها قد ما هو محتاج. أما الـ text والـ data فمش محتاجين ده، لأن حجمهم بيتحدد لما البرنامج يتحمّل. الاتجاه بالظبط بيعتمد على الـ architecture، بس في الأنظمة المشهورة الـ stack بتكبر لتحت."
+    },
+    {
+      "topic": "Process basics",
+      "q": "A pointer points into the heap. Is the pointer itself on the heap?",
+      "q_ar": "لو فيه pointer بيشاور على حاجة في الـ heap، هو نفسه على الـ heap؟",
+      "a": "No, not if it is a local variable. The pointer is an ordinary local, so it lives on the **stack**; only the block returned by `malloc` is on the **heap**. If the pointer were a global, it would be in the data section.",
+      "a_ar": "لأ، لو هو local variable. الـ pointer ده local عادي، فهو عايش على الـ **stack**؛ والـ block اللي `malloc` بترجّعه بس هو اللي على الـ **heap**. ولو الـ pointer كان global، كان هيبقى في الـ data section.",
+      "code": "int main() {\n    int *p = malloc(sizeof(int));  /* p: stack;  *p: heap */\n    if (p == NULL)\n        return 1;                  /* allocation failed */\n    *p = 50;\n    free(p);\n    return 0;\n}"
+    },
+    {
+      "topic": "States and PCB",
+      "q": "What is the difference between the ready state and the waiting state?",
+      "q_ar": "إيه الفرق بين الـ ready state والـ waiting state؟",
+      "a": "A **ready** process could run right now; it is only missing the CPU. A **waiting** process is blocked on an event (I/O, a signal) and couldn't use the CPU even if it got it. An interrupt that preempts the process, such as an expired time slice, sends it to ready; a blocking I/O request sends it to waiting. When the event happens, a waiting process goes to **ready**, never directly to running.",
+      "a_ar": "الـ process الـ **ready** تقدر تشتغل حالًا؛ ناقصها الـ CPU بس. أما الـ process الـ **waiting** فمستنية event (I/O، أو signal) ومش هتقدر تستخدم الـ CPU حتى لو خدته. الـ interrupt اللي بيعمل preempt للـ process، زي الـ time slice لما يخلص، بيبعتها ready؛ وطلب الـ blocking I/O بيبعتها waiting. ولما الـ event يحصل، الـ process الـ waiting بتروح **ready**، عمرها ما بتروح running على طول."
+    },
+    {
+      "topic": "States and PCB",
+      "q": "Why does the operating system need a PCB at all?",
+      "q_ar": "ليه الـ operating system محتاج PCB أصلًا؟",
+      "a": "To stop a process and later resume it exactly where it was. When a process loses the CPU, its program counter and registers would be overwritten by the next process, so they are saved in its **PCB**. The PCB also holds everything else the operating system uses to manage the process: state, pid, priority, memory limits, open files, CPU time used.",
+      "a_ar": "عشان يوقّف process ويكمّلها بعدين بالظبط من المكان اللي كانت فيه. لما process تخسر الـ CPU، الـ program counter والـ registers بتوعها هيتكتب فوقهم من الـ process اللي بعدها، فبيتحفظوا في الـ **PCB** بتاعها. والـ PCB كمان بيشيل كل حاجة تانية الـ operating system بيستخدمها عشان يدير الـ process: الـ state، والـ pid، والـ priority، وحدود الـ memory، والملفات المفتوحة، ووقت الـ CPU اللي استخدمته."
+    },
+    {
+      "topic": "Scheduling",
+      "q": "How do I keep the three schedulers apart?",
+      "q_ar": "أفصل بين التلات schedulers إزاي؟",
+      "a": "Ask where the process moves. **Long-term** (job scheduler): from the job pool on **disk into memory** (the ready queue); runs rarely, controls the degree of multiprogramming. **Short-term** (CPU scheduler): from the ready queue **onto the CPU**; runs every few milliseconds, must be fast. **Medium-term**: from **memory back to disk and back again** (swapping), to lower the degree of multiprogramming.",
+      "a_ar": "اسأل الـ process بتتنقل فين. الـ **Long-term** (الـ job scheduler): من الـ job pool اللي على **الـ disk للـ memory** (الـ ready queue)؛ بيشتغل نادرًا، وبيتحكم في الـ degree of multiprogramming. الـ **Short-term** (الـ CPU scheduler): من الـ ready queue **للـ CPU**؛ بيشتغل كل كام millisecond، ولازم يبقى سريع. الـ **Medium-term**: من **الـ memory للـ disk وبعدين يرجع تاني** (swapping)، عشان يقلل الـ degree of multiprogramming."
+    },
+    {
+      "topic": "Scheduling",
+      "q": "Is the degree of multiprogramming always 1 on a single processor?",
+      "q_ar": "هو الـ degree of multiprogramming دايمًا 1 على processor واحد؟",
+      "a": "No. The **degree of multiprogramming** is the number of processes **in memory**; the slides' simulator keeps 5 in memory on one CPU. What is at most 1 on a single processor is the number of processes in the **running** state. The test bank has a question (practice sheet Q11) whose key is 1 because it mixes the two up, so give that answer for that exact question but know the real definition.",
+      "a_ar": "لأ. الـ **degree of multiprogramming** هو عدد الـ processes اللي **في الـ memory**؛ والـ simulator اللي في الـ slides بيحفظ 5 في الـ memory على CPU واحد. اللي بيبقى 1 على الأكتر على processor واحد هو عدد الـ processes اللي في الـ state اللي اسمها **running**. الـ test bank فيه سؤال (الـ Q11 في الـ practice sheet) إجابته 1 لأنه بيلخبط بين الاتنين، فاكتب الإجابة دي في السؤال ده بالظبط بس اعرف التعريف الحقيقي."
+    },
+    {
+      "topic": "Scheduling",
+      "q": "Why is a context switch called pure overhead?",
+      "q_ar": "ليه الـ context switch اسمه overhead صافي؟",
+      "a": "While the operating system saves one process's state into its PCB and loads another's, **no user process makes progress**: the CPU is busy running the operating system's switch code. The bigger the PCB and the more complex the operating system, the longer that takes. That is why switching too often (for example, a very short time slice) wastes CPU time.",
+      "a_ar": "في الوقت اللي الـ operating system بيحفظ فيه الـ state بتاعة process في الـ PCB بتاعها ويحمّل الـ state بتاعة process تانية، **مفيش user process بتتقدم**: الـ CPU مشغول بيشغّل كود الـ switch بتاع الـ operating system. وكل ما الـ PCB يكبر والـ operating system يبقى أعقد، ده بياخد وقت أطول. وعشان كده إنك تقلب كتير زيادة (مثلًا time slice قصير جدًا) بيضيّع وقت الـ CPU."
+    },
+    {
+      "topic": "Process creation",
+      "q": "How can `fork()` return two different values?",
+      "q_ar": "الـ `fork()` يقدر يرجّع قيمتين مختلفتين إزاي؟",
+      "a": "`fork()` is called once, in the parent, but it **returns twice**: once in the parent and once in the new child, which starts life at the same point in the code. The operating system makes it return the **child's pid** in the parent and **0** in the child (and a negative value, in the parent only, if the fork failed). Testing the return value is how the two copies take different branches.",
+      "a_ar": "الـ `fork()` بيتعمله call مرة واحدة، في الـ parent، بس **بيرجع مرتين**: مرة في الـ parent ومرة في الـ child الجديد، اللي بيبدأ حياته عند نفس النقطة في الكود. الـ operating system بيخليه يرجّع **الـ pid بتاع الـ child** في الـ parent و**0** في الـ child (وقيمة سالبة، في الـ parent بس، لو الـ fork فشل). وإنك تختبر الـ return value هي الطريقة اللي النسختين بياخدوا بيها branches مختلفة.",
+      "code": "pid_t pid = fork();\nif (pid < 0)       { /* error: no child was created */ }\nelse if (pid == 0) { /* child */ }\nelse               { /* parent: pid is the child's pid */ }"
+    },
+    {
+      "topic": "Process creation",
+      "q": "Why call `fork()` and then `exec()` instead of one call that starts a new program?",
+      "q_ar": "ليه نعمل call لـ `fork()` وبعدين `exec()` بدل call واحدة تبدأ برنامج جديد؟",
+      "a": "UNIX splits the job in two: `fork()` makes a copy of the current process, and `exec()` replaces a process's program with a new one. Between the two calls, the child is still running the parent's code, so it can prepare its environment first (for example, redirect its output). Also note `exec()` doesn't create a process, and when it succeeds it **never returns**: the code after it is gone. It returns only on failure, which is why the child should handle that case.",
+      "a_ar": "UNIX بيقسم الشغلانة لاتنين: `fork()` بيعمل نسخة من الـ process الحالية، و`exec()` بيبدّل البرنامج بتاع process ببرنامج جديد. وبين الـ calls الاتنين، الـ child لسه بيشغّل كود الـ parent، فيقدر يجهّز البيئة بتاعته الأول (مثلًا يعمل redirect للـ output بتاعه). وخد بالك كمان إن `exec()` مابيعملش process، ولما ينجح **عمره ما بيرجع**: الكود اللي بعده راح. هو بيرجع بس لو فشل، وعشان كده الـ child لازم يتعامل مع الحالة دي."
+    },
+    {
+      "topic": "Process creation",
+      "q": "Does the parent or the child run first after `fork()`?",
+      "q_ar": "مين اللي بيشتغل الأول بعد `fork()`، الـ parent ولا الـ child؟",
+      "a": "You can't know: both are ready processes, and the scheduler decides. Programs must not depend on the order unless they force it. In the slides' example the parent calls `wait(NULL)`, which blocks it until the child terminates, so \"Child Complete\" is guaranteed to come after the child's output. The `(char *)NULL` ends `execlp`'s argument list, and if `execlp` fails the child reports it and leaves with `_exit` instead of running on into the parent's code.",
+      "a_ar": "ماتقدرش تعرف: الاتنين ready processes، والـ scheduler هو اللي بيقرر. البرامج ماينفعش تعتمد على الترتيب إلا لو هي اللي بتفرضه. في المثال اللي في الـ slides الـ parent بيعمل call لـ `wait(NULL)`، واللي بيعمله block لحد ما الـ child يخلص، فـ \"Child Complete\" مضمون ييجي بعد الـ output بتاع الـ child. والـ `(char *)NULL` بينهي لستة الـ arguments بتاعة `execlp`، ولو `execlp` فشلت الـ child بيبلّغ عن ده وبيخرج بـ `_exit` بدل ما يكمّل ويشغّل كود الـ parent.",
+      "code": "if (pid == 0) {\n    execlp(\"/bin/ls\", \"ls\", (char *)NULL);   /* child */\n    perror(\"execlp\");                         /* only if exec failed */\n    _exit(1);\n} else {\n    wait(NULL);                       /* parent blocks until the child ends */\n    printf(\"Child Complete\\n\");\n}"
+    },
+    {
+      "topic": "Process creation",
+      "q": "Doesn't `fork()` waste time copying the parent's whole memory?",
+      "q_ar": "هو `fork()` مش بيضيّع وقت وهو بينسخ الـ memory بتاعة الـ parent كلها؟",
+      "a": "Modern systems use **copy-on-write**, as the slides' fork simulator shows: after `fork()`, the child shares the parent's pages, and a page is copied only when one of the two writes to it. If the child calls `exec()` right away, most pages are never copied at all, because `exec()` replaces them with the new program's.",
+      "a_ar": "الأنظمة الحديثة بتستخدم **copy-on-write**، زي ما الـ fork simulator اللي في الـ slides بيوضح: بعد `fork()`، الـ child بيشارك الـ parent في الـ pages بتاعته، والـ page مابتتنسخش غير لما واحد من الاتنين يكتب فيها. ولو الـ child عمل call لـ `exec()` على طول، معظم الـ pages عمرها ما بتتنسخ أصلًا، لأن `exec()` بيبدّلها بالـ pages بتاعة البرنامج الجديد."
+    },
+    {
+      "topic": "Process termination",
+      "q": "What is the difference between `exit()` and the slides' `abort()`?",
+      "q_ar": "إيه الفرق بين `exit()` والـ `abort()` اللي في الـ slides؟",
+      "a": "A process calls `exit()` to **terminate itself normally**. The C library flushes its output buffers, and the operating system frees its resources. The slides use `abort()` as a label for a parent terminating a child. In C, `abort()` raises `SIGABRT` in the **calling process**, which normally terminates abnormally. A parent can request that its child terminate by sending `kill(child_pid, SIGTERM)`. The child can handle or ignore the signal.",
+      "a_ar": "الـ process بتعمل call لـ `exit()` عشان **تنهي نفسها بشكل طبيعي**. الـ C library بتعمل flush للـ output buffers بتاعتها، والـ operating system بيحرر الـ resources بتاعتها. الـ slides بتستخدم `abort()` كاسم للـ parent وهو بينهي child. في C، الـ `abort()` بتطلّع `SIGABRT` في **الـ process اللي عملت الـ call**، واللي عادةً بتخلص بشكل غير طبيعي. والـ parent يقدر يطلب إن الـ child بتاعه يخلص عن طريق إنه يبعت `kill(child_pid, SIGTERM)`. والـ child يقدر يتعامل مع الـ signal أو يتجاهله.",
+      "code": "exit(0);                  /* I am done: normal termination */\nabort();                  /* I terminate myself abnormally (SIGABRT) */\nkill(child_pid, SIGTERM); /* parent asks a child to terminate */"
+    },
+    {
+      "topic": "Process termination",
+      "q": "What is the difference between a zombie and an orphan?",
+      "q_ar": "إيه الفرق بين الـ zombie والـ orphan؟",
+      "a": "A **zombie** is a terminated child whose exit status still needs to be collected. Its process-table entry stays until the parent collects it with `wait()`. A parent can arrange automatic reaping by explicitly ignoring `SIGCHLD` or setting `SA_NOCLDWAIT`. An **orphan** is a child that is **still alive** when its parent terminates. Linux reparents it to a subreaper ancestor or to PID 1, which reaps it after it exits.",
+      "a_ar": "الـ **zombie** هو child خلص والـ exit status بتاعته لسه محتاجة حد ياخدها. الـ entry بتاعه في الـ process table بيفضل لحد ما الـ parent ياخدها بـ `wait()`. والـ parent يقدر يرتب إن الـ reaping يبقى أوتوماتيك عن طريق إنه يعمل ignore صريح لـ `SIGCHLD` أو يظبط `SA_NOCLDWAIT`. أما الـ **orphan** فهو child **لسه عايش** لما الـ parent بتاعه يخلص. Linux بيدّيه parent جديد هو جد subreaper أو PID 1، واللي بيعمله reap بعد ما يخلص."
+    },
+    {
+      "topic": "IPC",
+      "q": "Shared memory or message passing: which is faster, and why use the other?",
+      "q_ar": "الـ Shared memory ولا الـ message passing: أنهي أسرع، وليه نستخدم التاني؟",
+      "a": "**Shared memory** is faster for large or frequent exchanges: once the region is set up, communication is ordinary memory access that doesn't go through the kernel. But the processes must synchronize themselves, or they get race conditions on the shared data. **Message passing** usually costs a system call for each `send` and `receive`, which is slower, but there are no shared variables to race on (the processes still coordinate, for example by waiting in `receive`), and it works between computers, which is why it is easier for distributed systems.",
+      "a_ar": "الـ **Shared memory** أسرع في التبادلات الكبيرة أو الكتير: أول ما المنطقة تتجهز، التواصل بيبقى memory access عادي مابيعديش على الـ kernel. بس الـ processes لازم تعمل synchronize لنفسها، وإلا هيحصل race conditions على الداتا المشتركة. أما الـ **Message passing** فغالبًا بيكلف system call لكل `send` و`receive`، وده أبطأ، بس مفيش shared variables يحصل عليها race (الـ processes لسه بتنسّق، مثلًا عن طريق إنها تستنى في `receive`)، وبيشتغل بين الكمبيوترات، وعشان كده هو أسهل في الـ distributed systems."
+    },
+    {
+      "topic": "Producer-consumer",
+      "q": "Why does the circular buffer need `% BUFFER_SIZE`?",
+      "q_ar": "ليه الـ circular buffer محتاج `% BUFFER_SIZE`؟",
+      "a": "Without it, `in` and `out` only ever increase, so after `BUFFER_SIZE` items `in` points past the end of the array even if the consumer has freed slot 0. `(in + 1) % BUFFER_SIZE` wraps the index from the last slot back to 0, so freed slots are reused and the array behaves like a ring.",
+      "a_ar": "من غيره، `in` و`out` بيزيدوا بس، فبعد `BUFFER_SIZE` items الـ `in` بيشاور بعد آخر الـ array حتى لو الـ consumer فضّى الـ slot رقم 0. الـ `(in + 1) % BUFFER_SIZE` بيلف الـ index من آخر slot ويرجعه لـ 0، فالـ slots اللي فضيت بترجع تتستخدم والـ array بتتصرف كأنها دايرة.",
+      "code": "buffer[in] = next_produced;\nin = (in + 1) % BUFFER_SIZE;   /* 0, 1, 2, 3, 4, 0, 1, ... */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Producer-consumer",
+      "q": "Without a counter, why can a circular buffer only hold `BUFFER_SIZE - 1` items at once?",
+      "q_ar": "من غير counter، ليه الـ circular buffer مايقدرش يشيل غير `BUFFER_SIZE - 1` items في نفس الوقت؟",
+      "a": "With only `in` and `out`, the buffer is empty when `in == out`. If the producer filled every slot, `in` would wrap around and also equal `out`, and full would look exactly like empty. So the producer stops when `(in + 1) % BUFFER_SIZE == out`, leaving one slot empty at any moment (every slot still gets used over time as the indexes wrap). Adding a `counter` of full slots lets all slots be full at once, but `counter` is shared and causes the race condition.",
+      "a_ar": "لو معاك `in` و`out` بس، الـ buffer بيبقى فاضي لما `in == out`. ولو الـ producer ملا كل الـ slots، `in` هيلف ويبقى بيساوي `out` برضه، و\"مليان\" هيبان بالظبط زي \"فاضي\". فالـ producer بيقف لما `(in + 1) % BUFFER_SIZE == out`، وبيسيب slot واحد فاضي في أي لحظة (كل slot برضه بيتستخدم مع الوقت لأن الـ indexes بتلف). وإضافة `counter` بعدد الـ slots المليانة بتخلي كل الـ slots تتملا مرة واحدة، بس `counter` ده مشترك وهو اللي بيعمل الـ race condition."
+    },
+    {
+      "topic": "Race condition",
+      "q": "`counter++` is a single line of C. How can it be interrupted halfway?",
+      "q_ar": "الـ `counter++` ده سطر C واحد. إزاي ممكن يتقطع في النص؟",
+      "a": "One line of C is not necessarily one indivisible machine step. The textbook models `counter++` as three: load `counter` into a register, add 1, store the register back. (A real compiler may emit different instructions, but separate load and store steps are the usual result.) The CPU can switch to another process between any two of them. If the consumer loads `counter` before the producer stores its new value, one of the two updates overwrites the other and is lost.",
+      "a_ar": "سطر C واحد مش لازم يبقى خطوة machine واحدة مابتتقسمش. الكتاب بيعتبر `counter++` تلات خطوات: load لـ `counter` في register، وزوّد 1، وstore للـ register تاني. (الـ compiler الحقيقي ممكن يطلّع instructions مختلفة، بس خطوات load وstore المنفصلة هي النتيجة المعتادة.) والـ CPU يقدر يقلب لـ process تانية بين أي اتنين منهم. ولو الـ consumer عمل load لـ `counter` قبل ما الـ producer يعمل store للقيمة الجديدة بتاعته، واحد من الـ updates الاتنين بيكتب فوق التاني وبيضيع.",
+      "code": "register1 = counter;        /* 5 */\nregister1 = register1 + 1;  /* 6 */\n/* switch: consumer loads 5, stores 4 */\ncounter = register1;        /* 6, the consumer's update is lost */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Race condition",
+      "q": "If a race only happens with an unlucky interleaving, why does it matter?",
+      "q_ar": "لو الـ race مابتحصلش غير مع interleaving سيئ الحظ، ليه تفرق؟",
+      "a": "Because the scheduler can produce any interleaving, the program gives the right answer most of the time and a wrong one occasionally, which makes the bug very hard to find and reproduce. A correct program must give the right result for **every** possible order. The tools that guarantee this (locks, semaphores) are the subject of the synchronization lectures.",
+      "a_ar": "لأن الـ scheduler يقدر يطلّع أي interleaving، فالبرنامج بيدّي الإجابة الصح معظم الوقت وإجابة غلط من وقت للتاني، وده بيخلي الـ bug صعب جدًا تلاقيه وتعيده. البرنامج الصح لازم يدّي النتيجة الصح مع **كل** ترتيب ممكن. والأدوات اللي بتضمن ده (الـ locks، والـ semaphores) هي موضوع محاضرات الـ synchronization."
+    }
+  ]
+}

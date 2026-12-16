@@ -1,0 +1,555 @@
+{
+  "lecture": 5,
+  "questions": [
+    {
+      "id": "l5-sssp-output",
+      "type": "mcq",
+      "topic": "Shortest path problem",
+      "prompt": "What does an algorithm for the **single-source** shortest path problem output?",
+      "options": [
+        "The shortest path between every pair of vertices",
+        "The length of a shortest path from the starting vertex `s` to every vertex `v`",
+        "Only the length of a shortest path from `s` to one chosen destination `t`",
+        "The minimum number of edges between `s` and every vertex"
+      ],
+      "answer": 1,
+      "explanation": "The input fixes one starting vertex `s` (the source), and the output is `dist(s, v)` for **every** vertex `v`. Shortest paths between all pairs is a different problem, and counting edges is what BFS does.",
+      "explanation_ar": "الـ input بيثبّت vertex بداية واحد هو `s` (الـ source)، والـ output هو `dist(s, v)` لـ **كل** `v` من الـ vertices. إنك تجيب shortest paths بين كل اتنين vertices دي مسألة تانية، وعدّ الـ edges ده شغل الـ BFS."
+    },
+    {
+      "id": "l5-unreachable-infinity",
+      "type": "truefalse",
+      "topic": "Shortest path problem",
+      "prompt": "If there is no path at all from `s` to `v`, then `dist(s, v)` is defined as `+∞`.",
+      "answer": true,
+      "explanation": "By definition, an unreachable vertex has distance `+∞`. Dijkstra's algorithm reports this naturally: such a vertex never joins `X`, so its `len` keeps its initial value `+∞`.",
+      "explanation_ar": "بالتعريف، الـ vertex اللي مينفعش توصله مسافته `+∞`. والـ Dijkstra's algorithm بيطلّع ده لوحده: الـ vertex ده عمره ما بيدخل `X`، فالـ `len` بتاعه بيفضل على قيمته الأولانية `+∞`."
+    },
+    {
+      "id": "l5-slide-quiz-distances",
+      "type": "output",
+      "topic": "Shortest path problem",
+      "prompt": "With starting vertex `s` and these edges (each labeled with its length), what are the shortest-path distances to `s`, `v`, `w` and `t`, in that order?",
+      "code": "s -> v  (1)\ns -> w  (4)\nv -> w  (2)\nv -> t  (6)\nw -> t  (3)",
+      "codeLang": "text",
+      "accept": [
+        "0 1 3 6",
+        "0,1,3,6",
+        "0, 1, 3, 6"
+      ],
+      "explanation": "`dist(s) = 0`. `v` is reached by `s → v` (1). `w` is cheaper through `v`: `1 + 2 = 3` beats the direct 4. For `t`, `s → v → w → t` costs `1 + 2 + 3 = 6`, which beats `s → v → t` (7) and `s → w → t` (7).",
+      "explanation_ar": "أولًا `dist(s) = 0`. و`v` بنوصله بـ `s → v` (1). و`w` أرخص لو عدّيت على `v`، عشان `1 + 2 = 3` أقل من الـ 4 بتاعة الـ edge المباشر. ولـ `t`، الـ path اللي هو `s → v → w → t` بيكلف `1 + 2 + 3 = 6`، وده بيكسب `s → v → t` (7) و`s → w → t` (7)."
+    },
+    {
+      "id": "l5-s1-lightest",
+      "type": "truefalse",
+      "topic": "Shortest path problem",
+      "prompt": "Consider an edge-weighted directed graph with distinct, positive edge weights, a source `s` and a destination `t`, at least 3 vertices, no parallel edges or self-loops, and every vertex reachable from `s`. Any shortest `s → t` path must include the lightest edge. (Practice sheet Q1)",
+      "answer": false,
+      "explanation": "Counterexample: edges `s → v` (1), `v → w` (2), `w → t` (3), `s → t` (4). The path through `v` and `w` costs 6, so the shortest path is the single edge `s → t` (4), which skips the lightest edge `s → v`.",
+      "explanation_ar": "خد الـ counterexample ده: الـ edges هي `s → v` (1)، و`v → w` (2)، و`w → t` (3)، و`s → t` (4). الـ path اللي بيعدي على `v` و`w` بيكلف 6، فأقصر path هو الـ edge الواحد `s → t` (4)، وده مش بيعدي على أخف edge، اللي هو `s → v`."
+    },
+    {
+      "id": "l5-s1-second-lightest",
+      "type": "truefalse",
+      "topic": "Shortest path problem",
+      "prompt": "In the same setting as the previous question: any shortest `s → t` path must include the second lightest edge. (Practice sheet Q1)",
+      "answer": false,
+      "explanation": "In the counterexample from the previous question, the second lightest edge is `v → w` (2), and the shortest path `s → t` doesn't use it either.",
+      "explanation_ar": "في الـ counterexample اللي في السؤال اللي فات، تاني أخف edge هو `v → w` (2)، وأقصر path، اللي هو `s → t`، مش بيستخدمه هو كمان."
+    },
+    {
+      "id": "l5-s1-heaviest",
+      "type": "truefalse",
+      "topic": "Shortest path problem",
+      "prompt": "In the same setting as the previous question: any shortest `s → t` path must exclude the heaviest edge. (Practice sheet Q1)",
+      "answer": false,
+      "explanation": "In the same counterexample the heaviest edge is `s → t` (4), and it is the whole shortest path. A path's length is the sum of its edges, so one heavy edge can still beat several light ones.",
+      "explanation_ar": "في نفس الـ counterexample، أتقل edge هو `s → t` (4)، وهو لوحده أقصر path كله. طول الـ path هو مجموع الـ edges بتاعته، فـ edge واحد تقيل ممكن برضه يكسب كذا edge خفيف."
+    },
+    {
+      "id": "l5-s1-unique",
+      "type": "truefalse",
+      "topic": "Shortest path problem",
+      "prompt": "In the same setting as the previous question: the shortest `s → t` path is unique. (Practice sheet Q1)",
+      "answer": false,
+      "explanation": "With edges `s → v` (1), `v → t` (2) and `s → t` (3), the weights are distinct, yet `s → v → t` and `s → t` both have length 3. Distinct edge weights don't make path lengths distinct.",
+      "explanation_ar": "مع الـ edges دي: `s → v` (1)، و`v → t` (2)، و`s → t` (3)، الـ weights مختلفة، ومع كده `s → v → t` و`s → t` الاتنين طولهم 3. إن الـ weights بتاعة الـ edges تبقى مختلفة مش بيخلي أطوال الـ paths مختلفة."
+    },
+    {
+      "id": "l5-bfs-unit-lengths",
+      "type": "truefalse",
+      "topic": "BFS and edge lengths",
+      "prompt": "Breadth-first search solves the single-source shortest path problem when every edge has length 1.",
+      "answer": true,
+      "explanation": "BFS finds the minimum **number of edges** from `s` to every vertex. When every edge has length 1, the length of a path equals its number of edges, so BFS gives exactly the shortest-path distances. (If every edge has the same positive length `c`, multiply BFS's edge counts by `c`.)",
+      "explanation_ar": "الـ BFS بيلاقي أقل **عدد edges** من `s` لكل vertex. ولما كل edge يبقى طوله 1، طول الـ path بيساوي عدد الـ edges بتاعته، فالـ BFS بيدي بالظبط مسافات الـ shortest paths. (ولو كل edge ليه نفس الطول الموجب `c`، اضرب أعداد الـ edges اللي الـ BFS طلّعها في `c`.)"
+    },
+    {
+      "id": "l5-bfs-split-edges",
+      "type": "mcq",
+      "topic": "BFS and edge lengths",
+      "prompt": "You could replace an edge of length 3 by a chain of three edges of length 1 and then run BFS. What is the main problem with this idea?",
+      "options": [
+        "It gives wrong distances",
+        "It only works on undirected graphs",
+        "It blows up the size of the graph, so BFS is no longer close to linear in the original graph",
+        "BFS can't handle the dummy vertices"
+      ],
+      "answer": 2,
+      "explanation": "For positive integer lengths the distances come out right, but an edge of length `L` turns into `L` edges. BFS runs in linear time in the **expanded** graph, which can be huge compared with the original (an edge of length 1,000,000 becomes a million edges). Lengths like 0 or 2.5 can't be split into unit edges at all.",
+      "explanation_ar": "مع الأطوال اللي integers موجبة المسافات بتطلع صح، بس الـ edge اللي طوله `L` بيتحول لـ `L` من الـ edges. والـ BFS وقته خطي في الـ graph **بعد التكبير**، وده ممكن يبقى ضخم جدًا مقارنة بالأصلي (الـ edge اللي طوله 1,000,000 بيبقى مليون edge). وأطوال زي 0 أو 2.5 مينفعش تتقسم لـ edges طولها 1 أصلًا."
+    },
+    {
+      "id": "l5-dijkstra-score",
+      "type": "mcq",
+      "topic": "Dijkstra's algorithm",
+      "prompt": "Dijkstra's algorithm keeps a set `X` of processed vertices. For a crossing edge `(v, w)` with `v ∈ X` and `w ∉ X`, what is its **Dijkstra score**?",
+      "options": [
+        "`ℓ_vw`",
+        "`len(w) + ℓ_vw`",
+        "`len(v) + ℓ_vw`",
+        "`len(v) · ℓ_vw`"
+      ],
+      "answer": 2,
+      "explanation": "The score is the known shortest distance to the tail `v` plus the length of the edge that steps out of `X`: `len(v) + ℓ_vw`. Each iteration adds the head of the crossing edge with the smallest score.",
+      "explanation_ar": "الـ score هو أقصر مسافة معروفة للـ tail، اللي هو `v`، زائد طول الـ edge اللي بيطلع برا `X`، يعني `len(v) + ℓ_vw`. وكل iteration بتضيف الـ head بتاع الـ crossing edge صاحب أصغر score."
+    },
+    {
+      "id": "l5-crossing-edges",
+      "type": "mcq",
+      "topic": "Dijkstra's algorithm",
+      "prompt": "Which edges does each iteration of Dijkstra's main loop compare?",
+      "options": [
+        "Every edge of the graph",
+        "Only the edges leaving the vertex added last",
+        "Edges with both endpoints in `X`",
+        "Edges whose tail is in `X` and whose head is not in `X`"
+      ],
+      "answer": 3,
+      "explanation": "The loop looks at edges crossing from `X` to `V − X`: tail inside, head outside. Edges with both endpoints in `X` can't add a new vertex, and the edges of the last vertex alone would miss cheaper crossing edges from earlier vertices.",
+      "explanation_ar": "الـ loop بتبص على الـ edges اللي بتعدي من `X` لـ `V − X`: الـ tail جوه والـ head برا. الـ edges اللي طرفينها الاتنين جوه `X` مينفعش يضيفوا vertex جديد، والـ edges بتاعة آخر vertex لوحدها هتفوّت crossing edges أرخص طالعة من vertices دخلت قبله."
+    },
+    {
+      "id": "l5-final-when-added",
+      "type": "truefalse",
+      "topic": "Dijkstra's algorithm",
+      "prompt": "With nonnegative edge lengths, once a vertex joins `X`, Dijkstra's algorithm never changes its `len` value again.",
+      "answer": true,
+      "explanation": "The algorithm assigns `len(w*)` at the moment `w*` joins `X` and never touches it again. That is safe because any other path to `w*` must cross out of `X` at a score at least `len(w*)` and then only adds lengths `≥ 0`.",
+      "explanation_ar": "الـ algorithm بيحدد `len(w*)` في اللحظة اللي `w*` بيدخل فيها `X`، وعمره ما بيلمسه تاني. وده آمن عشان أي path تاني لـ `w*` لازم يطلع برا `X` بـ score على الأقل قد `len(w*)`، وبعدين بيزود أطوال `≥ 0` بس."
+    },
+    {
+      "id": "l5-greedy",
+      "type": "mcq",
+      "topic": "Dijkstra's algorithm",
+      "prompt": "Why is Dijkstra's algorithm called a **greedy** algorithm?",
+      "options": [
+        "At each step it commits to the crossing edge with the smallest score and never revisits that choice",
+        "It tries every possible path and keeps the shortest",
+        "It always follows the lightest edge out of the current vertex",
+        "It processes the vertices in alphabetical order"
+      ],
+      "answer": 0,
+      "explanation": "A greedy algorithm makes the choice that looks best right now and never undoes it. Dijkstra picks the smallest Dijkstra score and makes that vertex's distance final. Following the lightest edge out of the current vertex is a different (and wrong) rule: it ignores the distance already traveled.",
+      "explanation_ar": "الـ greedy algorithm بيعمل الاختيار اللي شكله أحسن حاجة دلوقتي، وعمره ما بيرجع فيه. والـ Dijkstra بيختار أصغر Dijkstra score ويخلي مسافة الـ vertex ده نهائية. إنك تمشي ورا أخف edge خارج من الـ vertex الحالي دي قاعدة تانية (وغلط): بتتجاهل المسافة اللي إنت مشيتها أصلًا."
+    },
+    {
+      "id": "l5-halts-unreachable",
+      "type": "truefalse",
+      "topic": "Dijkstra's algorithm",
+      "prompt": "Dijkstra's main loop stops when no edge crosses from `X` to `V − X`, even if some vertices are still outside `X`.",
+      "answer": true,
+      "explanation": "If no edge leaves `X`, the vertices outside `X` can't be reached from `s`. The loop ends and their `len` stays `+∞`, which is their correct distance.",
+      "explanation_ar": "لو مفيش ولا edge بيطلع من `X`، يبقى الـ vertices اللي برا `X` مينفعش توصلها من `s`. الـ loop بتخلص والـ `len` بتاعهم بيفضل `+∞`، ودي المسافة الصح بتاعتهم."
+    },
+    {
+      "id": "l5-example-second-iteration",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "On the graph below, start Dijkstra at `s`. After the first iteration `X = {s, v}`. Which vertex joins `X` in the second iteration, and with which `len` value? Answer as `vertex value`.",
+      "code": "s -> v  (1)\ns -> w  (4)\nv -> w  (2)\nv -> t  (6)\nw -> t  (3)",
+      "codeLang": "text",
+      "accept": [
+        "w 3",
+        "w,3",
+        "w=3"
+      ],
+      "explanation": "The crossing edges are `(s,w)` with score 0 + 4 = 4, `(v,w)` with 1 + 2 = 3, and `(v,t)` with 1 + 6 = 7. The smallest is 3, so `w` joins with `len(w) = 3`.",
+      "explanation_ar": "الـ crossing edges هي `(s,w)` والـ score بتاعه 0 + 4 = 4، و`(v,w)` والـ score بتاعه 1 + 2 = 3، و`(v,t)` والـ score بتاعه 1 + 6 = 7. الأصغر هو 3، فـ `w` بيدخل بـ `len(w) = 3`."
+    },
+    {
+      "id": "l5-six-order",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "Run Dijkstra from vertex 1 on this graph. In what order do the first four vertices become permanent?",
+      "code": "1 -> 2  (7)     2 -> 3  (10)    3 -> 6  (2)\n1 -> 3  (9)     2 -> 4  (15)    6 -> 5  (9)\n1 -> 6  (14)    3 -> 4  (11)    4 -> 5  (6)",
+      "codeLang": "text",
+      "accept": [
+        "1 2 3 6",
+        "1,2,3,6",
+        "1-2-3-6",
+        "1->2->3->6",
+        "1→2→3→6"
+      ],
+      "explanation": "Vertex 1 is permanent at 0 and gives tentative values 7, 9 and 14 to vertices 2, 3 and 6. Vertex 2 (7) is next, then vertex 3 (9). Relaxing `(3, 6)` drops vertex 6 from 14 to `9 + 2 = 11`, below vertex 4's 20, so 6 is fourth.",
+      "explanation_ar": "الـ vertex 1 بيبقى permanent عند 0، وبيدي الـ vertices 2 و3 و6 قيم tentative هي 7 و9 و14. بعده الـ vertex 2 (7)، وبعدين الـ vertex 3 (9). الـ relax لـ `(3, 6)` بينزّل الـ vertex 6 من 14 لـ `9 + 2 = 11`، وده أقل من الـ 20 بتاعة الـ vertex 4، فالـ 6 هو الرابع."
+    },
+    {
+      "id": "l5-six-d4",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "On the same graph from the previous question, what is the final distance from vertex 1 to vertex 4?",
+      "accept": [
+        "20"
+      ],
+      "explanation": "Vertex 2 first gives `d4 = 7 + 15 = 22`. When vertex 3 becomes permanent at 9, `d4 = min{22, 9 + 11} = 20`, and nothing cheaper appears later.",
+      "explanation_ar": "الـ vertex 2 بيدي الأول `d4 = 7 + 15 = 22`. ولما الـ vertex 3 يبقى permanent عند 9، بيبقى `d4 = min{22, 9 + 11} = 20`، ومفيش حاجة أرخص بتظهر بعد كده."
+    },
+    {
+      "id": "l5-relax-rule",
+      "type": "mcq",
+      "topic": "Tracing Dijkstra",
+      "prompt": "Vertex 3 has just become permanent with distance 9, and vertex 6 currently has tentative distance 14. The edge `(3, 6)` has length 2. What happens to vertex 6?",
+      "options": [
+        "It stays 14, because tentative values only change when a vertex becomes permanent",
+        "It becomes permanent with distance 11 immediately",
+        "It becomes 14 + 2 = 16",
+        "It becomes `min{14, 9 + 2} = 11`"
+      ],
+      "answer": 3,
+      "explanation": "Relaxing an edge `(u, w)` sets `d(w) = min{d(w), d(u) + ℓ_uw}`. Here `9 + 2 = 11 < 14`, so 6 drops to 11. It stays tentative until it has the smallest tentative distance among the non-permanent vertices.",
+      "explanation_ar": "إنك تعمل relax لـ edge زي `(u, w)` معناه إنك تخلي `d(w) = min{d(w), d(u) + ℓ_uw}`. هنا `9 + 2 = 11 < 14`، فالـ 6 بينزل لـ 11. وبيفضل tentative لحد ما يبقى صاحب أصغر tentative distance بين الـ vertices اللي مش permanent."
+    },
+    {
+      "id": "l5-label-meaning",
+      "type": "mcq",
+      "topic": "Tracing Dijkstra",
+      "prompt": "The slides write a label like `(9, t)` or `(9, p)` next to a vertex. What does the second entry mean?",
+      "options": [
+        "`t` means tentative (the value may still drop) and `p` means permanent (final)",
+        "`t` is the target vertex and `p` is the previous vertex",
+        "`t` means the vertex was reached by a tree edge, `p` by a path",
+        "`t` and `p` are the two halves of the edge length"
+      ],
+      "answer": 0,
+      "explanation": "The first entry is the current distance. `t` marks a tentative value that a later relaxation may still lower; `p` marks a permanent vertex, one that is in `X` with its final distance. The practice sheet writes the same thing as `known` = F or T.",
+      "explanation_ar": "أول قيمة هي المسافة الحالية. والـ `t` بيعلّم على قيمة tentative ممكن relaxation بعد كده تنزّلها، والـ `p` بيعلّم على vertex بقى permanent، يعني جوه `X` ومعاه المسافة النهائية بتاعته. والـ practice sheet بيكتب نفس الحاجة في عمود `known`، اللي قيمته F أو T."
+    },
+    {
+      "id": "l5-predecessor",
+      "type": "mcq",
+      "topic": "Tracing Dijkstra",
+      "prompt": "Dijkstra's distances tell you how long a shortest path is. How do you recover the path itself?",
+      "options": [
+        "Sort the vertices by distance",
+        "Run BFS from `s` afterwards",
+        "Take the lightest edge into each vertex",
+        "For each vertex, remember the vertex it was last improved from (`p_v`) and follow these back from the destination to `s`"
+      ],
+      "answer": 3,
+      "explanation": "Whenever relaxing `(u, w)` lowers `d(w)`, record `p(w) = u`. When the algorithm ends, following `p` from the destination back to `s` and reversing gives the shortest path. The lightest edge into a vertex need not be on its shortest path.",
+      "explanation_ar": "كل ما الـ relax لـ `(u, w)` ينزّل `d(w)`، سجّل `p(w) = u`. ولما الـ algorithm يخلص، امشي ورا `p` من الـ destination راجع لـ `s` واعكس الترتيب، هيطلعلك الـ shortest path. وأخف edge داخل على vertex مش لازم يكون على أقصر path ليه."
+    },
+    {
+      "id": "l5-s4-v2-update",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "Run Dijkstra from `v1` on this graph. What is `d(v2)` right after `v4` becomes permanent? (Practice sheet Q4)",
+      "code": "v1 -> v2  (7)    v2 -> v3  (4)    v5 -> v3  (2)\nv1 -> v4  (2)    v2 -> v5  (1)    v3 -> v6  (3)\nv4 -> v2  (4)    v5 -> v1  (2)    v6 -> v2  (1)",
+      "codeLang": "text",
+      "accept": [
+        "6"
+      ],
+      "explanation": "From `v1`, `d(v2) = 7` and `d(v4) = 2`. `v4` is the smallest, so it becomes permanent, and relaxing `v4 → v2` gives `min{7, 2 + 4} = 6`.",
+      "explanation_ar": "من `v1`، بيبقى `d(v2) = 7` و`d(v4) = 2`. والـ `v4` هو الأصغر، فبيبقى permanent، والـ relax لـ `v4 → v2` بيدي `min{7, 2 + 4} = 6`."
+    },
+    {
+      "id": "l5-s4-length",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "On the same graph from the previous question, what is the length of the shortest path from `v1` to `v6`? (Practice sheet Q4)",
+      "accept": [
+        "12"
+      ],
+      "explanation": "The vertices become permanent in the order `v1` (0), `v4` (2), `v2` (6), `v5` (7), `v3` (9), `v6` (12). The path is `v1 → v4 → v2 → v5 → v3 → v6`, with length `2 + 4 + 1 + 2 + 3 = 12`.",
+      "explanation_ar": "الـ vertices بتبقى permanent بالترتيب ده: `v1` (0)، و`v4` (2)، و`v2` (6)، و`v5` (7)، و`v3` (9)، و`v6` (12). الـ path هو `v1 → v4 → v2 → v5 → v3 → v6`، وطوله `2 + 4 + 1 + 2 + 3 = 12`."
+    },
+    {
+      "id": "l5-s4-path",
+      "type": "mcq",
+      "topic": "Tracing Dijkstra",
+      "prompt": "On the same graph, which path does Dijkstra find from `v1` to `v6`? (Practice sheet Q4)",
+      "options": [
+        "`v1 → v2 → v3 → v6`",
+        "`v1 → v4 → v2 → v3 → v6`",
+        "`v1 → v2 → v5 → v3 → v6`",
+        "`v1 → v4 → v2 → v5 → v3 → v6`"
+      ],
+      "answer": 3,
+      "explanation": "Follow the predecessors back from `v6`: `v3` (9 + 3), then `v5` (7 + 2), then `v2` (6 + 1), then `v4` (2 + 4), then `v1`. That path costs 12, while `v1 → v2 → v3 → v6` costs 14 and `v1 → v4 → v2 → v3 → v6` costs 13.",
+      "explanation_ar": "امشي ورا الـ predecessors راجع من `v6`: الأول `v3` (9 + 3)، وبعدين `v5` (7 + 2)، وبعدين `v2` (6 + 1)، وبعدين `v4` (2 + 4)، وبعدين `v1`. الـ path ده بيكلف 12، أما `v1 → v2 → v3 → v6` فبيكلف 14، و`v1 → v4 → v2 → v3 → v6` بيكلف 13."
+    },
+    {
+      "id": "l5-s5-v6-final",
+      "type": "output",
+      "topic": "Tracing Dijkstra",
+      "prompt": "Run Dijkstra from `v1` on this graph, keeping `known`, `d_v` and `p_v` for each vertex. What are the final `d_v` and `p_v` of `v6`? Answer as `distance previous`. (Practice sheet Q5)",
+      "code": "v1 -> v2  (2)     v2 -> v5  (10)    v4 -> v6  (8)\nv1 -> v4  (1)     v4 -> v3  (2)     v4 -> v7  (4)\nv3 -> v1  (4)     v4 -> v5  (2)     v5 -> v7  (6)\nv2 -> v4  (3)     v3 -> v6  (5)     v7 -> v6  (1)",
+      "codeLang": "text",
+      "accept": [
+        "6 v7",
+        "6,v7",
+        "6 (v7)"
+      ],
+      "explanation": "`v4` (1) first gives `d(v6) = 9` with `p = v4`. When `v3` becomes known at 3, `d(v6) = min{9, 3 + 5} = 8` with `p = v3`. When `v7` becomes known at 5, `d(v6) = min{8, 5 + 1} = 6` with `p = v7`, and that value is final.",
+      "explanation_ar": "الـ `v4` (1) بيدي الأول `d(v6) = 9` و`p = v4`. ولما `v3` يبقى known عند 3، بيبقى `d(v6) = min{9, 3 + 5} = 8` و`p = v3`. ولما `v7` يبقى known عند 5، بيبقى `d(v6) = min{8, 5 + 1} = 6` و`p = v7`، والقيمة دي هي النهائية."
+    },
+    {
+      "id": "l5-s5-order",
+      "type": "mcq",
+      "topic": "Tracing Dijkstra",
+      "prompt": "On the same graph from the previous question, which vertex becomes known right after `v4`? (Practice sheet Q5)",
+      "options": [
+        "`v3`",
+        "`v2`",
+        "`v5`",
+        "`v7`"
+      ],
+      "answer": 1,
+      "explanation": "After `v4` (1) is known, the tentative distances are `v2` 2, `v3` 3, `v5` 3, `v7` 5, `v6` 9. The smallest is `v2` with 2. `v3` and `v5` then tie at 3.",
+      "explanation_ar": "بعد ما `v4` (1) يبقى known، الـ tentative distances بتبقى: `v2` بـ 2، و`v3` بـ 3، و`v5` بـ 3، و`v7` بـ 5، و`v6` بـ 9. الأصغر هو `v2` بـ 2. وبعده `v3` و`v5` بيتعادلوا عند 3."
+    },
+    {
+      "id": "l5-heap-code-output",
+      "type": "output",
+      "topic": "Implementation and running time",
+      "prompt": "What does this print?",
+      "code": "import heapq, math\n\ndef dijkstra(graph, s):\n    dist = {v: math.inf for v in graph}\n    dist[s] = 0\n    heap = [(0, s)]\n    done = set()\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in done:\n            continue\n        done.add(u)\n        for w, length in graph[u]:\n            if w not in done and d + length < dist[w]:\n                dist[w] = d + length\n                heapq.heappush(heap, (dist[w], w))\n    return dist\n\ng = {'s': [('v', 1), ('w', 4)], 'v': [('w', 2), ('t', 6)],\n     'w': [('t', 3)], 't': []}\ndist = dijkstra(g, 's')\nprint(*[dist[v] for v in 'svwt'])",
+      "accept": [
+        "0 1 3 6",
+        "0,1,3,6",
+        "[0, 1, 3, 6]"
+      ],
+      "explanation": "This is the heap version from the note on the graph `s→v` 1, `s→w` 4, `v→w` 2, `v→t` 6, `w→t` 3. `w` first gets 4, then drops to 3 through `v`; `t` gets 7 through `v`, then 6 through `w`. The stale heap entries `(4, 'w')` and `(7, 't')` are skipped when popped.",
+      "explanation_ar": "دي نسخة الـ heap اللي في الـ note على الـ graph ده: `s→v` بـ 1، و`s→w` بـ 4، و`v→w` بـ 2، و`v→t` بـ 6، و`w→t` بـ 3. الـ `w` بياخد 4 الأول، وبعدين بينزل لـ 3 عن طريق `v`، والـ `t` بياخد 7 عن طريق `v`، وبعدين 6 عن طريق `w`. والـ heap entries القديمة، اللي هي `(4, 'w')` و`(7, 't')`، بيتعمل لهم skip لما يطلعوا من الـ heap."
+    },
+    {
+      "id": "l5-stale-entry",
+      "type": "mcq",
+      "topic": "Implementation and running time",
+      "prompt": "In the heap version, why does the loop `continue` when a popped vertex `u` is already in `done`?",
+      "options": [
+        "Because `u` is unreachable",
+        "Because `heapq` has no decrease-key, so an improved distance is pushed as a new entry and the old, larger entry must be ignored",
+        "Because `u` has no outgoing edges",
+        "Because the heap is empty"
+      ],
+      "answer": 1,
+      "explanation": "When a distance improves, the code pushes a new `(distance, vertex)` pair instead of updating the old one. The older entry for that vertex comes out later with a larger distance; by then the vertex is already final, so it is skipped.",
+      "explanation_ar": "لما مسافة تتحسن، الكود بيعمل push لـ pair جديد على شكل `(distance, vertex)` بدل ما يحدّث القديم. والـ entry القديم بتاع الـ vertex ده بيطلع بعدين بمسافة أكبر، ولحد ساعتها يكون الـ vertex بقى نهائي خلاص، فبيتعمل له skip."
+    },
+    {
+      "id": "l5-heap-time",
+      "type": "mcq",
+      "topic": "Implementation and running time",
+      "prompt": "Which running time do the slides give for Dijkstra's algorithm implemented with a binary heap, on a graph with `n` vertices and `m` edges (no parallel edges)?",
+      "options": [
+        "`O(n + m)`",
+        "`O((n + m) log n)`",
+        "`O(n · m)`",
+        "`O(n² log m)`"
+      ],
+      "answer": 1,
+      "explanation": "There are `O(n)` vertex finalizations and `O(m)` edge relaxations. The lazy heap gets at most `m + 1` pushes and `m + 1` pops, each `O(log m)` once there are at least 2 edges, so the total is `O(n + m log m)`. Since `log m = O(log n)` for graphs without parallel edges, this is within `O((n + m) log n)`, the bound on the slides.",
+      "explanation_ar": "عندك `O(n)` من الـ vertices بتبقى نهائية و`O(m)` من الـ relaxations للـ edges. الـ lazy heap بيحصل فيه على الأكتر `m + 1` من الـ pushes و`m + 1` من الـ pops، وكل عملية بـ `O(log m)` لما يبقى فيه 2 edges على الأقل، فالمجموع `O(n + m log m)`. وعشان `log m = O(log n)` في الـ graphs اللي مفيهاش parallel edges، ده جوه `O((n + m) log n)`، الحد اللي في الـ slides."
+    },
+    {
+      "id": "l5-naive-time",
+      "type": "mcq",
+      "topic": "Implementation and running time",
+      "prompt": "If you implement the slides' pseudocode literally, rescanning every crossing edge in each iteration of the main loop, what is the running time?",
+      "options": [
+        "`O(n + n · m)`",
+        "`O(n + m)`",
+        "`O(m log n)`",
+        "`O(log n)`"
+      ],
+      "answer": 0,
+      "explanation": "Initializing `len` costs `O(n)`. The main loop then makes up to `n − 1` successful additions plus one final scan that finds no crossing edge, and each of these at most `n` scans may look at all `m` edges to find the smallest score. That gives `O(n + n · m)`, usually written `O(n · m)` when there are at least a few edges, which is why the heap version is used.",
+      "explanation_ar": "تجهيز `len` بيكلف `O(n)`. وبعدين الـ main loop بتعمل لحد `n − 1` إضافة ناجحة، زائد scan أخير مبيلاقيش فيه crossing edge، وكل scan من دول (وعددهم `n` على الأكتر) ممكن يبص على كل الـ edges، وعددهم `m`، عشان يلاقي أصغر score. ده بيدي `O(n + n · m)`، واللي عادةً بيتكتب `O(n · m)` لما يبقى فيه على الأقل كام edge، وعشان كده بنستخدم نسخة الـ heap."
+    },
+    {
+      "id": "l5-max-edges-directed",
+      "type": "mcq",
+      "topic": "Implementation and running time",
+      "prompt": "What is the maximum number of edges in a **directed** graph with `v` vertices and no self-loops or parallel edges?",
+      "options": [
+        "`v − 1`",
+        "`v(v − 1)/2`",
+        "`v(v − 1)`",
+        "`v²`"
+      ],
+      "answer": 2,
+      "explanation": "Each ordered pair of distinct vertices `(a, b)` can have one edge, and there are `v(v − 1)` such pairs. For an undirected graph each unordered pair counts once, giving `v(v − 1)/2`. `v²` would count self-loops too.",
+      "explanation_ar": "كل ordered pair من vertices مختلفة، زي `(a, b)`، ممكن يبقى ليه edge واحد، وعدد الـ pairs دي `v(v − 1)`. وفي الـ undirected graph كل unordered pair بيتحسب مرة واحدة، فبيطلع `v(v − 1)/2`. أما `v²` فهتعد الـ self-loops كمان."
+    },
+    {
+      "id": "l5-log-m-log-n",
+      "type": "truefalse",
+      "topic": "Implementation and running time",
+      "prompt": "For graphs with no self-loops or parallel edges and at least 2 edges, `log m = O(log n)`.",
+      "answer": true,
+      "explanation": "Without self-loops or parallel edges `m ≤ n²`, so `log m ≤ 2 log n`, and the constant 2 disappears in O-notation. The converse is false: `m` can stay at 2 while `n` grows, so `log n` is not `O(log m)`. That is why the heap's `O(n + m log m)` fits inside the slides' `O((n + m) log n)` as an upper bound.",
+      "explanation_ar": "من غير self-loops ولا parallel edges يبقى `m ≤ n²`، فـ `log m ≤ 2 log n`، والثابت 2 بيختفي في الـ O-notation. والعكس غلط: `m` ممكن يفضل 2 و`n` بيكبر، فـ `log n` مش `O(log m)`. وعشان كده الـ `O(n + m log m)` بتاع الـ heap بيدخل جوه الـ `O((n + m) log n)` بتاع الـ slides كـ upper bound."
+    },
+    {
+      "id": "l5-undirected",
+      "type": "truefalse",
+      "topic": "Implementation and running time",
+      "prompt": "Dijkstra's algorithm can be used on an undirected graph with nonnegative edge lengths by treating each edge `{u, w}` as two directed edges `(u, w)` and `(w, u)` with the same length.",
+      "answer": true,
+      "explanation": "An undirected edge can be traveled both ways, so it behaves exactly like two opposite directed edges of the same length. An undirected adjacency list already stores each edge in both lists, so the same code works unchanged.",
+      "explanation_ar": "الـ undirected edge ينفع تمشي عليه في الاتجاهين، فهو بيتصرف بالظبط زي اتنين directed edges عكس بعض وليهم نفس الطول. والـ undirected adjacency list أصلًا بتخزن كل edge في الـ lists بتاعة الطرفين، فنفس الكود بيشتغل من غير تغيير."
+    },
+    {
+      "id": "l5-viz-distance",
+      "type": "output",
+      "topic": "Implementation and running time",
+      "prompt": "This undirected graph has the edges below (each with its length). What is the shortest distance from vertex 0 to vertex 6?",
+      "code": "0 - 1  (1)     1 - 3  (9)     2 - 6  (5)\n0 - 2  (2)     1 - 5  (1)     3 - 7  (8)\n0 - 4  (7)     1 - 6  (6)     4 - 6  (8)\n               5 - 6  (2)",
+      "codeLang": "text",
+      "accept": [
+        "4"
+      ],
+      "explanation": "The path `0 → 1 → 5 → 6` costs `1 + 1 + 2 = 4`. The more direct-looking routes `0 → 1 → 6` (`1 + 6`) and `0 → 2 → 6` (`2 + 5`) both cost 7.",
+      "explanation_ar": "الـ path اللي هو `0 → 1 → 5 → 6` بيكلف `1 + 1 + 2 = 4`. والطرق اللي شكلها مباشر أكتر بتكلف 7: `0 → 1 → 6` بـ `1 + 6`، و`0 → 2 → 6` بـ `2 + 5`."
+    },
+    {
+      "id": "l5-negative-slide-question",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "A directed graph has edges `(s, v)` of length 3, `(s, w)` of length 2 and `(v, w)` of length −2. What does Dijkstra's algorithm (as in the slides' pseudocode) compute as the length of a shortest `s`-`w` path, and what is the correct answer?",
+      "options": [
+        "2 and 2",
+        "2 and 0",
+        "1 and 2",
+        "2 and 1"
+      ],
+      "answer": 3,
+      "explanation": "Dijkstra first compares scores 3 for `(s, v)` and 2 for `(s, w)`, so `w` joins `X` with `len(w) = 2` and is never revisited. The true shortest path is `s → v → w` with length `3 + (−2) = 1`.",
+      "explanation_ar": "الـ Dijkstra بيقارن الأول الـ score بتاع `(s, v)`، اللي هو 3، بالـ score بتاع `(s, w)`، اللي هو 2، فـ `w` بيدخل `X` بـ `len(w) = 2` ومبيرجعلوش تاني. لكن أقصر path حقيقي هو `s → v → w` وطوله `3 + (−2) = 1`."
+    },
+    {
+      "id": "l5-bad-example",
+      "type": "output",
+      "topic": "Negative edge lengths",
+      "prompt": "Edges: `s → v` (1), `v → t` (−5), `s → t` (−2). What value does Dijkstra's algorithm (as in the slides' pseudocode), started at `s`, assign to `len(t)`?",
+      "accept": [
+        "-2",
+        "−2"
+      ],
+      "explanation": "In the first iteration the scores are `0 + 1 = 1` for `(s, v)` and `0 + (−2) = −2` for `(s, t)`. The smaller one wins, so `t` joins `X` with `len(t) = −2`. The true distance is `−4` via `s → v → t`, but `t` is already final.",
+      "explanation_ar": "في أول iteration الـ scores هي `0 + 1 = 1` لـ `(s, v)` و`0 + (−2) = −2` لـ `(s, t)`. الأصغر بيكسب، فـ `t` بيدخل `X` بـ `len(t) = −2`. المسافة الحقيقية هي `−4` عن طريق `s → v → t`، بس `t` خلاص بقى نهائي."
+    },
+    {
+      "id": "l5-financial",
+      "type": "truefalse",
+      "topic": "Negative edge lengths",
+      "prompt": "A profitable sequence of buying and selling can be modeled as a shortest path in a graph whose edge lengths are both positive and negative. Dijkstra's algorithm is the best algorithm for this problem.",
+      "answer": false,
+      "explanation": "Dijkstra's algorithm requires nonnegative edge lengths; with negative lengths it can finalize a vertex too early and return a wrong distance. Use an algorithm that allows negative lengths, such as the dynamic programming approach (Bellman-Ford).",
+      "explanation_ar": "الـ Dijkstra's algorithm بيشترط أطوال edges مش سالبة، ومع أطوال سالبة ممكن يخلي vertex نهائي بدري ويرجّع مسافة غلط. استخدم algorithm بيسمح بأطوال سالبة، زي طريقة الـ dynamic programming (الـ Bellman-Ford)."
+    },
+    {
+      "id": "l5-s2-negative-weights",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "A directed graph on vertices `r, s, t, u, v, w` has the edges below. The task says to find shortest paths with Dijkstra's algorithm. What is the right response? (Practice sheet Q2)",
+      "code": "r -> s  (-3)    v -> r  (5)\ns -> t  (3)     s -> v  (-2)\nv -> t  (1)     u -> s  (1)\nt -> s  (1)     u -> v  (1)\n                w -> u  (1)",
+      "codeLang": "text",
+      "options": [
+        "Dijkstra can't be used, because the graph has negative edge weights",
+        "Run Dijkstra normally; the negative edges only matter if there is a negative cycle",
+        "Take absolute values of the weights, then run Dijkstra",
+        "Add 3 to every edge, then run Dijkstra"
+      ],
+      "answer": 0,
+      "explanation": "Dijkstra's input requires nonnegative lengths. Here, starting at `u`, if the tie between `s` and `v` at 1 is broken toward `v`, then `v` is finalized at 1 although `u → s → v` costs −1. Changing the weights (absolute values or a constant shift) changes which path is shortest. Use an algorithm that allows negative edges, such as Bellman-Ford.",
+      "explanation_ar": "الـ input بتاع الـ Dijkstra بيشترط أطوال مش سالبة. هنا، لو بدأت من `u` والتعادل بين `s` و`v` عند 1 اتكسر ناحية `v`، يبقى `v` بيتحط نهائي عند 1، مع إن `u → s → v` بيكلف −1. وإنك تغيّر الـ weights (تاخد القيمة المطلقة أو تزود رقم ثابت) بيغيّر أنهي path هو الأقصر. استخدم algorithm بيسمح بـ edges سالبة، زي الـ Bellman-Ford."
+    },
+    {
+      "id": "l5-s3-add-constant",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "Professor F. Lake proposes: add a large constant to every edge weight so that all weights are positive, run Dijkstra from `s`, and return the path found to `t`. Is this valid? (Practice sheet Q3)",
+      "options": [
+        "Yes, because adding the same constant everywhere keeps every path's relative order",
+        "Yes, as long as the constant is larger than the most negative weight",
+        "No, because a path with `k` edges grows by `k` times the constant, so paths with more edges are penalized more and the shortest path can change",
+        "No, because Dijkstra can't handle weights of 0"
+      ],
+      "answer": 2,
+      "explanation": "Counterexample to the method: `s → v` (1), `v → t` (−5), `s → t` (−2). The shortest path is `s → v → t` (−4). Adding 6 makes every weight positive (7, 1 and 4), and Dijkstra then returns `s → t` (4) instead of `s → v → t` (8), which is −2 in the original graph instead of −4. A path with `k` edges grows by `6k`, so the two-edge path is penalized twice as much. Dijkstra itself handles weight 0 fine.",
+      "explanation_ar": "ده counterexample للطريقة: `s → v` (1)، و`v → t` (−5)، و`s → t` (−2). أقصر path هو `s → v → t` (−4). لو زودت 6، كل الـ weights بتبقى موجبة (7 و1 و4)، والـ Dijkstra ساعتها بيرجّع `s → t` (4) بدل `s → v → t` (8)، وده طوله −2 في الـ graph الأصلي بدل −4. الـ path اللي فيه `k` من الـ edges بيزيد بـ `6k`، فالـ path اللي فيه اتنين edges بيتعاقب الضعف. والـ Dijkstra نفسه بيتعامل عادي مع weight قيمته 0."
+    },
+    {
+      "id": "l5-s3-shifted-lengths",
+      "type": "output",
+      "topic": "Negative edge lengths",
+      "prompt": "In the counterexample to Professor F. Lake's method, the edges `s → v` (1), `v → t` (−5) and `s → t` (−2) all get 5 added. What are the new lengths of the paths `s → v → t` and `s → t`, in that order? (Practice sheet Q3)",
+      "accept": [
+        "6 3",
+        "6,3",
+        "6 and 3"
+      ],
+      "explanation": "`s → v → t` has two edges, so it grows by 10: `−4 + 10 = 6`. `s → t` has one edge, so it grows by 5: `−2 + 5 = 3`. The order flips, and Dijkstra on the shifted graph returns the wrong path.",
+      "explanation_ar": "الـ path اللي هو `s → v → t` فيه اتنين edges، فبيزيد بـ 10: `−4 + 10 = 6`. و`s → t` فيه edge واحد، فبيزيد بـ 5: `−2 + 5 = 3`. الترتيب بيتقلب، والـ Dijkstra على الـ graph بعد الإزاحة بيرجّع الـ path الغلط."
+    },
+    {
+      "id": "l5-negative-cycle",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "The cycle `b → a → e → b` has total length −1 and is reachable from `s`, and `d` is reachable from the cycle. What is the shortest-path distance from `s` to `d`?",
+      "options": [
+        "It is well defined and Dijkstra finds it",
+        "It is not well defined: each trip around the cycle makes the route 1 cheaper, without limit",
+        "It equals the length of the path that avoids the cycle",
+        "It is `+∞` because `d` is unreachable"
+      ],
+      "answer": 1,
+      "explanation": "Going around a negative cycle lowers the total every time, so for `d`, which the cycle can reach, there is no minimum: you can always find a cheaper route. Such a route repeats vertices, so it is a walk, not a path. Vertices the cycle can't reach (here `s` itself) keep their normal distances.",
+      "explanation_ar": "إنك تلف حوالين negative cycle بينزّل المجموع كل مرة، فبالنسبة لـ `d`، اللي الـ cycle تقدر توصله، مفيش أقل قيمة: دايمًا تقدر تلاقي طريق أرخص. والطريق ده بيكرر vertices، فهو walk مش path. والـ vertices اللي الـ cycle متقدرش توصلها (هنا `s` نفسه) بتفضل مسافاتها عادية."
+    },
+    {
+      "id": "l5-path-edge-bound",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "If a graph has no negative cycle, at most how many edges does a shortest path from `s` need?",
+      "options": [
+        "`n − 1`",
+        "`n`",
+        "`m`",
+        "`n(n − 1)/2`"
+      ],
+      "answer": 0,
+      "explanation": "Without a negative cycle, repeating a vertex can't make a path cheaper, so a shortest path can visit each of the `n` vertices at most once. A path through `n` distinct vertices has `n − 1` edges.",
+      "explanation_ar": "من غير negative cycle، تكرار vertex مينفعش يخلي الـ path أرخص، فأقصر path ممكن يعدي على كل vertex مرة واحدة على الأكتر، وعدد الـ vertices هو `n`. والـ path اللي بيعدي على `n` من الـ vertices المختلفة فيه `n − 1` من الـ edges."
+    },
+    {
+      "id": "l5-dp-recurrence",
+      "type": "mcq",
+      "topic": "Negative edge lengths",
+      "prompt": "Let `D(i, z)` be the length of a shortest walk (a route that may repeat vertices) from `s` to `z` using at most `i` edges. Which recurrence is right for `i ≥ 1`?",
+      "options": [
+        "`D(i, z) = D(i − 1, z) + 1`",
+        "`D(i, z) = min over edges (y, z) of D(i, y) + w(y, z)`",
+        "`D(i, z) = min{ D(i − 1, z), min over edges (y, z) of D(i − 1, y) + w(y, z) }`",
+        "`D(i, z) = max{ D(i − 1, z), D(i − 1, s) }`"
+      ],
+      "answer": 2,
+      "explanation": "A shortest walk with at most `i` edges either already uses at most `i − 1` edges, giving `D(i − 1, z)`, or ends with a last edge `(y, z)` after at most `i − 1` edges to `y`. The base case is `D(0, s) = 0` and `D(0, z) = ∞` for `z ≠ s`. When no negative cycle is reachable from `s`, `D(n − 1, z)` is the shortest-path distance.",
+      "explanation_ar": "أقصر walk فيه على الأكتر `i` من الـ edges يا إما بيستخدم أصلًا على الأكتر `i − 1` من الـ edges، وده بيدي `D(i − 1, z)`، يا إما بيخلص بـ edge أخير زي `(y, z)` بعد على الأكتر `i − 1` من الـ edges لحد `y`. الـ base case هو `D(0, s) = 0` و`D(0, z) = ∞` لما `z ≠ s`. ولما مفيش negative cycle ممكن توصلها من `s`، يبقى `D(n − 1, z)` هو مسافة الـ shortest path."
+    }
+  ]
+}

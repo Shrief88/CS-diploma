@@ -33,6 +33,32 @@ export const COURSES: readonly Course[] = [
       { n: 5, title: 'Queue' },
     ],
   },
+  {
+    code: 'CS506',
+    title: 'Operating Systems',
+    description: 'Operating system concepts with C examples: system structure, processes, threads, CPU scheduling, synchronization and memory.',
+    lang: 'c',
+    lectures: [
+      { n: 1, title: 'Introduction' },
+      { n: 2, title: 'Processes' },
+      { n: 3, title: 'Threads and Concurrency' },
+    ],
+  },
+  {
+    code: 'CS512',
+    title: 'Design and Analysis of Algorithms',
+    description: 'Designing and analyzing algorithms in Python: searching, sorting, greedy, graph algorithms and complexity.',
+    lang: 'python',
+    lectures: [
+      { n: 1, title: 'Introduction' },
+      { n: 2, title: 'Search and Sort' },
+      { n: 3, title: 'Greedy Algorithms' },
+      { n: 4, title: 'Graph Algorithms' },
+      { n: 5, title: 'Dijkstra' },
+      { n: 6, title: 'Minimum Spanning Tree' },
+      { n: 7, title: 'Bellman-Ford' },
+    ],
+  },
 ];
 
 /** URL segment for a course: /cs505/... */

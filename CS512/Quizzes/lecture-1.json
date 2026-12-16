@@ -1,0 +1,294 @@
+{
+  "lecture": 1,
+  "questions": [
+    {
+      "id": "l1-performance-factor",
+      "type": "truefalse",
+      "topic": "Why algorithms matter",
+      "prompt": "According to the 2010 report quoted in the lecture, in many areas the speedups from better algorithms have exceeded the speedups from faster processors.",
+      "answer": true,
+      "explanation": "The report says performance gains due to improvements in algorithms have vastly exceeded even the dramatic gains from increased processor speed. A faster processor divides the time by a constant, while a better algorithm can change how the time grows with the input.",
+      "explanation_ar": "التقرير بيقول إن المكسب في الأداء اللي جه من تحسين الـ algorithms عدّى بكتير حتى المكسب الكبير اللي جه من زيادة سرعة الـ processor. الـ processor الأسرع بيقسم الوقت على رقم ثابت، لكن الـ algorithm الأحسن ممكن يغيّر إزاي الوقت بيكبر مع الـ input."
+    },
+    {
+      "id": "l1-algorithm-definition",
+      "type": "mcq",
+      "topic": "What an algorithm is",
+      "prompt": "Which description best matches the lecture's definition of an algorithm?",
+      "options": [
+        "A program written in a specific programming language",
+        "A well-defined sequence of computational steps that transforms an input into an output",
+        "Any piece of hardware that performs calculations",
+        "A mathematical formula with no steps"
+      ],
+      "answer": 1,
+      "explanation": "An algorithm is a well-defined computational procedure: it takes some value(s) as input and produces some value(s) as output through precise steps. It is independent of any programming language; a program is one implementation of it.",
+      "explanation_ar": "الـ algorithm هو إجراء حسابي محدد كويس: بياخد قيمة أو أكتر كـ input ويطلّع قيمة أو أكتر كـ output بخطوات دقيقة. هو مش مربوط بأي لغة برمجة، والبرنامج ما هو إلا implementation واحد ليه."
+    },
+    {
+      "id": "l1-khwarizmi",
+      "type": "mcq",
+      "topic": "What an algorithm is",
+      "prompt": "The word **algorithm** comes from the name of which scholar?",
+      "options": [
+        "Gordon Moore",
+        "Leonardo Fibonacci",
+        "Muhammad ibn Musa Al-Khwarizmi",
+        "Alan Turing"
+      ],
+      "answer": 2,
+      "explanation": "Al-Khwarizmi worked at the House of Wisdom in Baghdad around 820 AD. His name was Latinized as Algorithmi, and the Old French word algorisme first meant the Arabic numeral system before it came to mean a general step-by-step recipe.",
+      "explanation_ar": "الخوارزمي اشتغل في بيت الحكمة في بغداد حوالي سنة 820 ميلادي. اسمه اتكتب باللاتيني Algorithmi، والكلمة الفرنساوي القديمة algorisme كان معناها الأول نظام الأرقام العربية، قبل ما يبقى معناها أي وصفة خطوة بخطوة."
+    },
+    {
+      "id": "l1-precompute-chess",
+      "type": "mcq",
+      "topic": "Why algorithms matter",
+      "prompt": "Why can't you precompute and store the best move for every possible chess game?",
+      "options": [
+        "Chess has no best moves",
+        "Computers can only store numbers, not chess positions",
+        "Looking up an answer is slower than computing it",
+        "There are about 10^123 possible games but only about 10^80 atoms in the observable universe"
+      ],
+      "answer": 3,
+      "explanation": "Experts estimate about 10^123 different chess games, far more than the roughly 10^80 atoms in the observable universe, so there is no physical way to store them all. Storage alone can't replace good algorithm design.",
+      "explanation_ar": "الخبراء بيقدّروا إن فيه حوالي 10^123 ماتش شطرنج مختلف، أكتر بكتير من حوالي 10^80 ذرة في الكون اللي نقدر نشوفه، فمفيش أي طريقة مادية تخزنهم كلهم. الـ storage لوحده ميقدرش يعوّض عن تصميم algorithms كويس."
+    },
+    {
+      "id": "l1-fib-values",
+      "type": "output",
+      "topic": "Fibonacci",
+      "prompt": "With `F(0) = 0`, `F(1) = 1` and `F(n) = F(n-1) + F(n-2)`, what is `F(7)`?",
+      "accept": [
+        "13"
+      ],
+      "explanation": "The sequence is 0, 1, 1, 2, 3, 5, 8, 13, ... Counting from `F(0) = 0`, the value at index 7 is 13.",
+      "explanation_ar": "السلسلة هي 0، 1، 1، 2، 3، 5، 8، 13، ... ولو عدّيت من `F(0) = 0`، القيمة اللي عند الـ index رقم 7 هي 13."
+    },
+    {
+      "id": "l1-fibrecurs-output",
+      "type": "output",
+      "topic": "Fibonacci",
+      "prompt": "What does this print?",
+      "code": "def fib_recurs(n):\n    if n <= 1:\n        return n\n    return fib_recurs(n - 1) + fib_recurs(n - 2)\n\nprint(fib_recurs(6))",
+      "accept": [
+        "8"
+      ],
+      "explanation": "`fib_recurs` follows the definition directly, so it returns `F(6)`. The sequence 0, 1, 1, 2, 3, 5, 8 gives 8 at index 6.",
+      "explanation_ar": "الـ `fib_recurs` ماشية ورا التعريف بالظبط، فبترجّع `F(6)`. السلسلة 0، 1، 1، 2، 3، 5، 8 بتدي 8 عند الـ index رقم 6."
+    },
+    {
+      "id": "l1-fibrecurs-recurrence",
+      "type": "mcq",
+      "topic": "Fibonacci",
+      "prompt": "Let `T(n)` be the number of lines `FibRecurs(n)` executes. Which recurrence does the lecture give?",
+      "code": "FibRecurs(n)\n    if n ≤ 1:\n        return n\n    else:\n        return FibRecurs(n − 1) + FibRecurs(n − 2)",
+      "codeLang": "text",
+      "options": [
+        "`T(n) = 2` if `n ≤ 1`, else `T(n − 1) + 3`",
+        "`T(n) = 2n + 2`",
+        "`T(n) = 2` if `n ≤ 1`, else `T(n − 1) + T(n − 2) + 3`",
+        "`T(n) = 1` if `n ≤ 1`, else `2T(n − 1)`"
+      ],
+      "answer": 2,
+      "explanation": "For `n ≤ 1` it runs 2 lines (the test and `return n`). Otherwise it runs 3 lines of its own plus everything both recursive calls run, so `T(n) = T(n − 1) + T(n − 2) + 3`. `2n + 2` is the count for `FibList`.",
+      "explanation_ar": "لما `n ≤ 1` بينفذ سطرين (الاختبار و`return n`). غير كده بينفذ 3 سطور بتوعه وفوقهم كل اللي الـ calls الاتنين بينفذوه بالـ recursion، يعني `T(n) = T(n − 1) + T(n − 2) + 3`. أما `2n + 2` فده العدد بتاع `FibList`."
+    },
+    {
+      "id": "l1-fibrecurs-calls",
+      "type": "output",
+      "topic": "Fibonacci",
+      "prompt": "Counting the first call, how many times is `fib_recurs` called in total when you run `fib_recurs(4)`?",
+      "code": "def fib_recurs(n):\n    if n <= 1:\n        return n\n    return fib_recurs(n - 1) + fib_recurs(n - 2)\n\nfib_recurs(4)",
+      "accept": [
+        "9"
+      ],
+      "explanation": "A call with `n ≤ 1` is 1 call; otherwise it is 1 plus the calls of both children. calls(2) = 1 + 1 + 1 = 3, calls(3) = 1 + 3 + 1 = 5, calls(4) = 1 + 5 + 3 = 9.",
+      "explanation_ar": "الـ call اللي فيها `n ≤ 1` بتتحسب call واحدة، وغير كده بتبقى 1 زائد الـ calls بتاعة الاتنين اللي تحتها. calls(2) = 1 + 1 + 1 = 3، وcalls(3) = 1 + 3 + 1 = 5، وcalls(4) = 1 + 5 + 3 = 9."
+    },
+    {
+      "id": "l1-why-slow",
+      "type": "mcq",
+      "topic": "Fibonacci",
+      "prompt": "What is the main reason `FibRecurs` is so slow for large `n`?",
+      "options": [
+        "Adding two large numbers takes a long time",
+        "Python is a slow language",
+        "It computes the same Fibonacci values again and again in different branches of the recursion",
+        "The recursion never reaches its base case"
+      ],
+      "answer": 2,
+      "explanation": "In the call tree, `F(n−2)` is computed twice, `F(n−3)` three times, `F(n−4)` five times, and the repeats keep growing. The total work grows exponentially even though there are only `n + 1` different values to compute.",
+      "explanation_ar": "في الـ tree بتاعة الـ calls، `F(n−2)` بتتحسب مرتين، و`F(n−3)` تلات مرات، و`F(n−4)` خمس مرات، والتكرار بيفضل يكبر. الشغل كله بيكبر أُسيًا مع إن فيه `n + 1` قيمة مختلفة بس محتاجين نحسبها."
+    },
+    {
+      "id": "l1-fiblist-count",
+      "type": "output",
+      "topic": "Fibonacci",
+      "prompt": "Counting each line executed (the loop header counts once per iteration), how many lines does `FibList(50)` execute?",
+      "code": "FibList(n)\n    create an array F[0 ... n]\n    F[0] ← 0\n    F[1] ← 1\n    for i from 2 to n:\n        F[i] ← F[i − 1] + F[i − 2]\n    return F[n]",
+      "codeLang": "text",
+      "accept": [
+        "102"
+      ],
+      "explanation": "Four lines run once (create, `F[0]`, `F[1]`, `return`), and the loop header and body each run `n − 1 = 49` times: `4 + 2 × 49 = 102`, which matches the lecture's formula `T(n) = 2n + 2`.",
+      "explanation_ar": "أربع سطور بيتنفذوا مرة (الإنشاء، و`F[0]`، و`F[1]`، و`return`)، وسطر الـ loop والسطر اللي جواها كل واحد بيتنفذ `n − 1 = 49` مرة: `4 + 2 × 49 = 102`، وده نفس معادلة المحاضرة `T(n) = 2n + 2`."
+    },
+    {
+      "id": "l1-fiblist-idea",
+      "type": "truefalse",
+      "topic": "Fibonacci",
+      "prompt": "`FibList` is fast because it computes each Fibonacci number only once and stores it for reuse.",
+      "answer": true,
+      "explanation": "`FibList` fills the array from `F[0]` up to `F[n]`, and each entry is computed once from the two entries before it. Nothing is recomputed, so the work is linear in `n` instead of exponential.",
+      "explanation_ar": "الـ `FibList` بيملا الـ array من `F[0]` لحد `F[n]`، وكل خانة بتتحسب مرة واحدة من الخانتين اللي قبلها. مفيش حاجة بتتحسب تاني، فالشغل خطي في `n` بدل ما يبقى أُسي."
+    },
+    {
+      "id": "l1-pseudocode",
+      "type": "mcq",
+      "topic": "Pseudocode",
+      "prompt": "Which statement about pseudocode is true?",
+      "options": [
+        "It must compile in at least one programming language",
+        "It is only used for recursive algorithms",
+        "It is meant for human reading and leaves out details such as variable declarations",
+        "It always runs faster than real code"
+      ],
+      "answer": 2,
+      "explanation": "Pseudocode borrows the structure of a programming language (`if`, `for`, indentation) but is written for people. It omits machine details like declarations and language-specific syntax so you can focus on the algorithm.",
+      "explanation_ar": "الـ pseudocode بياخد شكل لغة البرمجة (`if`، و`for`، والـ indentation) بس معمول عشان البني آدمين يقروه. بيسيب تفاصيل الجهاز زي الـ declarations والـ syntax الخاص بكل لغة عشان تركز على الـ algorithm."
+    },
+    {
+      "id": "l1-best-case-call",
+      "type": "mcq",
+      "topic": "Best, worst and average case",
+      "prompt": "Using the slides' `linearSearch`, which call is the **best case**?",
+      "code": "def linearSearch(L, x):\n    for e in L:\n        if e == x:\n            return True\n    return False",
+      "options": [
+        "`linearSearch([14, 15, 6, 27, 13, 16, 25, 11, 7], 15)`",
+        "`linearSearch([20, 10, 1, 7, 4, 22, 25, 12, 31], 20)`",
+        "`linearSearch([9, 3, 12, 24, 7, 8, 23, 11, 19], 8)`",
+        "`linearSearch([13, 9, 22, 3, 10, 17, 11, 2, 12], 26)`"
+      ],
+      "answer": 1,
+      "explanation": "20 is the first element, so the loop compares once and returns `True`. In the first option, 15 is only the 2nd element, so that call needs two comparisons.",
+      "explanation_ar": "الـ 20 هو أول element، فالـ loop بتقارن مرة واحدة وبترجّع `True`. في أول اختيار، الـ 15 هو التاني بس، فالـ call دي محتاجة مقارنتين."
+    },
+    {
+      "id": "l1-worst-case-call",
+      "type": "truefalse",
+      "topic": "Best, worst and average case",
+      "prompt": "Using the `linearSearch` from the previous question, `linearSearch([4, 12, 20, 17, 9, 14, 7, 24, 6], 7)` is a worst-case input.",
+      "answer": false,
+      "explanation": "7 is the 7th of 9 elements, so the search stops after 7 comparisons. The worst case for linear search is a key that isn't in the list (or is last), which forces all 9 comparisons.",
+      "explanation_ar": "الـ 7 هو السابع من 9، فالبحث بيقف بعد 7 مقارنات. أسوأ حالة للـ linear search هي key مش موجود في الـ list (أو موجود في الآخر)، وده بيجبره يعمل الـ 9 مقارنات كلهم."
+    },
+    {
+      "id": "l1-why-worst",
+      "type": "mcq",
+      "topic": "Best, worst and average case",
+      "prompt": "Why do algorithm analyses usually focus on the worst case for inputs of a given size `n`?",
+      "options": [
+        "It is a guarantee: the algorithm never takes longer, whatever the input",
+        "It is the case that happens most often",
+        "It is always equal to the average case",
+        "It is the easiest case to make fast"
+      ],
+      "answer": 0,
+      "explanation": "Among all inputs of size `n`, the worst case gives an upper limit that holds for every one of them. The best case is often unrealistically lucky, and the average case is an expected cost that needs an assumption about how inputs are distributed.",
+      "explanation_ar": "من بين كل الـ inputs اللي حجمها `n`، أسوأ حالة بتديك حد أعلى بيمشي على كل واحد فيهم. أحسن حالة غالبًا بتبقى حظ مش واقعي، والحالة المتوسطة تكلفة متوقعة محتاجة افتراض عن توزيع الـ inputs."
+    },
+    {
+      "id": "l1-timer-weakness",
+      "type": "mcq",
+      "topic": "Evaluating efficiency",
+      "prompt": "Which is **not** a weakness of measuring an algorithm with a timer?",
+      "options": [
+        "The time depends on the implementation and language",
+        "The time varies between computers",
+        "A few measurements can't express a relationship between input size and time",
+        "It requires counting every operation by hand"
+      ],
+      "answer": 3,
+      "explanation": "Timing needs no counting at all; you just read the clock. Its weaknesses are that the result depends on the implementation and the machine and gives no formula in terms of input size.",
+      "explanation_ar": "القياس بالوقت مش محتاج عد خالص، إنت بتقرا الساعة وخلاص. نقط ضعفه إن النتيجة بتعتمد على الـ implementation والجهاز، ومش بتديك معادلة بدلالة حجم الـ input."
+    },
+    {
+      "id": "l1-time-clock",
+      "type": "truefalse",
+      "topic": "Evaluating efficiency",
+      "prompt": "The slide code `t0 = time.clock()` still runs on current versions of Python 3.",
+      "answer": false,
+      "explanation": "`time.clock()` was removed in Python 3.8, so the call raises `AttributeError`. Use `time.perf_counter()` to time code today.",
+      "explanation_ar": "الـ `time.clock()` اتشالت في Python 3.8، فالـ call بتطلّع `AttributeError`. استخدم `time.perf_counter()` عشان تقيس وقت الكود النهارده."
+    },
+    {
+      "id": "l1-mysum-count",
+      "type": "output",
+      "topic": "Evaluating efficiency",
+      "prompt": "The slides count 1 operation before the loop and 3 operations per iteration (assign `i`, add, assign), treating the loop as running `x` times. How many operations is that for `mysum(10)`?",
+      "code": "def mysum(x):\n    total = 0\n    for i in range(x + 1):\n        total += i\n    return total",
+      "accept": [
+        "31"
+      ],
+      "explanation": "`1 + 3 × 10 = 31`, the slides' formula `1 + 3x`. Counting the loop as the `x + 1` iterations it really runs, plus the `return`, would give `3x + 5 = 35`; both grow linearly, which is what matters.",
+      "explanation_ar": "`1 + 3 × 10 = 31`، ودي معادلة الـ slides اللي هي `1 + 3x`. لو حسبت الـ loop بعدد اللفات الحقيقي `x + 1` وكمان الـ `return`، هتطلع `3x + 5 = 35`. الاتنين بيكبروا خطيًا، وده اللي يهم."
+    },
+    {
+      "id": "l1-linear-worst-count",
+      "type": "mcq",
+      "topic": "Evaluating efficiency",
+      "prompt": "With `n` elements in `L`, how many steps does this `linearSearch` take in the worst case, counting each assignment of `e`, each comparison and the final `return`?",
+      "options": [
+        "`n`",
+        "`n + 2`",
+        "`1`",
+        "`2n + 1`"
+      ],
+      "answer": 3,
+      "explanation": "When `x` is absent, the loop runs `n` times, and each time it assigns `e` and compares `e == x` (2 steps). After the loop, `return False` runs once: `2n + 1`.",
+      "code": "def linearSearch(L, x):\n    for e in L:\n        if e == x:\n            return True\n    return False",
+      "explanation_ar": "لما `x` ميكونش موجود، الـ loop بتلف `n` مرة، وكل مرة بتعمل assign لـ `e` وبتقارن `e == x` (خطوتين). بعد الـ loop، `return False` بيتنفذ مرة: `2n + 1`."
+    },
+    {
+      "id": "l1-linear-best-count",
+      "type": "mcq",
+      "topic": "Evaluating efficiency",
+      "prompt": "The slides answer the best-case step count for the `linearSearch` from the previous question with an empty list. How many steps does it take then?",
+      "options": [
+        "1",
+        "0",
+        "2",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "With an empty list the loop body never runs, and only `return False` executes: 1 step. For a non-empty list with `x` first it is 3 steps; either way, the best case is a constant.",
+      "explanation_ar": "مع list فاضية جسم الـ loop عمره ما بيتنفذ، وبيتنفذ `return False` بس: خطوة واحدة. مع list مش فاضية و`x` في الأول بتبقى 3 خطوات، وفي الحالتين أحسن حالة رقم ثابت."
+    },
+    {
+      "id": "l1-counting-vs-timer",
+      "type": "truefalse",
+      "topic": "Evaluating efficiency",
+      "prompt": "Counting operations gives the same count on every computer, but the count still depends on how the code is written and which operations you choose to count.",
+      "answer": true,
+      "explanation": "Counting removes the machine from the picture and gives a formula in the input size. But it still depends on the implementation, and there is no fixed rule for which operations count, so two people can get `1 + 3x` and `3x + 5` for the same code.",
+      "explanation_ar": "العد بيشيل الجهاز من الحسبة وبيديك معادلة بدلالة حجم الـ input. بس لسه بيعتمد على الـ implementation، ومفيش قاعدة ثابتة لأنهي عمليات تتعد، فاتنين ممكن يطلعوا `1 + 3x` و`3x + 5` لنفس الكود."
+    },
+    {
+      "id": "l1-order-of-growth",
+      "type": "mcq",
+      "topic": "Evaluating efficiency",
+      "prompt": "Which pair of counts has the **same** order of growth?",
+      "options": [
+        "`2n + 1` and `3n + 5`",
+        "`2n + 2` and `n²`",
+        "`n` and `2^n`",
+        "`5` and `n`"
+      ],
+      "answer": 0,
+      "explanation": "Order of growth drops constant factors and smaller terms. `2n + 1` and `3n + 5` both grow linearly: double `n` and each roughly doubles. The other pairs mix linear with quadratic or exponential, or constant with linear.",
+      "explanation_ar": "الـ order of growth بيرمي المعاملات الثابتة والحدود الأصغر. `2n + 1` و`3n + 5` الاتنين بيكبروا خطيًا: ضاعف `n` وكل واحد فيهم هيتضاعف تقريبًا. باقي الاختيارات بتخلط الخطي مع التربيعي أو الأُسي، أو الثابت مع الخطي."
+    }
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "lecture": 4,
+  "questions": [
+    {
+      "id": "l4-graph-definition",
+      "type": "mcq",
+      "topic": "Graph basics",
+      "prompt": "In algorithms, what does a graph `G = (V, E)` represent?",
+      "options": [
+        "A plot of a function against an x-axis and a y-axis",
+        "A sorted list of numbers with a search key",
+        "A table of keys and the buckets they hash to",
+        "A set of objects (vertices) and the pairwise relationships between them (edges)"
+      ],
+      "answer": 3,
+      "explanation": "In algorithms, a graph is a set of vertices (the objects, such as people) and a set of edges (pairwise relationships, such as friendships). The x-y plot is what the word means in everyday use, not here.",
+      "explanation_ar": "في الـ algorithms، الـ graph عبارة عن set من الـ vertices (الـ objects، زي الناس) وset من الـ edges (العلاقات اللي بين كل اتنين، زي الصداقات). أما الرسم البياني اللي فيه x وy فده معنى الكلمة في الكلام العادي، مش هنا."
+    },
+    {
+      "id": "l4-directed-edge",
+      "type": "mcq",
+      "topic": "Graph basics",
+      "prompt": "In a directed graph, the edge `(v, w)` goes from `v` to `w`. What are `v` and `w` called?",
+      "options": [
+        "`v` is the tail and `w` is the head",
+        "`v` is the head and `w` is the tail",
+        "Both are called endpoints and the order doesn't matter",
+        "`v` is the parent and `w` is the root"
+      ],
+      "answer": 0,
+      "explanation": "A directed edge is an ordered pair that travels from its first vertex, the **tail**, to its second vertex, the **head**. Order only stops mattering in an undirected graph, where `(v, w)` and `(w, v)` are the same edge.",
+      "explanation_ar": "الـ directed edge عبارة عن ordered pair بيمشي من أول vertex فيه، واسمه الـ **tail**، لتاني vertex فيه، واسمه الـ **head**. الترتيب بيبطل يفرق بس في الـ undirected graph، اللي فيه `(v, w)` و`(w, v)` هما نفس الـ edge."
+    },
+    {
+      "id": "l4-undirected-unordered",
+      "type": "truefalse",
+      "topic": "Graph basics",
+      "prompt": "In an undirected graph, `(v, w)` and `(w, v)` describe the same edge.",
+      "answer": true,
+      "explanation": "An undirected edge is an unordered pair `{v, w}`, so there is no difference between `(v, w)` and `(w, v)`. In a directed graph they would be two different edges, one in each direction.",
+      "explanation_ar": "الـ undirected edge عبارة عن unordered pair زي `{v, w}`، فمفيش أي فرق بين `(v, w)` و`(w, v)`. في الـ directed graph كانوا هيبقوا اتنين edges مختلفين، واحد في كل اتجاه."
+    },
+    {
+      "id": "l4-which-directed",
+      "type": "mcq",
+      "topic": "Graph basics",
+      "prompt": "Which of these is most naturally modeled as a **directed** graph?",
+      "options": [
+        "Friendships on a social network where friendship is mutual",
+        "Two actors who appeared in the same movie",
+        "Hyperlinks between web pages",
+        "Road segments in a city where every road is two-way"
+      ],
+      "answer": 2,
+      "explanation": "A hyperlink goes from the page that contains it to the page it points to, and the target page doesn't have to link back, so the edge has a direction. Mutual friendship, co-starring and two-way roads are symmetric, so undirected edges fit them.",
+      "explanation_ar": "الـ hyperlink بيمشي من الصفحة اللي فيها الـ link للصفحة اللي بيشاور عليها، والصفحة التانية مش لازم يبقى فيها link راجع، فالـ edge ليه اتجاه. أما الصداقة المتبادلة، والتمثيل في نفس الفيلم، والطرق اللي في الاتجاهين، فكلها علاقات متماثلة (symmetric)، فالـ undirected edges هي اللي تناسبها."
+    },
+    {
+      "id": "l4-config-graph",
+      "type": "mcq",
+      "topic": "Graph basics",
+      "prompt": "In the configuration graph of a 2×2×2 Rubik's cube, what are the vertices and the edges?",
+      "options": [
+        "Vertices are the cube's colors; edges join colors that touch",
+        "Vertices are possible states of the cube; edges are basic moves between states",
+        "Vertices are moves; edges join moves that can follow each other",
+        "Vertices are the 8 small cubes; edges join cubes that touch"
+      ],
+      "answer": 1,
+      "explanation": "A configuration graph has one vertex for every possible state (arrangement) and one edge for every basic move that turns one state into another. Searching outward from the solved state in layers finds the fewest moves to solve any arrangement.",
+      "explanation_ar": "الـ configuration graph فيه vertex واحد لكل state ممكنة (يعني كل ترتيب)، وedge واحد لكل حركة أساسية بتحول state لـ state تانية. ولما تعمل search من الـ state المحلولة لبرا على layers، بتلاقي أقل عدد حركات يحل أي ترتيب."
+    },
+    {
+      "id": "l4-s7-directed-connectivity",
+      "type": "truefalse",
+      "topic": "Graph basics",
+      "prompt": "Every directed graph on `n` vertices with at least `n − 1` edges is connected (every vertex can reach every other vertex along the edge directions, also called strongly connected). (Practice sheet Q7)",
+      "answer": false,
+      "explanation": "Counterexample: vertices `A, B, C` with directed edges `(A, B)`, `(B, C)`, `(A, C)`. That is 3 edges, more than `n − 1 = 2`, but `C` has no outgoing edge, so there is no path from `C` to `A`: not strongly connected. (Ignoring directions it is in one piece, which is called weakly connected; a directed triangle plus an isolated fourth vertex fails even that, with `n − 1 = 3` edges.)",
+      "explanation_ar": "الـ counterexample: الـ vertices هي `A, B, C` والـ directed edges هي `(A, B)` و`(B, C)` و`(A, C)`. دول 3 edges، أكتر من `n − 1 = 2`، بس `C` مفيش منه ولا edge طالع، فمفيش path من `C` لـ `A`: يبقى مش strongly connected. (لو تجاهلت الاتجاهات هتلاقيه حتة واحدة، وده اسمه weakly connected؛ أما directed triangle ومعاه vertex رابع لوحده فبيفشل حتى في ده، وفيه `n − 1 = 3` من الـ edges.)"
+    },
+    {
+      "id": "l4-min-max-edges",
+      "type": "mcq",
+      "topic": "Graph size and density",
+      "prompt": "An undirected graph has `n` vertices, no parallel edges and no self-loops, and is connected. What are the minimum and maximum numbers of edges it can have?",
+      "options": [
+        "`0` and `n(n − 1)/2`",
+        "`n − 1` and `n²`",
+        "`n` and `n(n − 1)`",
+        "`n − 1` and `n(n − 1)/2`"
+      ],
+      "answer": 3,
+      "explanation": "Connecting `n` vertices takes at least `n − 1` edges (for example, a path through all of them). Without parallel edges or self-loops, each of the `n(n − 1)/2` pairs of different vertices has at most one edge. With `n ≥ 2`, zero edges is only possible if the graph doesn't have to be connected.",
+      "explanation_ar": "عشان توصل `n` من الـ vertices محتاج على الأقل `n − 1` من الـ edges (مثلًا، path بيعدي عليهم كلهم). ومن غير parallel edges ولا self-loops، عدد الـ pairs اللي فيها اتنين vertices مختلفين هو `n(n − 1)/2`، وكل pair منهم بيبقى بينه edge واحد بالكتير. ومع `n ≥ 2`، إن مايبقاش فيه ولا edge ده ممكن بس لو الـ graph مش لازم يبقى connected."
+    },
+    {
+      "id": "l4-max-edges-count",
+      "type": "output",
+      "topic": "Graph size and density",
+      "prompt": "A connected undirected graph has 8 vertices, no parallel edges and no self-loops. What is the largest number of edges it can have?",
+      "accept": [
+        "28"
+      ],
+      "explanation": "The maximum is one edge for every pair of different vertices: `n(n − 1)/2 = 8 · 7 / 2 = 28`. (If self-loops were allowed, each vertex could add one more.)",
+      "explanation_ar": "أكبر عدد هو edge واحد لكل pair من الـ vertices المختلفة: `n(n − 1)/2 = 8 · 7 / 2 = 28`. (لو الـ self-loops مسموحة، كل vertex كان ممكن يزود edge كمان.)"
+    },
+    {
+      "id": "l4-connected-exactly",
+      "type": "truefalse",
+      "topic": "Graph size and density",
+      "prompt": "Every undirected connected graph on `n` vertices has exactly `n − 1` edges.",
+      "answer": false,
+      "explanation": "`n − 1` is only the minimum. A cycle on `n` vertices (`1 − 2 − ... − n − 1`) is connected and has `n` edges, and the complete graph has `n(n − 1)/2`.",
+      "explanation_ar": "الـ `n − 1` ده بس أقل عدد. الـ cycle اللي على `n` من الـ vertices (`1 − 2 − ... − n − 1`) هي connected وفيها `n` من الـ edges، والـ complete graph فيه `n(n − 1)/2`."
+    },
+    {
+      "id": "l4-parallel-edges",
+      "type": "truefalse",
+      "topic": "Graph size and density",
+      "prompt": "If parallel edges are allowed, a graph with just two vertices can have as many edges as you like.",
+      "answer": true,
+      "explanation": "Parallel edges are several edges with the same two endpoints. If they are allowed, nothing limits how many edges can join the same pair, so `m` is not bounded by `n` at all. That is why the `n(n − 1)/2` maximum for undirected graphs (and `n(n − 1)` for directed ones) assumes no parallel edges and no self-loops.",
+      "explanation_ar": "الـ parallel edges هي كذا edge ليهم نفس الـ endpoints الاتنين. لو مسموحة، مفيش حاجة بتحدد كام edge ممكن يوصلوا نفس الـ pair، فـ `m` مش محدود بـ `n` خالص. وعشان كده الـ maximum اللي هو `n(n − 1)/2` للـ undirected graphs (و`n(n − 1)` للـ directed) بيفترض إن مفيش parallel edges ولا self-loops."
+    },
+    {
+      "id": "l4-sparse-dense",
+      "type": "mcq",
+      "topic": "Graph size and density",
+      "prompt": "A graph has `n` vertices and about `5n` edges. How would you classify it?",
+      "options": [
+        "Dense, because it has more edges than vertices",
+        "Dense, because `5n` is `Ω(n² / log n)`",
+        "Sparse, because its edge count is close to linear in `n`",
+        "Neither; density only applies to directed graphs"
+      ],
+      "answer": 2,
+      "explanation": "A graph is sparse when `m` is close to linear in `n` and dense when it is close to quadratic. `5n` is linear, so the graph is sparse. Graphs with `O(n log n)` edges usually count as sparse, and `5n` is much smaller than that.",
+      "explanation_ar": "الـ graph بيبقى sparse لما `m` يبقى قريب من إنه خطي في `n`، وdense لما يبقى قريب من إنه تربيعي. و`5n` خطي، فالـ graph ده sparse. والـ graphs اللي فيها `O(n log n)` من الـ edges عادةً بتتحسب sparse، و`5n` أصغر من كده بكتير."
+    },
+    {
+      "id": "l4-adj-list-space",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "How much space do adjacency lists take for a graph with `n` vertices and `m` edges?",
+      "options": [
+        "`Θ(m + n)`",
+        "`Θ(n)`",
+        "`Θ(n²)`",
+        "`Θ(m · n)`"
+      ],
+      "answer": 0,
+      "explanation": "There is one entry per vertex (`n`), and the lists together hold `2m` items for an undirected graph (each edge appears in both endpoints' lists) or `m` for a directed one. That totals `Θ(m + n)`.",
+      "explanation_ar": "فيه entry واحد لكل vertex (يعني `n`)، والـ lists كلها مع بعض فيها `2m` من الـ items في الـ undirected graph (عشان كل edge بيظهر في الـ lists بتاعة الـ endpoints الاتنين) أو `m` في الـ directed. والمجموع `Θ(m + n)`."
+    },
+    {
+      "id": "l4-adj-matrix-space",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "How much space does the adjacency matrix take for a graph with `n` vertices and `m` edges?",
+      "options": [
+        "`Θ(m)`",
+        "`Θ(n²)`",
+        "`Θ(m + n)`",
+        "`Θ(n log n)`"
+      ],
+      "answer": 1,
+      "explanation": "The matrix has one entry for every ordered pair of vertices, `n × n` entries, whether or not there is an edge. So it takes `Θ(n²)` space even when `m` is small.",
+      "explanation_ar": "الـ matrix فيها entry واحد لكل ordered pair من الـ vertices، يعني `n × n` من الـ entries، سواء فيه edge أو لأ. فهي بتاخد مساحة `Θ(n²)` حتى لو `m` صغير."
+    },
+    {
+      "id": "l4-adj-list-print",
+      "type": "output",
+      "topic": "Graph representations",
+      "prompt": "What does this print?",
+      "code": "graph = {\n    1: [2],\n    2: [1, 3, 4],\n    3: [2, 4],\n    4: [2, 3],\n}\nprint(graph[2])",
+      "accept": [
+        "[1,3,4]"
+      ],
+      "explanation": "`graph[2]` is vertex 2's adjacency list: its neighbors 1, 3 and 4. In an undirected graph each edge appears in both lists, so 2 also appears in `graph[1]`, `graph[3]` and `graph[4]`.",
+      "explanation_ar": "الـ `graph[2]` هي الـ adjacency list بتاعة vertex 2: الـ neighbors بتوعه 1 و3 و4. وفي الـ undirected graph كل edge بيظهر في الـ lists الاتنين، فـ 2 كمان بيظهر في `graph[1]` و`graph[3]` و`graph[4]`."
+    },
+    {
+      "id": "l4-list-items-count",
+      "type": "output",
+      "topic": "Graph representations",
+      "prompt": "An undirected graph without self-loops has 6 vertices and 9 edges. How many items are there in all its adjacency lists together?",
+      "accept": [
+        "18"
+      ],
+      "explanation": "Each undirected edge `{v, w}` appears twice, once in `v`'s list and once in `w`'s list, so the lists hold `2m = 2 · 9 = 18` items.",
+      "explanation_ar": "كل undirected edge زي `{v, w}` بيظهر مرتين، مرة في الـ list بتاعة `v` ومرة في الـ list بتاعة `w`، فالـ lists فيها `2m = 2 · 9 = 18` من الـ items."
+    },
+    {
+      "id": "l4-matrix-symmetric",
+      "type": "truefalse",
+      "topic": "Graph representations",
+      "prompt": "The adjacency matrix of an undirected graph is always symmetric: `A[i][j] = A[j][i]`.",
+      "answer": true,
+      "explanation": "The undirected edge `{i, j}` is the same as `{j, i}`, so if one entry is 1 the other is too. A directed graph's matrix doesn't have to be symmetric: row is the source, column is the destination.",
+      "explanation_ar": "الـ undirected edge اللي هو `{i, j}` هو نفسه `{j, i}`، فلو entry منهم قيمته 1 يبقى التاني كمان 1. أما الـ matrix بتاعة الـ directed graph فمش لازم تبقى symmetric: الـ row هو الـ source، والـ column هو الـ destination."
+    },
+    {
+      "id": "l4-matrix-directed-row",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "A directed graph has the edges `1 → 3`, `2 → 4`, `3 → 2`, `3 → 4` and `4 → 3`. What is row 3 of its adjacency matrix (columns 1 to 4)?",
+      "options": [
+        "`1 1 0 1`",
+        "`1 0 0 1`",
+        "`0 0 1 1`",
+        "`0 1 0 1`"
+      ],
+      "answer": 3,
+      "explanation": "Row 3 lists where vertex 3's edges go (row = source, column = destination). Vertex 3 has edges to 2 and 4, so the row is `0 1 0 1`. The edge `1 → 3` shows up in row 1, column 3, not in row 3.",
+      "explanation_ar": "الـ row رقم 3 بيوريك الـ edges بتاعة vertex 3 رايحة فين (الـ row هو الـ source، والـ column هو الـ destination). الـ vertex 3 طالع منه edges لـ 2 و4، فالـ row بيبقى `0 1 0 1`. والـ edge اللي هو `1 → 3` بيظهر في الـ row رقم 1، الـ column رقم 3، مش في الـ row رقم 3."
+    },
+    {
+      "id": "l4-self-loop",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "How does a self-loop at vertex `i` appear in the adjacency matrix?",
+      "options": [
+        "As a 1 on the diagonal, at `A[i][i]`",
+        "As a 1 in every entry of row `i`",
+        "It can't be represented in a matrix",
+        "As a 2 in `A[i][i]`"
+      ],
+      "answer": 0,
+      "explanation": "A self-loop is the edge `(i, i)`, from vertex `i` to itself, so its entry is `A[i][i]`, on the diagonal. For example, a self-loop at vertex 1 puts a 1 in the top-left corner of the matrix.",
+      "explanation_ar": "الـ self-loop هو الـ edge اللي هو `(i, i)`، من الـ vertex اللي هو `i` لنفسه، فالـ entry بتاعه هو `A[i][i]`، على الـ diagonal. مثلًا، self-loop عند vertex 1 بيحط 1 في الركن اللي فوق على الشمال في الـ matrix."
+    },
+    {
+      "id": "l4-which-representation",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "Which representation suits the Web graph (at least `10¹⁰` pages, each linking to a few others)?",
+      "options": [
+        "The adjacency matrix",
+        "Either one; both take about the same space",
+        "Adjacency lists",
+        "Neither; the Web can't be modeled as a graph"
+      ],
+      "answer": 2,
+      "explanation": "The Web graph is very sparse. Its adjacency matrix would have about `(10¹⁰)² = 10²⁰` entries, far too many to store, while adjacency lists only need space proportional to pages plus links. Fast `O(1)` edge checks don't make up for that; the matrix is only a good fit for dense graphs.",
+      "explanation_ar": "الـ Web graph ده sparse جدًا. الـ adjacency matrix بتاعته كان هيبقى فيها حوالي `(10¹⁰)² = 10²⁰` من الـ entries، وده كتير جدًا مينفعش يتخزن، في حين إن الـ adjacency lists محتاجة بس مساحة بتتناسب مع عدد الصفحات زائد عدد الـ links. والـ edge checks السريعة اللي بتاخد `O(1)` مش بتعوض ده؛ الـ matrix بتبقى مناسبة بس للـ graphs الـ dense."
+    },
+    {
+      "id": "l4-neighbors-cost",
+      "type": "mcq",
+      "topic": "Graph representations",
+      "prompt": "With an adjacency matrix, what is the tight worst-case time to list all the neighbors of a vertex `v` in a graph with `n` vertices?",
+      "options": [
+        "`Θ(1)`",
+        "`Θ(deg(v))`",
+        "`Θ(n²)`",
+        "`Θ(n)`"
+      ],
+      "answer": 3,
+      "explanation": "You have to scan the whole row of `v`, all `n` entries, to find the 1s, even if `v` has only one neighbor, so it takes exactly `Θ(n)`. `Θ(n²)` would mean scanning the whole matrix. Adjacency lists give the neighbors directly in `deg(v)` steps, which is why BFS and DFS assume lists.",
+      "explanation_ar": "لازم تلف على الـ row بتاع `v` كله، يعني كل الـ entries اللي عددها `n`، عشان تلاقي الـ 1s، حتى لو `v` ليه neighbor واحد بس، فده بياخد `Θ(n)` بالظبط. أما `Θ(n²)` فمعناها إنك تلف على الـ matrix كلها. والـ adjacency lists بتديك الـ neighbors على طول في `deg(v)` خطوة، وعشان كده الـ BFS والـ DFS بيفترضوا lists."
+    },
+    {
+      "id": "l4-s8-matrix-to-list",
+      "type": "truefalse",
+      "topic": "Graph representations",
+      "prompt": "Given a graph on `n` vertices in its adjacency matrix, there is an `O(n²)` time algorithm to convert it into its adjacency list representation. (Practice sheet Q8)",
+      "answer": true,
+      "explanation": "Go through the matrix row by row and, for the vertex `u` of each row, append every `w` with `A[u][w] = 1` to `u`'s list. Each row takes `O(n)` and there are `n` rows, so the conversion takes `O(n²)`.",
+      "explanation_ar": "لف على الـ matrix row ورا row، ولكل vertex زي `u` بتاع row، ضيف كل `w` فيه `A[u][w] = 1` للـ list بتاعة `u`. كل row بياخد `O(n)`، وفيه `n` من الـ rows، فالتحويل بياخد `O(n²)`."
+    },
+    {
+      "id": "l4-hash-ops",
+      "type": "mcq",
+      "topic": "Hash tables",
+      "prompt": "How long do `Insert`, `Lookup` and `Delete` take in a hash table with a good hash function, when the table grows with its contents?",
+      "options": [
+        "`O(log n)` each, always",
+        "Constant time each, in expectation",
+        "`O(n)` each, always",
+        "Constant for `Insert`, `O(n)` for the other two, always"
+      ],
+      "answer": 1,
+      "explanation": "With chaining, `Lookup`, `Delete` and a check for duplicates cost `O(1 + length of the key's bucket list)`. A good hash function spreads the keys evenly, and a table that adds buckets as it fills keeps the average list length (`k / b` for `k` keys in `b` buckets) below a small constant, so these take constant time **in expectation**. Inserting a key known to be new at the head of its list is `O(1)` (expected amortized `O(1)` counting resizes). In a bad case where many keys collide, one operation can take `O(k)`.",
+      "explanation_ar": "مع الـ chaining، الـ `Lookup` والـ `Delete` والـ check على التكرار تكلفتهم `O(1 + length of the key's bucket list)`، يعني واحد زائد طول الـ list بتاعة الـ bucket بتاع الـ key. الـ hash function الكويسة بتوزع الـ keys بالتساوي، والـ table اللي بيزود buckets لما يتملي بيخلي متوسط طول الـ list (`k / b` لما يبقى عندك `k` من الـ keys في `b` من الـ buckets) أقل من constant صغير، فالـ operations دي بتاخد وقت ثابت **in expectation** (يعني متوقع). وإنك تضيف key عارف إنه جديد في أول (head) الـ list بتاعته بياخد `O(1)` (ولو حسبت الـ resizes يبقى `O(1)` بشكل expected amortized). وفي حالة وحشة لو keys كتير حصل بينهم collision، operation واحدة ممكن تاخد `O(k)`."
+    },
+    {
+      "id": "l4-hash-bucket",
+      "type": "output",
+      "topic": "Hash tables",
+      "prompt": "A hash table has 5 buckets and the hash function `h(x) = (13x + 2) mod 5`. Which bucket number does the key `7` go to?",
+      "accept": [
+        "3",
+        "B3",
+        "B₃"
+      ],
+      "explanation": "`13 · 7 + 2 = 93`, and `93 mod 5 = 3`, so 7 goes to bucket `B₃`. The key 2 also lands there (`28 mod 5 = 3`), so `B₃` holds a list of two keys.",
+      "explanation_ar": "`13 · 7 + 2 = 93`، و`93 mod 5 = 3`، فالـ 7 بيروح للـ bucket اللي هو `B₃`. والـ key اللي هو 2 بيقع هناك برضه (`28 mod 5 = 3`)، فالـ `B₃` بيبقى فيه list من اتنين keys."
+    },
+    {
+      "id": "l4-hash-chaining",
+      "type": "mcq",
+      "topic": "Hash tables",
+      "prompt": "In a hash table with chaining, what determines how long `Lookup(k)` takes?",
+      "options": [
+        "The length of the linked list in the bucket that `k` maps to",
+        "The total number of buckets",
+        "The size of the key `k` in bits",
+        "The number of keys inserted before `k`, in all buckets"
+      ],
+      "answer": 0,
+      "explanation": "Lookup computes `h(k)` and then walks the list in that one bucket, so its time is linear in that list's length. Keeping the lists short is what gives the expected `O(1)`.",
+      "explanation_ar": "الـ Lookup بيحسب `h(k)` وبعدين بيلف على الـ list اللي في الـ bucket ده بس، فالوقت بتاعه خطي في طول الـ list دي. وإنك تخلي الـ lists قصيرة هو اللي بيديك الـ `O(1)` المتوقع."
+    },
+    {
+      "id": "l4-search-goal",
+      "type": "mcq",
+      "topic": "Graph search",
+      "prompt": "What does the graph search problem ask for, given a graph `G` and a starting vertex `s`?",
+      "options": [
+        "The shortest path from `s` to every vertex, with edge weights",
+        "An order of the vertices sorted by degree",
+        "The vertices of `G` reachable from `s`",
+        "The number of edges in `G`"
+      ],
+      "answer": 2,
+      "explanation": "Graph search identifies the vertices reachable from `s`, meaning there is a path from `s` to them, without exploring anything twice. BFS can also compute fewest-edge distances along the way, but reachability is the core problem.",
+      "explanation_ar": "الـ graph search بيحدد الـ vertices اللي ممكن توصلها من `s`، يعني اللي فيه path ليها من `s`، من غير ما يستكشف أي حاجة مرتين. الـ BFS يقدر كمان يحسب المسافات بأقل عدد edges وهو ماشي، بس الـ reachability هي المشكلة الأساسية."
+    },
+    {
+      "id": "l4-reachable-directed",
+      "type": "mcq",
+      "topic": "Graph search",
+      "prompt": "A directed graph has the edges `s → u`, `s → v`, `u → v`, `w → u`, `w → v`. Which vertices are reachable from `s`?",
+      "options": [
+        "`{s, u, v, w}`",
+        "`{u, v}`",
+        "`{s}`",
+        "`{s, u, v}`"
+      ],
+      "answer": 3,
+      "explanation": "From `s` you can follow edges to `u` and `v`. `w` has edges out to `u` and `v`, but no edge points into `w`, so there is no path from `s` to `w`. Made undirected, the same graph would make all four vertices reachable.",
+      "explanation_ar": "من `s` تقدر تمشي على الـ edges لـ `u` و`v`. الـ `w` طالع منه edges لـ `u` و`v`، بس مفيش ولا edge داخل على `w`، فمفيش path من `s` لـ `w`. ولو نفس الـ graph بقى undirected، الأربع vertices كلهم هيبقوا reachable."
+    },
+    {
+      "id": "l4-generic-underspecified",
+      "type": "truefalse",
+      "topic": "Graph search",
+      "prompt": "Generic search is underspecified because several edges `(v, w)` with `v` explored and `w` unexplored can qualify in the same iteration, and it doesn't say which to choose.",
+      "answer": true,
+      "explanation": "The loop only requires some edge that crosses the frontier. Breadth-first search and depth-first search are two specific rules for which crossing edge to follow next.",
+      "explanation_ar": "الـ loop بتشترط بس إن يبقى فيه edge بيعدي الـ frontier. والـ breadth-first search والـ depth-first search هما قاعدتين محددتين بتقول أنهي edge من اللي بيعدوا هتمشي عليه بعد كده."
+    },
+    {
+      "id": "l4-bfs-structure",
+      "type": "mcq",
+      "topic": "Breadth-first search",
+      "prompt": "Which data structure lets BFS run in linear time?",
+      "options": [
+        "A stack (last-in first-out)",
+        "A queue (first-in first-out)",
+        "A sorted array",
+        "A hash table of buckets"
+      ],
+      "answer": 1,
+      "explanation": "BFS removes vertices from the front of a queue and adds new ones at the end, so vertices leave in the order they were discovered: layer by layer. A stack would explore the newest vertex first, which is DFS.",
+      "explanation_ar": "الـ BFS بيشيل الـ vertices من أول الـ queue وبيضيف الجداد في آخرها، فالـ vertices بتطلع بنفس الترتيب اللي اتكتشفت بيه: layer ورا layer. أما الـ stack فكانت هتستكشف أحدث vertex الأول، وده الـ DFS."
+    },
+    {
+      "id": "l4-bfs-order",
+      "type": "output",
+      "topic": "Breadth-first search",
+      "prompt": "What does this print? (Write the vertices separated by spaces.)",
+      "code": "from collections import deque\n\ndef bfs(graph, s):\n    explored = {s}\n    order = [s]\n    Q = deque([s])\n    while Q:\n        v = Q.popleft()\n        for w in graph[v]:\n            if w not in explored:\n                explored.add(w)\n                order.append(w)\n                Q.append(w)\n    return order\n\ngraph = {\n    's': ['a', 'b'],\n    'a': ['s', 'c'],\n    'b': ['s', 'c', 'd'],\n    'c': ['a', 'b', 'd', 'e'],\n    'd': ['b', 'c', 'e'],\n    'e': ['c', 'd'],\n}\nprint(*bfs(graph, 's'))",
+      "accept": [
+        "s a b c d e",
+        "sabcde",
+        "['s','a','b','c','d','e']",
+        "s,a,b,c,d,e"
+      ],
+      "explanation": "`s` is removed first and adds `a, b`. Then `a` adds `c`, `b` adds `d` (because `s` and `c` are already explored), and `c` adds `e`. `d` and `e` add nothing. That is layer 0, layer 1 (`a, b`), layer 2 (`c, d`) and layer 3 (`e`).",
+      "explanation_ar": "الـ `s` بيطلع الأول وبيضيف `a, b`. بعدين `a` بيضيف `c`، و`b` بيضيف `d` (عشان `s` و`c` بقوا explored خلاص)، و`c` بيضيف `e`. والـ `d` والـ `e` مش بيضيفوا حاجة. يبقى عندنا layer 0، وlayer 1 (`a, b`)، وlayer 2 (`c, d`)، وlayer 3 (`e`)."
+    },
+    {
+      "id": "l4-bfs-mark-when",
+      "type": "mcq",
+      "topic": "Breadth-first search",
+      "prompt": "In BFS, why is a vertex marked as explored when it is **added** to the queue, not when it is removed?",
+      "options": [
+        "So that no vertex is added to the queue twice",
+        "So that BFS uses less memory for the `explored` set",
+        "Because a queue can't hold explored vertices",
+        "So that BFS explores the deepest vertex first"
+      ],
+      "answer": 0,
+      "explanation": "Once `w` is marked, every other neighbor that examines it sees it as explored and skips it. If marking waited until removal, `w` could be added once by each neighbor that sees it before it leaves the queue, wasting time and space.",
+      "explanation_ar": "أول ما `w` يتعلّم، أي neighbor تاني بيبص عليه هيشوف إنه بقى explored ويعديه. لو التعليم استنى لحد ما يطلع من الـ queue، الـ `w` ممكن يتضاف مرة من كل neighbor يشوفه قبل ما يطلع، وده تضييع للوقت والمساحة."
+    },
+    {
+      "id": "l4-bfs-layers",
+      "type": "mcq",
+      "topic": "Breadth-first search",
+      "prompt": "An undirected, connected graph has `n ≥ 2` vertices. What are the minimum and maximum numbers of BFS layers it can have?",
+      "options": [
+        "1 and `n − 1`",
+        "2 and `n − 1`",
+        "1 and `n`",
+        "2 and `n`"
+      ],
+      "answer": 3,
+      "explanation": "At least 2: if `s` is joined to every other vertex, they all land in layer 1. At most `n`: in a path with `s` at one end, every vertex is one layer further than the previous one, giving layers 0 to `n − 1`. (If `s` had no edges there would be only layer 0, which is why the slides' answer assumes a connected graph.)",
+      "explanation_ar": "على الأقل 2: لو `s` متوصل بكل الـ vertices التانية، كلهم هيقعوا في layer 1. وعلى الأكتر `n`: في path و`s` في طرف منه، كل vertex بيبقى أبعد بـ layer واحدة من اللي قبله، فبيطلع layers من 0 لـ `n − 1`. (لو `s` مكانش ليه ولا edge كان هيبقى فيه layer 0 بس، وعشان كده إجابة الـ slides بتفترض إن الـ graph connected.)"
+    },
+    {
+      "id": "l4-bfs-matrix",
+      "type": "mcq",
+      "topic": "Breadth-first search",
+      "prompt": "What is the worst-case running time of BFS if the graph is stored as an adjacency matrix instead of adjacency lists?",
+      "options": [
+        "`O(m + n)`",
+        "`O(m)`",
+        "`O(n²)`",
+        "`O(n log n)`"
+      ],
+      "answer": 2,
+      "explanation": "Each of up to `n` removed vertices needs its neighbors, and with a matrix that means scanning a row of `n` entries. That is `O(n²)` in total, even for a sparse graph.",
+      "explanation_ar": "كل واحد من الـ vertices اللي بيطلعوا، وعددهم لحد `n`، محتاج الـ neighbors بتوعه، ومع الـ matrix ده معناه إنك تلف على row فيه `n` من الـ entries. وده `O(n²)` في المجموع، حتى لو الـ graph sparse."
+    },
+    {
+      "id": "l4-s5-bfs-linear",
+      "type": "truefalse",
+      "topic": "Breadth-first search",
+      "prompt": "BFS is a linear time algorithm (it runs in time `O(N)` on inputs of size `N`). (Practice sheet Q5)",
+      "answer": true,
+      "explanation": "With adjacency lists (and `O(1)` marking, expected for a hash set), BFS runs in `O(m + n)`: each vertex enters the queue at most once, and each reached vertex's list is scanned once. The input, the adjacency lists, has size `N = Θ(n + m)`, so the running time is `O(N)`.",
+      "explanation_ar": "مع الـ adjacency lists (وتعليم بياخد `O(1)`، وده المتوقع مع hash set)، الـ BFS بياخد `O(m + n)`: كل vertex بيدخل الـ queue مرة واحدة بالكتير، والـ list بتاعة كل vertex بنوصله بنلف عليها مرة واحدة. والـ input، اللي هو الـ adjacency lists، حجمه `N = Θ(n + m)`، فالـ running time هو `O(N)`."
+    },
+    {
+      "id": "l4-s6-bfs-tree-unique",
+      "type": "truefalse",
+      "topic": "Breadth-first search",
+      "prompt": "For any graph, there is a unique BFS tree for it. (Practice sheet Q6)",
+      "answer": false,
+      "explanation": "The BFS tree keeps the edge through which each vertex was discovered, and that depends on the order of the adjacency lists. In the cycle `v₁ − v₂ − v₃ − v₄ − v₁`, BFS from `v₁` discovers `v₃` from `v₂` or from `v₄`, depending on which of them is dequeued first: two different trees.",
+      "explanation_ar": "الـ BFS tree بتحتفظ بالـ edge اللي كل vertex اتكتشف من خلاله، وده بيعتمد على ترتيب الـ adjacency lists. في الـ cycle اللي هي `v₁ − v₂ − v₃ − v₄ − v₁`، الـ BFS من `v₁` بيكتشف `v₃` يا من `v₂` يا من `v₄`، حسب مين فيهم بيتعمله dequeue الأول: يبقى اتنين trees مختلفين."
+    },
+    {
+      "id": "l4-s1-tree-bfs",
+      "type": "output",
+      "topic": "Breadth-first search",
+      "prompt": "A binary tree has root `A` with children `B` (left) and `C` (right). `B` has children `D` and `E`; `C` has children `R` and `S`; `D` has children `F` and `G`; `E` has one child, `L`. What is the breadth-first traversal of the tree? (Practice sheet Q1)",
+      "accept": [
+        "A B C D E R S F G L",
+        "ABCDERSFGL",
+        "A,B,C,D,E,R,S,F,G,L"
+      ],
+      "explanation": "Breadth-first traversal is BFS from the root, so it visits the tree level by level, left to right: `A`, then `B, C`, then `D, E, R, S`, then `F, G, L`.",
+      "explanation_ar": "الـ breadth-first traversal هو BFS بيبدأ من الـ root، فبيزور الـ tree level ورا level، من الشمال لليمين: `A`، وبعدين `B, C`، وبعدين `D, E, R, S`، وبعدين `F, G, L`."
+    },
+    {
+      "id": "l4-s2-enqueue-order",
+      "type": "output",
+      "topic": "Breadth-first search",
+      "prompt": "An undirected graph has the edges A-B, A-C, A-D, B-C, B-E, B-G, C-D, C-E, C-F, D-F, E-F, E-G, E-H, F-H, G-H, G-I and H-I. Run BFS from `A`, with every adjacency list in alphabetical order. List the vertices in the order they are enqueued. (Practice sheet Q2)",
+      "accept": [
+        "A B C D E G F H I",
+        "ABCDEGFHI",
+        "A,B,C,D,E,G,F,H,I"
+      ],
+      "explanation": "`A` enqueues `B, C, D`. `B` enqueues `E, G` (A and C are already explored). `C` enqueues `F`. `D` adds nothing. `E` enqueues `H`, and `G` enqueues `I`. `G` comes before `F` because it is discovered from `B`, which is dequeued before `C`.",
+      "explanation_ar": "الـ `A` بيعمل enqueue لـ `B, C, D`. والـ `B` بيعمل enqueue لـ `E, G` (الـ A والـ C بقوا explored خلاص). والـ `C` بيعمل enqueue لـ `F`. والـ `D` مش بيضيف حاجة. والـ `E` بيعمل enqueue لـ `H`، والـ `G` بيعمل enqueue لـ `I`. والـ `G` بييجي قبل `F` عشان هو اتكتشف من `B`، و`B` بيتعمله dequeue قبل `C`."
+    },
+    {
+      "id": "l4-dist-meaning",
+      "type": "mcq",
+      "topic": "Shortest paths with BFS",
+      "prompt": "At the end of Augmented-BFS from `s`, what is `l(v)` for a vertex `v` that **is** reachable from `s`?",
+      "options": [
+        "`dist(s, v)`, the fewest edges on any path from `s` to `v`",
+        "The number of vertices explored before `v`",
+        "The total weight of the lightest path from `s` to `v`",
+        "The degree of `v`"
+      ],
+      "answer": 0,
+      "explanation": "Augmented-BFS sets `l(s) = 0` and `l(w) = l(v) + 1` when `v` discovers `w`. Since BFS discovers vertices layer by layer, `l(v)` ends up equal to `v`'s layer, which is the length of a shortest (fewest-edge) path. Unreachable vertices keep `l(v) = +∞`.",
+      "explanation_ar": "الـ Augmented-BFS بيبدأ بـ `l(s) = 0`، وبيخلي `l(w) = l(v) + 1` لما `v` يكتشف `w`. وبما إن الـ BFS بيكتشف الـ vertices layer ورا layer، `l(v)` بيطلع في الآخر بيساوي رقم الـ layer بتاعة `v`، وده طول أقصر path (أقل عدد edges). والـ vertices اللي مش reachable بتفضل `l(v) = +∞`."
+    },
+    {
+      "id": "l4-bfs-distance-e",
+      "type": "output",
+      "topic": "Shortest paths with BFS",
+      "prompt": "What does this print?",
+      "code": "from collections import deque\nimport math\n\ndef bfs_distances(graph, s):\n    dist = {v: math.inf for v in graph}\n    dist[s] = 0\n    Q = deque([s])\n    while Q:\n        v = Q.popleft()\n        for w in graph[v]:\n            if dist[w] == math.inf:\n                dist[w] = dist[v] + 1\n                Q.append(w)\n    return dist\n\ngraph = {\n    's': ['a', 'b'],\n    'a': ['s', 'c'],\n    'b': ['s', 'c', 'd'],\n    'c': ['a', 'b', 'd', 'e'],\n    'd': ['b', 'c', 'e'],\n    'e': ['c', 'd'],\n}\nprint(bfs_distances(graph, 's')['e'])",
+      "accept": [
+        "3"
+      ],
+      "explanation": "`a` and `b` get distance 1 from `s`, `c` and `d` get 2 (from `a` and `b`), and `e` is discovered from `c` with `2 + 1 = 3`. So the fewest-edge path from `s` to `e` has 3 edges, for example `s - a - c - e`.",
+      "explanation_ar": "الـ `a` والـ `b` بياخدوا مسافة 1 من `s`، والـ `c` والـ `d` بياخدوا 2 (من `a` و`b`)، والـ `e` بيتكتشف من `c` بـ `2 + 1 = 3`. يبقى أقل path من `s` لـ `e` فيه 3 edges، مثلًا `s - a - c - e`."
+    },
+    {
+      "id": "l4-s3-dist-h",
+      "type": "mcq",
+      "topic": "Shortest paths with BFS",
+      "prompt": "An undirected graph has the edges S-A, S-C, S-G, A-B, C-D, C-E, C-F, F-G, G-H and E-H. Run BFS from `S` with alphabetical adjacency lists, where `d(v)` is the BFS distance (fewest edges) from `S` to `v`. What is `d(H)`, and which vertex discovers `H`? (Practice sheet Q3)",
+      "options": [
+        "`d(H) = 3`, discovered from `E`",
+        "`d(H) = 2`, discovered from `G`",
+        "`d(H) = 2`, discovered from `E`",
+        "`d(H) = 1`, discovered from `S`"
+      ],
+      "answer": 1,
+      "explanation": "`S` discovers `A`, `C` and `G` with distance 1. The queue is then `A, C, G`, so `G` is dequeued before `E` (which only joins at distance 2). `G` examines `H` first and sets `d(H) = d(G) + 1 = 2`. When `E` later examines `H`, it is already explored.",
+      "explanation_ar": "الـ `S` بيكتشف `A` و`C` و`G` بمسافة 1. والـ queue بعدها بتبقى `A, C, G`، فالـ `G` بيتعمله dequeue قبل `E` (اللي بيدخل بس بمسافة 2). والـ `G` بيبص على `H` الأول وبيخلي `d(H) = d(G) + 1 = 2`. ولما `E` يبص على `H` بعد كده، بيلاقيه بقى explored خلاص."
+    },
+    {
+      "id": "l4-s3-queue-after-c",
+      "type": "mcq",
+      "topic": "Shortest paths with BFS",
+      "prompt": "In the same BFS from `S` (Practice sheet Q3's graph: S-A, S-C, S-G, A-B, C-D, C-E, C-F, F-G, G-H, E-H), what is the queue right after `C` has been fully processed? (Practice sheet Q3)",
+      "options": [
+        "`B, D, E, F, H`",
+        "`D, E, F, G, B`",
+        "`G, B, D, E, F`",
+        "`G, B, D, E, F, H`"
+      ],
+      "answer": 2,
+      "explanation": "The queue starts as `S`; removing `S` gives `A, C, G`. Removing `A` adds `B`: `C, G, B`. Removing `C` adds `D, E, F` (S is already explored): `G, B, D, E, F`. `H` is only added later, by `G`.",
+      "explanation_ar": "الـ queue بتبدأ بـ `S`؛ ولما نشيل `S` تبقى `A, C, G`. ولما نشيل `A` بيتضاف `B`: فتبقى `C, G, B`. ولما نشيل `C` بيتضاف `D, E, F` (الـ S بقى explored خلاص): فتبقى `G, B, D, E, F`. والـ `H` بيتضاف بعد كده بس، من `G`."
+    },
+    {
+      "id": "l4-bfs-weighted",
+      "type": "truefalse",
+      "topic": "Shortest paths with BFS",
+      "prompt": "On a road map with distances in kilometers on the edges, BFS from `s` finds the shortest route in kilometers.",
+      "answer": false,
+      "explanation": "BFS counts edges, not their lengths, so it isn't guaranteed to find the shortest route in kilometers (it may happen to on some maps). Two 1 km roads beat one 5 km road, but BFS prefers the single edge. Only when every edge has the same positive length is the fewest-edge path guaranteed to be the shortest. Dijkstra's algorithm, the next lecture's topic, handles nonnegative lengths.",
+      "explanation_ar": "الـ BFS بيعد الـ edges، مش أطوالها، فمش مضمون إنه يلاقي أقصر طريق بالكيلومترات (ممكن يطلع صح بالصدفة في بعض الخرايط). طريقين كل واحد 1 km أحسن من طريق واحد 5 km، بس الـ BFS بيفضّل الـ edge الواحد. ومضمون إن الـ path اللي فيه أقل عدد edges يبقى الأقصر بس لما كل الـ edges ليها نفس الطول الموجب. والـ Dijkstra's algorithm، موضوع المحاضرة الجاية، بيتعامل مع الأطوال اللي مش سالبة."
+    },
+    {
+      "id": "l4-dfs-changes",
+      "type": "mcq",
+      "topic": "Depth-first search",
+      "prompt": "Which two changes turn the BFS pseudocode into iterative DFS?",
+      "options": [
+        "Use a sorted list instead of a queue, and mark every vertex explored at the start",
+        "Use two queues, and skip the explored check entirely",
+        "Use a hash table instead of a queue, and remove the vertex with the largest degree",
+        "Use a stack instead of a queue, and check whether a vertex is explored only after removing it"
+      ],
+      "answer": 3,
+      "explanation": "DFS swaps the first-in first-out queue for a last-in first-out stack, so the most recently discovered vertex comes out first. It also postpones the explored check until a vertex is popped, so a vertex can be pushed several times and only the first copy popped is processed.",
+      "explanation_ar": "الـ DFS بيبدّل الـ queue اللي ماشية first-in first-out بـ stack ماشية last-in first-out، فآخر vertex اتكتشف هو اللي بيطلع الأول. وكمان بيأجل الـ check على الـ explored لحد ما الـ vertex يتعمله pop، فالـ vertex ممكن يتعمله push كذا مرة، وبس أول نسخة بتطلع هي اللي بتتعالج."
+    },
+    {
+      "id": "l4-dfs-push-twice",
+      "type": "truefalse",
+      "topic": "Depth-first search",
+      "prompt": "In iterative DFS (pop a vertex, skip it if explored, otherwise mark it and push all its neighbors), the same vertex can be on the stack more than once.",
+      "answer": true,
+      "explanation": "Iterative DFS pushes every neighbor of a newly explored vertex without checking it, and only checks after popping. A vertex with several explored neighbors can therefore be pushed several times; later copies are popped and skipped.",
+      "explanation_ar": "الـ DFS الـ iterative بيعمل push لكل neighbor بتاع الـ vertex اللي لسه مستكشفه حالًا من غير ما يشيك عليه، وبيشيك بس بعد الـ pop. فالـ vertex اللي ليه كذا neighbor بقوا explored ممكن يتعمله push كذا مرة؛ والنسخ اللي بعد الأولى بتتعمل لها pop وبنعدّيها."
+    },
+    {
+      "id": "l4-dfs-iterative-order",
+      "type": "output",
+      "topic": "Depth-first search",
+      "prompt": "What does this print? (Write the vertices separated by spaces.)",
+      "code": "def dfs_iterative(graph, s):\n    explored = set()\n    order = []\n    S = [s]\n    while S:\n        v = S.pop()\n        if v not in explored:\n            explored.add(v)\n            order.append(v)\n            for w in reversed(graph[v]):\n                S.append(w)\n    return order\n\ngraph = {\n    's': ['a', 'b'],\n    'a': ['s', 'c'],\n    'b': ['s', 'c', 'd'],\n    'c': ['a', 'b', 'd', 'e'],\n    'd': ['b', 'c', 'e'],\n    'e': ['c', 'd'],\n}\nprint(*dfs_iterative(graph, 's'))",
+      "accept": [
+        "s a c b d e",
+        "sacbde",
+        "['s','a','c','b','d','e']",
+        "s,a,c,b,d,e"
+      ],
+      "explanation": "`s` pushes `b, a`, so `a` is on top. `a` pushes `c, s`; `s` is skipped, then `c` is popped and pushes `e, d, b, a`. `a` is skipped, so `b` comes next, then `d` (pushed by `b`), then `e`. DFS goes as deep as it can: `s → a → c → b → d → e`.",
+      "explanation_ar": "الـ `s` بيعمل push لـ `b, a`، فـ `a` بيبقى فوق. والـ `a` بيعمل push لـ `c, s`؛ الـ `s` بيتعمل له skip، وبعدين `c` بيتعمله pop وبيعمل push لـ `e, d, b, a`. الـ `a` بيتعمل له skip، فبييجي `b` بعد كده، وبعدين `d` (اللي `b` عمله push)، وبعدين `e`. الـ DFS بينزل لأعمق حاجة يقدر عليها: `s → a → c → b → d → e`."
+    },
+    {
+      "id": "l4-s4-dfs-order",
+      "type": "output",
+      "topic": "Depth-first search",
+      "prompt": "An undirected graph has the edges S-A, S-B, S-C, A-D, B-D and C-D. Run DFS from `S`, always taking the alphabetically first unexplored neighbor. In what order are the vertices explored? (Practice sheet Q4)",
+      "accept": [
+        "S A D B C",
+        "SADBC",
+        "S,A,D,B,C"
+      ],
+      "explanation": "From `S` go to `A`, then to `D` (A's only unexplored neighbor), then to `B`. `B`'s neighbors `D` and `S` are explored, so backtrack to `D`, whose next unexplored neighbor is `C`. The path stack grows `S`, `S A`, `S A D`, `S A D B`, then `B` is popped and `C` pushed: `S A D C`.",
+      "explanation_ar": "من `S` روح لـ `A`، وبعدين لـ `D` (الـ neighbor الوحيد بتاع A اللي لسه unexplored)، وبعدين لـ `B`. الـ neighbors بتوع `B`، وهما `D` و`S`، بقوا explored، فارجع (backtrack) لـ `D`، واللي أول neighbor ليه لسه unexplored هو `C`. الـ path stack بتكبر كده: `S`، و`S A`، و`S A D`، و`S A D B`، وبعدين `B` بيتعمله pop و`C` بيتعمله push: `S A D C`."
+    },
+    {
+      "id": "l4-s4-stack-top",
+      "type": "mcq",
+      "topic": "Depth-first search",
+      "prompt": "In the DFS of the previous question, the stack holds the current path from `S`. What is on the stack (bottom to top) right after `C` is pushed? (Practice sheet Q4)",
+      "options": [
+        "`S, A, D, C`",
+        "`S, A, D, B, C`",
+        "`S, C`",
+        "`S, B, D, C`"
+      ],
+      "answer": 0,
+      "explanation": "`B` was a dead end, so it was popped before `C` was found. At that moment the path is `S → A → D`, and `C` is pushed on top: `S, A, D, C`.",
+      "explanation_ar": "الـ `B` كان طريق مسدود، فاتعمله pop قبل ما `C` يتلاقى. في اللحظة دي الـ path هو `S → A → D`، و`C` بيتعمله push فوق: `S, A, D, C`."
+    },
+    {
+      "id": "l4-dfs-recursive-stack",
+      "type": "mcq",
+      "topic": "Depth-first search",
+      "prompt": "In recursive DFS, what plays the role of the explicit stack?",
+      "options": [
+        "A queue of unexplored vertices",
+        "The recursion's call stack",
+        "The adjacency matrix",
+        "A hash table of layers"
+      ],
+      "answer": 1,
+      "explanation": "Each recursive call `DFS(G, v)` stays active until every neighbor of `v` is explored, so the active calls always form the path from `s` to the current vertex. Returning from a call is backtracking.",
+      "explanation_ar": "كل recursive call زي `DFS(G, v)` بتفضل شغالة لحد ما كل الـ neighbors بتوع `v` يبقوا explored، فالـ calls الشغالة دايمًا بتكوّن الـ path من `s` للـ vertex الحالي. والرجوع من call هو الـ backtracking."
+    },
+    {
+      "id": "l4-dfs-shortest",
+      "type": "truefalse",
+      "topic": "Depth-first search",
+      "prompt": "Like BFS, DFS explores vertices in order of their fewest-edge distance from `s`.",
+      "answer": false,
+      "explanation": "DFS goes as deep as possible before backtracking, so it can reach a vertex through a long path first. In the running example DFS explores `b` fourth (via `s → a → c → b`), although `b` is a neighbor of `s`. Only BFS gives fewest-edge distances.",
+      "explanation_ar": "الـ DFS بينزل لأعمق حاجة يقدر عليها قبل ما يرجع (backtrack)، فممكن يوصل لـ vertex من path طويل الأول. في المثال اللي ماشيين بيه، الـ DFS بيستكشف `b` رابع واحد (عن طريق `s → a → c → b`)، مع إن `b` هو neighbor لـ `s`. والـ BFS بس هو اللي بيديك المسافات بأقل عدد edges."
+    },
+    {
+      "id": "l4-dfs-time",
+      "type": "mcq",
+      "topic": "Depth-first search",
+      "prompt": "What is the tight running time of DFS from `s` on a graph with `n` vertices and `m` edges in adjacency-list representation, when every vertex is reachable from `s`?",
+      "options": [
+        "`Θ(n²)`",
+        "`Θ(m · n)`",
+        "`Θ(n log n)`",
+        "`Θ(m + n)`"
+      ],
+      "answer": 3,
+      "explanation": "Each reachable vertex is marked once and its adjacency list is scanned once, when it is marked; with every vertex reachable, that is every list. In the iterative version the stack receives at most one push per list item, each popped once. Assuming `O(1)` marking and pushes (expected for Python's `set`, amortized for `append`), everything adds up to `Θ(m + n)`, the same as BFS. `Θ(n²)` is only right for dense graphs, where `m` is close to `n²`.",
+      "explanation_ar": "كل vertex reachable بيتعلّم مرة واحدة، والـ adjacency list بتاعته بنلف عليها مرة واحدة، لما يتعلّم؛ ولو كل الـ vertices reachable، يبقى ده كل الـ lists. وفي الـ version الـ iterative، الـ stack بتستقبل push واحد بالكتير لكل item في الـ lists، وكل واحد بيتعمله pop مرة واحدة. على افتراض إن التعليم والـ push بياخدوا `O(1)` (متوقع مع `set` في Python، وamortized مع `append`)، كل ده بيتجمع لـ `Θ(m + n)`، زي الـ BFS بالظبط. أما `Θ(n²)` فصح بس للـ graphs الـ dense، اللي فيها `m` قريب من `n²`."
+    },
+    {
+      "id": "l4-dfs-recursion-limit",
+      "type": "mcq",
+      "topic": "Depth-first search",
+      "prompt": "You run the recursive Python `dfs` on a path graph with 5000 vertices, starting at one end. What happens?",
+      "options": [
+        "It returns all 5000 vertices in path order",
+        "It finishes, but takes `O(n²)` time",
+        "It raises `RecursionError`",
+        "It explores only the first vertex"
+      ],
+      "answer": 2,
+      "explanation": "On a path, the recursion goes one call deeper for every vertex, so it needs about 5000 nested calls. Python's default limit is about 1000 nested calls, so it raises `RecursionError: maximum recursion depth exceeded`. The iterative version with an explicit stack has no such limit.",
+      "explanation_ar": "في path، الـ recursion بينزل call زيادة لكل vertex، فبيحتاج حوالي 5000 call جوه بعض. والـ limit الافتراضي في Python حوالي 1000 call جوه بعض، فبيرمي `RecursionError: maximum recursion depth exceeded`. أما الـ version الـ iterative اللي فيها stack صريحة فمفيهاش الـ limit ده."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "lecture": 7,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "Why does Bellman-Ford handle negative edges when Dijkstra doesn't?",
+      "a": "Dijkstra makes a vertex's distance final the moment it selects the vertex, so a cheaper route that shows up later through a negative edge is ignored. Bellman-Ford never makes anything final early: it relaxes every edge in every pass, so any improvement, wherever it comes from, is picked up in a later pass. The price is time: `O(V · E)` instead of `O((V + E) log V)`.",
+      "q_ar": "ليه الـ Bellman-Ford بيتعامل مع الـ edges السالبة والـ Dijkstra لأ؟",
+      "a_ar": "الـ Dijkstra بيخلي مسافة الـ vertex نهائية أول ما يختاره، فأي طريق أرخص يظهر بعدين عن طريق edge سالب بيتجاهله. أما الـ Bellman-Ford فعمره ما بيخلي حاجة نهائية بدري: بيعمل relax لكل edge في كل pass، فأي تحسين، مهما كان جاي منين، بيتمسك في pass بعده. والتمن هو الوقت: `O(V · E)` بدل `O((V + E) log V)`."
+    },
+    {
+      "topic": "Basics",
+      "q": "Is Bellman-Ford greedy like Dijkstra?",
+      "a": "No. Dijkstra is greedy: it commits to the closest vertex at each step. Bellman-Ford is dynamic programming: after pass `k` (round by round) it knows the cheapest route to each vertex that uses at most `k` edges, and it builds the answer for `k` edges from the answer for `k − 1`. That is the recurrence `D(i, z)` that Lecture 5 previewed, and it is why no early commitment is needed.",
+      "q_ar": "هو الـ Bellman-Ford يعتبر greedy زي الـ Dijkstra؟",
+      "a_ar": "لأ. الـ Dijkstra هو اللي greedy: في كل خطوة بيلتزم بأقرب vertex. أما الـ Bellman-Ford فهو dynamic programming: بعد الـ pass رقم `k` (في الـ round by round) بيبقى عارف أرخص طريق لكل vertex بيستخدم `k` من الـ edges على الأكتر، وبيبني الإجابة بتاعة `k` من الـ edges من الإجابة بتاعة `k − 1`. ده الـ recurrence اللي هو `D(i, z)` اللي المحاضرة 5 لمّحت له، وعشان كده مش محتاج يلتزم بحاجة بدري."
+    },
+    {
+      "topic": "Basics",
+      "q": "Does Bellman-Ford work on an undirected graph with a negative edge?",
+      "a": "Not in a useful way. An undirected edge `{u, v}` of weight −3 becomes two directed edges `u → v` and `v → u`, both −3, and together they form a cycle of weight −6. So any negative undirected edge reachable from the source is a negative cycle, and the algorithm returns False. With all weights ≥ 0 on an undirected graph, use Dijkstra.",
+      "q_ar": "الـ Bellman-Ford بيشتغل على undirected graph فيه edge سالب؟",
+      "a_ar": "مش بطريقة مفيدة. الـ undirected edge زي `{u, v}` اللي الـ weight بتاعه −3 بيبقى اتنين directed edges، `u → v` و`v → u`، الاتنين بـ −3، ومع بعض بيعملوا cycle الـ weight بتاعها −6. فأي undirected edge سالب ممكن توصله من الـ source بيبقى negative cycle، والـ algorithm بيرجّع False. ولو كل الـ weights ≥ 0 على undirected graph، استخدم الـ Dijkstra."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Why `|V| − 1` passes, and not `|V|` or `|E|`?",
+      "a": "With no negative cycle, some shortest path to each vertex visits every vertex at most once, so it has at most `|V| − 1` edges, and pass `k` finds every shortest path with at most `k` edges. So `|V| − 1` passes are always enough. The `|V|`-th pass is not needed for distances; it is the check for negative cycles. The number of edges `|E|` only decides how long each pass takes.",
+      "q_ar": "ليه `|V| − 1` من الـ passes، ومش `|V|` أو `|E|`؟",
+      "a_ar": "من غير negative cycle، فيه shortest path لكل vertex بيعدي على كل vertex مرة واحدة على الأكتر، فبيبقى فيه `|V| − 1` من الـ edges على الأكتر، والـ pass رقم `k` بيلاقي كل shortest path فيه `k` من الـ edges على الأكتر. فـ `|V| − 1` من الـ passes دايمًا كفاية. والـ pass رقم `|V|` مش محتاجينه للمسافات، ده الـ check على الـ negative cycles. وعدد الـ edges، اللي هو `|E|`، بيحدد بس الـ pass الواحد بياخد وقت قد إيه."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Does the order of the edges inside a pass matter?",
+      "a": "When no negative cycle is reachable, the final distances agree across orders. Changing the order can change the intermediate values and which parent is chosen in a tie. In the first trace, `(x, t)` comes before `(y, x)`, so `x = 4` from pass 2 only improves `t` in pass 3.",
+      "q_ar": "ترتيب الـ edges جوه الـ pass بيفرق؟",
+      "a_ar": "لما ميبقاش فيه negative cycle ممكن توصلها، المسافات النهائية بتطلع هي هي مهما كان الترتيب. تغيير الترتيب ممكن يغير القيم اللي في النص، وأنهي parent بيتختار في حالة التعادل. في أول trace، `(x, t)` جاي قبل `(y, x)`، فالـ `x = 4` اللي من الـ pass 2 مبيحسّنش `t` غير في الـ pass 3."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Do I need to check `dist[u] != ∞` before relaxing?",
+      "a": "In Python with `math.inf`, no: `math.inf + w` is still `math.inf`, and `math.inf < math.inf` is False, so an unreached `u` changes nothing. In C or C++, if you use a large integer such as `INT_MAX` for infinity, adding a weight can overflow (or turn \"infinity minus 5\" into a real-looking number), so skip edges whose `dist[u]` is infinity.",
+      "code": "if (dist[u] != INF && dist[u] + w < dist[v]) {\n    dist[v] = dist[u] + w;\n    parent[v] = u;\n}",
+      "codeLang": "cpp",
+      "q_ar": "محتاج أعمل check إن `dist[u] != ∞` قبل الـ relax؟",
+      "a_ar": "في Python بـ `math.inf`، لأ: `math.inf + w` لسه `math.inf`، و`math.inf < math.inf` بيطلع False، فالـ `u` اللي لسه موصلناش له مبيغيرش حاجة. أما في C أو C++، لو استخدمت integer كبير زي `INT_MAX` على إنه infinity، إنك تزود عليه weight ممكن يعمل overflow (أو يقلب \"infinity ناقص 5\" لرقم شكله حقيقي)، فاعمل skip للـ edges اللي الـ `dist[u]` بتاعها infinity."
+    },
+    {
+      "topic": "Implementation",
+      "q": "How do I get the actual shortest path, not just its cost?",
+      "a": "Every successful relaxation of `(u, v)` sets `parent[v] = u`. At the end, start at the target, follow `parent` back to the source and reverse the list. In the slides' first example, `z ← t ← x ← y ← s` gives `s → y → x → t → z`. Only do this for vertices with a finite distance and when no negative cycle was detected.",
+      "code": "def path_to(parent, v):\n    path = []\n    while v is not None:\n        path.append(v)\n        v = parent[v]\n    return path[::-1]",
+      "q_ar": "أجيب الـ shortest path نفسه إزاي، مش التكلفة بتاعته بس؟",
+      "a_ar": "كل relaxation ناجحة لـ `(u, v)` بتخلي `parent[v] = u`. في الآخر، ابدأ من الـ target، وامشي ورا `parent` لحد الـ source، واعكس الـ list. في أول مثال في الـ slides، `z ← t ← x ← y ← s` بيدي `s → y → x → t → z`. اعمل كده بس للـ vertices اللي مسافتها finite، ولما متكونش اتكشفت negative cycle."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Can I stop before `|V| − 1` passes?",
+      "a": "Yes. If a full pass changes nothing, the next pass would see the same distances. Check a `changed` flag and stop when it stays False. With initialization the best case is `O(V + E)`. The worst case still takes all the passes. A pass with no changes also proves there is no reachable negative cycle.",
+      "q_ar": "ينفع أقف قبل `|V| − 1` من الـ passes؟",
+      "a_ar": "آه. لو pass كامل مغيرش حاجة، الـ pass اللي بعده هيشوف نفس المسافات. اعمل check على flag اسمه `changed` ووقّف لما يفضل False. مع الـ initialization، الـ best case بيبقى `O(V + E)`. والـ worst case لسه بياخد كل الـ passes. والـ pass اللي مفيهوش تغييرات بيثبت كمان إن مفيش negative cycle ممكن توصلها."
+    },
+    {
+      "topic": "Negative cycles",
+      "q": "What is the difference between a negative edge and a negative cycle?",
+      "a": "A negative edge is one edge with weight below 0. A negative cycle is a cycle whose weights **add up** to below 0. A graph can have many negative edges and no negative cycle, like both graphs on the practice sheet, and then shortest paths exist and Bellman-Ford finds them. Only a negative cycle reachable from the source makes shortest paths undefined, because one more lap around it is always cheaper.",
+      "q_ar": "إيه الفرق بين الـ negative edge والـ negative cycle؟",
+      "a_ar": "الـ negative edge هو edge واحد الـ weight بتاعه أقل من 0. أما الـ negative cycle فهي cycle الـ weights بتاعتها **مجموعها** أقل من 0. الـ graph ممكن يبقى فيه edges سالبة كتير ومفيهوش negative cycle، زي الاتنين graphs اللي في الـ practice sheet، وساعتها الـ shortest paths موجودة والـ Bellman-Ford بيلاقيها. الـ negative cycle اللي ممكن توصلها من الـ source بس هي اللي بتخلي الـ shortest paths ملهاش تعريف، عشان لفة كمان عليها دايمًا أرخص."
+    },
+    {
+      "topic": "Negative cycles",
+      "q": "Why is one extra pass enough to detect a negative cycle?",
+      "a": "If no negative cycle is reachable, all distances are final after `|V| − 1` passes, so no edge can lower any of them. If a reachable negative cycle exists, at least one of its edges can always still be relaxed: if none could, adding `dist[v_i] ≤ dist[v_(i−1)] + w` around the cycle cancels every `dist` and leaves `0 ≤` the cycle's weight. So a single extra pass over all edges finds a relaxable edge exactly when a reachable negative cycle exists.",
+      "q_ar": "ليه pass زيادة واحد كفاية عشان نكشف negative cycle؟",
+      "a_ar": "لو مفيش negative cycle ممكن توصلها، كل المسافات بتبقى نهائية بعد `|V| − 1` من الـ passes، فمفيش ولا edge يقدر ينزّل أي واحدة فيهم. ولو فيه negative cycle ممكن توصلها، دايمًا فيه edge واحد على الأقل من الـ edges بتاعتها لسه ينفع يتعمله relax: لو مفيش ولا واحد ينفع، لما تجمع `dist[v_i] ≤ dist[v_(i−1)] + w` على طول الـ cycle، كل `dist` هتروح مع بعض ويفضل `0 ≤` الـ weight بتاع الـ cycle. فـ pass زيادة واحد على كل الـ edges بيلاقي edge ينفع يتعمله relax بالظبط لما يبقى فيه negative cycle ممكن توصلها."
+    },
+    {
+      "topic": "Negative cycles",
+      "q": "Does Bellman-Ford find a negative cycle anywhere in the graph?",
+      "a": "Only one reachable from the source. Vertices the source can't reach keep `dist = ∞`, and edges leaving them never relax, so a negative cycle among them goes unnoticed. To check the whole graph, add a new vertex with a 0-weight edge to every vertex and run Bellman-Ford from it; then every cycle is reachable.",
+      "q_ar": "الـ Bellman-Ford بيلاقي negative cycle في أي حتة في الـ graph؟",
+      "a_ar": "بس اللي ممكن توصلها من الـ source. الـ vertices اللي الـ source مش بيقدر يوصلها بتفضل `dist = ∞`، والـ edges الطالعة منها عمرها ما بيتعملها relax، فالـ negative cycle اللي بينهم بتعدي من غير ما حد ياخد باله. عشان تعمل check على الـ graph كله، ضيف vertex جديد معاه edge الـ weight بتاعه 0 لكل vertex، وشغّل الـ Bellman-Ford منه، وساعتها كل cycle بتبقى ممكن توصلها."
+    },
+    {
+      "topic": "Negative cycles",
+      "q": "When the check returns False, are all the distances wrong?",
+      "a": "No, only the vertices you can reach from the negative cycle have no shortest distance. In the slides' example, `A = 0` and `B = 1` are correct, while `C`, `D` and `E` keep dropping by 2 every pass. The plain algorithm only reports False, though, so it doesn't tell you which vertices are affected.",
+      "q_ar": "لما الـ check يرجّع False، يبقى كل المسافات غلط؟",
+      "a_ar": "لأ، الـ vertices اللي ممكن توصلها من الـ negative cycle بس هي اللي ملهاش shortest distance. في مثال الـ slides، `A = 0` و`B = 1` صح، أما `C` و`D` و`E` فبيفضلوا ينزلوا 2 في كل pass. بس الـ algorithm العادي بيرجّع False وخلاص، فمبيقولكش أنهي vertices اتأثرت."
+    },
+    {
+      "topic": "Complexity and choice",
+      "q": "Where does `O(V · E)` come from, and is the space really only `O(V)`?",
+      "a": "The `V − 1` relaxation passes and the final check each scan `E` edges with constant work per edge. With `O(V)` initialization the total is `O(V + V · E)`, or `O(V · E)` when `E ≥ 1`. The `dist` and `parent` arrays use `O(V)` extra space. The edge list belongs to the input.",
+      "q_ar": "الـ `O(V · E)` جاية منين، وهل الـ space فعلًا `O(V)` بس؟",
+      "a_ar": "عدد `V − 1` من الـ passes بتوع الـ relaxation والـ check الأخير كل واحد فيهم بيعدي على `E` من الـ edges بشغل ثابت لكل edge. ومع الـ initialization اللي بياخد `O(V)`، المجموع بيبقى `O(V + V · E)`، أو `O(V · E)` لما `E ≥ 1`. والـ arrays اللي هي `dist` و`parent` بتاخد extra space بـ `O(V)`. والـ edge list جزء من الـ input."
+    },
+    {
+      "topic": "Complexity and choice",
+      "q": "When should I use Bellman-Ford instead of Dijkstra?",
+      "a": "Use Dijkstra for nonnegative weights if you need shortest paths. Use Bellman-Ford when weights can be negative or you need to detect a negative cycle reachable from your source. Plain BFS handles shortest paths when every edge has weight 1.",
+      "q_ar": "أستخدم الـ Bellman-Ford بدل الـ Dijkstra إمتى؟",
+      "a_ar": "استخدم الـ Dijkstra للـ weights اللي مش سالبة لو محتاج shortest paths. واستخدم الـ Bellman-Ford لما الـ weights ممكن تبقى سالبة أو محتاج تكشف negative cycle ممكن توصلها من الـ source بتاعك. والـ BFS العادي بيحل الـ shortest paths لما كل edge يبقى الـ weight بتاعه 1."
+    },
+    {
+      "topic": "Complexity and choice",
+      "q": "What does \"easy to implement in a distributed way\" mean?",
+      "a": "Each router or vertex can compare the estimates its neighbors send, plus the corresponding edge weights, with its current estimate. This is the idea behind distance-vector routing. Dijkstra’s next step requires the globally smallest unfinished estimate, so the selection must be coordinated.",
+      "q_ar": "يعني إيه \"easy to implement in a distributed way\"؟",
+      "a_ar": "كل router أو vertex يقدر يقارن التقديرات اللي الـ neighbors بتوعه بيبعتوها، زائد الـ edge weights اللي ليها، بالتقدير الحالي بتاعه. ودي الفكرة اللي ورا الـ distance-vector routing. أما الخطوة الجاية في الـ Dijkstra فمحتاجة أصغر تقدير لسه مخلصش على مستوى الـ graph كله، فلازم الاختيار يبقى متنسّق."
+    },
+    {
+      "topic": "Exam traces",
+      "q": "My pass-by-pass table doesn't match the answer key, but my final distances do. Am I wrong?",
+      "a": "The answer key reads each distance from the end of the previous pass. If you updated in place, a distance lowered earlier in the same pass can be used immediately. Both methods are valid and give the same final distances when no negative cycle is reachable. Use the answer key’s convention unless the question asks you to trace in place.",
+      "q_ar": "الجدول بتاعي اللي pass ورا pass مش مطابق للـ answer key، بس المسافات النهائية مطابقة. أنا غلطان؟",
+      "a_ar": "الـ answer key بيقرا كل مسافة من آخر الـ pass اللي قبله. لو انت حدّثت in place، المسافة اللي نزلت بدري في نفس الـ pass ممكن تتستخدم على طول. الطريقتين صح، وبيدوا نفس المسافات النهائية لما ميبقاش فيه negative cycle ممكن توصلها. استخدم الـ convention بتاع الـ answer key إلا لو السؤال طلب منك تعمل trace بطريقة الـ in place."
+    },
+    {
+      "topic": "Exam traces",
+      "q": "How many rows should my trace table have?",
+      "a": "An initial row plus `V − 1` passes. If the question asks about negative cycles, add the `V`-th pass as the check and say whether any distance dropped. Write every row even after the values stop changing, or say explicitly that the remaining passes change nothing. For 5 vertices: Initial, passes 1 to 4, and pass 5 as the check.",
+      "q_ar": "جدول الـ trace بتاعي المفروض يبقى فيه كام صف؟",
+      "a_ar": "صف للبداية زائد `V − 1` من الـ passes. لو السؤال بيسأل عن الـ negative cycles، ضيف الـ pass رقم `V` على إنه الـ check، وقول إذا كانت أي مسافة نزلت ولا لأ. اكتب كل صف حتى بعد ما القيم تبطّل تتغير، أو قول صراحةً إن الـ passes الباقية مبتغيرش حاجة. لو عندك 5 vertices: البداية، والـ passes من 1 لـ 4، والـ pass 5 على إنه الـ check."
+    }
+  ]
+}

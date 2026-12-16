@@ -1,0 +1,149 @@
+{
+  "lecture": 6,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "What's the difference between a minimum spanning tree and the tree Dijkstra builds?",
+      "a": "Dijkstra's shortest-path tree makes the distance from **one** start vertex to each vertex as small as possible. A minimum spanning tree makes the **total** weight of the whole network as small as possible, and it has no special start vertex. They can differ even on a triangle: with `s–a` 2, `a–b` 2 and `s–b` 3, Dijkstra from `s` keeps `s–a` and `s–b` (total 5, but `b` is only 3 away), while the MST keeps `s–a` and `a–b` (total 4, but `b` is now 4 away from `s`).",
+      "q_ar": "إيه الفرق بين الـ minimum spanning tree والـ tree اللي الـ Dijkstra بيبنيها؟",
+      "a_ar": "الـ shortest-path tree بتاعة الـ Dijkstra بتخلي المسافة من start vertex **واحد** لكل vertex أصغر ما يمكن. أما الـ minimum spanning tree فبتخلي الـ weight **الكلي** للشبكة كلها أصغر ما يمكن، وملهاش start vertex مميز. وممكن يختلفوا حتى في مثلث: مع `s–a` بـ 2، و`a–b` بـ 2، و`s–b` بـ 3، الـ Dijkstra من `s` بيحتفظ بـ `s–a` و`s–b` (المجموع 5، بس `b` بعيد 3 بس)، أما الـ MST فبتحتفظ بـ `s–a` و`a–b` (المجموع 4، بس `b` بقى بعيد 4 عن `s`).",
+      "code": "s - a  2\na - b  2\ns - b  3",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Basics",
+      "q": "Why is the answer always a tree? Couldn't a cycle be cheaper?",
+      "a": "If a connected network has a cycle, you can delete the heaviest edge of that cycle and every vertex stays connected: the rest of the cycle still joins its two ends. If that edge's weight isn't negative, deleting it never raises the total, so with nonnegative weights a cheapest connected network never needs a cycle, and with `n` vertices it has exactly `n − 1` edges. With negative weights the cheapest connected subgraph would keep every negative edge, cycles included, so it may not be a tree; that is a different problem. The MST problem asks for the cheapest spanning **tree**, and Prim and Kruskal find it whatever the signs of the weights.",
+      "q_ar": "ليه الإجابة دايمًا tree؟ مينفعش cycle تبقى أرخص؟",
+      "a_ar": "لو شبكة متوصلة فيها cycle، تقدر تشيل أتقل edge في الـ cycle دي وكل vertex هيفضل متوصل: باقي الـ cycle لسه بيوصّل طرفينه. ولو الـ weight بتاع الـ edge ده مش سالب، إنك تشيله عمره ما بيزوّد المجموع، فمع الـ weights اللي مش سالبة أرخص شبكة متوصلة عمرها ما بتحتاج cycle، ومع `n` من الـ vertices بيبقى فيها `n − 1` من الـ edges بالظبط. ومع الـ weights السالبة، أرخص subgraph متوصل كان هيحتفظ بكل edge سالب، بالـ cycles، فممكن ميبقاش tree، ودي مسألة تانية. مسألة الـ MST بتسأل عن أرخص spanning **tree**، والـ Prim والـ Kruskal بيلاقوها أيًا كانت إشارات الـ weights."
+    },
+    {
+      "topic": "Basics",
+      "q": "What happens if the graph is disconnected?",
+      "a": "Then no spanning tree exists, because nothing can connect vertices that have no path between them. Prim's tree stops growing when it runs out of crossing edges, having spanned only the start vertex's component. Kruskal runs out of edges before `count` reaches `n − 1` and leaves a minimum spanning **forest**: one minimum tree per component. Note that the slides' `while (count < n − 1)` loop assumes a connected graph; a real implementation should also stop when the edges run out.",
+      "q_ar": "إيه اللي بيحصل لو الـ graph مش متوصل؟",
+      "a_ar": "ساعتها مفيش spanning tree أصلًا، عشان مفيش حاجة تقدر توصّل vertices مفيش path بينهم. الـ tree بتاعة الـ Prim بتبطّل تكبر لما الـ edges اللي بتعدّي تخلص، وتكون غطت الـ component بتاع الـ start vertex بس. والـ Kruskal الـ edges بتخلص منه قبل ما `count` يوصل لـ `n − 1`، وبيسيب minimum spanning **forest**: minimum tree لكل component. وخد بالك إن الـ loop اللي في الـ slides، `while (count < n − 1)`، بتفترض إن الـ graph متوصل، والـ implementation الحقيقي لازم يقف كمان لما الـ edges تخلص."
+    },
+    {
+      "topic": "Basics",
+      "q": "Does an MST work on directed graphs?",
+      "a": "No. Prim and Kruskal need an **undirected** graph: they treat each edge as usable in both directions. In a directed graph, \"connect everything\" has to say from where and in which direction, and the matching problem (a minimum spanning arborescence, rooted at one vertex) needs a different algorithm. The practice sheet lists the requirements as weighted, connected and undirected.",
+      "q_ar": "الـ MST بتشتغل على الـ directed graphs؟",
+      "a_ar": "لأ. الـ Prim والـ Kruskal محتاجين **undirected graph**: بيعاملوا كل edge على إنه ينفع يتستخدم في الاتجاهين. وفي الـ directed graph، \"connect everything\" لازم تحدد من فين وفي أنهي اتجاه، والمسألة المقابلة (minimum spanning arborescence، الـ root بتاعها vertex واحد) محتاجة algorithm تاني. والـ practice sheet بيكتب الشروط على إن الـ graph يبقى weighted ومتوصل وundirected."
+    },
+    {
+      "topic": "Basics",
+      "q": "Why remove loops and parallel edges first?",
+      "a": "A self-loop is a cycle with one edge, so no spanning tree can contain it. Among parallel edges between the same two vertices, a tree can use at most one, and the lightest is always at least as good. Removing them makes the graph simpler without changing the answer. Prim and Kruskal would still work if you left them in (Prim never takes a loop, since both its ends are in the tree; Kruskal discards it as a same-component edge), but the slides clean them up first.",
+      "q_ar": "ليه نشيل الـ loops والـ parallel edges الأول؟",
+      "a_ar": "الـ self-loop هو cycle فيها edge واحد، فمفيش spanning tree ممكن يبقى فيها. ومن الـ parallel edges اللي بين نفس الاتنين vertices، الـ tree تقدر تستخدم واحد بس على الأكتر، والأخف دايمًا بيبقى كويس على الأقل زي غيره. وإنك تشيلهم بيخلي الـ graph أبسط من غير ما يغيّر الإجابة. الـ Prim والـ Kruskal كانوا هيفضلوا شغالين لو سبتهم (الـ Prim عمره ما بياخد loop، عشان طرفينه الاتنين جوه الـ tree، والـ Kruskal بيرميه على إنه edge في نفس الـ component)، بس الـ slides بتنضّفهم الأول."
+    },
+    {
+      "topic": "Prim",
+      "q": "Does the start vertex in Prim matter?",
+      "a": "Not for the weight. Prim always finds a minimum spanning tree, so every start vertex gives the same total. The start vertex changes the order in which edges are added and, when weights tie, may change which MST you get. The slides' example from `C` and the same graph from `A` both give weight 14 with different trees.",
+      "q_ar": "الـ start vertex في الـ Prim بيفرق؟",
+      "a_ar": "مش بالنسبة للـ weight. الـ Prim دايمًا بيلاقي minimum spanning tree، فكل start vertex بيدي نفس المجموع. الـ start vertex بيغيّر الترتيب اللي الـ edges بتتضاف بيه، ولما الـ weights تتعادل ممكن يغيّر الـ MST اللي هتطلع. مثال الـ slides من `C` ونفس الـ graph من `A` الاتنين بيدوا weight بـ 14 بـ trees مختلفة."
+    },
+    {
+      "topic": "Prim",
+      "q": "How do I trace Prim by hand without missing an edge?",
+      "a": "Keep a table with one row per step. In each row list the tree vertices and every **crossing** edge (one end in the tree, one outside), lightest first. Pick the first one, add its outside vertex, then add that vertex's edges to the list and cross out any edge whose two ends are now both in the tree. The common slip is forgetting the new vertex's edges: the slides' own list skips `FD` 3 when `F` joins.",
+      "q_ar": "أعمل trace للـ Prim بإيدي إزاي من غير ما يفوتني edge؟",
+      "a_ar": "اعمل جدول فيه صف لكل خطوة. في كل صف اكتب الـ vertices اللي في الـ tree وكل edge **بيعدّي** (طرف جوه الـ tree وطرف برا)، الأخف الأول. اختار أول واحد، وضيف الـ vertex اللي برا بتاعه، وبعدين ضيف الـ edges بتاعة الـ vertex ده للـ list، واشطب أي edge طرفينه الاتنين بقوا جوه الـ tree. الغلطة المشهورة إنك تنسى الـ edges بتاعة الـ vertex الجديد: الـ list اللي في الـ slides نفسها بتفوّت `FD` بـ 3 لما `F` يدخل.",
+      "code": "Step | Tree vertices | Crossing edges, lightest first | Chosen | Total\n1    | C             | CB 2, CE 2, CD 3, CA 4, CF 4   | CB 2   | 2\n2    | C, B          | CE 2, CD 3, CA 4, CF 4, BA 4   | CE 2   | 4",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Prim",
+      "q": "Prim looks a lot like Dijkstra. What exactly is different?",
+      "a": "Both grow a set of finished vertices one at a time using a priority queue. The difference is the number used to pick the next vertex. For an edge from a finished vertex `u` to an unfinished vertex `v`, Dijkstra uses the **distance from the start**, `dist[u] + length(u, v)`, so lengths add up along paths. Prim uses only the **weight of that single edge**, `weight(u, v)`. That is why the trees differ, and why Prim, unlike Dijkstra, has no problem with negative weights.",
+      "q_ar": "الـ Prim شبه الـ Dijkstra جدًا. إيه الفرق بالظبط؟",
+      "a_ar": "الاتنين بيكبّروا مجموعة من الـ vertices اللي خلصت واحد واحد باستخدام priority queue. الفرق في الرقم اللي بيستخدموه عشان يختاروا الـ vertex اللي بعده. لـ edge من vertex خلص اسمه `u` لـ vertex لسه مخلصش اسمه `v`، الـ Dijkstra بيستخدم **المسافة من البداية**، `dist[u] + length(u, v)`، فالأطوال بتتجمع على طول الـ paths. أما الـ Prim فبيستخدم **الـ weight بتاع الـ edge ده لوحده** بس، `weight(u, v)`. وده السبب إن الـ trees بتختلف، وإن الـ Prim، عكس الـ Dijkstra، معندوش مشكلة مع الـ weights السالبة.",
+      "code": "# edge from finished vertex u to unfinished vertex v\n# Dijkstra: key of v = dist[u] + length(u, v)\n# Prim:     key of v = weight(u, v)",
+      "codeLang": "python"
+    },
+    {
+      "topic": "Prim",
+      "q": "Where does Prim's O(n²) come from? The slides jump from O(mn) to O(n²).",
+      "a": "With `n` vertices and `m` edges: keep a `key` for every vertex outside the tree, the weight of its cheapest edge to the tree. Picking the next vertex is then a scan over at most `n` keys instead of all `m` edges, and there are `n` picks: `O(n²)`. When a vertex `u` joins, only `u`'s own edges can lower other keys, so all the updates together cost `O(m)`. After removing loops and parallel edges the graph is simple, so `m ≤ n(n − 1)/2` and the total stays `O(n²)`. The naive version instead does `n − 1` sweeps over all `m` edges, `O(mn)`.",
+      "q_ar": "الـ O(n²) بتاع الـ Prim جاي منين؟ الـ slides بتنط من O(mn) لـ O(n²).",
+      "a_ar": "مع `n` من الـ vertices و`m` من الـ edges: احتفظ بـ `key` لكل vertex برا الـ tree، وهو الـ weight بتاع أرخص edge بيوصّله بالـ tree. اختيار الـ vertex اللي بعده بيبقى ساعتها scan على `n` من الـ keys على الأكتر بدل الـ edges كلهم (وعددهم `m`)، وفيه `n` اختيار: `O(n²)`. ولما vertex اسمه `u` يدخل، الـ edges بتاعة `u` بس هي اللي ممكن تقلل keys تانية، فكل التحديثات مع بعض بتكلف `O(m)`. وبعد ما تشيل الـ loops والـ parallel edges الـ graph بيبقى simple، فـ `m ≤ n(n − 1)/2` والمجموع بيفضل `O(n²)`. أما النسخة الـ naive فبتعمل `n − 1` من الـ sweeps على كل الـ edges (وعددهم `m`)، يعني `O(mn)`.",
+      "code": "for w, weight in graph[u]:       # u just joined the tree\n    if w not in in_tree and weight < key[w]:\n        key[w] = weight\n        parent[w] = u"
+    },
+    {
+      "topic": "Prim",
+      "q": "In the heap version, why do old edges stay in the heap instead of being removed?",
+      "a": "Python's `heapq` can't delete an item from the middle of the heap or lower its key. So when a vertex joins the tree, the other edges leading to it just stay in the heap. When one of them is popped later, the check `if v in in_tree: continue` throws it away. This costs at most one extra pop per edge, which keeps the total at `O(m log n)`.",
+      "q_ar": "في نسخة الـ heap، ليه الـ edges القديمة بتفضل في الـ heap بدل ما تتشال؟",
+      "a_ar": "الـ `heapq` بتاع Python ميقدرش يمسح item من نص الـ heap أو يقلل الـ key بتاعه. فلما vertex يدخل الـ tree، الـ edges التانية اللي رايحة له بتفضل في الـ heap زي ما هي. ولما واحد منهم يطلع بعدين، الـ check اللي هو `if v in in_tree: continue` بيرميه. وده بيكلف pop زيادة واحد على الأكتر لكل edge، فالمجموع بيفضل `O(m log n)`."
+    },
+    {
+      "topic": "Kruskal",
+      "q": "How does Kruskal know an edge would make a cycle without searching for one?",
+      "a": "It tracks connected components. Every component of the edges chosen so far is a tree, so two vertices in the same component already have a path between them, and the edge `(v, w)` would close a cycle exactly when `component(v) == component(w)`. With union-find, that test is two `find` calls that compare roots.",
+      "q_ar": "الـ Kruskal بيعرف إزاي إن الـ edge هيعمل cycle من غير ما يدوّر عليها؟",
+      "a_ar": "بيتابع الـ connected components. كل component من الـ edges اللي اتختارت لحد دلوقتي بيبقى tree، فأي اتنين vertices في نفس الـ component بيبقى بينهم path أصلًا، والـ edge اللي هو `(v, w)` بيقفل cycle بالظبط لما يبقى `component(v) == component(w)`. ومع الـ union-find، الـ check ده عبارة عن اتنين `find` بيقارنوا الـ roots.",
+      "code": "rv, rw = find(v), find(w)\nwould_close_cycle = rv == rw"
+    },
+    {
+      "topic": "Kruskal",
+      "q": "The slides' Kruskal example looks at AE, AC and AD after the tree is done. Does the algorithm really do that?",
+      "a": "No. The pseudocode loops `while (count < n − 1)`, and the tree is finished after 4 insertions on 5 vertices, so it stops before reaching `AE`. The slides show those three steps only to explain that each remaining edge would close a cycle. On an exam, say that the algorithm stops at `count = n − 1`.",
+      "q_ar": "مثال الـ Kruskal اللي في الـ slides بيبص على AE وAC وAD بعد ما الـ tree تخلص. الـ algorithm بيعمل كده فعلًا؟",
+      "a_ar": "لأ. الـ pseudocode بيلف `while (count < n − 1)`، والـ tree بتخلص بعد 4 insertions على 5 vertices، فبيقف قبل ما يوصل لـ `AE`. الـ slides بتعرض التلات خطوات دول بس عشان تشرح إن كل edge فاضل كان هيقفل cycle. وفي الامتحان، قول إن الـ algorithm بيقف عند `count = n − 1`."
+    },
+    {
+      "topic": "Kruskal",
+      "q": "What is union-find, in short?",
+      "a": "A structure for groups of items that only ever merge. Each group is a tree of parent pointers, and its root is its name. `find(v)` walks up from `v` to the root; two items are in the same group when their roots are equal. `union` makes one root the child of the other, and hanging the smaller group under the larger keeps the trees at most `log₂ n` deep, so `find` is `O(log n)`. The slides only say \"component(v)\" and \"merge\"; union-find is the standard way to do both quickly.",
+      "q_ar": "يعني إيه union-find باختصار؟",
+      "a_ar": "structure لمجموعات من الـ items عمرها ما بتعمل حاجة غير إنها تتدمج. كل مجموعة عبارة عن tree من الـ parent pointers، والـ root بتاعها هو اسمها. الـ `find(v)` بيطلع من `v` لحد الـ root، واتنين items بيبقوا في نفس المجموعة لما الـ roots بتاعتهم تبقى واحدة. والـ `union` بيخلي root من الاتنين child للتاني، ولو علّقت المجموعة الأصغر تحت الأكبر الـ trees بتفضل عمقها `log₂ n` على الأكتر، فالـ `find` بيبقى `O(log n)`. الـ slides بتقول بس \"component(v)\" و\"merge\"، والـ union-find هو الطريقة المعتادة إنك تعمل الاتنين بسرعة.",
+      "code": "def find(v):\n    while parent[v] != v:\n        v = parent[v]\n    return v"
+    },
+    {
+      "topic": "Kruskal",
+      "q": "What is Kruskal's running time? The slides don't give one.",
+      "a": "With `n` vertices and `m` edges in a simple connected graph: sorting the edges takes `O(m log m)`, which is `O(m log n)` because `m < n²`. With union-find using union by size, each examined edge needs two `find`s at `O(log n)` each, so the finds can also add up to `O(m log n)`; the at most `n − 1` unions are `O(1)` each. The total is `O(m log n)`, and both the sort and the finds can reach that bound. If the edges are already sorted, Kruskal saves the sort, which is why the sheet prefers it then, but with union by size alone the worst case stays `O(m log n)`, not linear.",
+      "q_ar": "الـ running time بتاع الـ Kruskal كام؟ الـ slides مش بتقول.",
+      "a_ar": "مع `n` من الـ vertices و`m` من الـ edges في simple graph متوصل: ترتيب الـ edges بياخد `O(m log m)`، وده `O(m log n)` عشان `m < n²`. ومع union-find بيستخدم union by size، كل edge بيتفحص محتاج اتنين `find` كل واحد بـ `O(log n)`، فالـ finds ممكن هي كمان توصل لـ `O(m log n)`، والـ unions اللي هي `n − 1` على الأكتر كل واحد بـ `O(1)`. المجموع `O(m log n)`، والترتيب والـ finds الاتنين ممكن يوصلوا للحد ده. لو الـ edges مترتبة أصلًا، الـ Kruskal بيوفّر الترتيب، وده السبب إن الـ sheet بيفضّله في الحالة دي، بس مع الـ union by size لوحده الـ worst case بيفضل `O(m log n)`، مش linear."
+    },
+    {
+      "topic": "Correctness",
+      "q": "Greedy failed for some problems in Lecture 3. Why can I trust it here?",
+      "a": "Because of the cut property and the exchange argument behind it. Split the vertices into two groups (a cut). Suppose the edges chosen so far all lie inside some MST `T`, and none of them crosses the cut. Take a lightest edge `e` that does cross it. If `T` lacks `e`, adding `e` to `T` makes a cycle that crosses the cut a second time through some edge `f` of `T`; `f` crosses the cut, so it isn't one of the chosen edges. Swapping `f` for `e` gives a tree that is no heavier, still contains every chosen edge, and contains `e`. So each greedy step keeps the chosen edges inside some MST, and after `n − 1` steps they are one. Prim's cut is the tree versus the rest; Kruskal's is the component it extends versus the rest. The coin-change counterexamples from Lecture 3 have no such exchange argument.",
+      "q_ar": "الـ greedy فشل في مسائل في المحاضرة 3. أثق فيه هنا ليه؟",
+      "a_ar": "بسبب الـ cut property والـ exchange argument اللي وراها. قسّم الـ vertices لمجموعتين (cut). افترض إن الـ edges اللي اتختارت لحد دلوقتي كلها جوه MST اسمها `T`، ومفيش واحد فيهم بيعدّي الـ cut. خد أخف edge بيعدّيه اسمه `e`. لو `T` مفيهاش `e`، إنك تضيف `e` لـ `T` بيعمل cycle بتعدّي الـ cut مرة تانية عن طريق edge من `T` اسمه `f`، و`f` بيعدّي الـ cut، فهو مش من الـ edges اللي اتختارت. لو بدّلت `f` بـ `e` هتطلع tree مش أتقل، ولسه فيها كل الـ edges اللي اتختارت، وفيها `e`. فكل خطوة greedy بتخلي الـ edges اللي اتختارت جوه MST ما، وبعد `n − 1` خطوة بيبقوا هما الـ MST. الـ cut بتاع الـ Prim هو الـ tree قصاد الباقي، وبتاع الـ Kruskal هو الـ component اللي بيكبّره قصاد الباقي. والـ counterexamples بتوع الـ coin change في المحاضرة 3 ملهاش exchange argument زي ده."
+    },
+    {
+      "topic": "Correctness",
+      "q": "Why do distinct weights give exactly one MST? And do ties always give several?",
+      "a": "Take any MST `T` and any edge `e` of it. Removing `e` splits `T` into two pieces, and those pieces form a cut that `e` is the only edge of `T` to cross. If some other edge `f` crossing that cut were lighter, `T − e + f` would be a lighter spanning tree, which is impossible. With distinct weights every other crossing edge is therefore strictly heavier, so `e` is the only lightest edge across that cut, and by the cut property every MST contains it. That holds for all `n − 1` edges of `T`, so every MST is `T`. Ties don't force several MSTs: in a triangle with weights 1, 1 and 3, the two 1-edges tie, yet the only tree of weight 2 is the pair of 1-edges.",
+      "q_ar": "ليه الـ weights المختلفة بتدي MST واحدة بالظبط؟ وهل التعادل دايمًا بيدي كذا واحدة؟",
+      "a_ar": "خد أي MST اسمها `T` وأي edge منها اسمه `e`. لو شلت `e`، `T` بتتقسم حتتين، والحتتين دول بيعملوا cut مفيش edge من `T` بيعدّيه غير `e`. لو فيه edge تاني اسمه `f` بيعدّي الـ cut ده وأخف، يبقى `T − e + f` هتبقى spanning tree أخف، وده مستحيل. ومع الـ weights المختلفة كل edge تاني بيعدّي بيبقى أتقل بشكل strict، فـ `e` هو أخف edge الوحيد اللي بيعدّي الـ cut ده، وبالـ cut property كل MST فيها `e`. وده بيحصل لكل الـ edges بتوع `T` (وعددهم `n − 1`)، فكل MST هي `T`. والتعادل مش بيفرض كذا MST: في مثلث الـ weights بتاعته 1 و1 و3، الاتنين edges اللي بـ 1 متعادلين، ومع كده الـ tree الوحيدة اللي الـ weight بتاعها 2 هي الاتنين edges اللي بـ 1.",
+      "code": "a - b  1\nb - c  1\na - c  3",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Correctness",
+      "q": "Do Prim and Kruskal work with negative edge weights?",
+      "a": "Yes. Their correctness only compares the weights of single edges crossing a cut, never sums along a path. This is a key difference from Dijkstra in Lecture 5. Two related tricks do different things. **Adding the same constant** to every weight adds `c(n − 1)` to every spanning tree, so the same trees stay minimum (for shortest paths it doesn't work, because paths have different numbers of edges). **Negating** every weight turns the heaviest spanning tree into the lightest, so running Prim or Kruskal on the negated weights (or Kruskal from heaviest to lightest) finds a **maximum** spanning tree.",
+      "q_ar": "الـ Prim والـ Kruskal بيشتغلوا مع edge weights سالبة؟",
+      "a_ar": "آه. إثبات إنهم صح بيقارن بس weights بتاعة edges لوحدها بتعدّي cut، وعمره ما بيجمع على طول path. وده فرق مهم عن الـ Dijkstra في المحاضرة 5. وفيه اتنين tricks قريبين بيعملوا حاجات مختلفة. **إنك تزود نفس الرقم الثابت** على كل weight بيزود `c(n − 1)` على كل spanning tree، فنفس الـ trees بتفضل minimum (في الـ shortest paths ده مبيشتغلش، عشان الـ paths عدد الـ edges فيها مختلف). و**إنك تعكس إشارة** كل weight بيخلي أتقل spanning tree هي الأخف، فلو شغّلت الـ Prim أو الـ Kruskal على الـ weights بعد عكس إشارتها (أو الـ Kruskal من الأتقل للأخف) هتلاقي **maximum** spanning tree."
+    },
+    {
+      "topic": "Prim vs Kruskal",
+      "q": "Prim and Kruskal gave me different trees. Did I make a mistake?",
+      "a": "Not necessarily. If some weights tie, the graph can have several MSTs, and the two algorithms may break the ties differently. Check the **total weights**: they must be equal. If all weights are distinct, the MST is unique, so different trees do mean a mistake somewhere. (Ties don't guarantee several MSTs, though: practice sheet Q1 has two edges of weight 7 and still only one MST.)",
+      "q_ar": "الـ Prim والـ Kruskal طلّعولي trees مختلفة. أنا غلطت؟",
+      "a_ar": "مش شرط. لو فيه weights متعادلة، الـ graph ممكن يبقى ليه كذا MST، والاتنين algorithms ممكن يفكّوا التعادل بطرق مختلفة. شوف **الـ total weights**: لازم يبقوا متساويين. ولو كل الـ weights مختلفة، الـ MST بتبقى unique، فالـ trees المختلفة معناها فعلًا إن فيه غلطة في حتة. (بس التعادل مش بيضمن كذا MST: Q1 في الـ practice sheet فيه اتنين edges الـ weight بتاعهم 7، ومع كده ليه MST واحدة بس.)"
+    },
+    {
+      "topic": "Prim vs Kruskal",
+      "q": "Which algorithm should I use, and why does the sheet say \"sparse\" and \"dense\"?",
+      "a": "Compare the costs, with `n` vertices and `m` edges. Kruskal is `O(m log n)`; Prim with a key array is `O(n²)`. On a sparse graph (`m` about `n`) Kruskal's `O(n log n)` wins clearly over array Prim. On a dense graph (`m` about `n²`) Kruskal grows to `O(n² log n)` while array Prim stays at `O(n²)`. Prim with a heap is also `O(m log n)`, so for sparse graphs either Kruskal or heap Prim is fine. Already-sorted edges save Kruskal's sort, though its finds keep the worst case at `O(m log n)`.",
+      "q_ar": "أستخدم أنهي algorithm، وليه الـ sheet بيقول \"sparse\" و\"dense\"؟",
+      "a_ar": "قارن التكاليف، مع `n` من الـ vertices و`m` من الـ edges. الـ Kruskal بـ `O(m log n)`، والـ Prim بالـ key array بـ `O(n²)`. على الـ sparse graph (`m` حوالي `n`)، الـ `O(n log n)` بتاع الـ Kruskal بيكسب الـ Prim بالـ array بفرق واضح. وعلى الـ dense graph (`m` حوالي `n²`)، الـ Kruskal بيكبر لـ `O(n² log n)`، أما الـ Prim بالـ array فبيفضل `O(n²)`. والـ Prim بالـ heap هو كمان `O(m log n)`، فللـ sparse graphs ينفع الـ Kruskal أو الـ Prim بالـ heap. والـ edges اللي مترتبة أصلًا بتوفّر الترتيب بتاع الـ Kruskal، بس الـ finds بتاعته بتخلي الـ worst case عند `O(m log n)`."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "lecture": 1,
+  "items": [
+    {
+      "topic": "OS basics",
+      "q": "Is the operating system the same thing as the kernel?",
+      "q_ar": "هو الـ operating system نفس الحاجة اللي اسمها kernel؟",
+      "a": "Not quite. The **kernel** is the core of the operating system, \"the one program running at all times on the computer\": it stays in memory from boot to shutdown and takes control whenever it is needed. The operating system as a whole is usually taken to include the kernel plus the **system programs** that ship with it. Because there is no universally accepted definition, exam questions usually mean the kernel when they say \"the program that runs all the time\".",
+      "a_ar": "مش بالظبط. الـ **kernel** هو قلب الـ operating system، \"البرنامج الوحيد اللي شغال طول الوقت على الكمبيوتر\": بيفضل في الـ memory من الـ boot لحد الـ shutdown وبياخد الكنترول وقت ما يتحتاج. أما الـ operating system ككل فغالبًا بيتحسب على إنه الـ kernel ومعاه الـ **system programs** اللي بتيجي معاه. وبما إن مفيش تعريف متفق عليه من الكل، أسئلة الامتحان لما تقول \"البرنامج اللي شغال طول الوقت\" غالبًا قصدها الـ kernel."
+    },
+    {
+      "topic": "OS basics",
+      "q": "How do I tell a system program from an application program?",
+      "q_ar": "أفرق إزاي بين الـ system program والـ application program؟",
+      "a": "Ask whether the program comes with the operating system. A **system program** does: a command that lists processes, or a file manager that ships with the OS. It is associated with the operating system but not necessarily part of the kernel. An **application program** is not associated with the operating system at all: a browser, a game, a word processor. Both run as ordinary programs; only the kernel is special.",
+      "a_ar": "اسأل نفسك: البرنامج ده جاي مع الـ operating system ولا لأ. الـ **system program** جاي معاه: command بيعرض الـ processes، أو file manager جاي مع الـ OS. هو مرتبط بالـ operating system بس مش لازم يكون جزء من الـ kernel. أما الـ **application program** فمالوش أي علاقة بالـ operating system: زي browser، أو لعبة، أو word processor. والاتنين بيشتغلوا كبرامج عادية؛ الـ kernel بس هو اللي ليه وضع خاص."
+    },
+    {
+      "topic": "OS basics",
+      "q": "Why is the bootstrap program kept in ROM or EEPROM instead of on the disk with everything else?",
+      "q_ar": "ليه الـ bootstrap program بيتحفظ في الـ ROM أو الـ EEPROM بدل ما يبقى على الـ disk مع كل حاجة تانية؟",
+      "a": "At power-up main memory is empty, and the CPU doesn't yet know how to read the disk: the code that drives the disk is part of what has to be loaded. The bootstrap program must already be somewhere the CPU can run it the moment power arrives and that survives power loss, which is **nonvolatile firmware** (ROM or EEPROM). Its job is to initialize the hardware and then load the kernel from the disk.",
+      "a_ar": "أول ما الجهاز يفتح الـ main memory بتبقى فاضية، والـ CPU لسه مايعرفش يقرا من الـ disk إزاي: الكود اللي بيشغّل الـ disk نفسه جزء من اللي محتاج يتحمّل. فالـ bootstrap program لازم يكون موجود أصلًا في مكان الـ CPU يقدر يشغّله أول ما الكهربا توصل، ويفضل موجود لو الكهربا قطعت، وده **firmware من نوع nonvolatile** (ROM أو EEPROM). وشغلته إنه يعمل initialize للـ hardware وبعدين يحمّل الـ kernel من الـ disk."
+    },
+    {
+      "topic": "OS basics",
+      "q": "Why do the user view and the system view want different things?",
+      "q_ar": "ليه وجهة نظر الـ user ووجهة نظر النظام عايزين حاجات مختلفة؟",
+      "a": "One person at a laptop wants convenience, ease of use and good performance, and doesn't mind if the CPU sits idle most of the time. When many users share one machine, such as a mainframe, idle hardware is wasted money and unfairness to other users, so the operating system must maximize **resource utilization** and act as a **resource allocator** that settles conflicting requests.",
+      "a_ar": "شخص واحد قاعد على laptop عايز راحة وسهولة استخدام وأداء كويس، ومش فارق معاه لو الـ CPU قاعد فاضي معظم الوقت. لكن لما users كتير يشاركوا في جهاز واحد، زي الـ mainframe، الـ hardware الفاضي ده فلوس ضايعة وظلم للـ users التانيين، فالـ operating system لازم يزوّد الـ **resource utilization** لأقصى حد، ويشتغل **resource allocator** بيفصل بين الطلبات المتعارضة."
+    },
+    {
+      "topic": "Interrupts",
+      "q": "What is the difference between a hardware interrupt, a trap and an exception?",
+      "q_ar": "إيه الفرق بين الـ hardware interrupt والـ trap والـ exception؟",
+      "a": "A **hardware interrupt** comes from a physical device: a key press, a finished disk transfer, a network packet. Traps and exceptions are **software interrupts**, caused by the running program itself. A **trap** is deliberate, the way a program asks for a service (a system call). An **exception** is caused by an error, such as division by zero. All of them make the CPU stop, save its state and run an operating system handler.",
+      "a_ar": "الـ **hardware interrupt** بييجي من جهاز فعلي: ضغطة زرار، أو disk transfer خلص، أو packet جاية من الشبكة. أما الـ traps والـ exceptions فدول **software interrupts**، البرنامج الشغال نفسه هو اللي بيعملهم. الـ **trap** بيبقى مقصود، وده الطريقة اللي البرنامج بيطلب بيها خدمة (system call). والـ **exception** بيطلع بسبب error، زي القسمة على صفر. وكلهم بيخلوا الـ CPU يوقف، ويحفظ الـ state بتاعته، ويشغّل handler من الـ operating system."
+    },
+    {
+      "topic": "Interrupts",
+      "q": "Is `printf` a system call? Does it run in kernel mode?",
+      "q_ar": "هو `printf` ده system call؟ وبيشتغل في الـ kernel mode؟",
+      "a": "No. `printf` is a C library function that runs in **user mode**: it formats the text into a buffer inside your program. When the buffer is flushed (for screen output, typically at the newline or when the program exits), the library makes a **system call** (`write` on Linux), and only that call traps into kernel mode. That is why the slides' `hello` program shows almost all of its small run time as sys: the work it does is mostly the kernel's.",
+      "a_ar": "لأ. الـ `printf` دي function في الـ C library وبتشتغل في **الـ user mode**: بتعمل format للنص في buffer جوه البرنامج بتاعك. لما الـ buffer يتعمله flush (في الكتابة على الشاشة، غالبًا عند الـ newline أو لما البرنامج يخلص)، الـ library بتعمل **system call** (اسمه `write` على Linux)، والـ system call ده بس هو اللي بيعمل trap للـ kernel mode. وعشان كده برنامج `hello` اللي في الـ slides بيبيّن إن تقريبًا كل وقت تشغيله الصغير sys: الشغل اللي بيعمله معظمه بتاع الـ kernel.",
+      "code": "#include <stdio.h>\n\nint main() {\n    /* user mode: printf formats the text into a buffer;\n       the library's write() system call that outputs it runs in kernel mode */\n    printf(\"Hello from printf!\\n\");\n    return 0;\n}"
+    },
+    {
+      "topic": "Interrupts",
+      "q": "After an interrupt, how does the CPU know where to continue?",
+      "q_ar": "بعد الـ interrupt، الـ CPU بيعرف يكمّل منين إزاي؟",
+      "a": "Before running the handler, the CPU **saves the state** of the interrupted program: at least its program counter (the address of the next instruction) and the registers it will need. When the handler finishes, that state is restored and the program **resumes where it left off**, as if nothing had happened.",
+      "a_ar": "قبل ما يشغّل الـ handler، الـ CPU **بيحفظ الـ state** بتاعة البرنامج اللي اتقطع: على الأقل الـ program counter بتاعه (الـ address بتاع الـ instruction اللي جاية) والـ registers اللي هيحتاجها. ولما الـ handler يخلص، الـ state دي بترجع والبرنامج **بيكمّل من المكان اللي وقف فيه**، كأن مفيش حاجة حصلت."
+    },
+    {
+      "topic": "Interrupts",
+      "q": "Interrupt vector, interrupt handler, interrupt service routine: what is the difference?",
+      "q_ar": "الـ interrupt vector، والـ interrupt handler، والـ interrupt service routine: إيه الفرق؟",
+      "a": "The **interrupt service routine** (also called the interrupt handler) is the operating system code that services one kind of interrupt and clears it. The **interrupt vector** is a table of the addresses of those routines, indexed by interrupt number. The CPU uses the vector to find the right routine; the routine does the work.",
+      "a_ar": "الـ **interrupt service routine** (واسمها كمان الـ interrupt handler) هي كود الـ operating system اللي بيخدم نوع واحد من الـ interrupts وبيعمله clear. والـ **interrupt vector** هو جدول فيه الـ addresses بتاعة الـ routines دي، والـ index بتاعه رقم الـ interrupt. الـ CPU بيستخدم الـ vector عشان يلاقي الـ routine الصح؛ والـ routine هي اللي بتعمل الشغل."
+    },
+    {
+      "topic": "Interrupts",
+      "q": "What is the difference between a device controller and a device driver?",
+      "q_ar": "إيه الفرق بين الـ device controller والـ device driver؟",
+      "a": "The **device controller** is hardware: it is in charge of one type of device, has a local buffer, moves data between the device and that buffer, and raises an interrupt when it is done. The **device driver** is operating system software: it knows how to talk to that controller and gives the rest of the operating system one uniform interface, so the kernel doesn't need to know every device's details.",
+      "a_ar": "الـ **device controller** ده hardware: مسؤول عن نوع واحد من الأجهزة، وليه local buffer، وبينقل الداتا بين الجهاز والـ buffer ده، وبيعمل raise لـ interrupt لما يخلص. أما الـ **device driver** فده software تبع الـ operating system: بيعرف يكلم الـ controller ده إزاي وبيدّي باقي الـ operating system interface واحدة موحدة، عشان الـ kernel مايحتاجش يعرف تفاصيل كل جهاز."
+    },
+    {
+      "topic": "Storage",
+      "q": "Why can't we just keep everything in main memory, or everything on disk?",
+      "q_ar": "ليه مانحفظش كل حاجة في الـ main memory، أو كل حاجة على الـ disk؟",
+      "a": "Main memory is fast and the CPU can access it directly, but it is **volatile** (power loss erases it), small and costly per byte. A disk is large, cheap and **nonvolatile**, but much **slower**, and the CPU can't run programs from it directly. So programs are stored on disk and loaded into main memory to run: the storage hierarchy uses each level for what it is good at.",
+      "a_ar": "الـ main memory سريعة والـ CPU يقدر يوصلها مباشرة، بس هي **volatile** (انقطاع الكهربا بيمسحها)، وصغيرة، وغالية لكل byte. الـ disk كبير، ورخيص، و**nonvolatile**، بس **أبطأ** بكتير، والـ CPU مايقدرش يشغّل البرامج منه مباشرة. فالبرامج بتتخزن على الـ disk وبتتحمّل في الـ main memory عشان تشتغل: الـ storage hierarchy بتستخدم كل مستوى في الحاجة اللي هو شاطر فيها."
+    },
+    {
+      "topic": "Storage",
+      "q": "Is a kilobyte 1,000 or 1,024 bytes?",
+      "q_ar": "الـ kilobyte ده 1,000 ولا 1,024 byte؟",
+      "a": "In this course, **1,024** bytes, and each larger unit multiplies by 1,024 again (MB = 1,024², GB = 1,024³). Strictly, those are the binary units KiB, MiB and GiB; the metric prefixes mean powers of 10, so **1 GB = 10⁹ bytes** and **1 GiB = 1,024³ bytes**. Disk manufacturers use the metric meaning, which is why a new disk shows less space than its label. Network speeds are another exception: they are given in **bits**, not bytes.",
+      "a_ar": "في الكورس ده، فيه **1,024** من الـ bytes في الـ kilobyte، وكل وحدة أكبر بتضرب في 1,024 تاني. الـ MB في الكورس فيه 1,024² من الـ bytes، والـ GB فيه 1,024³. الأسماء الدقيقة للوحدات الـ binary دي هي KiB وMiB وGiB. الـ metric prefixes معناها قوى الـ 10، فالـ GB الواحد فيه **10⁹** من الـ bytes، والـ GiB الواحد فيه **1,024³** من الـ bytes. الشركات اللي بتصنع الـ disks بتستخدم المعنى الـ metric، وعشان كده الـ disk الجديد بيظهر مساحة أقل من المكتوب عليه. وسرعات الشبكة استثناء تاني: بتتقال بالـ **bits** مش بالـ bytes."
+    },
+    {
+      "topic": "Storage",
+      "q": "What makes DMA different from ordinary interrupt-driven I/O?",
+      "q_ar": "إيه اللي بيخلي الـ DMA مختلف عن الـ I/O العادي اللي معتمد على الـ interrupts؟",
+      "a": "With interrupt-driven I/O, the CPU still copies data between the controller's buffer and memory, and gets an interrupt for every small piece. With **DMA**, the operating system sets up the transfer once, the **device controller** copies the whole block directly to or from main memory, and the CPU gets **one interrupt** when the block is done. For bulk data (a whole file from disk), that frees the CPU almost entirely.",
+      "a_ar": "مع الـ I/O اللي معتمد على الـ interrupts، الـ CPU لسه بينسخ الداتا بين الـ buffer بتاع الـ controller والـ memory، وبيجيله interrupt مع كل حتة صغيرة. مع الـ **DMA**، الـ operating system بيجهّز الـ transfer مرة واحدة، والـ **device controller** بينسخ الـ block كله مباشرة من الـ main memory أو ليها، والـ CPU بيجيله **interrupt واحد** لما الـ block يخلص. وفي الداتا الكبيرة (ملف كامل من الـ disk)، ده بيفضّي الـ CPU تقريبًا بالكامل."
+    },
+    {
+      "topic": "Multiprogramming",
+      "q": "Multiprogramming, multitasking, multiprocessing: how are they different?",
+      "q_ar": "الـ Multiprogramming، والـ multitasking، والـ multiprocessing: إيه الفرق بينهم؟",
+      "a": "**Multiprogramming** keeps several jobs in memory and switches to another when the current one waits for I/O, so one CPU stays busy. **Multitasking** (timesharing) also switches on a short timer, so often that users can interact with every job (response under one second). **Multiprocessing** is about hardware: the computer has more than one processor, so several jobs truly run at the same time.",
+      "a_ar": "الـ **Multiprogramming** بيحفظ كذا job في الـ memory وبيقلب على واحد تاني لما الحالي يستنى I/O، عشان CPU واحد يفضل مشغول. والـ **Multitasking** (الـ timesharing) كمان بيقلب على timer قصير، وبيقلب كتير لدرجة إن الـ users يقدروا يتفاعلوا مع كل job (والـ response أقل من ثانية). أما الـ **Multiprocessing** فموضوعه الـ hardware: الكمبيوتر فيه أكتر من processor، فكذا job بيشتغلوا فعلًا في نفس الوقت."
+    },
+    {
+      "topic": "Modes and timer",
+      "q": "Why do we need a timer if dual-mode operation already protects the operating system?",
+      "q_ar": "ليه محتاجين timer لو الـ dual-mode operation أصلًا بتحمي الـ operating system؟",
+      "a": "Dual mode stops a user program from running **privileged instructions**, but an infinite loop uses none: it just keeps the CPU. Without a timer, the operating system would never get control back. The **timer** interrupts after a set period (the OS sets a counter, the clock decrements it, zero raises an interrupt), so control always returns to the operating system.",
+      "a_ar": "الـ dual mode بيمنع الـ user program إنه يشغّل **privileged instructions**، بس الـ infinite loop مابتستخدمش ولا واحدة: هي بس بتفضل ماسكة الـ CPU. من غير timer، الـ operating system عمره ما كان هياخد الكنترول تاني. الـ **timer** بيعمل interrupt بعد فترة محددة (الـ OS بيظبط counter، والـ clock بيقلله، والصفر بيطلّع interrupt)، فالكنترول دايمًا بيرجع للـ operating system.",
+      "code": "while (1) {\n    /* no privileged instruction here, so dual mode can't stop this loop;\n       only the timer interrupt gives the CPU back to the operating system */\n}"
+    },
+    {
+      "topic": "Modes and timer",
+      "q": "Is there a reason kernel mode is 0 and user mode is 1?",
+      "q_ar": "فيه سبب إن الـ kernel mode قيمته 0 والـ user mode قيمته 1؟",
+      "a": "It is the textbook's convention, and you should learn it that way: **kernel = 0, user = 1**. Real processors encode their modes in their own ways (some have more than two). What matters is the mechanism: a **trap** (system call, interrupt or error) switches to kernel mode, and returning to the user program switches back to user mode. A user program can't set the mode itself.",
+      "a_ar": "ده الـ convention بتاع الكتاب، ولازم تحفظه كده: **kernel = 0، وuser = 1**. الـ processors الحقيقية بتعمل encode للـ modes بتاعتها بطرقها الخاصة (وبعضها فيه أكتر من اتنين). المهم هو الـ mechanism: الـ **trap** (system call، أو interrupt، أو error) بيقلب للـ kernel mode، والرجوع للـ user program بيقلب تاني للـ user mode. والـ user program مايقدرش يغيّر الـ mode بنفسه."
+    },
+    {
+      "topic": "Architecture",
+      "q": "Processor, CPU, core: aren't they the same thing?",
+      "q_ar": "الـ Processor، والـ CPU، والـ core: مش هما نفس الحاجة؟",
+      "a": "In everyday speech they are mixed up, but the textbook separates them. A **core** is the basic computation unit that executes instructions, with its own registers and L1 cache. A **processor** is the **physical chip**, holding one or more cores. **Multicore** means several cores on one chip. A dual-core processor is one chip with two cores that share an L2 cache.",
+      "a_ar": "في الكلام اليومي بيتلخبطوا في بعض، بس الكتاب بيفصل بينهم. الـ **core** هو وحدة الحساب الأساسية اللي بتنفذ الـ instructions، وليه registers بتاعته والـ L1 cache بتاعه. والـ **processor** هو **الـ chip الفعلي**، وفيه core واحد أو أكتر. والـ **Multicore** معناها كذا core على chip واحد. والـ dual-core processor هو chip واحد فيه اتنين cores بيشاركوا في L2 cache."
+    },
+    {
+      "topic": "Architecture",
+      "q": "What is the difference between asymmetric and symmetric multiprocessing?",
+      "q_ar": "إيه الفرق بين الـ asymmetric والـ symmetric multiprocessing؟",
+      "a": "In **asymmetric** multiprocessing, each processor is assigned a **specific task**, typically with a main processor directing the others. In **symmetric** multiprocessing (SMP), **every processor performs all tasks**, including operating system work, and all share the same main memory. Virtually all modern operating systems use SMP.",
+      "a_ar": "في الـ **asymmetric** multiprocessing، كل processor ليه **مهمة معينة**، وغالبًا فيه processor رئيسي بيوجّه الباقيين. وفي الـ **symmetric** multiprocessing (SMP)، **كل processor بيعمل كل المهام**، ومنها شغل الـ operating system، وكلهم بيشاركوا في نفس الـ main memory. وتقريبًا كل الـ operating systems الحديثة بتستخدم الـ SMP."
+    },
+    {
+      "topic": "Architecture",
+      "q": "Why are multiprocessors called tightly coupled, and what is loosely coupled?",
+      "q_ar": "ليه الـ multiprocessors اسمها tightly coupled، وإيه هو الـ loosely coupled؟",
+      "a": "In a multiprocessor, the processors are inside **one computer** and share its memory and bus, so they are **tightly coupled** (the slides also call them parallel systems). A **clustered system** connects **separate computers**, each with its own memory, over a network: that is loosely coupled.",
+      "a_ar": "في الـ multiprocessor، الـ processors جوه **كمبيوتر واحد** وبيشاركوا في الـ memory والـ bus بتوعه، فهما **tightly coupled** (والـ slides كمان بتسميهم parallel systems). أما الـ **clustered system** فبيوصّل **كمبيوترات منفصلة**، كل واحد ليه الـ memory بتاعته، على شبكة: وده loosely coupled."
+    }
+  ]
+}

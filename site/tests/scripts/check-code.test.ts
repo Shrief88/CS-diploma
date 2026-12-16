@@ -27,6 +27,7 @@ const output = (slug: string, code: string, accept: string[]) => ({
 const quiz = (...questions: object[]) => ({ 'CS1/Quizzes/lecture-1.json': { lecture: 1, questions } });
 const note = (body: string, n = 1) => ({ [`CS1/Notes/Lecture ${n} - Topic.md`]: `---\nlecture: ${n}\n---\n\n${body}` });
 const cpp = (code: string) => '```cpp\n' + code + '\n```\n';
+const cBlock = (code: string) => '```c\n' + code + '\n```\n';
 
 // Each test spawns g++/clang++ to compile C++17 stdlib headers, which can exceed Vitest's 5s default on cold CI runners.
 describe.skipIf(!hasCompiler)('check-code', { timeout: 30_000 }, () => {
@@ -94,6 +95,18 @@ describe.skipIf(!hasCompiler)('check-code', { timeout: 30_000 }, () => {
       expect(r2.out).toContain('1 run, 0 not standalone, 0 without code, 0 other lang');
       expect(r2.code).toBe(0);
     });
+
+    it('compiles and runs C quiz output questions', () => {
+      const okQ = output('a', 'int x = 3;\nprintf("%d %d", x, x * 2);', ['3 6']);
+      const r1 = check(makeRepo(quiz(okQ), { courses: [{ code: 'CS1', lectures: [1], lang: 'c' }] }));
+      expect(r1.out).toContain('1 run, 0 not standalone, 0 without code, 0 other lang');
+      expect(r1.code).toBe(0);
+
+      const badQ = output('a', 'printf("%d", 1 + 1);', ['3']);
+      const r2 = check(makeRepo(quiz(badQ), { courses: [{ code: 'CS1', lectures: [1], lang: 'c' }] }));
+      expect(r2.out).toContain('l1-a): prints "2", but accept is ["3"]');
+      expect(r2.code).toBe(1);
+    });
   });
 
   describe('programs in notes', () => {
@@ -116,6 +129,18 @@ describe.skipIf(!hasCompiler)('check-code', { timeout: 30_000 }, () => {
       const r = check(repo(note(body)));
       expect(r.out).toContain('programs: 0 compiled, 2 skipped');
       expect(r.code).toBe(0);
+    });
+
+    it('compiles C programs with earlier C blocks and reports C syntax errors', () => {
+      const okBody = cBlock('int dbl(int n) { return n * 2; }') + '\n' + cBlock('int main(void) { printf("%d\\n", dbl(4)); return 0; }');
+      const r1 = check(makeRepo(note(okBody), { courses: [{ code: 'CS1', lectures: [1], lang: 'c' }] }));
+      expect(r1.out).toContain('programs: 1 compiled, 0 skipped');
+      expect(r1.code).toBe(0);
+
+      const badBody = cBlock('int main(void) {\n  int x = ;\n}');
+      const r2 = check(makeRepo(note(badBody), { courses: [{ code: 'CS1', lectures: [1], lang: 'c' }] }));
+      expect(r2.out).toMatch(/CS1\/Notes\/Lecture 1 - Topic.md:5: program doesn't compile/);
+      expect(r2.code).toBe(1);
     });
   });
 

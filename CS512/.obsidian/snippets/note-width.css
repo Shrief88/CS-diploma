@@ -1,0 +1,11 @@
+/* Width of the text column when "Readable line length" is ON */
+body {
+  --file-line-width: 1200px; /* default is about 700px */
+}
+
+/* Extra left/right padding in both edit and reading view */
+.markdown-source-view.mod-cm6 .cm-content,
+.markdown-preview-view {
+  padding-left: 40px;
+  padding-right: 40px;
+}

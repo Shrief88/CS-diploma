@@ -1,0 +1,151 @@
+{
+  "lecture": 5,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "Why can't I just use BFS for shortest paths?",
+      "a": "BFS counts edges, so it gives shortest paths when every edge has length 1, and more generally when every edge has the same positive length (multiply its edge counts by that length). With different lengths, you could split each edge of a positive integer length `L` into `L` unit edges, but the graph then grows with the edge lengths: one edge of length 1,000,000 becomes a million edges, and BFS is linear in that expanded graph, not in the original. Lengths like 0 or 2.5 can't be split into unit edges at all. Dijkstra uses the lengths directly.",
+      "q_ar": "ليه مينفعش أستخدم الـ BFS وخلاص عشان أجيب الـ shortest paths؟",
+      "a_ar": "الـ BFS بيعد الـ edges، فبيدي shortest paths لما كل edge يبقى طوله 1، وبشكل أعم لما كل edge يبقى ليه نفس الطول الموجب (اضرب أعداد الـ edges اللي طلّعها في الطول ده). ومع أطوال مختلفة، ممكن تقسم كل edge طوله integer موجب، وليكن `L`، لـ `L` من الـ edges طول كل واحد فيها 1، بس ساعتها الـ graph بيكبر مع أطوال الـ edges: edge واحد طوله 1,000,000 بيبقى مليون edge، والـ BFS وقته خطي في الـ graph بعد التكبير، مش في الأصلي. وأطوال زي 0 أو 2.5 مينفعش تتقسم لـ edges طولها 1 أصلًا. أما الـ Dijkstra فبيستخدم الأطوال نفسها على طول."
+    },
+    {
+      "topic": "Basics",
+      "q": "Is the \"source\" in single-source the same as a source vertex with no incoming edges?",
+      "a": "No. In the shortest path problem the source is just the starting vertex `s`, and it may have incoming edges. \"Source vertex\" in the sense of \"no incoming edges\" is a separate term about directed graphs. The slides point out the clash so you don't mix them up.",
+      "q_ar": "هل الـ \"source\" في single-source هو نفسه الـ source vertex اللي مفيش edges داخلة عليه؟",
+      "a_ar": "لأ. في مسألة الـ shortest path، الـ source هو ببساطة vertex البداية `s`، وعادي يكون داخل عليه edges. أما \"source vertex\" بمعنى \"مفيش edges داخلة عليه\" فده مصطلح تاني خاص بالـ directed graphs. والـ slides بتنبّه على التعارض ده عشان متلخبطش بينهم."
+    },
+    {
+      "topic": "The algorithm",
+      "q": "Why is a vertex's distance final the moment it joins `X`?",
+      "a": "Any other path from `s` to that vertex `w*` must leave `X` through some crossing edge `(y, z)`. Up to and including that edge it costs at least `len(y) + ℓ_yz`, which is at least the smallest score, `len(w*)`. The rest of the path only adds lengths `≥ 0`, so it can't come out cheaper. This argument needs every length to be nonnegative, which is exactly why negative edges break the algorithm.",
+      "q_ar": "ليه مسافة الـ vertex بتبقى نهائية في نفس اللحظة اللي بيدخل فيها `X`؟",
+      "a_ar": "أي path تاني من `s` للـ vertex ده، وليكن `w*`، لازم يطلع برا `X` عن طريق crossing edge ما، وليكن `(y, z)`. لحد الـ edge ده وهو معاه، بيكلف على الأقل `len(y) + ℓ_yz`، وده على الأقل قد أصغر score، اللي هو `len(w*)`. وباقي الـ path بيزود أطوال `≥ 0` بس، فمينفعش يطلع أرخص. الإثبات ده محتاج كل الأطوال تبقى مش سالبة، وده بالظبط السبب إن الـ edges السالبة بتبوظ الـ algorithm."
+    },
+    {
+      "topic": "The algorithm",
+      "q": "Isn't it enough to always follow the lightest edge out of the current vertex?",
+      "a": "No. That ignores how far you have already traveled and only looks at edges from the last vertex. Dijkstra compares `len(v) + ℓ_vw` over **all** crossing edges, from every vertex in `X`. In the slides' 6-vertex example, following the lightest edge from 1 leads to 2 (7), and the lightest edge from 2 leads to 3 for a total of `7 + 10 = 17`. Dijkstra instead gives 3 the value 9 through the direct edge `1 → 3`, because that crossing edge has the smaller score.",
+      "q_ar": "مش كفاية إني أمشي دايمًا ورا أخف edge خارج من الـ vertex الحالي؟",
+      "a_ar": "لأ. ده بيتجاهل إنت مشيت قد إيه لحد دلوقتي، وبيبص بس على الـ edges الخارجة من آخر vertex. الـ Dijkstra بيقارن `len(v) + ℓ_vw` على **كل** الـ crossing edges، من كل vertex جوه `X`. في مثال الـ slides اللي فيه 6 vertices، لو مشيت ورا أخف edge من 1 هتروح لـ 2 (7)، وأخف edge من 2 هيوديك لـ 3 بمجموع `7 + 10 = 17`. أما الـ Dijkstra فبيدي 3 القيمة 9 عن طريق الـ edge المباشر `1 → 3`، عشان الـ crossing edge ده الـ score بتاعه أصغر."
+    },
+    {
+      "topic": "The algorithm",
+      "q": "What's the difference between the slides' pseudocode (crossing edges and scores) and the table method with tentative distances?",
+      "a": "They pick the same vertex with the same value. The pseudocode recomputes the score of every crossing edge each iteration. The table method stores, for each vertex outside `X`, the smallest score of any crossing edge into it (its tentative distance) and updates it only when a new vertex becomes permanent, by relaxing that vertex's outgoing edges. The table method is just a faster way to keep the same minimum.",
+      "code": "d(w) = min{ d(w), d(u) + ℓ_uw }   # relax edge (u, w) after u becomes permanent",
+      "codeLang": "text",
+      "q_ar": "إيه الفرق بين الـ pseudocode بتاع الـ slides (الـ crossing edges والـ scores) وطريقة الجدول بالـ tentative distances؟",
+      "a_ar": "الاتنين بيختاروا نفس الـ vertex بنفس القيمة. الـ pseudocode بيحسب الـ score بتاع كل crossing edge من الأول في كل iteration. أما طريقة الجدول فبتخزن لكل vertex برا `X` أصغر score لأي crossing edge داخل عليه (الـ tentative distance بتاعته)، ومبتحدّثهاش غير لما vertex جديد يبقى permanent، عن طريق إنك تعمل relax للـ edges الخارجة من الـ vertex ده. طريقة الجدول هي بس طريقة أسرع عشان تحتفظ بنفس الـ minimum."
+    },
+    {
+      "topic": "The algorithm",
+      "q": "What happens to vertices that can't be reached from `s`?",
+      "a": "No edge ever crosses into them from `X`, so they never join `X`. When no crossing edge remains, the loop stops and their `len` stays `+∞`, which is the correct distance by definition.",
+      "q_ar": "إيه اللي بيحصل للـ vertices اللي مينفعش توصلها من `s`؟",
+      "a_ar": "عمر ما فيه edge بيعدي ليهم من `X`، فعمرهم ما بيدخلوا `X`. ولما مايبقاش فيه crossing edges، الـ loop بتقف والـ `len` بتاعهم بيفضل `+∞`، ودي المسافة الصح بالتعريف."
+    },
+    {
+      "topic": "The algorithm",
+      "q": "Can Dijkstra stop early if I only need the distance to one vertex `t`?",
+      "a": "Yes. Once `t` joins `X`, its value is final and later iterations can't change it, so you can stop there. You still get correct distances for every vertex already in `X`; the others are just not computed.",
+      "q_ar": "ينفع الـ Dijkstra يقف بدري لو أنا محتاج بس المسافة لـ vertex واحد اسمه `t`؟",
+      "a_ar": "آه. أول ما `t` يدخل `X`، قيمته بتبقى نهائية والـ iterations اللي بعد كده مش هتغيرها، فتقدر تقف هناك. وبرضه هتاخد مسافات صح لكل vertex دخل `X` قبل كده، والباقيين بس مش هيتحسبوا."
+    },
+    {
+      "topic": "Tracing by hand",
+      "q": "How do I lay out a Dijkstra trace on an exam?",
+      "a": "Draw a table with one column per vertex and one row per step. Start with 0 for `s` and `∞` elsewhere. In each row, first check whether to stop: if every vertex is permanent or the smallest non-final value is `∞`, the trace is over and the remaining vertices are unreachable. Otherwise mark the vertex with the smallest non-final value as permanent, then relax its outgoing edges to non-permanent vertices with `d(w) = min{d(w), d(u) + ℓ_uw}`, and write the new values. If you need the paths too, write the predecessor next to each value whenever it changes. Show the `min{old, new}` for every update so the grader can follow it.",
+      "q_ar": "أرتب الـ trace بتاع الـ Dijkstra إزاي في الامتحان؟",
+      "a_ar": "ارسم جدول فيه عمود لكل vertex وصف لكل خطوة. ابدأ بـ 0 لـ `s` و`∞` لكل الباقي. في كل صف، شيك الأول هل المفروض توقف: لو كل الـ vertices بقت permanent أو أصغر قيمة مش نهائية بتساوي `∞`، يبقى الـ trace خلص والـ vertices اللي فاضلة مينفعش توصلها. غير كده، علّم على الـ vertex صاحب أصغر قيمة مش نهائية إنه permanent، وبعدين اعمل relax للـ edges الخارجة منه للـ vertices اللي مش permanent بـ `d(w) = min{d(w), d(u) + ℓ_uw}`، واكتب القيم الجديدة. ولو محتاج الـ paths كمان، اكتب الـ predecessor جنب كل قيمة كل ما تتغير. واكتب الـ `min{old, new}` في كل تحديث عشان المصحح يقدر يمشي وراك."
+    },
+    {
+      "topic": "Tracing by hand",
+      "q": "What do I do when two vertices tie for the smallest tentative distance?",
+      "a": "Pick either one. With nonnegative lengths both distances are already final, so the order between them doesn't change any final distance (the predecessors may differ if two shortest paths exist). Many traces break ties by the smaller label to stay consistent. On the practice sheet, `v3` and `v5` tie at 3 and the result is the same either way.",
+      "q_ar": "أعمل إيه لما اتنين vertices يتعادلوا على أصغر tentative distance؟",
+      "a_ar": "اختار أي واحد فيهم. مع أطوال مش سالبة، المسافتين الاتنين نهائيين أصلًا، فالترتيب بينهم مش بيغيّر أي مسافة نهائية (الـ predecessors ممكن تختلف لو فيه اتنين shortest paths). وفيه traces كتير بتكسر التعادل ناحية الـ label الأصغر عشان تفضل ماشية على طريقة واحدة. في الـ practice sheet، `v3` و`v5` بيتعادلوا عند 3 والنتيجة هي هي في الحالتين."
+    },
+    {
+      "topic": "Tracing by hand",
+      "q": "Do I relax edges that point to a vertex that is already permanent?",
+      "a": "You can skip them. A permanent vertex's distance is final, so an edge into it can never improve it. In the sheet's 6-vertex problem, the edges `v5 → v1` and `v6 → v2` lead back into permanent vertices and change nothing.",
+      "q_ar": "أعمل relax للـ edges اللي داخلة على vertex بقى permanent خلاص؟",
+      "a_ar": "تقدر تتخطاهم. مسافة الـ vertex الـ permanent نهائية، فالـ edge اللي داخل عليه عمره ما هيحسّنها. في مسألة الـ sheet اللي فيها 6 vertices، الـ edges اللي هي `v5 → v1` و`v6 → v2` بترجع لـ vertices بقت permanent ومبتغيرش حاجة."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Why does the heap version push a new entry instead of updating the old one?",
+      "a": "Python's `heapq` can't lower the key of an item already in the heap. So when `dist[w]` improves, the code pushes a new `(dist[w], w)` pair. The old, larger pair is still inside. When it is popped later, its vertex `u` is already in `done` (it was finalized through the newer, smaller entry), and the `continue` skips it. There are at most `m + 1` pushes, so the heap never holds more than `m + 1` entries and each operation costs `O(log(m + 2))`, which is `O(log m)` once there are at least 2 edges.",
+      "code": "d, u = heapq.heappop(heap)\nif u in done:        # stale entry: u was finalized with a smaller distance\n    continue\ndone.add(u)",
+      "q_ar": "ليه نسخة الـ heap بتعمل push لـ entry جديد بدل ما تحدّث القديم؟",
+      "a_ar": "الـ `heapq` بتاع Python مينفعش ينزّل الـ key بتاع item موجود أصلًا في الـ heap. فلما `dist[w]` يتحسن، الكود بيعمل push لـ pair جديد هو `(dist[w], w)`. والـ pair القديم الأكبر بيفضل جوه. ولما يطلع بالـ pop بعدين، الـ vertex بتاعه، اللي هو `u`، بيكون خلاص في `done` (اتعمل نهائي عن طريق الـ entry الأحدث والأصغر)، والـ `continue` بيعمل له skip. عدد الـ pushes على الأكتر `m + 1`، فالـ heap عمره ما بيشيل أكتر من `m + 1` من الـ entries، وكل عملية بتكلف `O(log(m + 2))`، وده `O(log m)` لما يبقى فيه 2 edges على الأقل."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Where do `O(n + m log m)` and the slides' `O((n + m) log n)` come from?",
+      "a": "Setting up the distances costs `O(n)`. Every reachable vertex is finalized once and its adjacency list is scanned once, so there are at most `m` relaxations, at most `m + 1` heap pushes and at most `m + 1` pops, each `O(log(m + 2))`. That gives `O(n + m log m)` (with `m log m` read as 0 when `m < 2`). Without parallel edges `m ≤ n²`, so for `m ≥ 2`, `log m ≤ 2 log n` and the total is within `O((n + m) log n)`, the slides' bound (an upper bound, slightly looser). The literal pseudocode, which rescans every edge in each of its at most `n` iterations, costs `O(n + n · m)` instead.",
+      "q_ar": "الـ `O(n + m log m)` والـ `O((n + m) log n)` بتاع الـ slides جايين منين؟",
+      "a_ar": "تجهيز المسافات بيكلف `O(n)`. كل vertex ممكن توصله بيبقى نهائي مرة واحدة، والـ adjacency list بتاعته بيتعمل لها scan مرة واحدة، فعندك على الأكتر `m` من الـ relaxations، وعلى الأكتر `m + 1` من الـ heap pushes، وعلى الأكتر `m + 1` من الـ pops، وكل عملية بـ `O(log(m + 2))`. ده بيدي `O(n + m log m)` (واعتبر `m log m` بصفر لما `m < 2`). ومن غير parallel edges يبقى `m ≤ n²`، فلما `m ≥ 2` يبقى `log m ≤ 2 log n` والمجموع جوه `O((n + m) log n)`، الحد بتاع الـ slides (وهو upper bound، بس أوسع شوية). أما الـ pseudocode بالحرف، اللي بيعمل scan لكل الـ edges من الأول في كل iteration من الـ iterations بتاعته (وعددها `n` على الأكتر)، فبيكلف `O(n + n · m)` بدل كده."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Is a heap always the best choice?",
+      "a": "Not for very dense graphs. If `m` is close to `n²`, the heap version costs about `O(n² log n)`. A simple version that keeps the tentative distances in an array and scans all `n` of them to find the minimum costs `O(n²)` in total, which is better there. For sparse graphs (`m` near `n`), the heap version wins easily.",
+      "q_ar": "هل الـ heap دايمًا هو أحسن اختيار؟",
+      "a_ar": "مش في الـ graphs الكثيفة جدًا (dense). لو `m` قريب من `n²`، نسخة الـ heap بتكلف حوالي `O(n² log n)`. أما نسخة بسيطة بتحتفظ بالـ tentative distances في array وبتعمل scan على الـ `n` كلهم عشان تلاقي الـ minimum فبتكلف `O(n²)` في المجموع، ودي أحسن في الحالة دي. وفي الـ sparse graphs (لما `m` يبقى قريب من `n`)، نسخة الـ heap بتكسب بسهولة."
+    },
+    {
+      "topic": "Implementation",
+      "q": "How do I get the actual shortest path, not just its length?",
+      "a": "Keep a `prev` dictionary. Each time relaxing `(u, w)` lowers `dist[w]`, set `prev[w] = u`. At the end, start at the destination and follow `prev` back to `s`, then reverse the list. Check first that the destination is reachable (`dist[t]` is not infinite).",
+      "code": "def path_to(dist, prev, t):\n    if dist[t] == math.inf:\n        return None\n    path = []\n    while t is not None:\n        path.append(t)\n        t = prev[t]\n    return path[::-1]",
+      "q_ar": "أجيب الـ shortest path نفسه إزاي، مش طوله بس؟",
+      "a_ar": "احتفظ بـ dictionary اسمه `prev`. كل ما الـ relax لـ `(u, w)` ينزّل `dist[w]`، خلي `prev[w] = u`. وفي الآخر، ابدأ من الـ destination وامشي ورا `prev` راجع لحد `s`، وبعدين اعكس الـ list. بس اتأكد الأول إن الـ destination ممكن توصله (يعني `dist[t]` مش infinite)."
+    },
+    {
+      "topic": "Implementation",
+      "q": "Does Dijkstra work on undirected graphs?",
+      "a": "Yes, as long as the lengths are nonnegative. Treat each undirected edge `{u, w}` as the two directed edges `(u, w)` and `(w, u)` with the same length. An undirected adjacency list already lists the edge under both endpoints, so the same code runs unchanged, as on the slides' visualization graph.",
+      "q_ar": "هل الـ Dijkstra بيشتغل على الـ undirected graphs؟",
+      "a_ar": "آه، طول ما الأطوال مش سالبة. اعتبر كل undirected edge، زي `{u, w}`، اتنين directed edges هما `(u, w)` و`(w, u)` بنفس الطول. والـ undirected adjacency list أصلًا بتكتب الـ edge تحت الطرفين الاتنين، فنفس الكود بيشتغل من غير تغيير، زي ما حصل مع الـ graph بتاع الـ visualization في الـ slides."
+    },
+    {
+      "topic": "Negative edges",
+      "q": "Does one negative edge always make Dijkstra wrong?",
+      "a": "No, sometimes it happens to give the right answer, as on the slides' graph with the edge `a → e` of length −2. But there is no guarantee: on `s → v` (1), `v → t` (−5), `s → t` (−2) it finalizes `t` at −2 although the true distance is −4. An algorithm that is only right by luck can't be used, so the rule is: no Dijkstra with negative edge lengths.",
+      "q_ar": "هل edge سالب واحد دايمًا بيخلي الـ Dijkstra يغلط؟",
+      "a_ar": "لأ، ساعات بيطلّع الإجابة الصح بالصدفة، زي على الـ graph بتاع الـ slides اللي فيه الـ edge اللي هو `a → e` وطوله −2. بس مفيش ضمان: على `s → v` (1)، و`v → t` (−5)، و`s → t` (−2) بيخلي `t` نهائي عند −2، مع إن المسافة الحقيقية −4. والـ algorithm اللي بيبقى صح بالحظ بس مينفعش يتستخدم، فالقاعدة هي: مفيش Dijkstra مع أطوال edges سالبة."
+    },
+    {
+      "topic": "Negative edges",
+      "q": "Why doesn't adding a constant to every edge fix negative lengths?",
+      "a": "Adding `c` to every edge adds `k · c` to a path with `k` edges, so paths with more edges grow more. In the counterexample, `s → v → t` (−4, two edges) becomes 6 after adding 5, and `s → t` (−2, one edge) becomes 3, so the shortest path changes; adding 6 (weights 7, 1, 4, all positive) gives 8 against 4, the same flip. If every candidate path had the same number of edges the shift would be safe, but in general you can't count on that, so the order can flip.",
+      "q_ar": "ليه إنك تزود رقم ثابت على كل edge مش بيحل مشكلة الأطوال السالبة؟",
+      "a_ar": "إنك تزود `c` على كل edge بيزود `k · c` على أي path فيه `k` من الـ edges، فالـ paths اللي فيها edges أكتر بتزيد أكتر. في الـ counterexample، الـ path اللي هو `s → v → t` (−4، وفيه اتنين edges) بيبقى 6 بعد ما تزود 5، و`s → t` (−2، وفيه edge واحد) بيبقى 3، فأقصر path بيتغير. ولو زودت 6 (الـ weights تبقى 7 و1 و4، كلها موجبة) هتاخد 8 قصاد 4، ونفس الترتيب بيتقلب. لو كل الـ paths المرشحة فيها نفس عدد الـ edges كانت الإزاحة هتبقى آمنة، بس بشكل عام مينفعش تعتمد على ده، فالترتيب ممكن يتقلب."
+    },
+    {
+      "topic": "Negative edges",
+      "q": "What's the difference between a negative edge and a negative cycle?",
+      "a": "A negative edge is one edge with length below 0; shortest paths can still be well defined, just not found reliably by Dijkstra. A negative cycle is a cycle whose total length is below 0. If one is reachable from `s`, going around it again and again makes routes cheaper without limit, so every vertex reachable from any such cycle has no shortest distance (it is unbounded below). Vertices the cycle can't reach keep normal distances. In the slides' example `b → a → e → b` has length `3 − 6 + 2 = −1`, which affects `b`, `a`, `e`, `d` and `f`, but `dist(s, s)` stays 0.",
+      "q_ar": "إيه الفرق بين الـ negative edge والـ negative cycle؟",
+      "a_ar": "الـ negative edge هو edge واحد طوله أقل من 0، والـ shortest paths ممكن لسه يبقى ليها تعريف واضح، بس الـ Dijkstra مش هيلاقيها بشكل تعتمد عليه. أما الـ negative cycle فهي cycle طولها الكلي أقل من 0. لو فيه واحدة ممكن توصلها من `s`، إنك تلف حواليها تاني وتالت بيخلي الطرق أرخص من غير حد، فكل vertex ممكن توصله من أي cycle زي دي ملوش أقصر مسافة (المسافة بتنزل لتحت من غير حد). والـ vertices اللي الـ cycle متقدرش توصلها بتفضل مسافاتها عادية. في مثال الـ slides، الـ cycle اللي هي `b → a → e → b` طولها `3 − 6 + 2 = −1`، ودي بتأثر على `b` و`a` و`e` و`d` و`f`، بس `dist(s, s)` بتفضل 0."
+    },
+    {
+      "topic": "Negative edges",
+      "q": "What should I use when there are negative edges?",
+      "a": "An algorithm that doesn't commit to a vertex early: the dynamic programming approach from the slides, developed later as the Bellman-Ford algorithm. It computes `D(i, z)`, the length of a shortest walk from `s` to `z` using at most `i` edges, for `i` up to `n − 1`. That is enough when no negative cycle is reachable from `s`: then repeating a vertex never helps, a shortest path has at most `n − 1` edges, and `D(n − 1, z) = dist(s, z)`.",
+      "code": "D(0, s) = 0,  D(0, z) = ∞ for z ≠ s\nD(i, z) = min{ D(i − 1, z),  min over (y, z) of D(i − 1, y) + w(y, z) }",
+      "codeLang": "text",
+      "q_ar": "أستخدم إيه لما يبقى فيه edges سالبة؟",
+      "a_ar": "استخدم algorithm مبيلتزمش بـ vertex بدري: طريقة الـ dynamic programming اللي في الـ slides، اللي هتتشرح بعدين باسم الـ Bellman-Ford algorithm. بيحسب `D(i, z)`، يعني طول أقصر walk من `s` لـ `z` بيستخدم على الأكتر `i` من الـ edges، لكل `i` لحد `n − 1`. وده كفاية لما مفيش negative cycle ممكن توصلها من `s`: ساعتها تكرار vertex عمره ما بيفيد، والـ shortest path فيه على الأكتر `n − 1` من الـ edges، و`D(n − 1, z) = dist(s, z)`."
+    },
+    {
+      "topic": "Negative edges",
+      "q": "The sheet's negative-weight question gives no source vertex. What should I answer?",
+      "a": "The point of the question is the precondition: Dijkstra's algorithm requires nonnegative edge lengths, and this graph has `r → s` (−3) and `s → v` (−2), so it cannot be used. Say so and name an algorithm that allows negative edges (Bellman-Ford). If you want to show the failure, start at `u`: if the tie between `s` and `v` at 1 goes to `v`, Dijkstra finalizes `v` at 1 although `u → s → v` costs −1.",
+      "q_ar": "سؤال الـ sheet بتاع الـ weights السالبة مش بيدي source vertex. أجاوب بإيه؟",
+      "a_ar": "الفكرة من السؤال هي الشرط المسبق (precondition): الـ Dijkstra's algorithm بيشترط أطوال edges مش سالبة، والـ graph ده فيه `r → s` (−3) و`s → v` (−2)، فمينفعش يتستخدم. قول كده واذكر algorithm بيسمح بـ edges سالبة (الـ Bellman-Ford). ولو عايز توري الفشل، ابدأ من `u`: لو التعادل بين `s` و`v` عند 1 راح ناحية `v`، الـ Dijkstra بيخلي `v` نهائي عند 1، مع إن `u → s → v` بيكلف −1."
+    }
+  ]
+}

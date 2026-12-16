@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import LectureHeader from './LectureHeader.astro';
 import ArticleLayout from './ArticleLayout.astro';
+import ChatDrawer from './ChatDrawer.astro';
 import { render } from 'astro:content';
 import type { LectureStatus } from '../lib/lectures';
 import type { Lang } from '../lib/lang';
@@ -38,4 +39,5 @@ const alternates = lecture.problemsAr ? { en, ar: arHref } : undefined;
     lang={lang}
     cta={lecture.quiz ? { href: `${lecture.href}quiz/`, label: 'Take the quiz →' } : undefined}
   />
+  <ChatDrawer lecture={lecture} lang={lang} tab="problems" />
 </Base>

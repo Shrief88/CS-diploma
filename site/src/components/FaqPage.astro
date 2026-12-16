@@ -3,6 +3,7 @@
 // area is right-to-left; topic labels and code stay English.
 import Base from '../layouts/Base.astro';
 import LectureHeader from './LectureHeader.astro';
+import ChatDrawer from './ChatDrawer.astro';
 import { Code } from 'astro:components';
 import { shikiContrast } from '../plugins/shiki-contrast.mjs';
 import { inlineMd, type LectureStatus } from '../lib/lectures';
@@ -96,6 +97,7 @@ const enLabel = ar ? 'en' : undefined;
       </p>
     )}
   </div>
+  <ChatDrawer lecture={lecture} lang={lang} tab="faq" />
   <script>
     const root = document.querySelector<HTMLElement>('[data-faq]')!;
     const search = root.querySelector<HTMLInputElement>('.search')!;

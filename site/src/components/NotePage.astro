@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import LectureHeader from './LectureHeader.astro';
 import ArticleLayout from './ArticleLayout.astro';
+import ChatDrawer from './ChatDrawer.astro';
 import { render } from 'astro:content';
 import type { LectureStatus } from '../lib/lectures';
 import type { Lang } from '../lib/lang';
@@ -45,6 +46,7 @@ const faqHref = `${lecture.href}faq/${ar && lecture.faqAr ? 'ar/' : ''}`;
       </a>
     </div>
   )}
+  {Content && <ChatDrawer lecture={lecture} lang={lang} tab="notes" />}
   <style>
     .empty {
       padding-top: 40px;

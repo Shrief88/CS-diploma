@@ -1,0 +1,140 @@
+{
+  "lecture": 4,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "What is the difference between the CPU scheduler and the dispatcher?",
+      "q_ar": "إيه الفرق بين الـ CPU scheduler والـ dispatcher؟",
+      "a": "The **scheduler decides** and the **dispatcher acts**. The scheduler runs the algorithm (FCFS, SJF, RR, ...) and picks one process from the ready queue. The dispatcher then gives that process the CPU: it does the context switch, switches to user mode and jumps to the saved program counter. The time from stopping the old process until the new one runs is the **dispatch latency**. Exams like to list \"selecting a process from the ready queue\" as a dispatcher job; it isn't one.",
+      "a_ar": "الـ **scheduler بيقرر** والـ **dispatcher بينفّذ**. الـ scheduler بيشغّل الـ algorithm (الـ FCFS، أو الـ SJF، أو الـ RR، ...) وبيختار process واحدة من الـ ready queue. وبعدين الـ dispatcher بيدّي الـ process دي الـ CPU: بيعمل الـ context switch، وبيحوّل لـ user mode، وبينط للـ program counter المحفوظ. والوقت من لحظة ما الـ process القديمة بتقف لحد ما الجديدة تشتغل هو الـ **dispatch latency**. والامتحانات بتحب تحط \"اختيار process من الـ ready queue\" على إنه من شغل الـ dispatcher؛ وهو مش كده."
+    },
+    {
+      "topic": "Basics",
+      "q": "How is the CPU scheduler in this lecture related to the three schedulers from Lecture 2?",
+      "q_ar": "الـ CPU scheduler اللي في المحاضرة دي ليه علاقة إيه بالتلات schedulers اللي في المحاضرة 2؟",
+      "a": "It is the **short-term scheduler**. The long-term scheduler decides which jobs enter memory, and the medium-term scheduler swaps processes out and back in. The CPU scheduler only chooses among processes already in the ready queue, and it runs every few milliseconds, which is why it and the dispatcher must be fast.",
+      "a_ar": "هو الـ **short-term scheduler**. الـ long-term scheduler بيقرر أنهي jobs تدخل الـ memory، والـ medium-term scheduler بيعمل swap للـ processes برا وبيرجّعها تاني. أما الـ CPU scheduler فبيختار بس من الـ processes اللي موجودة أصلًا في الـ ready queue، وبيشتغل كل كام millisecond، وعشان كده هو والـ dispatcher لازم يبقوا سريعين."
+    },
+    {
+      "topic": "Basics",
+      "q": "Why is waiting → ready a choice point but running → waiting isn't?",
+      "q_ar": "ليه waiting → ready نقطة فيها اختيار، وrunning → waiting لأ؟",
+      "a": "When the running process blocks (running → waiting) or exits, the CPU is free, so the scheduler **must** pick a new process if one exists in the ready queue; there is nothing to decide about whether to switch. When some other process becomes ready (waiting → ready) or the timer fires (running → ready), the running process could keep going, so the scheduler **may** switch or not. A scheduler that uses those two choice points is preemptive; one that never does is nonpreemptive (cooperative).",
+      "a_ar": "لما الـ process الشغالة تعمل block (يعني running → waiting) أو exit، الـ CPU بيبقى فاضي، فالـ scheduler **لازم** يختار process جديدة لو فيه واحدة في الـ ready queue؛ مفيش حاجة يقررها في موضوع هيبدّل ولا لأ. أما لما process تانية تبقى ready (يعني waiting → ready) أو الـ timer يضرب (يعني running → ready)، فالـ process الشغالة كان ممكن تكمّل، فالـ scheduler **ممكن** يبدّل وممكن لأ. والـ scheduler اللي بيستخدم نقطتين الاختيار دول اسمه preemptive؛ واللي عمره ما بيستخدمهم اسمه nonpreemptive (يعني cooperative)."
+    },
+    {
+      "topic": "Basics",
+      "q": "Is \"waiting time\" the time a process spends in the waiting state?",
+      "q_ar": "هو الـ \"waiting time\" هو الوقت اللي الـ process بتقضيه في الـ waiting state؟",
+      "a": "No, and the name is confusing. In scheduling, **waiting time** is the time spent waiting in the **ready queue**: the process could run but doesn't have the CPU. Time blocked on I/O (the waiting state) is not counted, because no scheduler could have run the process then. In the lecture's exercises each process has a single CPU burst and no I/O, so waiting time = turnaround time - burst time.",
+      "a_ar": "لأ، والاسم بيلخبط. في الـ scheduling، الـ **waiting time** هو الوقت اللي الـ process بتقضيه مستنية في الـ **ready queue**: يعني تقدر تشتغل بس مش معاها الـ CPU. أما الوقت اللي بتقضيه في block على I/O (الـ waiting state) فمابيتحسبش، عشان مفيش scheduler كان يقدر يشغّل الـ process ساعتها. وفي تمارين المحاضرة كل process ليها CPU burst واحد ومافيش I/O، فالـ waiting time = turnaround time - burst time."
+    },
+    {
+      "topic": "Calculations",
+      "q": "What formulas do I use for waiting, turnaround and response time?",
+      "q_ar": "أستخدم أنهي قوانين للـ waiting والـ turnaround والـ response time؟",
+      "a": "Read the completion and first-run times off the Gantt chart, then apply the three formulas. They assume the lecture's exercise model: each process has one CPU burst and no I/O. The waiting-time formula then also works for preemptive algorithms, where a process waits in several pieces, because a process that has arrived and not finished is either running or waiting in the ready queue.",
+      "a_ar": "اقرا الـ completion times وأوقات أول run من الـ Gantt chart، وبعدين طبّق التلات قوانين. القوانين دي بتفترض الـ model بتاع تمارين المحاضرة: كل process ليها CPU burst واحد ومافيش I/O. وساعتها قانون الـ waiting time بيشتغل كمان مع الـ preemptive algorithms، اللي الـ process فيها بتستنى على كذا حتة، عشان الـ process اللي وصلت ولسه ماخلصتش يا إما شغالة يا إما مستنية في الـ ready queue.",
+      "code": "turnaround = completion - arrival\nwaiting    = turnaround - burst\nresponse   = first time on the CPU - arrival",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Calculations",
+      "q": "When all processes arrive at time 0, can I just use the start time as the waiting time?",
+      "q_ar": "لما كل الـ processes توصل عند الوقت 0، ينفع أستخدم وقت البداية على إنه الـ waiting time على طول؟",
+      "a": "Yes, for **nonpreemptive** algorithms (FCFS, SJF, nonpreemptive priority) in the lecture's one-burst exercises: each process runs once, from start to completion, so it waited exactly from 0 until its start. That is how the slides write FCFS's (0 + 24 + 27) / 3. With arrivals after 0, subtract the arrival: waiting = start - arrival. Once preemption splits a process's run into pieces, use waiting = turnaround - burst instead.",
+      "a_ar": "آه، مع الـ algorithms الـ **nonpreemptive** (الـ FCFS، والـ SJF، والـ priority الـ nonpreemptive) في تمارين المحاضرة اللي فيها burst واحد: كل process بتشتغل مرة واحدة، من البداية لحد ما تخلص، فهي استنت بالظبط من 0 لحد وقت بدايتها. وده اللي الـ slides بتكتب بيه الـ FCFS كـ (0 + 24 + 27) / 3. ولو الـ arrivals بعد 0، اطرح الـ arrival: يعني waiting = start - arrival. وأول ما الـ preemption يقسّم الـ run بتاعة process لحتت، استخدم waiting = turnaround - burst بدل كده."
+    },
+    {
+      "topic": "Calculations",
+      "q": "How do I draw a Gantt chart without mistakes?",
+      "q_ar": "أرسم الـ Gantt chart إزاي من غير غلطات؟",
+      "a": "Keep a table of each process's **remaining** burst and move along the time line one event at a time. Events are arrivals, completions and quantum expirations. At each event apply the algorithm's rule to the processes that have **arrived** by then (a process that arrives at time 5 can't run at time 4). Write down every boundary time, and check at the end that each process's pieces add up to its burst time. On a single core that never goes idle, the last time also equals the first start time plus the sum of all bursts.",
+      "a_ar": "اعمل جدول فيه الـ burst **الباقي** لكل process، وامشي على خط الوقت event ورا event. الـ events هي الـ arrivals، والـ completions، وانتهاء الـ quantum. وعند كل event طبّق قاعدة الـ algorithm على الـ processes اللي **وصلت** لحد اللحظة دي (الـ process اللي بتوصل عند الوقت 5 ماتقدرش تشتغل عند الوقت 4). اكتب كل وقت حد فاصل، واتأكد في الآخر إن حتت كل process مجموعها بيساوي الـ burst time بتاعها. وعلى core واحد عمره ما بيقعد idle، آخر وقت كمان بيساوي أول وقت بداية زائد مجموع كل الـ bursts."
+    },
+    {
+      "topic": "Calculations",
+      "q": "How do I count context switches in RR, as in the slides' quantum figure?",
+      "q_ar": "أعدّ الـ context switches في الـ RR إزاي، زي الشكل بتاع الـ quantum اللي في الـ slides؟",
+      "a": "The slides' figure counts one each time the quantum expires before the burst is done. A burst of 10 needs `ceil(10 / q)` turns (`ceil` rounds up), so it has `ceil(10 / q) - 1` such expirations: 0 for q = 12, 1 for q = 6, 9 for q = 1. If the process were really alone, the OS would just resume it, so no switch to another process would be needed; the figure counts these points because, with other processes ready, each is a switch. A process that finishes before its quantum ends releases the CPU itself; some books count that hand-over as a switch too, so say which way you count.",
+      "a_ar": "الشكل اللي في الـ slides بيعدّ واحد كل مرة الـ quantum بيخلص قبل ما الـ burst يخلص. الـ burst اللي طوله 10 محتاج `ceil(10 / q)` دور (والـ `ceil` بتقرّب لفوق)، فعنده `ceil(10 / q) - 1` من مرات الانتهاء دي: 0 مع q = 12، و1 مع q = 6، و9 مع q = 1. ولو الـ process كانت لوحدها فعلًا، الـ OS كان هيكمّلها وخلاص، فمش هيبقى فيه داعي لـ switch لـ process تانية؛ والشكل بيعدّ النقط دي عشان لو فيه processes تانية ready، كل واحدة فيهم بتبقى switch. والـ process اللي بتخلص قبل ما الـ quantum بتاعها يخلص بتسيب الـ CPU بنفسها؛ وفيه كتب بتعدّ التسليم ده switch هو كمان، فقول انت بتعدّ بأنهي طريقة."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "If SJF is optimal, why doesn't every OS use it?",
+      "q_ar": "لو الـ SJF هو الـ optimal، ليه مش كل OS بيستخدمه؟",
+      "a": "Because the scheduler **can't know** the length of the next CPU burst in advance. Real systems can only predict it from the process's previous bursts (usually with an exponential average), and the prediction can be wrong. SJF can also starve long processes when short ones keep arriving, and it does nothing for interactive response. It remains the benchmark: when all processes are available together, no algorithm gives a lower average waiting time.",
+      "a_ar": "عشان الـ scheduler **مايقدرش يعرف** طول الـ CPU burst الجاي مقدمًا. الـ systems الحقيقية تقدر بس تتوقعه من الـ bursts اللي فاتت بتاعة الـ process (غالبًا بـ exponential average)، والتوقع ده ممكن يطلع غلط. والـ SJF كمان ممكن يعمل starvation للـ processes الطويلة لو القصيرين فضلوا يوصلوا، ومابيعملش أي حاجة للـ interactive response. بس هو لسه المقياس: لما كل الـ processes تبقى موجودة مع بعض، مفيش algorithm بيدّي average waiting time أقل منه."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "Is SRTF better than SJF?",
+      "q_ar": "هو الـ SRTF أحسن من الـ SJF؟",
+      "a": "For average waiting time, **yes when arrival times differ**, if you ignore context-switch cost: SRTF's average is never worse than nonpreemptive SJF's and is often better. Nonpreemptive SJF can only choose among processes that are already there, so a short job that arrives just after a long one started must wait; SRTF preempts. On the slides' four processes, SRTF averages 6.5 and nonpreemptive SJF 7.75. When everything arrives at time 0, the two give the same schedule. SRTF pays for this with more context switches, and it compares the newcomer with the **remaining** time, not the original burst.",
+      "a_ar": "في الـ average waiting time، **آه لما الـ arrival times تختلف**، لو تجاهلت تكلفة الـ context switch: المتوسط بتاع الـ SRTF عمره ما بيبقى أوحش من بتاع الـ SJF الـ nonpreemptive، وكتير بيبقى أحسن. الـ SJF الـ nonpreemptive يقدر يختار بس من الـ processes اللي موجودة أصلًا، فالـ job القصير اللي بيوصل بعد ما job طويل بدأ على طول لازم يستنى؛ أما الـ SRTF فبيعمل preempt. وعلى الأربع processes بتوع الـ slides، متوسط الـ SRTF بـ 6.5 ومتوسط الـ SJF الـ nonpreemptive بـ 7.75. ولما كل حاجة توصل عند الوقت 0، الاتنين بيطلّعوا نفس الـ schedule. والـ SRTF بيدفع تمن ده في context switches أكتر، وبيقارن الجديدة بالوقت **الباقي**، مش بالـ burst الأصلي."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "In RR, does a process that finishes early still use its whole quantum?",
+      "q_ar": "في الـ RR، الـ process اللي بتخلص بدري بتاخد الـ quantum بتاعها كله برضه؟",
+      "a": "No. If its burst ends before the quantum does, the process releases the CPU right away and the next process starts at once. That is why in the slides' q = 4 example P2 (burst 3) runs from 4 to 7, not 4 to 8.",
+      "a_ar": "لأ. لو الـ burst بتاعها خلص قبل الـ quantum، الـ process بتسيب الـ CPU على طول والـ process اللي بعدها بتبدأ في ساعتها. وعشان كده في مثال الـ slides اللي فيه q = 4، الـ P2 (الـ burst بتاعها 3) بتشتغل من 4 لـ 7، مش من 4 لـ 8."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "In RR, if a quantum expires at the same moment a new process arrives, which one goes first in the queue?",
+      "q_ar": "في الـ RR، لو quantum خلص في نفس اللحظة اللي process جديدة وصلت فيها، مين يدخل الـ queue الأول؟",
+      "a": "The slides never face this, because all their RR examples arrive at time 0. The usual convention is to put the **new arrival first** and then the preempted process at the tail. Some instructors do it the other way, so state your convention at the top of your answer and follow it consistently.",
+      "a_ar": "الـ slides عمرها ما بتقابل الموقف ده، عشان كل أمثلة الـ RR فيها بتوصل عند الوقت 0. والـ convention المعتاد إنك تحط **الـ process اللي لسه واصلة الأول**، وبعدين الـ process اللي اتعملها preempt عند الـ tail. وفيه دكاترة بيعملوها بالعكس، فاكتب الـ convention بتاعك في أول الإجابة وامشي عليه طول الوقت."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "Does a larger priority number mean a higher priority?",
+      "q_ar": "هو الـ priority number الأكبر معناه priority أعلى؟",
+      "a": "It depends on the system, so always check. The slides' priority examples use the **smallest integer = highest priority** (priority 1 beats 3). The slides' scheduling-decisions simulator does the opposite: P1 with pr=10 outranks P2 with pr=9. Linux and Windows also differ from each other. Reading it the wrong way reverses the whole chart.",
+      "a_ar": "ده بيعتمد على الـ system، فدايمًا اتأكد. أمثلة الـ priority اللي في الـ slides بتستخدم إن **أصغر integer = أعلى priority** (الـ priority اللي قيمتها 1 بتغلب اللي قيمتها 3). أما الـ simulator بتاع قرارات الـ scheduling اللي في الـ slides فبيعمل العكس: الـ P1 اللي ليها pr=10 أعلى من الـ P2 اللي ليها pr=9. وLinux وWindows كمان مختلفين عن بعض. ولو قريتها بالعكس، الـ chart كله هيتقلب."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "What is the difference between starvation and the convoy effect?",
+      "q_ar": "إيه الفرق بين الـ starvation والـ convoy effect؟",
+      "a": "**Starvation** means a process may wait **forever**: in priority scheduling (or SJF), new high-priority or short processes can keep jumping ahead. Aging fixes it. The **convoy effect** is in FCFS: everyone eventually runs, but short processes wait a long time behind one long burst, so the average waiting time is high. FCFS can't starve anyone, because it serves strictly in arrival order.",
+      "a_ar": "الـ **Starvation** معناه إن الـ process ممكن تستنى **للأبد**: في الـ priority scheduling (أو الـ SJF)، الـ processes الجديدة اللي الـ priority بتاعتها عالية أو القصيرة ممكن تفضل تعدّي قدامها. والـ aging بيحله. أما الـ **convoy effect** فبيحصل في الـ FCFS: الكل في الآخر بيشتغل، بس الـ processes القصيرة بتستنى كتير ورا burst واحد طويل، فالـ average waiting time بيبقى عالي. والـ FCFS مايقدرش يعمل starvation لحد، عشان بيخدم بترتيب الوصول بالظبط."
+    },
+    {
+      "topic": "Algorithms",
+      "q": "The sheet's key says SJF gives the same result as FCFS when all priorities and arrivals are equal. Is that right?",
+      "q_ar": "الـ key بتاع الـ sheet بيقول إن الـ SJF بيدّي نفس نتيجة الـ FCFS لما كل الـ priorities والـ arrivals متساوية. ده صح؟",
+      "a": "No. With equal priorities, **priority scheduling** breaks ties in FCFS order, so it gives exactly the FCFS schedule. SJF orders by burst length, which the question doesn't fix: bursts 24, 3, 3 run as 24, 3, 3 under FCFS but as 3, 3, 24 under SJF. The sheet's own explanation admits SJF matches only if the bursts happen to be in arrival order. Answer **Priority Scheduling** (see Q37 on the Problem solving page).",
+      "a_ar": "لأ. لما الـ priorities تبقى متساوية، الـ **priority scheduling** بيحل التعادل بترتيب الـ FCFS، فبيدّي الـ schedule بتاع الـ FCFS بالظبط. أما الـ SJF فبيرتّب على حسب طول الـ burst، والسؤال مابيثبّتهوش: الـ bursts اللي هي 24، و3، و3 بتشتغل كـ 24، و3، و3 مع الـ FCFS، بس كـ 3، و3، و24 مع الـ SJF. والشرح اللي في الـ sheet نفسه بيعترف إن الـ SJF بيطابق بس لو الـ bursts بالصدفة بترتيب الوصول. جاوب **Priority Scheduling** (شوف Q37 في صفحة حل المسائل)."
+    },
+    {
+      "topic": "Multilevel queues",
+      "q": "What is the difference between a multilevel queue and a multilevel feedback queue?",
+      "q_ar": "إيه الفرق بين الـ multilevel queue والـ multilevel feedback queue؟",
+      "a": "In a **multilevel queue**, each process is assigned permanently to one queue, usually by type (foreground interactive with RR, background batch with FCFS). In a **multilevel feedback queue**, processes **move** between queues: one that uses up its quantum drops to a lower queue. The slides' three-queue example (Q0 q = 8, Q1 q = 16, Q2 FCFS) is titled \"Multilevel Queue\" but is really a feedback queue, because processes move down.",
+      "a_ar": "في الـ **multilevel queue**، كل process بتتحط بشكل دائم في queue واحدة، غالبًا على حسب نوعها (الـ foreground الـ interactive بالـ RR، والـ background الـ batch بالـ FCFS). أما في الـ **multilevel feedback queue**، فالـ processes **بتتنقل** بين الـ queues: اللي بتخلّص الـ quantum بتاعها بتنزل لـ queue أوطى. ومثال الـ slides اللي فيه تلات queues (الـ Q0 بـ q = 8، والـ Q1 بـ q = 16، والـ Q2 بالـ FCFS) عنوانه \"Multilevel Queue\" بس هو في الحقيقة feedback queue، عشان الـ processes بتنزل."
+    },
+    {
+      "topic": "Multilevel queues",
+      "q": "In the three-queue example, how do I know which queue a process finishes in?",
+      "q_ar": "في المثال اللي فيه تلات queues، أعرف إزاي الـ process هتخلص في أنهي queue؟",
+      "a": "Add up the quanta. Q0 gives 8, Q1 gives 16 more, and Q2 gives the rest. A burst of at most 8 finishes in Q0, a burst of more than 8 up to 24 finishes in Q1, and anything longer than 24 reaches Q2. In the slides' example that puts P1 (7) in Q0, P3 (20) in Q1, and P2 (60) and P4 (40) in Q2.",
+      "a_ar": "اجمع الـ quanta. الـ Q0 بتدّي 8، والـ Q1 بتدّي 16 زيادة، والـ Q2 بتدّي الباقي. الـ burst اللي 8 أو أقل بيخلص في Q0، واللي أكتر من 8 لحد 24 بيخلص في Q1، وأي حاجة أطول من 24 بتوصل لـ Q2. وفي مثال الـ slides ده بيحط P1 (7) في Q0، وP3 (20) في Q1، وP2 (60) وP4 (40) في Q2."
+    },
+    {
+      "topic": "Multilevel queues",
+      "q": "Why are the slides' multicore results so different from the single-core ones?",
+      "q_ar": "ليه نتايج الـ multicore في الـ slides مختلفة أوي عن نتايج الـ single-core؟",
+      "a": "The deck's multicore model gives **each queue level its own core**, so Q0, Q1 and Q2 run at the same time. P2 can run in Q1 (15 to 31) while P3 and P4 still get their Q0 turns, so everything ends at 83 instead of 127. Response times stay the same (0, 6, 13, 20) because every process first runs in Q0, which is identical in both runs. Use this model only when a question asks for the slides' multicore version.",
+      "a_ar": "الـ model بتاع الـ multicore في الـ deck بيدّي **كل مستوى queue الـ core بتاعه**، فالـ Q0 والـ Q1 والـ Q2 بيشتغلوا في نفس الوقت. الـ P2 تقدر تشتغل في Q1 (من 15 لـ 31) والـ P3 والـ P4 لسه بياخدوا أدوارهم في Q0، فكل حاجة بتخلص عند 83 بدل 127. والـ response times بتفضل زي ما هي (0، و6، و13، و20) عشان كل process بتشتغل أول مرة في Q0، اللي هي نفسها بالظبط في الـ runs الاتنين. استخدم الـ model ده بس لما السؤال يطلب النسخة الـ multicore بتاعة الـ slides."
+    },
+    {
+      "topic": "Multilevel queues",
+      "q": "What does \"fixed priority, non-preemptive\" mean for the queues in the slides' example?",
+      "q_ar": "يعني إيه \"fixed priority, non-preemptive\" بالنسبة للـ queues في مثال الـ slides؟",
+      "a": "In the single-core trace, **fixed priority** means Q1 runs only when Q0 is empty, and Q2 only when Q0 and Q1 are empty. **Nonpreemptive** (between queues) means a process arriving in Q0 doesn't interrupt a process already running from Q1 or Q2; it waits until that process's turn ends. Processes still lose the CPU when their quantum expires. In the slides' examples all arrivals happen in the first 3 ms, while Q0 is still busy, so the preemptive version would give the same chart. (The deck's multicore version gives each queue its own core, so there the queues don't wait for each other.)",
+      "a_ar": "في الـ trace اللي على core واحد، الـ **fixed priority** معناها إن Q1 مابتشتغلش غير لما Q0 تبقى فاضية، والـ Q2 بس لما Q0 وQ1 يبقوا فاضيين. والـ **Nonpreemptive** (بين الـ queues) معناه إن الـ process اللي بتوصل في Q0 مابتقاطعش process شغالة أصلًا من Q1 أو Q2؛ بتستنى لحد ما دور الـ process دي يخلص. والـ processes برضه بتسيب الـ CPU لما الـ quantum بتاعها يخلص. وفي أمثلة الـ slides كل الـ arrivals بتحصل في أول 3 ms، والـ Q0 لسه مشغولة، فالنسخة الـ preemptive كانت هتطلّع نفس الـ chart. (والنسخة الـ multicore في الـ deck بتدّي كل queue الـ core بتاعها، فهناك الـ queues مابتستناش بعض.)"
+    }
+  ]
+}

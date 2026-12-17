@@ -44,6 +44,9 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | task, concurrency, parallelism, synchronization, dependency (and data dependency), affinity (and CPU affinity) | application, address space, request, client, server, worker, pool (and thread pool), TCB, API, model (and multithreading model), mapping, trade-off, flow (flow of execution) |
 | specification, machine, value (and return value), balance | attribute (and attributes object), setting, error number, mask (and affinity mask), cpuset, suffix, race (and data race), join, access, behavior, package, bookkeeping |
 | | timeline, screenshot, tab, chart (and Gantt chart), bar, slot, sum (and partial sum), document, workload, overload |
+| utilization (and CPU utilization), latency (and dispatch latency) | dispatcher, burst (CPU burst, I/O burst), throughput, turnaround time, waiting time, response time, burst time, arrival time, completion, preemption, starvation, aging, convoy effect, variance |
+| | system (batch system, interactive system), multiprogramming, scheme, module, deck, test bank, transition, step, context, interleaving, priority number, indefinite blocking, processor sharing, exponential average |
+| architecture | race condition, critical section (and entry, exit, remainder section), critical-section problem, protocol, requirement, solution (Solution 1, Peterson's solution), mutual exclusion, progress, bounded waiting, deadlock, condition, update (and lost update), store (operation), producer, consumer, memory barrier, proof (and proof sketch), ring, demo, pid, tie-breaker, partner, hardware, scheduling, strict alternation, increment, decrement, busy waiting, undefined behavior, constant |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

@@ -10,7 +10,7 @@ source: "Lecture 3 Threads and Concurrency.pdf"
 > [!summary] One-line version
 > A **thread** is one flow of execution inside a process. Threads share the process's code, data, and open files, and each has its own registers, program counter, and stack. On one logical CPU, threads can take turns (**concurrency**). With multiple logical CPUs, they can execute simultaneously (**parallelism**). The mapping from user threads to **kernel threads** affects which threads can keep running when one blocks.
 
-Previous: [[Lecture 2 - Processes]]
+Previous: [[Lecture 2 - Processes]] · Next: [[Lecture 4 - CPU Scheduling]]
 
 > [!info] Where the material comes from
 > The sections follow the slides (Chapter 4 of the textbook), and the quiz covers practice sheet questions 1 to 33. The slides' C++ examples are rewritten in C with POSIX threads (Pthreads), and each simulator screenshot is described in words or a table. Additions cover the Pthreads calls and error handling, logical CPUs, thread-library implementations and CPU affinity, and are marked in place along with slide corrections.

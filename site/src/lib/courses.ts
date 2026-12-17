@@ -44,6 +44,7 @@ export const COURSES: readonly Course[] = [
       { n: 3, title: 'Threads and Concurrency' },
       { n: 4, title: 'CPU Scheduling' },
       { n: 5, title: 'Synchronization Tools Part 1' },
+      { n: 6, title: 'Synchronization Tools Part 2' },
     ],
   },
   {

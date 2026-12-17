@@ -4,14 +4,14 @@ course: "CS506"
 lecture: 5
 date: 2026-12-16
 source: "Lecture 5 Synchronization Tools Part 1.pdf"
-source_hash: e42fb4a041e4
+source_hash: b38caab41e65
 ---
 # المحاضرة 5: الـ Synchronization Tools (الجزء الأول)
 
 > [!summary] الفكرة في سطر واحد
 > لما الـ processes تشارك في data، وممكن يحصلها interrupt بين أي اتنين instructions، النتيجة ممكن تعتمد على مين اشتغل إمتى: وده اسمه **race condition**. الحل إنك تحط الكود اللي بيلمس الـ shared data جوه **critical section** محمي بـ entry section وexit section، وأي حماية صح لازم تحقق **الـ mutual exclusion، والـ progress، والـ bounded waiting**. الـ **Peterson's solution** بيحقق التلاتة لاتنين processes، بس بشرط إن الـ loads والـ stores تحصل بترتيب البرنامج، ودي حاجة الـ hardware الحديث مابيضمنهاش.
 
-اللي قبلها: [[Lecture 4 - CPU Scheduling]] · حل المسائل: [[Lecture 5 - Problem Solving]]
+اللي قبلها: [[Lecture 4 - CPU Scheduling]] · اللي بعدها: [[Lecture 6 - Synchronization Tools Part 2]] · حل المسائل: [[Lecture 5 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides (النص الأول من Chapter 6 في الكتاب)، وأسئلة الـ practice sheet من 1 لـ 31 (Chapter 6 بتاع الـ test bank ومعاه الـ lecture sheet) محلولة في [[Lecture 5 - Problem Solving]]. الإضافات بتغطي demo لـ race بـ C تقدر تشغّله، وtraces بتوضح فين المحاولات بتفشل، وproof sketch وtrace للـ Peterson's solution، والقواعد بتاعة الـ test bank اللي بتربط الـ requirements ببعض، والفرق بين الـ preemptive والـ nonpreemptive kernels، وكل إضافة متوضحة في مكانها.

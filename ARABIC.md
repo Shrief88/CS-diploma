@@ -50,6 +50,7 @@ English terms have no gender, but the Arabic around them does: demonstratives (*
 | utilization (and CPU utilization), latency (and dispatch latency) | dispatcher, burst (CPU burst, I/O burst), throughput, turnaround time, waiting time, response time, burst time, arrival time, completion, preemption, starvation, aging, convoy effect, variance |
 | | system (batch system, interactive system), multiprogramming, scheme, module, deck, test bank, transition, step, context, interleaving, priority number, indefinite blocking, processor sharing, exponential average |
 | architecture | race condition, critical section (and entry, exit, remainder section), critical-section problem, protocol, requirement, solution (Solution 1, Peterson's solution), mutual exclusion, progress, bounded waiting, deadlock, condition, update (and lost update), store (operation), producer, consumer, memory barrier, proof (and proof sketch), ring, demo, pid, tie-breaker, partner, hardware, scheduling, strict alternation, increment, decrement, busy waiting, undefined behavior, constant |
+| CAS (and `test_and_set()`, `compare_and_swap()`), atomicity | lock (and spinlock), fence (and memory fence), boolean, multiprocessor, uniprocessor, read-modify-write, program order |
 
 - **Feminine:** **الـ array دي بتاخد الفرق**, **الـ loop بتقف لما**, **الـ function محتاجة**, **الـ queue بتمشي بترتيب FIFO**.
 - **Masculine:** **الـ pointer ده بيشاور على**, **الـ object نفسه**, **الـ node اللي بعده**, **الـ address بتاعه**.

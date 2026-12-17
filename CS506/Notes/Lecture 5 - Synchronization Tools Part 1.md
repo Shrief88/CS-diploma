@@ -10,7 +10,7 @@ source: "Lecture 5 Synchronization Tools Part 1.pdf"
 > [!summary] One-line version
 > When processes share data and can be interrupted between any two instructions, the result can depend on who runs when: a **race condition**. The fix is to wrap the code that touches shared data in a **critical section** guarded by an entry and an exit section, and any correct guard must give **mutual exclusion, progress and bounded waiting**. **Peterson's solution** meets all three for two processes, but only if loads and stores happen in program order, which modern hardware doesn't promise.
 
-Previous: [[Lecture 4 - CPU Scheduling]] · Problem solving: [[Lecture 5 - Problem Solving]]
+Previous: [[Lecture 4 - CPU Scheduling]] · Next: [[Lecture 6 - Synchronization Tools Part 2]] · Problem solving: [[Lecture 5 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides (the first half of Chapter 6 of the textbook), with the practice sheet's questions 1 to 31 (the test bank's Chapter 6 plus the lecture sheet) worked on [[Lecture 5 - Problem Solving]]. Additions cover a runnable C race demo, failure traces for the attempted solutions, a proof sketch and trace for Peterson's solution, the test bank's rules relating the requirements, and preemptive versus nonpreemptive kernels; they are marked in place.

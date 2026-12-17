@@ -4,14 +4,14 @@ course: "CS512"
 lecture: 7
 date: 2026-12-15
 source: "Lecture 7 Bellman-Ford.pdf"
-source_hash: fc2f41816fe0
+source_hash: 65c3253b1157
 ---
 # المحاضرة 7: Bellman-Ford
 
 > [!summary] الفكرة في سطر واحد
 > الـ **Bellman-Ford algorithm** بيحل مسألة الـ single-source shortest path حتى لو فيه edges الـ weights بتاعتها **سالبة**. بيعمل **relax لكل edge عدد `|V| − 1` مرة**، وده كفاية عشان الـ shortest path عمره ما بيحتاج أكتر من `|V| − 1` من الـ edges، وبعدين بيعمل **pass زيادة واحد**: لو لسه فيه أي edge ينفع يتعمله relax، يبقى فيه **negative cycle** ممكن توصلها من الـ source. الـ running time المعتاد هو `O(V · E)`، و`V` هنا عدد الـ vertices و`E` عدد الـ edges.
 
-اللي قبلها: [[Lecture 6 - Minimum Spanning Tree]] · حل المسائل: [[Lecture 7 - Problem Solving]]
+اللي قبلها: [[Lecture 6 - Minimum Spanning Tree]] · اللي بعدها: [[Lecture 8 - Complexity]] · حل المسائل: [[Lecture 7 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides، والتمرينين وتلات أسئلة المناقشة اللي في الـ practice sheet محلولين في [[Lecture 7 - Problem Solving]] على إنهم Q1 لـ Q5. ضفنا كود Python، وإثبات إن الـ algorithm صح، وجداول trace كاملة pass ورا pass، وتحليل الـ running time، وهتلاقي كل إضافة وكل تصحيح للـ slides متوضح في مكانه. الـ slides بتكتب `d[v]`/`parent[v]` وكمان `dist[v]`/`prev[v]`، والـ notes دي بتكتب `dist[v]` و`parent[v]`.

@@ -1,0 +1,148 @@
+{
+  "lecture": 8,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "Why not just time the program instead of counting steps?",
+      "a": "A timing depends on the language, the compiler, the machine and what else is running, so it measures the program on that day, not the algorithm. Counting steps on the RAM model and keeping only the growth rate gives an answer that holds on any machine, and it tells you how the time changes when the input grows, which one stopwatch reading can't.",
+      "q_ar": "ليه منقيسش وقت البرنامج وخلاص بدل ما نعد الخطوات؟",
+      "a_ar": "الوقت اللي بتقيسه معتمد على اللغة، والـ compiler، والـ machine، وإيه اللي شغال معاه، فهو بيقيس البرنامج في اليوم ده، مش الـ algorithm. إنك تعد الخطوات على الـ RAM model وتحتفظ بالـ growth rate بس بيديك إجابة صح على أي machine، وبيقولك الوقت بيتغير إزاي لما الـ input يكبر، وده حاجة قراية واحدة من الـ stopwatch متقدرش تقولهالك."
+    },
+    {
+      "topic": "Basics",
+      "q": "If the RAM model's assumptions are all false, why trust it?",
+      "a": "Because it is only used to compare growth rates. Real costs mostly differ by constant factors (a multiplication may cost a few additions, a cache miss many memory reads), and asymptotic analysis drops constant factors anyway. So the model's errors mostly vanish in exactly the part of the answer we keep. The exception is an operation whose cost grows with the data, like multiplying numbers with thousands of digits: counting that as one step would hide real growth.",
+      "q_ar": "لو كل افتراضات الـ RAM model غلط، نثق فيه ليه؟",
+      "a_ar": "عشان بنستخدمه بس عشان نقارن الـ growth rates. التكاليف الحقيقية أغلبها بتختلف بـ constant factors (الضرب ممكن يكلف قد كام عملية جمع، والـ cache miss قد قرايات كتير من الـ memory)، والـ asymptotic analysis كده كده بتشيل الـ constant factors. فأخطاء الـ model أغلبها بتختفي بالظبط في الجزء اللي بنحتفظ بيه من الإجابة. الاستثناء هو الـ operation اللي تكلفتها بتكبر مع الـ data، زي ضرب أرقام فيها آلاف الـ digits: لو عديت دي خطوة واحدة هتخبّي نمو حقيقي."
+    },
+    {
+      "topic": "Basics",
+      "q": "What is the difference between the best case and a small input?",
+      "a": "The best case is the cheapest input **among all inputs of the same size `n`**, for example the key in the first position for linear search. It is still a function of `n`. A small input is a different `n`. Saying \"the best case is `n = 1`\" mixes the two up.",
+      "q_ar": "إيه الفرق بين الـ best case والـ input الصغير؟",
+      "a_ar": "الـ best case هو أرخص input **من بين كل الـ inputs اللي ليها نفس الحجم `n`**، مثلًا الـ key في أول مكان في الـ linear search. وهو لسه function في `n`. أما الـ input الصغير فهو `n` تانية خالص. وإنك تقول \"الـ best case هو `n = 1`\" ده خلط بين الاتنين."
+    },
+    {
+      "topic": "Notation",
+      "q": "What exactly are the witnesses `C` and `k`?",
+      "a": "They are the two constants, with `C > 0`, that make the Big-O inequality `|f(x)| ≤ C|g(x)|` true for every `x > k`. `C` scales `g` up enough to stay above `f`, and `k` is the point after which that holds. Finding one pair proves `f` is `O(g)`; there are always many other pairs that work too.",
+      "code": "f(x) = x² + 2x + 1\nfor x > 1:  x² + 2x + 1 ≤ x² + 2x² + x² = 4x²\nwitnesses: C = 4, k = 1",
+      "codeLang": "text",
+      "q_ar": "الـ witnesses اللي هما `C` و`k` يعني إيه بالظبط؟",
+      "a_ar": "هما الثابتين، مع `C > 0`، اللي بيخلوا الـ inequality بتاعة الـ Big-O، `|f(x)| ≤ C|g(x)|`، صح لكل `x > k`. الـ `C` بيكبّر `g` كفاية إنها تفضل فوق `f`، والـ `k` هي النقطة اللي بعدها ده بيتحقق. إنك تلاقي pair واحد بيثبت إن `f` هو `O(g)`، ودايمًا فيه pairs تانية كتير بتنفع برضه."
+    },
+    {
+      "topic": "Notation",
+      "q": "If `n` is `O(n²)`, why do we bother saying linear search is `O(n)`?",
+      "a": "Big-O is only an upper bound, so `n` is also `O(n²)` and `O(2ⁿ)`, and those statements are true but useless. When you are asked for the running time, give the **tightest simple** bound, which is the one that is also `Θ`. That is what \"as tight and simple as possible\" means on the sheet.",
+      "q_ar": "لو `n` هو `O(n²)`، ليه بنتعب نفسنا ونقول إن الـ linear search هو `O(n)`؟",
+      "a_ar": "الـ Big-O مجرد upper bound، فـ `n` كمان `O(n²)` و`O(2ⁿ)`، والجمل دي صح بس ملهاش فايدة. لما تتسأل عن الـ running time، اكتب **أضيق bound بسيط**، اللي هو كمان `Θ`. وده معنى \"as tight and simple as possible\" اللي في الـ sheet."
+    },
+    {
+      "topic": "Notation",
+      "q": "What is the difference between Big-O and little-o?",
+      "a": "Big-O means \"grows at most as fast as\" (like `≤`), little-o means \"grows strictly slower than\" (like `<`): `f(n) / g(n) → 0`. So `2n` is `O(n)` but not `o(n)`, while `n` is both `O(n²)` and `o(n²)`.",
+      "q_ar": "إيه الفرق بين الـ Big-O والـ little-o؟",
+      "a_ar": "الـ Big-O معناها \"بيكبر على الأكثر بنفس سرعة\" (زي `≤`)، والـ little-o معناها \"بيكبر أبطأ بشكل strict من\" (زي `<`)، يعني `f(n) / g(n) → 0`. فـ `2n` هو `O(n)` بس مش `o(n)`، أما `n` فهو `O(n²)` و`o(n²)` الاتنين."
+    },
+    {
+      "topic": "Notation",
+      "q": "Are `O`, `Ω` and `Θ` the same thing as worst, best and average case?",
+      "a": "No. The cases say **which inputs** you look at; the notations say **what kind of bound** you give. You can give a tight bound for any case: the insertion sort from Lecture 2 has a `Θ(n²)` worst case and a `Θ(n)` best case. Some tables, like the sheet's sort table, put `Ω` under best and `O` under worst, which is a convention, not the definition.",
+      "q_ar": "هل الـ `O` والـ `Ω` والـ `Θ` هما نفسهم الـ worst والـ best والـ average case؟",
+      "a_ar": "لأ. الحالات بتقول انت بتبص على **أنهي inputs**، والـ notations بتقول انت بتدي **نوع bound إيه**. تقدر تدي tight bound لأي حالة: الـ insertion sort اللي في المحاضرة 2 الـ worst case بتاعه `Θ(n²)` والـ best case بتاعه `Θ(n)`. فيه جداول، زي جدول الـ sorts اللي في الـ sheet، بتحط `Ω` تحت الـ best و`O` تحت الـ worst، وده convention، مش التعريف."
+    },
+    {
+      "topic": "Notation",
+      "q": "Does the base of the logarithm matter?",
+      "a": "Not inside `O`, `Ω` or `Θ`. `log_a n = log_b n / log_b a`, and `log_b a` is a constant, so `log₂ n`, `log₃ n` and `log₁₀ n` differ only by a constant factor. Be careful with two look-alikes: `log(n²) = 2 log n` is still `Θ(log n)`, but `(log n)²` grows faster. And the base of an **exponential** does matter: `3ⁿ` is not `O(2ⁿ)`.",
+      "q_ar": "هل الـ base بتاع الـ logarithm فارق؟",
+      "a_ar": "مش جوه الـ `O` ولا الـ `Ω` ولا الـ `Θ`. القاعدة بتقول `log_a n = log_b n / log_b a`، و`log_b a` ثابت، فـ `log₂ n` و`log₃ n` و`log₁₀ n` بيختلفوا بـ constant factor بس. خلي بالك من حاجتين شبه بعض: `log(n²) = 2 log n` لسه `Θ(log n)`، بس `(log n)²` بيكبر أسرع. والـ base بتاع الـ **exponential** فارق: `3ⁿ` مش `O(2ⁿ)`."
+    },
+    {
+      "topic": "Notation",
+      "q": "How do I decide which of two functions grows faster?",
+      "a": "First drop constants and lower-order terms. Then use the ranking `1 < log n < √n < n < n log n < n² < 2ⁿ < n! < nⁿ`: logs lose to any power of `n`, and powers lose to any exponential. If that isn't enough, look at the ratio `f(n) / g(n)` for large `n`: going to 0 means `f` is slower, a positive constant means the same order, growing without bound means `f` is faster. You can also cancel common factors first: `N log² N` against `N² log N` becomes `log N` against `N`.",
+      "q_ar": "أعرف إزاي أنهي function من اتنين بتكبر أسرع؟",
+      "a_ar": "الأول شيل الثوابت والـ lower-order terms. وبعدين استخدم الترتيب `1 < log n < √n < n < n log n < n² < 2ⁿ < n! < nⁿ`: الـ logs بتخسر قدام أي أُس لـ `n`، والأُسس بتخسر قدام أي exponential. ولو ده مش كفاية، بص على النسبة `f(n) / g(n)` لما `n` تكبر: لو بتروح لـ 0 يبقى `f` أبطأ، ولو ثابت موجب يبقى نفس الـ order، ولو بتكبر من غير حد يبقى `f` أسرع. وتقدر كمان تشيل الـ factors المشتركة الأول: `N log² N` قصاد `N² log N` بتبقى `log N` قصاد `N`."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "When do nested loops multiply, and when do I have to add things up?",
+      "a": "Multiply when the inner loop's count doesn't depend on the outer variable (`n` outer times `n` inner is `n²`). When it does depend on it, add up the inner counts. Often the sum is still the product's order (`1 + 2 + ... + n = n(n + 1)/2 = Θ(n²)`), but not always, so write the sum when in doubt.",
+      "code": "for (i = 1; i <= n; i++)\n    for (j = 1; j <= i + 3; j++)   // runs i + 3 times\n        // constant work\n// sum of (i + 3) for i = 1..n = n(n + 1)/2 + 3n = Θ(n²)",
+      "codeLang": "c",
+      "q_ar": "الـ nested loops بتتضرب إمتى، وإمتى لازم أجمع؟",
+      "a_ar": "اضرب لما عدد لفات الـ inner loop ميعتمدش على الـ outer variable (`n` لفة للـ outer في `n` للـ inner يبقى `n²`). ولما يعتمد عليه، اجمع عدد لفات الـ inner. كتير المجموع بيطلع برضه من نفس order حاصل الضرب (`1 + 2 + ... + n = n(n + 1)/2 = Θ(n²)`)، بس مش دايمًا، فلو مش متأكد اكتب المجموع."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "Why does a loop that doubles its variable run `Θ(log n)` times?",
+      "a": "After `t` iterations the variable is `2ᵗ` times its start value, and the loop stops once that passes `n`, so `t ≈ log₂ n`. You can check it with a table: `n` = 1, 2, 4, 8, 16 gives 1, 2, 3, 4, 5 iterations. Doubling `n` adds only one iteration. Halving loops (`i /= 2`) work the same way.",
+      "code": "for (i = 1; i <= n; i *= 2)    // i = 1, 2, 4, 8, ... : about log₂ n iterations\n    // constant work",
+      "codeLang": "c",
+      "q_ar": "ليه الـ loop اللي بتضاعف الـ variable بتاعها بتلف `Θ(log n)` مرة؟",
+      "a_ar": "بعد `t` من الـ iterations الـ variable بيبقى `2ᵗ` مرة قد قيمته الأولانية، والـ loop بتقف أول ما ده يعدّي `n`، فـ `t ≈ log₂ n`. تقدر تتأكد بجدول: لما `n` = 1 و2 و4 و8 و16 بيطلع 1 و2 و3 و4 و5 iterations. إنك تضاعف `n` بيزوّد iteration واحدة بس. والـ loops اللي بتقسم على اتنين (`i /= 2`) بتشتغل بنفس الطريقة."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "A loop runs 1,000,000 times no matter what. Is that really `O(1)`?",
+      "a": "Yes. `O(1)` doesn't mean \"fast\", it means \"doesn't grow with the input\". A loop with a fixed bound costs the same for `n = 10` and `n = 10⁹`, so it is a constant, however big. In `smiley` on the sheet, the 10,000-step loop inside each call is `O(1)`, and only the number of calls (`log n`) matters.",
+      "q_ar": "loop بتلف 1,000,000 مرة مهما حصل. هل دي فعلًا `O(1)`؟",
+      "a_ar": "آه. الـ `O(1)` معناها مش \"سريع\"، معناها \"مبيكبرش مع الـ input\". الـ loop اللي حدها ثابت بتكلف نفس الحاجة لما `n = 10` ولما `n = 10⁹`، فهي ثابت، مهما كان كبير. في `smiley` اللي في الـ sheet، الـ loop اللي فيها 10,000 خطوة جوه كل call هي `O(1)`، واللي فارق بس هو عدد الـ calls (`log n`)."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "Two loops over two different arrays of sizes `N` and `M`: why is it `O(N + M)` and not `O(N)`?",
+      "a": "Because you don't know which is bigger. Dropping a term is only allowed when it grows slower than another term in the same variable. With two independent sizes, `M` could be `N²` or 5, so keep both: `O(N + M)`. If the problem says both arrays have length `n`, then it is `n + n = O(n)`.",
+      "q_ar": "اتنين loops على اتنين arrays مختلفين أحجامهم `N` و`M`: ليه هي `O(N + M)` ومش `O(N)`؟",
+      "a_ar": "عشان انت مش عارف مين الأكبر. إنك تشيل term مسموح بس لما يكون بيكبر أبطأ من term تاني في نفس الـ variable. ومع حجمين مستقلين، `M` ممكن يبقى `N²` أو 5، فخلي الاتنين: `O(N + M)`. ولو المسألة بتقول إن الـ arrays الاتنين طولهم `n`، يبقى `n + n = O(n)`."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "What counts as space complexity: does the input count?",
+      "a": "Usually we count the **extra** memory the algorithm uses beyond its input: variables, new arrays or tables, and the call stack of a recursive function. A loop that only updates a few variables uses `O(1)` extra space however long it runs. An algorithm that fills an `n × n` table like `B[i, j]` uses `O(n²)` space.",
+      "q_ar": "إيه اللي بيتحسب في الـ space complexity: هل الـ input بيتحسب؟",
+      "a_ar": "عادةً بنعد الـ memory **الزيادة** اللي الـ algorithm بيستخدمها فوق الـ input بتاعه: الـ variables، والـ arrays أو الجداول الجديدة، والـ call stack بتاعة الـ recursive function. الـ loop اللي مبتعملش غير إنها تحدّث كام variable بتستخدم `O(1)` من الـ extra space مهما لفت. والـ algorithm اللي بيملا جدول `n × n` زي `B[i, j]` بيستخدم `O(n²)` من الـ space."
+    },
+    {
+      "topic": "Analyzing code",
+      "q": "How do I analyze a recursive function if I haven't learned recurrences yet?",
+      "a": "Count the calls and multiply by the work per call. One call on `n / 2` with constant work gives a chain of about `log₂ n` calls: `O(log n)`. One call on `n − 2` with `O(n)` work adds `n + (n − 2) + ...`, about `n²/4`: `O(n²)`. Two calls on `n / 2` double the number of calls at every level, about `n` calls in total: `O(n)`, not `O(log n)`.",
+      "code": "int treat(int n) {\n    if (n < 10) {\n        return n;\n    } else if (n < 100) {\n        return n + 1;\n    }\n    return n * treat(n / 2) + treat(n / 2);   // two calls: 1, 2, 4, ... about n calls\n}",
+      "codeLang": "c",
+      "q_ar": "أحلل recursive function إزاي لو لسه مدرستش الـ recurrences؟",
+      "a_ar": "عِد الـ calls واضربها في الشغل اللي في كل call. لو فيه call واحدة على `n / 2` بشغل ثابت بتدّيك سلسلة فيها حوالي `log₂ n` من الـ calls: `O(log n)`. وcall واحدة على `n − 2` بشغل `O(n)` بتجمع `n + (n − 2) + ...`، حوالي `n²/4`، يعني `O(n²)`. واتنين calls على `n / 2` بيضاعفوا عدد الـ calls في كل level، حوالي `n` من الـ calls في المجموع: `O(n)`، مش `O(log n)`."
+    },
+    {
+      "topic": "Sheet questions",
+      "q": "In `sunny`, the expensive branch only runs when `sum > 10`. How can the worst case be `O(n³)`?",
+      "a": "The worst case picks the input that makes the code do the most work. If `sum` starts above 10, every one of the `n² − 1` outer iterations runs the inner loop of `n` steps, and the branch keeps increasing `sum`, so it never drops back. That gives about `n² · n = n³`. Even if `sum` starts at 0, it passes 10 after 11 iterations (when `n² − 1` is at least 11) and stays there, so the cheap branch only runs a constant number of times.",
+      "code": "void sunny(int n, int sum) {\n    for (int i = 1; i < n * n; i++) {\n        if (sum > 10) {\n            for (int j = 0; j < n; j++) {\n                sum++;\n            }\n        } else {\n            sum++;\n        }\n    }\n}",
+      "codeLang": "c",
+      "q_ar": "في `sunny`، الفرع الغالي بيشتغل بس لما `sum > 10`. إزاي الـ worst case يبقى `O(n³)`؟",
+      "a_ar": "الـ worst case بيختار الـ input اللي بيخلي الكود يعمل أكتر شغل. لو `sum` بدأ فوق 10، كل لفة من الـ `n² − 1` لفة بتاعة الـ outer بتشغّل الـ inner loop اللي فيها `n` خطوة، والفرع ده بيفضل يزوّد `sum`، فعمره ما بينزل تاني. وده بيدّي حوالي `n² · n = n³`. وحتى لو `sum` بدأ من 0، هيعدّي 10 بعد 11 iteration (لما `n² − 1` يبقى 11 على الأقل) ويفضل هناك، فالفرع الرخيص بيشتغل عدد ثابت من المرات بس."
+    },
+    {
+      "topic": "Sheet questions",
+      "q": "Why is `N log(N²)` not `Θ(N log² N)`?",
+      "a": "`log(N²)` is the log of `N²`, which is `2 log N`. `log² N` means `(log N)²`, the log squared. So `N log(N²) = 2N log N = Θ(N log N)`, and `N log² N` grows faster by a factor of `log N`. Watch where the exponent sits.",
+      "q_ar": "ليه `N log(N²)` مش `Θ(N log² N)`؟",
+      "a_ar": "الـ `log(N²)` هو الـ log بتاع `N²`، يعني `2 log N`. أما `log² N` فمعناها `(log N)²`، الـ log متربّع. فـ `N log(N²) = 2N log N = Θ(N log N)`، و`N log² N` بيكبر أسرع بـ factor قيمته `log N`. خلي بالك الأُس قاعد فين."
+    },
+    {
+      "topic": "Sheet questions",
+      "q": "Isn't `log log n` always smaller than a huge constant like `10^(10^10)`?",
+      "a": "For every `n` you could ever write down, yes. But asymptotic notation is about all large enough `n`, and `log log n` keeps growing without limit, so eventually it passes any constant. That is why `log log n` is **not** `O` of that constant, while the constant is `O(log log n)`.",
+      "q_ar": "مش `log log n` دايمًا أصغر من ثابت ضخم زي `10^(10^10)`؟",
+      "a_ar": "مع أي `n` ممكن تكتبها في حياتك، آه. بس الـ asymptotic notation بتتكلم عن كل `n` كبيرة كفاية، و`log log n` بيفضل يكبر من غير حد، فهيعدّي أي ثابت في الآخر. وعشان كده `log log n` **مش** `O` الثابت ده، في حين إن الثابت هو `O(log log n)`."
+    },
+    {
+      "topic": "Sheet questions",
+      "q": "Why does the sheet give bubble sort an `Ω(n)` best case when the slides' bubble sort always makes `n(n − 1)/2` comparisons?",
+      "a": "`Ω(n)` is true for both versions, because a lower bound only says \"at least\". What differs is whether it is tight. The common version has an early exit: if a pass makes no swaps, the list is sorted and it stops, so a sorted list takes one pass of `n − 1` comparisons, a `Θ(n)` best case. The slides' pseudocode in this lecture has no such check and always makes every pass, so its best case is `Θ(n²)`. Say which version you analyze.",
+      "q_ar": "ليه الـ sheet بيدي الـ best case بتاع الـ bubble sort قيمته `Ω(n)` مع إن الـ bubble sort اللي في الـ slides دايمًا بيعمل `n(n − 1)/2` مقارنة؟",
+      "a_ar": "الـ `Ω(n)` صح للنسختين، عشان الـ lower bound بيقول \"على الأقل\" وبس. اللي بيختلف هو إذا كان tight ولا لأ. النسخة المعتادة فيها early exit: لو pass معملش ولا swap، تبقى الـ list مترتبة والـ sort بيقف، فالـ list المترتبة بتاخد pass واحد فيه `n − 1` مقارنة، يعني best case بـ `Θ(n)`. أما الـ pseudocode بتاع الـ slides في المحاضرة دي فمفيهوش check زي ده ودايمًا بيعمل كل الـ passes، فالـ best case بتاعه `Θ(n²)`. قول انت بتحلل أنهي نسخة."
+    }
+  ]
+}

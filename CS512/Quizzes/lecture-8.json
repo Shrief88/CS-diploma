@@ -1,0 +1,906 @@
+{
+  "lecture": 8,
+  "questions": [
+    {
+      "id": "l8-machine-independent",
+      "type": "truefalse",
+      "topic": "RAM model",
+      "prompt": "Algorithms can be understood and studied in a language-independent and machine-independent way.",
+      "answer": true,
+      "explanation": "That is the point of the RAM model and asymptotic analysis: you count steps on an imaginary machine and describe how the count grows, so the result doesn't depend on the language, compiler or hardware.",
+      "explanation_ar": "ده بالظبط الهدف من الـ RAM model والـ asymptotic analysis: بتعد الخطوات على machine خيالية وبتوصف العدد ده بيكبر إزاي، فالنتيجة مبتعتمدش على اللغة ولا الـ compiler ولا الـ hardware."
+    },
+    {
+      "id": "l8-ram-assumptions",
+      "type": "mcq",
+      "topic": "RAM model",
+      "prompt": "Which of these is **not** an assumption of the RAM model?",
+      "options": [
+        "A loop counts as one simple operation",
+        "There is as much memory as you need",
+        "Each simple operation (`+`, `*`, `=`, `if`, call) takes one time step",
+        "Each memory access takes one time step"
+      ],
+      "answer": 0,
+      "explanation": "Loops and subroutines are **not** simple operations in the RAM model: a loop that runs `n` times costs `n` times its body. The other three are the model's assumptions.",
+      "explanation_ar": "الـ loops والـ subroutines **مش** simple operations في الـ RAM model: الـ loop اللي بتلف `n` مرة بتكلف `n` مرة قد الـ body بتاعها. أما التلاتة التانيين فهما افتراضات الـ model."
+    },
+    {
+      "id": "l8-ram-limitation",
+      "type": "mcq",
+      "topic": "RAM model",
+      "prompt": "None of the RAM model's three assumptions holds on a real computer. Why is it still used?",
+      "options": [
+        "Real computers follow it exactly once the compiler optimizes the code",
+        "It is simple to reason with and still predicts correctly which algorithm's step count grows faster",
+        "It gives the exact running time in seconds",
+        "It only applies to sorting algorithms"
+      ],
+      "answer": 1,
+      "explanation": "Multiplication is slower than addition, compilers unroll loops and memory access times differ, so none of the assumptions really holds. But like a flat map for a walk across town, the model is accurate enough for its job: comparing how algorithms grow.",
+      "explanation_ar": "الضرب أبطأ من الجمع، والـ compilers بتعمل unroll للـ loops، ووقت الـ memory access بيختلف، فولا افتراض فيهم صح فعلًا. بس زي الخريطة المسطحة لمشوار على رجلك جوه المدينة، الـ model دقيق كفاية للشغلانة بتاعته: إنك تقارن الـ algorithms بتكبر إزاي."
+    },
+    {
+      "id": "l8-worst-case-def",
+      "type": "mcq",
+      "topic": "Best, worst and average case",
+      "prompt": "What is the **worst-case** complexity of an algorithm?",
+      "options": [
+        "The average number of steps over all inputs of size `n`",
+        "The number of steps on the largest input you will ever run",
+        "The maximum number of steps taken over all inputs of size `n`, as a function of `n`",
+        "The number of steps when `n = 1`"
+      ],
+      "answer": 2,
+      "explanation": "Each case is a function of `n`: for every size `n`, the worst case takes the most expensive input of that size. The average case averages over the inputs of size `n` instead, and the best case takes the cheapest one.",
+      "explanation_ar": "كل حالة هي function في `n`: لكل حجم `n`، الـ worst case بياخد أغلى input من الحجم ده. أما الـ average case فبياخد المتوسط على الـ inputs اللي حجمها `n`، والـ best case بياخد أرخص واحد."
+    },
+    {
+      "id": "l8-why-worst-case",
+      "type": "mcq",
+      "topic": "Best, worst and average case",
+      "prompt": "Why does the course focus on the **worst case** rather than the average case?",
+      "options": [
+        "The average case doesn't exist for most algorithms",
+        "The worst case is always `O(n²)`",
+        "The worst case is always equal to the average case",
+        "The worst case gives a guarantee for every input of size `n`, and the average case is usually much harder to work out"
+      ],
+      "answer": 3,
+      "explanation": "The worst case is an upper bound on the number of operations for any input of a given size. The average case needs to know or assume how likely each input is, which makes it much harder to determine.",
+      "explanation_ar": "الـ worst case هو upper bound على عدد الـ operations لأي input من حجم معين. والـ average case محتاج تعرف أو تفترض احتمال كل input، وده بيخليه أصعب بكتير إنك تحدده."
+    },
+    {
+      "id": "l8-best-case-small-n",
+      "type": "truefalse",
+      "topic": "Best, worst and average case",
+      "prompt": "The best case of linear search is when the list has only one element.",
+      "answer": false,
+      "explanation": "The best case is the cheapest input **of a given size `n`**: the key is in the first position, 1 comparison, for any `n`. Shrinking `n` changes the input size, not the case.",
+      "explanation_ar": "الـ best case هو أرخص input **من حجم معين `n`**: الـ key في أول مكان، يعني مقارنة واحدة، مع أي `n`. إنك تصغّر `n` بيغيّر حجم الـ input، مش الحالة."
+    },
+    {
+      "id": "l8-2n-vs-n",
+      "type": "truefalse",
+      "topic": "Big-O",
+      "prompt": "The functions `f(n) = 2n` and `g(n) = n` are identical in Big-O analysis.",
+      "answer": true,
+      "explanation": "Big-O suppresses constant factors, so both are `O(n)`. Formally, `2n ≤ 2 · n` for all `n`, so `C = 2`, `k = 0` are witnesses that `2n` is `O(n)`, and `n ≤ 1 · 2n` shows the other direction.",
+      "explanation_ar": "الـ Big-O بتشيل الـ constant factors، فالاتنين `O(n)`. ورسميًا، `2n ≤ 2 · n` لكل `n`، فـ `C = 2` و`k = 0` هما witnesses إن `2n` هو `O(n)`، و`n ≤ 1 · 2n` بيثبت الاتجاه التاني."
+    },
+    {
+      "id": "l8-seven-words",
+      "type": "mcq",
+      "topic": "Big-O",
+      "prompt": "Asymptotic notation \"in seven words\" is: suppress constant factors and lower-order terms. Why are **lower-order terms** dropped?",
+      "options": [
+        "They become irrelevant for large inputs",
+        "They are always negative",
+        "They depend on the compiler",
+        "They are too system-dependent"
+      ],
+      "answer": 0,
+      "explanation": "Lower-order terms are irrelevant for large inputs: in `12754n² + 4353n`, the `n²` term is millions of times bigger once `n` is around `10⁶`. Constant factors are dropped for the other reason: they depend on the system.",
+      "explanation_ar": "الـ lower-order terms ملهاش لازمة مع الـ inputs الكبيرة: في `12754n² + 4353n`، الـ term بتاع `n²` بيبقى أكبر بملايين المرات لما `n` تبقى حوالي `10⁶`. أما الـ constant factors فبتتشال للسبب التاني: إنها معتمدة على الـ system."
+    },
+    {
+      "id": "l8-bigo-witnesses",
+      "type": "mcq",
+      "topic": "Big-O",
+      "prompt": "Which pair `(C, k)` proves that `f(x) = x² + 2x + 1` is `O(x²)` for real `x`?",
+      "options": [
+        "`C = 1`, `k = 1`",
+        "`C = 4`, `k = 1`",
+        "`C = 2`, `k = 1`",
+        "`C = 4`, `k = 0`"
+      ],
+      "answer": 1,
+      "explanation": "For `x > 1`, both `x < x²` and `1 < x²`, so `x² + 2x + 1 ≤ x² + 2x² + x² = 4x²`. The others fail: with `C = 1`, `x² + 2x + 1 > x²` for every `x > 0`; with `C = 2`, `x = 2` gives `9 > 8`; with `k = 0`, `x = 0.5` gives `f = 2.25 > 4 · 0.25 = 1`.",
+      "explanation_ar": "لما `x > 1`، الاتنين `x < x²` و`1 < x²` صح، فـ `x² + 2x + 1 ≤ x² + 2x² + x² = 4x²`. الباقيين بيفشلوا: مع `C = 1` هتلاقي `x² + 2x + 1 > x²` لكل `x > 0`. ومع `C = 2` هتلاقي `x = 2` بيدي `9 > 8`. ومع `k = 0` هتلاقي `x = 0.5` بيدي `f = 2.25 > 4 · 0.25 = 1`."
+    },
+    {
+      "id": "l8-n2-not-on",
+      "type": "truefalse",
+      "topic": "Big-O",
+      "prompt": "`n²` is `O(n)`, because you can choose a large enough constant `C`.",
+      "answer": false,
+      "explanation": "If `n² ≤ C · n` for all `n > k`, dividing by `n` gives `n ≤ C` for all `n > k`, which fails as soon as `n` passes both `k` and `C`. No fixed `C` works, so `n²` is not `O(n)`.",
+      "explanation_ar": "لو `n² ≤ C · n` لكل `n > k`، القسمة على `n` بتدي `n ≤ C` لكل `n > k`، وده بيقع أول ما `n` تعدّي `k` و`C` الاتنين. مفيش `C` ثابت ينفع، فـ `n²` مش `O(n)`."
+    },
+    {
+      "id": "l8-equals-sign",
+      "type": "mcq",
+      "topic": "Big-O",
+      "prompt": "Why is writing `f(x) = O(g(x))` called an abuse of the equals sign?",
+      "options": [
+        "Because the two sides always have different values",
+        "Because `O(g(x))` is a number, not a function",
+        "Because it really states an inequality for large `x`, and `O(g(x))` is a set of functions, so `f(x) ∈ O(g(x))` is the accurate form",
+        "Because Big-O is only defined for integers"
+      ],
+      "answer": 2,
+      "explanation": "\"`f` is `O(g)`\" means `|f(x)| ≤ C|g(x)|` past some `k`. You can't flip it like a real equation. Since `O(g(x))` is the set of all functions bounded that way, `f(x) ∈ O(g(x))` is fine.",
+      "explanation_ar": "جملة \"`f` هو `O(g)`\" معناها `|f(x)| ≤ C|g(x)|` بعد `k` ما. متقدرش تقلبها زي المعادلة الحقيقية. وبما إن `O(g(x))` هي الـ set بتاعة كل الـ functions اللي ليها حد بالشكل ده، فـ `f(x) ∈ O(g(x))` كتابة سليمة."
+    },
+    {
+      "id": "l8-omega-meaning",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "What does it mean that `f(x)` is `Ω(g(x))`?",
+      "options": [
+        "`f` and `g` are equal for large `x`",
+        "`f` grows strictly slower than `g`",
+        "`f` grows at most as fast as `g`",
+        "`f` grows at least as fast as `g`: `|f(x)| ≥ C|g(x)|` for all `x > k`, with `C > 0`"
+      ],
+      "answer": 3,
+      "explanation": "Big-Omega is a lower bound. Big-O gives the upper bound (`≤`), Big-Theta both at once, and little-o \"strictly slower\".",
+      "explanation_ar": "الـ Big-Omega هي lower bound. الـ Big-O بتدي الـ upper bound (`≤`)، والـ Big-Theta بتدي الاتنين مع بعض، والـ little-o معناها \"أبطأ بشكل strict\"."
+    },
+    {
+      "id": "l8-theta-def",
+      "type": "truefalse",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "`f(x)` is `Θ(g(x))` exactly when `f(x)` is both `O(g(x))` and `Ω(g(x))`.",
+      "answer": true,
+      "explanation": "That is the definition. Equivalently, there are positive constants `C₁`, `C₂` and a constant `k` with `C₁|g(x)| ≤ |f(x)| ≤ C₂|g(x)|` for all `x > k` (for running times, which are never negative, drop the bars), and we say `f` and `g` are of the same order.",
+      "explanation_ar": "ده هو التعريف. وبنفس المعنى، فيه ثوابت موجبة `C₁` و`C₂` وثابت `k` بحيث `C₁|g(x)| ≤ |f(x)| ≤ C₂|g(x)|` لكل `x > k` (ومع الـ running times، اللي عمرها ما بتبقى سالبة، شيل الشُرط)، وبنقول إن `f` و`g` من نفس الـ order."
+    },
+    {
+      "id": "l8-little-o",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "Let `f(n) = n² + n + 5` and `g(n) = 5n⁷ + 2`. Which statements are true?",
+      "options": [
+        "`f = O(g)` and `f = o(g)` only",
+        "`f = Θ(g)` only",
+        "`f = Ω(g)` and `f = O(g)`",
+        "`f = O(g)` only, not `o(g)`"
+      ],
+      "answer": 0,
+      "explanation": "`g` grows asymptotically faster (`n⁷` against `n²`), so `f` is `O(g)` and even `o(g)`: `f(n)/g(n) → 0`. It is not `Ω(g)`, so not `Θ(g)` either.",
+      "explanation_ar": "الـ `g` بتكبر أسرع asymptotically (`n⁷` قصاد `n²`)، فـ `f` هو `O(g)` وكمان `o(g)`، يعني `f(n)/g(n) → 0`. ومش `Ω(g)`، فمش `Θ(g)` برضه."
+    },
+    {
+      "id": "l8-o-omega-cases",
+      "type": "truefalse",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "Big-O always describes the worst case, Big-Omega the best case and Big-Theta the average case.",
+      "answer": false,
+      "explanation": "They are kinds of **bounds** (upper, lower, tight), and each can describe any case. For example, the insertion sort from Lecture 2 has a `Θ(n²)` worst case and a `Θ(n)` best case.",
+      "explanation_ar": "دول أنواع **bounds** (upper، وlower، وtight)، وكل واحدة فيهم تقدر توصف أي حالة. مثلًا، الـ insertion sort اللي في المحاضرة 2 الـ worst case بتاعه `Θ(n²)` والـ best case بتاعه `Θ(n)`."
+    },
+    {
+      "id": "l8-s11-a",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "`N log(N²)` is which of these? (Practice sheet Q11)",
+      "options": [
+        "`Θ(N log² N)` only",
+        "`Θ(N²)` only",
+        "None of them",
+        "`Ω(N log N)` and `O(N log N)`"
+      ],
+      "answer": 3,
+      "explanation": "`log(N²) = 2 log N`, so `N log(N²) = 2N log N = Θ(N log N)`. That makes it both `Ω(N log N)` and `O(N log N)`. It is not `Θ(N log² N)`: `log(N²)` is not `(log N)²`.",
+      "explanation_ar": "`log(N²) = 2 log N`، فـ `N log(N²) = 2N log N = Θ(N log N)`. وده بيخليها `Ω(N log N)` و`O(N log N)` الاتنين. ومش `Θ(N log² N)`: الـ `log(N²)` مش هي `(log N)²`."
+    },
+    {
+      "id": "l8-s11-c",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "`5ᴺ log N + N⁴` is which of these? (Practice sheet Q11)",
+      "options": [
+        "`Ω(N⁵)` only",
+        "`Θ(Nᴺ)`",
+        "`O(N⁵)`",
+        "`Θ(5ᴺ)`"
+      ],
+      "answer": 0,
+      "explanation": "The exponential term dominates, so it beats any polynomial: `Ω(N⁵)` is true and `O(N⁵)` false. It isn't `Θ(5ᴺ)` because of the extra growing `log N` factor, and `Nᴺ` grows much faster still.",
+      "explanation_ar": "الـ exponential term هو المسيطر، فبيغلب أي polynomial: الـ `Ω(N⁵)` صح والـ `O(N⁵)` غلط. ومش `Θ(5ᴺ)` بسبب الـ factor الزيادة `log N` اللي بيكبر، و`Nᴺ` بيكبر أسرع كمان بكتير."
+    },
+    {
+      "id": "l8-s11-e",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "`N^(1/2) + log N` is which of these? (Practice sheet Q11)",
+      "options": [
+        "`O(log N)` and `Ω(N^(1/3))`",
+        "`Ω(log N³)`, `O(N^(1/2))` and `Ω(N^(1/3))`",
+        "`O(N^(1/2))` only",
+        "`Ω(log N³)` only"
+      ],
+      "answer": 1,
+      "explanation": "The dominant term is `√N`. `log N³ = 3 log N` grows slower than `√N`, so `Ω(log N³)` holds; `O(N^(1/2))` holds; and `N^(1/2)` grows faster than `N^(1/3)`. Only `O(log N)` is false.",
+      "explanation_ar": "الـ dominant term هو `√N`. والـ `log N³ = 3 log N` بيكبر أبطأ من `√N`، فـ `Ω(log N³)` متحققة، و`O(N^(1/2))` متحققة، و`N^(1/2)` بيكبر أسرع من `N^(1/3)`. الغلط الوحيد هو `O(log N)`."
+    },
+    {
+      "id": "l8-s13-d",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "`N log² N + N² log N` is which of these? (Practice sheet Q13)",
+      "options": [
+        "`Ω(N²)` and `Θ(N² log N)`",
+        "`O(N²)` and `Θ(N² log N)`",
+        "`O(N²)` only",
+        "None of these"
+      ],
+      "answer": 0,
+      "explanation": "Divide both terms by `N log N`: `log N` against `N`, so `N² log N` dominates. It grows faster than `N²` (so `Ω(N²)` is true and `O(N²)` false) and is `Θ(N² log N)`.",
+      "explanation_ar": "اقسم الاتنين terms على `N log N`: هيطلع `log N` قصاد `N`، فـ `N² log N` هو المسيطر. وده بيكبر أسرع من `N²` (فـ `Ω(N²)` صح و`O(N²)` غلط) وهو `Θ(N² log N)`."
+    },
+    {
+      "id": "l8-s13-e",
+      "type": "mcq",
+      "topic": "Big-Omega and Big-Theta",
+      "prompt": "If `f(n)` is `O(g(n))` and `g(n)` is `O(h(n))`, which statements are true? (Practice sheet Q13)",
+      "code": "i.   f(n) * g(n) is O(f(n) * g(n))\nii.  f(n) + g(n) is O(min(g(n), h(n)))\niii. f(n) is O(h(n))\niv.  h(n) is O(f(n))",
+      "codeLang": "text",
+      "options": [
+        "Only iii: `f(n)` is `O(h(n))`",
+        "i, ii and iii",
+        "iii and iv",
+        "i and iv"
+      ],
+      "answer": 1,
+      "explanation": "i holds because every function is `O` of itself. iii is transitivity. ii holds too: from `|g| ≤ C|h|` with `C ≥ 1` (a bigger `C` still works), whichever of `g` and `h` the minimum picks has size at least `|g|/C`, so `g` is `O(min(g, h))`, and `f + g = O(g)`. iv fails: `f = 1`, `g = n`, `h = n²`.",
+      "explanation_ar": "الـ i متحققة عشان كل function هي `O` نفسها. والـ iii هي الـ transitivity. والـ ii متحققة برضه: من `|g| ≤ C|h|` مع `C ≥ 1` (الـ `C` الأكبر برضه بينفع)، أيًا كان اللي الـ minimum هيختاره من `g` و`h` حجمه على الأقل `|g|/C`، فـ `g` هو `O(min(g, h))`، و`f + g = O(g)`. أما الـ iv فبتفشل: `f = 1`، و`g = n`، و`h = n²`."
+    },
+    {
+      "id": "l8-log-base",
+      "type": "mcq",
+      "topic": "Growth rates",
+      "prompt": "Why do we write `Θ(log n)` without a base?",
+      "options": [
+        "Because all logarithms in computer science are base 2",
+        "Because `logₐ n = log_b n / log_b a`, so logs of different bases differ only by a constant factor",
+        "Because the base only matters for small `n`",
+        "Because `log₂ n` and `log₁₀ n` are equal"
+      ],
+      "answer": 1,
+      "explanation": "By the change-of-base rule, `log₂ n = log₁₀ n / log₁₀ 2 ≈ 3.32 · log₁₀ n`. Constant factors are dropped, so `Θ(log₂ n) = Θ(log₁₀ n) = Θ(log n)`.",
+      "explanation_ar": "بقاعدة تغيير الـ base، `log₂ n = log₁₀ n / log₁₀ 2 ≈ 3.32 · log₁₀ n`. والـ constant factors بتتشال، فـ `Θ(log₂ n) = Θ(log₁₀ n) = Θ(log n)`."
+    },
+    {
+      "id": "l8-exp-base",
+      "type": "truefalse",
+      "topic": "Growth rates",
+      "prompt": "Just like log bases, the base of an exponential doesn't matter: `3ⁿ` is `O(2ⁿ)`.",
+      "answer": false,
+      "explanation": "`3ⁿ / 2ⁿ = 1.5ⁿ` grows without bound, so no constant `C` gives `3ⁿ ≤ C · 2ⁿ`. Log bases differ by a constant factor; exponential bases don't.",
+      "explanation_ar": "`3ⁿ / 2ⁿ = 1.5ⁿ` بيكبر من غير حد، فمفيش ثابت `C` يدّيك `3ⁿ ≤ C · 2ⁿ`. الـ bases بتاعة الـ log بتختلف بـ constant factor، لكن الـ bases بتاعة الـ exponential لأ."
+    },
+    {
+      "id": "l8-ranking",
+      "type": "mcq",
+      "topic": "Growth rates",
+      "prompt": "Which list is ordered from **slowest** to **fastest** growing?",
+      "options": [
+        "`log n`, `n log n`, `√n`, `n²`, `2ⁿ`, `n!`",
+        "`log n`, `√n`, `n²`, `n log n`, `2ⁿ`, `n!`",
+        "`log n`, `√n`, `n log n`, `n²`, `2ⁿ`, `n!`",
+        "`√n`, `log n`, `n log n`, `n²`, `n!`, `2ⁿ`"
+      ],
+      "answer": 2,
+      "explanation": "Logs lose to any power of `n` (so `log n < √n`), `n log n` sits between `n` and `n²`, polynomials lose to exponentials, and `n!` grows faster than `2ⁿ`.",
+      "explanation_ar": "الـ logs بتخسر قدام أي أُس لـ `n` (فـ `log n < √n`)، و`n log n` قاعد ما بين `n` و`n²`، والـ polynomials بتخسر قدام الـ exponentials، و`n!` بيكبر أسرع من `2ⁿ`."
+    },
+    {
+      "id": "l8-s5-dominant",
+      "type": "mcq",
+      "topic": "Growth rates",
+      "prompt": "What is the dominant term and Big-O of `500n + 100n^1.5 + 50n log₁₀ n`? (Practice sheet Q5)",
+      "options": [
+        "`500n`, `O(n^1.5)`",
+        "`500n`, `O(n)`",
+        "`50n log₁₀ n`, `O(n log n)`",
+        "`100n^1.5`, `O(n^1.5)`"
+      ],
+      "answer": 3,
+      "explanation": "Large coefficients don't matter. `n log n` grows slower than `n^1.5` because `log n` grows slower than `n^0.5`, so `100n^1.5` dominates and the expression is `O(n^1.5)`.",
+      "explanation_ar": "المعاملات الكبيرة مش فارقة. الـ `n log n` بيكبر أبطأ من `n^1.5` عشان `log n` بيكبر أبطأ من `n^0.5`، فـ `100n^1.5` هو المسيطر والـ expression هو `O(n^1.5)`."
+    },
+    {
+      "id": "l8-s5-two-logs",
+      "type": "mcq",
+      "topic": "Growth rates",
+      "prompt": "What is the tight bound of `n log₃ n + n log₂ n`? (Practice sheet Q5)",
+      "options": [
+        "`Θ(n log n)`; both terms are dominant",
+        "`Θ(n² log n)`",
+        "`Θ(n (log n)²)`",
+        "`Θ(n log₂ n)` only, because base 2 is larger"
+      ],
+      "answer": 0,
+      "explanation": "The two terms differ only by a constant factor (`log₃ n = log₂ n / log₂ 3`), so both are dominant and the sum is `O(n log n)`. Adding two `n log n` terms doesn't multiply them.",
+      "explanation_ar": "الاتنين terms بيختلفوا بـ constant factor بس (`log₃ n = log₂ n / log₂ 3`)، فالاتنين dominant والمجموع `O(n log n)`. إنك تجمع اتنين terms من نوع `n log n` مبيضربهمش في بعض."
+    },
+    {
+      "id": "l8-s8-a",
+      "type": "truefalse",
+      "topic": "Growth rates",
+      "prompt": "`3n² + 10n log n = O(n log n)` (Practice sheet Q8)",
+      "answer": false,
+      "explanation": "The dominant term on the left is `n²`, which grows faster than `n log n`, so `n log n` can't bound it from above.",
+      "explanation_ar": "الـ dominant term اللي على الشمال هو `n²`، وده بيكبر أسرع من `n log n`، فـ `n log n` ميقدرش يحدّه من فوق."
+    },
+    {
+      "id": "l8-s8-d",
+      "type": "truefalse",
+      "topic": "Growth rates",
+      "prompt": "`n log n + n/2 = O(n)` (Practice sheet Q8)",
+      "answer": false,
+      "explanation": "The dominant term `n log n` isn't bounded by `C · n` for any constant `C`, because `log n` eventually exceeds `C`.",
+      "explanation_ar": "الـ dominant term اللي هو `n log n` ملوش حد بـ `C · n` لأي ثابت `C`، عشان `log n` في الآخر بيعدّي `C`."
+    },
+    {
+      "id": "l8-s8-sqrt-log",
+      "type": "mcq",
+      "topic": "Growth rates",
+      "prompt": "Which statement about `√n + log n` is true? (Practice sheet Q8)",
+      "options": [
+        "It is `O(log n)`",
+        "It is `Θ(log n)`",
+        "It is `Ω(log n)` but not `Ω(n)`",
+        "It is `Θ(n)`"
+      ],
+      "answer": 2,
+      "explanation": "`log n / √n → 0`, so `√n` dominates. It grows faster than `log n` (so `Ω(log n)`, not `O(log n)`) and slower than `n` (so not `Ω(n)` or `Θ(n)`).",
+      "explanation_ar": "`log n / √n → 0`، فـ `√n` هو المسيطر. بيكبر أسرع من `log n` (فهو `Ω(log n)`، مش `O(log n)`) وأبطأ من `n` (فمش `Ω(n)` ولا `Θ(n)`)."
+    },
+    {
+      "id": "l8-s14-loglog-const",
+      "type": "truefalse",
+      "topic": "Growth rates",
+      "prompt": "Let `f(n) = log log n` and `g(n) = 10^(10^(10^(10^(10^10))))`. Then `f(n)` is `O(g(n))`. (Practice sheet Q14)",
+      "answer": false,
+      "explanation": "`g` is a constant, however enormous, while `log log n` keeps growing. For large enough `n`, `log log n` passes `C · g` for any constant `C`, so `f` is not `O(g)`; instead `g` is `O(f)`.",
+      "explanation_ar": "الـ `g` ثابت، مهما كان ضخم، أما `log log n` فبيفضل يكبر. ولما `n` تكبر كفاية، `log log n` بيعدّي `C · g` لأي ثابت `C`، فـ `f` مش `O(g)`، والعكس هو اللي صح: `g` هو `O(f)`."
+    },
+    {
+      "id": "l8-s15-nn",
+      "type": "truefalse",
+      "topic": "Growth rates",
+      "prompt": "Let `f(n) = nⁿ` and `g(n) = 2^(400n)`. Then `f(n)` is `Ω(g(n))`. (Practice sheet Q15)",
+      "answer": true,
+      "explanation": "`nⁿ = 2^(n log₂ n)`, and `n log₂ n ≥ 400n` once `log₂ n ≥ 400`, that is for `n ≥ 2⁴⁰⁰`. So `f(n) ≥ g(n)` from then on: witnesses `C = 1`, `k = 2⁴⁰⁰`.",
+      "explanation_ar": "`nⁿ = 2^(n log₂ n)`، و`n log₂ n ≥ 400n` أول ما `log₂ n ≥ 400`، يعني لما `n ≥ 2⁴⁰⁰`. فـ `f(n) ≥ g(n)` من ساعتها: والـ witnesses هما `C = 1` و`k = 2⁴⁰⁰`."
+    },
+    {
+      "id": "l8-s6-criterion",
+      "type": "mcq",
+      "topic": "Time and space complexity",
+      "prompt": "Which of the following best describes the useful criterion for comparing the efficiency of algorithms? (Practice sheet Q6)",
+      "options": [
+        "Time",
+        "Memory",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "Efficiency has two sides: time complexity (how many operations) and space complexity (how much memory). A fast algorithm that needs too much memory can still be impractical.",
+      "explanation_ar": "الكفاءة ليها ناحيتين: الـ time complexity (كام operation) والـ space complexity (قد إيه memory). الـ algorithm السريع اللي محتاج memory كتير أوي ممكن برضه ميبقاش عملي."
+    },
+    {
+      "id": "l8-s7-measure",
+      "type": "mcq",
+      "topic": "Time and space complexity",
+      "prompt": "How is time complexity measured? (Practice sheet Q7)",
+      "options": [
+        "By counting the number of algorithms in an algorithm",
+        "By counting the number of primitive operations performed by the algorithm on given input size",
+        "By counting the size of data input to the algorithm",
+        "None of the above"
+      ],
+      "answer": 1,
+      "explanation": "Under the RAM model, time is the number of simple operations, written as a function of the input size `n`. The input size itself is the variable, not the measure.",
+      "explanation_ar": "في الـ RAM model، الوقت هو عدد الـ simple operations، مكتوب كـ function في حجم الـ input اللي هو `n`. حجم الـ input نفسه هو الـ variable، مش المقياس."
+    },
+    {
+      "id": "l8-s1-two-loops",
+      "type": "mcq",
+      "topic": "Time and space complexity",
+      "prompt": "What are the tight time bound and the extra space of this code? (Practice sheet Q1)",
+      "code": "int a = 0, b = 0;\nfor (i = 0; i < N; i++) {\n    a = a + rand();\n}\nfor (j = 0; j < M; j++) {\n    b = b + rand();\n}",
+      "codeLang": "c",
+      "options": [
+        "`Θ(N)` time, `O(1)` space",
+        "`Θ(N + M)` time, `O(1)` space",
+        "`Θ(N · M)` time, `O(1)` space",
+        "`Θ(N + M)` time, `Θ(N + M)` space"
+      ],
+      "answer": 1,
+      "explanation": "The loops run one after the other, so their counts add: exactly `N + M` iterations, `Θ(N + M)`. Neither can be dropped because `N` and `M` are independent sizes. (`O(N · M)` would also be a true upper bound when both are at least 1, but it isn't tight.) Only four variables are used, so the extra space is `O(1)`.",
+      "explanation_ar": "الـ loops بتشتغل واحدة ورا التانية، فالعدد بتاعهم بيتجمع: `N + M` من الـ iterations بالظبط، يعني `Θ(N + M)`. ومتقدرش تشيل ولا واحد فيهم عشان `N` و`M` حجمين مستقلين. (الـ `O(N · M)` برضه هيبقى upper bound صح لما الاتنين يبقوا 1 على الأقل، بس مش tight.) وفيه أربع variables بس مستخدمين، فالـ extra space هي `O(1)`."
+    },
+    {
+      "id": "l8-step-by-two",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this loop?",
+      "code": "for (i = 1; i <= n; i += 2)\n    // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(n/2)`, which is different from `Θ(n)`",
+        "`Θ(1)`",
+        "`Θ(log n)`",
+        "`Θ(n)`"
+      ],
+      "answer": 3,
+      "explanation": "`i = 1, 3, 5, ...` gives about `n/2` iterations. Stepping by any constant divides the count by a constant, which asymptotic notation ignores, so it is `Θ(n)`.",
+      "explanation_ar": "`i = 1, 3, 5, ...` بيدّيك حوالي `n/2` من الـ iterations. إنك تمشي بأي خطوة ثابتة بيقسم العدد على ثابت، والـ asymptotic notation بتتجاهل ده، فهي `Θ(n)`."
+    },
+    {
+      "id": "l8-doubling-loop",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this loop?",
+      "code": "for (i = 3; i <= n; i *= 2)\n    // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(log n)`",
+        "`Θ(√n)`",
+        "`Θ(n)`",
+        "`Θ(n/2)`"
+      ],
+      "answer": 0,
+      "explanation": "`i` doubles: 3, 6, 12, 24, ... After `t` iterations `i = 3 · 2ᵗ`, so the loop stops after about `log₂(n/3)` iterations. Doubling `n` adds only one iteration: `Θ(log n)`.",
+      "explanation_ar": "`i` بيتضاعف: 3 و6 و12 و24 و... وبعد `t` من الـ iterations يبقى `i = 3 · 2ᵗ`، فالـ loop بتقف بعد حوالي `log₂(n/3)` من الـ iterations. إنك تضاعف `n` بيزوّد iteration واحدة بس: `Θ(log n)`."
+    },
+    {
+      "id": "l8-s4-halving",
+      "type": "output",
+      "topic": "Loop analysis",
+      "prompt": "How many times does the loop body run when `N = 16`? (Practice sheet Q4)",
+      "code": "int a = 0, i = N;\nwhile (i > 0) {\n    a += i;\n    i /= 2;\n}",
+      "codeLang": "c",
+      "accept": [
+        "5"
+      ],
+      "explanation": "`i` takes the values 16, 8, 4, 2, 1, then becomes 0 and the loop stops: 5 iterations, `⌊log₂ 16⌋ + 1`. Halving makes it `O(log N)`.",
+      "explanation_ar": "`i` بياخد القيم 16 و8 و4 و2 و1، وبعدين بيبقى 0 والـ loop بتقف: 5 iterations، يعني `⌊log₂ 16⌋ + 1`. القسمة على اتنين بتخليها `O(log N)`."
+    },
+    {
+      "id": "l8-constant-inner",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this code?",
+      "code": "for (i = 1; i <= n; i++)\n    for (j = 1; j <= 1000; j++)\n        // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(1000n²)`",
+        "`Θ(n)`",
+        "`Θ(1)`",
+        "`Θ(n²)`"
+      ],
+      "answer": 1,
+      "explanation": "The inner loop always runs 1000 times, a constant, whatever `n` is. So the total is `1000 · n = Θ(n)`.",
+      "explanation_ar": "الـ inner loop دايمًا بتلف 1000 مرة، وده ثابت، مهما كانت `n`. فالمجموع `1000 · n = Θ(n)`."
+    },
+    {
+      "id": "l8-log-n-squared",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this code?",
+      "code": "for (i = 1; i <= n; i++)\n    for (j = 1; j <= n*n; j *= 2)\n        // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(n (log n)²)`",
+        "`Θ(n²)`",
+        "`Θ(n³)`",
+        "`Θ(n log n)`"
+      ],
+      "answer": 3,
+      "explanation": "The inner loop doubles `j` up to `n²`, so it runs about `log₂(n²) = 2 log₂ n` times, `Θ(log n)`. Times `n` outer iterations: `Θ(n log n)`.",
+      "explanation_ar": "الـ inner loop بتضاعف `j` لحد `n²`، فبتلف حوالي `log₂(n²) = 2 log₂ n` مرة، يعني `Θ(log n)`. ولو ضربتها في `n` لفة للـ outer: `Θ(n log n)`."
+    },
+    {
+      "id": "l8-s3-nlogn",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight time bound of this code? (Practice sheet Q3)",
+      "code": "int i, j, k = 0;\nfor (i = n / 2; i <= n; i++) {\n    for (j = 2; j <= n; j = j * 2) {\n        k = k + n / 2;\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`Θ(n)`",
+        "`Θ(n²)`",
+        "`Θ(n log n)`",
+        "`Θ(log n)`"
+      ],
+      "answer": 2,
+      "explanation": "The outer loop runs from `n/2` to `n`, about `n/2` times: `Θ(n)`. The inner loop doubles `j` up to `n`, about `log₂ n` times, and doesn't depend on `i`. Nested loops multiply: `Θ(n log n)`.",
+      "explanation_ar": "الـ outer loop بتمشي من `n/2` لحد `n`، حوالي `n/2` مرة: `Θ(n)`. والـ inner loop بتضاعف `j` لحد `n`، حوالي `log₂ n` مرة، ومش معتمدة على `i`. والـ nested loops بتتضرب: `Θ(n log n)`."
+    },
+    {
+      "id": "l8-dependent-inner",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this code?",
+      "code": "for (i = 1; i <= n; i++)\n    for (j = 1; j <= i + 3; j++)\n        // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(n³)`",
+        "`Θ(n)`, because the `+ 3` is a constant",
+        "`Θ(n²)`",
+        "`Θ(n log n)`"
+      ],
+      "answer": 2,
+      "explanation": "The inner loop runs `i + 3` times, which depends on `i`. Summing over `i`: `(1 + 3) + ... + (n + 3) = n(n + 1)/2 + 3n = Θ(n²)`. The slides give `Θ(n)` here, which is a mistake: only a fixed bound like `1000` makes an inner loop constant.",
+      "explanation_ar": "الـ inner loop بتلف `i + 3` مرة، وده معتمد على `i`. ولو جمعت على `i` هيطلع `(1 + 3) + ... + (n + 3) = n(n + 1)/2 + 3n = Θ(n²)`. الـ slides بتدي `Θ(n)` هنا، وده غلط: الحد الثابت بس، زي `1000`، هو اللي بيخلي الـ inner loop ثابتة."
+    },
+    {
+      "id": "l8-s2-triangle-count",
+      "type": "output",
+      "topic": "Loop analysis",
+      "prompt": "How many times does `a = a + i + j` run when `N = 10`? (Practice sheet Q2)",
+      "code": "int a = 0;\nfor (i = 0; i < N; i++) {\n    for (j = N; j > i; j--) {\n        a = a + i + j;\n    }\n}",
+      "codeLang": "c",
+      "accept": [
+        "55"
+      ],
+      "explanation": "The inner loop runs `N − i` times: `10 + 9 + ... + 1 = 10 · 11 / 2 = 55`. In general `N(N + 1)/2`, which is `O(N²)`.",
+      "explanation_ar": "الـ inner loop بتلف `N − i` مرة: `10 + 9 + ... + 1 = 10 · 11 / 2 = 55`. وبشكل عام `N(N + 1)/2`، وده `O(N²)`."
+    },
+    {
+      "id": "l8-s12-happy",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight worst-case running time of `happy`? (Practice sheet Q12)",
+      "code": "void happy(int n, int sum) {\n    int k = 1;\n    while (k < n) {\n        for (int i = 0; i < k; i++) {\n            sum++;\n        }\n        k++;\n    }\n    for (int j = n; j > 0; j--) {\n        sum++;\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`",
+        "`O(n³)`"
+      ],
+      "answer": 2,
+      "explanation": "The inner loop runs `k` times for `k = 1, ..., n − 1`: `1 + 2 + ... + (n − 1) = n(n − 1)/2`. The last loop adds `n`. Total `Θ(n²)`.",
+      "explanation_ar": "الـ inner loop بتلف `k` مرة لما `k = 1, ..., n − 1`، والمجموع `1 + 2 + ... + (n − 1) = n(n − 1)/2`. والـ loop الأخيرة بتزوّد `n`. والمجموع `Θ(n²)`."
+    },
+    {
+      "id": "l8-sequence-add",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this code?",
+      "code": "for (i = 1; i <= n; i++)\n    for (j = 1; j <= n; j += 5)\n        // constant work\nfor (k = 1; k <= n/2; k++)\n    // constant work",
+      "codeLang": "c",
+      "options": [
+        "`Θ(n²)`",
+        "`Θ(n² + n)`, which is bigger than `Θ(n²)`",
+        "`Θ(n)`",
+        "`Θ(n³)`"
+      ],
+      "answer": 0,
+      "explanation": "The nested pair costs `n · n/5 = Θ(n²)` and the last loop `n/2 = Θ(n)`. Loops in sequence add, and the dominant term wins: `Θ(n²) + Θ(n) = Θ(n²)`.",
+      "explanation_ar": "الـ pair اللي جوه بعض بيكلف `n · n/5 = Θ(n²)`، والـ loop الأخيرة `n/2 = Θ(n)`. الـ loops اللي ورا بعض بتتجمع، والـ dominant term بيكسب: `Θ(n²) + Θ(n) = Θ(n²)`."
+    },
+    {
+      "id": "l8-s10-haunted",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight worst-case running time of `haunted`? (Practice sheet Q10)",
+      "code": "void haunted(int n, int sum) {\n    for (int i = 1; i < n * n; i++) {\n        for (int j = 0; j < n; j += 3) {\n            sum++;\n        }\n    }\n    for (int k = 0; k < n * n; k++) {\n        sum++;\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n³ + n²)`, which is bigger than `O(n³)`",
+        "`O(n²/3)`",
+        "`O(n²)`",
+        "`O(n³)`"
+      ],
+      "answer": 3,
+      "explanation": "The outer loop runs `n² − 1` times and the inner one about `n/3`: `n³/3`. The separate loop adds `n²`. The dominant term is `n³`, so `O(n³)`.",
+      "explanation_ar": "الـ outer loop بتلف `n² − 1` مرة والـ inner حوالي `n/3`: يعني `n³/3`. والـ loop المنفصلة بتزوّد `n²`. الـ dominant term هو `n³`، فهي `O(n³)`."
+    },
+    {
+      "id": "l8-constant-bounds",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight bound of this code?",
+      "code": "y = 0\nfor i in range(1000):\n    for x in range(1000):\n        for s in range(9):\n            y += 1",
+      "options": [
+        "`Θ(9n²)`",
+        "`Θ(1)`",
+        "`Θ(n)`",
+        "`Θ(n³)`"
+      ],
+      "answer": 1,
+      "explanation": "Every bound is a fixed number, so the body runs `1000 · 1000 · 9` times whatever the input size is. A big constant is still a constant: `Θ(1)`.",
+      "explanation_ar": "كل حد رقم ثابت، فالـ body بيتنفذ `1000 · 1000 · 9` مرة مهما كان حجم الـ input. والثابت الكبير برضه ثابت: `Θ(1)`."
+    },
+    {
+      "id": "l8-s12-sunny",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight worst-case running time of `sunny`? (Practice sheet Q12)",
+      "code": "void sunny(int n, int sum) {\n    for (int i = 1; i < n * n; i++) {\n        if (sum > 10) {\n            for (int j = 0; j < n; j++) {\n                sum++;\n            }\n        } else {\n            sum++;\n        }\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n³)`",
+        "`O(n)`",
+        "`O(n² log n)`",
+        "`O(n²)`, because the `else` branch is constant"
+      ],
+      "answer": 0,
+      "explanation": "The worst case takes the expensive branch every time. Once `sum > 10` it stays above 10, so each of the `n² − 1` outer iterations runs the inner loop of `n` steps: `O(n³)`.",
+      "explanation_ar": "الـ worst case بياخد الفرع الغالي كل مرة. وأول ما `sum > 10` بيفضل فوق 10، فكل واحدة من الـ `n² − 1` لفة بتاعة الـ outer بتشغّل الـ inner loop اللي فيها `n` خطوة: `O(n³)`."
+    },
+    {
+      "id": "l8-s12-funny",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight worst-case running time of `funny`? (Practice sheet Q12)",
+      "code": "void funny(int n, int sum) {\n    for (int i = 0; i < n * n; i++) {\n        if (i % 10 == 0) {\n            for (int j = 0; j < i; j++) {\n                sum++;\n            }\n        }\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n³)`",
+        "`O(n⁴)`",
+        "`O(n⁴/10)`, which is smaller than `O(n⁴)`",
+        "`O(n²)`"
+      ],
+      "answer": 1,
+      "explanation": "For `i = 0, 10, 20, ...` below `n²` (that is `n²/10` values), the inner loop runs `i` times, about `n²/2` on average. Total about `n⁴/20`; the factor `1/20` is a constant, so `O(n⁴)`.",
+      "explanation_ar": "لما `i = 0, 10, 20, ...` أقل من `n²` (يعني `n²/10` قيمة)، الـ inner loop بتلف `i` مرة، حوالي `n²/2` في المتوسط. المجموع حوالي `n⁴/20`، والـ factor اللي هو `1/20` ثابت، فهي `O(n⁴)`."
+    },
+    {
+      "id": "l8-s10-spooky",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "What is the tight worst-case running time of `spooky`? (Practice sheet Q10)",
+      "code": "void spooky(int n, int sum) {\n    int k = n;\n    while (k > 0) {\n        for (int i = 0; i < n * n; i++) {\n            if (i % 2 == 0) {\n                for (int j = 0; j < i; j++) {\n                    sum++;\n                }\n            }\n        }\n        k--;\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n³)`",
+        "`O(n⁴)`",
+        "`O(n⁵)`",
+        "`O(n⁶)`"
+      ],
+      "answer": 2,
+      "explanation": "The `while` loop runs `n` times. Inside, the innermost loop runs `i` times for each even `i` below `n²`, about `n⁴/4` steps in all (skipping odd `i` only halves it). `n · Θ(n⁴) = Θ(n⁵)`.",
+      "explanation_ar": "الـ `while` loop بتلف `n` مرة. وجواها، الـ innermost loop بتلف `i` مرة لكل `i` زوجي أقل من `n²`، يعني حوالي `n⁴/4` خطوة في المجموع (وتفويت الـ `i` الفردية بيقسمها على اتنين بس). `n · Θ(n⁴) = Θ(n⁵)`."
+    },
+    {
+      "id": "l8-s16-max-table",
+      "type": "mcq",
+      "topic": "Loop analysis",
+      "prompt": "For every `i = 1, ..., n` and every `j = i, ..., n`, an algorithm sets `B[i, j]` to the maximum of `A[i], ..., A[j]` by scanning those elements, then outputs the minimum of all `B[i, j]`. What is its complexity? (Practice sheet Q16)",
+      "options": [
+        "`O(n)`",
+        "`O(n²)`",
+        "`O(n³)`",
+        "`O(n² log n)`"
+      ],
+      "answer": 2,
+      "explanation": "There are `n(n + 1)/2 = O(n²)` pairs `(i, j)`, and each maximum scans `j − i + 1 = O(n)` elements. `O(n²) · O(n) = O(n³)`, and the bound is tight: adding up the interval lengths gives `n(n + 1)(n + 2)/6` element reads, which is `Θ(n³)`. (Keeping a running maximum would bring it down to `O(n²)`, but that is a different algorithm.)",
+      "explanation_ar": "فيه `n(n + 1)/2 = O(n²)` من الـ pairs اللي شكلها `(i, j)`، وكل maximum بيعمل scan على `j − i + 1 = O(n)` من الـ elements. يعني `O(n²) · O(n) = O(n³)`، والـ bound ده tight: لو جمعت أطوال الـ intervals هيطلع `n(n + 1)(n + 2)/6` قراية element، وده `Θ(n³)`. (إنك تحتفظ بـ running maximum هيوصّلها لـ `O(n²)`، بس ده algorithm تاني.)"
+    },
+    {
+      "id": "l8-max-comparisons",
+      "type": "output",
+      "topic": "Classic algorithms",
+      "prompt": "How many comparisons `max < aᵢ` does the slides' `max` procedure make on a list of 8 integers?",
+      "code": "procedure max(a1, a2, ..., an: integers)\n    max := a1\n    for i := 2 to n\n        if max < ai then max := ai\n    return max",
+      "codeLang": "text",
+      "accept": [
+        "7"
+      ],
+      "explanation": "The loop runs for `i = 2, ..., 8`, one comparison each: `n − 1 = 7`. Every input of size `n` takes the same `n − 1` comparisons, so the algorithm is `Θ(n)`.",
+      "explanation_ar": "الـ loop بتلف لما `i = 2, ..., 8`، مقارنة واحدة كل مرة: `n − 1 = 7`. كل input حجمه `n` بياخد نفس الـ `n − 1` مقارنة، فالـ algorithm هو `Θ(n)`."
+    },
+    {
+      "id": "l8-binary-search-theta",
+      "type": "mcq",
+      "topic": "Classic algorithms",
+      "prompt": "The slides' binary search keeps halving `[i, j]` while `i < j` and checks `x = aᵢ` only at the end. What is its time complexity?",
+      "options": [
+        "`Θ(n log n)`",
+        "`Θ(1)` in the best case, `Θ(log n)` in the worst case",
+        "`Θ(log n)` for every input",
+        "`Θ(n)`"
+      ],
+      "answer": 2,
+      "explanation": "This version never stops early when it meets `x`: it always halves the interval down to one element (about `log₂ n` passes, 2 comparisons each) and then makes one equality check. So every input takes `Θ(log n)`.",
+      "explanation_ar": "النسخة دي عمرها ما بتقف بدري لما تقابل `x`: دايمًا بتقسم الـ interval نصين لحد element واحد (حوالي `log₂ n` لفة، في كل واحدة مقارنتين)، وبعدين بتعمل equality check واحد. فكل input بياخد `Θ(log n)`."
+    },
+    {
+      "id": "l8-bubble-count",
+      "type": "output",
+      "topic": "Classic algorithms",
+      "prompt": "How many comparisons does the slides' bubble sort (no early-exit check) make on a list of `n = 6` elements?",
+      "accept": [
+        "15"
+      ],
+      "explanation": "Pass `i` makes `n − i` comparisons: `5 + 4 + 3 + 2 + 1 = 15 = 6 · 5 / 2`. This version has no early-exit check, so it makes `n(n − 1)/2` comparisons on every input: `Θ(n²)`.",
+      "explanation_ar": "الـ pass رقم `i` بيعمل `n − i` مقارنة: `5 + 4 + 3 + 2 + 1 = 15 = 6 · 5 / 2`. النسخة دي مفيهاش early-exit check، فبتعمل `n(n − 1)/2` مقارنة مع كل input: `Θ(n²)`."
+    },
+    {
+      "id": "l8-insertion-count",
+      "type": "mcq",
+      "topic": "Classic algorithms",
+      "prompt": "The slides' insertion sort makes `2 + 3 + ... + n` comparisons in the worst case. What does this sum equal?",
+      "options": [
+        "`n(n + 1)/2`",
+        "`n²`",
+        "`n(n − 1)/2 − 1`",
+        "`n(n + 1)/2 − 1`"
+      ],
+      "answer": 3,
+      "explanation": "`1 + 2 + ... + n = n(n + 1)/2`, and the sum starts at 2, so subtract 1. For `n = 3`: `2 + 3 = 5 = 3 · 4/2 − 1`. The slides write `n(n − 1)/2 − 1`, which is a slip; the conclusion `Θ(n²)` is the same.",
+      "explanation_ar": "`1 + 2 + ... + n = n(n + 1)/2`، والمجموع بيبدأ من 2، فاطرح 1. لما `n = 3` هتلاقي `2 + 3 = 5 = 3 · 4/2 − 1`. الـ slides بتكتب `n(n − 1)/2 − 1`، ودي غلطة صغيرة، والنتيجة `Θ(n²)` هي هي."
+    },
+    {
+      "id": "l8-search-two-arrays",
+      "type": "mcq",
+      "topic": "Classic algorithms",
+      "prompt": "`searchAB(A, B, t)` loops over array `A` (length `n`) looking for `t`, then over array `B` (length `n`). What is its tight worst-case running time as a function of `n`?",
+      "options": [
+        "`Θ(n)`",
+        "`Θ(1)`",
+        "`Θ(log n)`",
+        "`Θ(n²)`"
+      ],
+      "answer": 0,
+      "explanation": "In the worst case `t` is in neither array, so both loops scan their whole array: `n + n = 2n` element checks, which is `Θ(n)`. The loops run one after the other, not nested; only a nested loop would give `Θ(n²)`.",
+      "explanation_ar": "في الـ worst case، `t` مش موجود في ولا array فيهم، فالـ loops الاتنين بيعملوا scan على الـ array بتاعتهم كلها: `n + n = 2n` من الـ element checks، وده `Θ(n)`. الـ loops بتشتغل ورا بعض، مش جوه بعض، والـ nested loop بس هي اللي كانت هتدي `Θ(n²)`."
+    },
+    {
+      "id": "l8-s9-bubble-best",
+      "type": "mcq",
+      "topic": "Classic algorithms",
+      "prompt": "What gives bubble sort the `Θ(n)` best case listed in the sheet's table? (Practice sheet Q9)",
+      "options": [
+        "Nothing; every bubble sort is linear on sorted input",
+        "A reversed input",
+        "The \"stop when a pass makes no swaps\" check; without it bubble sort makes `n(n − 1)/2` comparisons even on a sorted list",
+        "Comparing only every other pair"
+      ],
+      "answer": 2,
+      "explanation": "With the no-swap check, a sorted list needs one pass of `n − 1` comparisons and the sort stops: `Θ(n)`. Without it, as in this lecture's pseudocode, every input takes `n(n − 1)/2` comparisons, so the best case is `Θ(n²)`. (`Ω(n)` is still a true lower bound for that version, just not a tight one.)",
+      "explanation_ar": "مع الـ check بتاع الـ no-swap، الـ list المترتبة محتاجة pass واحد فيه `n − 1` مقارنة والـ sort بيقف: `Θ(n)`. ومن غيره، زي الـ pseudocode بتاع المحاضرة دي، كل input بياخد `n(n − 1)/2` مقارنة، فالـ best case هو `Θ(n²)`. (الـ `Ω(n)` لسه lower bound صح للنسخة دي، بس مش tight.)"
+    },
+    {
+      "id": "l8-s10-sweet",
+      "type": "mcq",
+      "topic": "Recursive functions",
+      "prompt": "What is the tight worst-case running time of `sweet`? (Practice sheet Q10)",
+      "code": "int sweet(int n, int sum) {\n    if (n < 5) {\n        return sum;\n    } else {\n        for (int i = 0; i < n; i++) {\n            sum++;\n        }\n    }\n    return sweet(n - 2, sum);\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n²)`",
+        "`O(2ⁿ)`",
+        "`O(n)`",
+        "`O(log n)`"
+      ],
+      "answer": 0,
+      "explanation": "Each non-base call (`n ≥ 5`) does `Θ(n)` loop steps and calls itself once on `n − 2`. That is about `n/2` calls doing `n + (n − 2) + (n − 4) + ... ≈ n²/4` steps in total: `O(n²)`.",
+      "explanation_ar": "كل call مش base (`n ≥ 5`) بتعمل `Θ(n)` خطوة في الـ loop وبتعمل call لنفسها مرة واحدة على `n − 2`. يعني حوالي `n/2` من الـ calls بيعملوا `n + (n − 2) + (n − 4) + ... ≈ n²/4` خطوة في المجموع: `O(n²)`."
+    },
+    {
+      "id": "l8-s10-treat",
+      "type": "mcq",
+      "topic": "Recursive functions",
+      "prompt": "What is the tight worst-case running time of `treat`? (Practice sheet Q10)",
+      "code": "int treat(int n) {\n    if (n < 10) {\n        return n;\n    } else if (n < 100) {\n        return n + 1;\n    }\n    return n * treat(n / 2) + treat(n / 2);\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(log n)`, because the argument halves",
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`"
+      ],
+      "answer": 1,
+      "explanation": "Each call does constant work but makes **two** calls on `n / 2`, so the calls double at every level: 1, 2, 4, ... down to about `n/100` calls at the last level. The total is about `n/50` calls, `O(n)`. One call per level would give `O(log n)`.",
+      "explanation_ar": "كل call بتعمل شغل ثابت بس بتعمل **اتنين** calls على `n / 2`، فالـ calls بتتضاعف في كل level: 1 و2 و4 و... لحد حوالي `n/100` من الـ calls في آخر level. المجموع حوالي `n/50` من الـ calls، يعني `O(n)`. لو كانت call واحدة في كل level كان هيطلع `O(log n)`."
+    },
+    {
+      "id": "l8-s12-smiley",
+      "type": "mcq",
+      "topic": "Recursive functions",
+      "prompt": "What is the tight worst-case running time of `smiley`? (Practice sheet Q12)",
+      "code": "int smiley(int n) {\n    if (n < 5)\n        return n * n;\n    else {\n        for (int i = 0; i < 10000; i++) {\n            print i\n        }\n        return smiley(n / 2);\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`O(n)`",
+        "`O(10000n)`",
+        "`O(1)`",
+        "`O(log n)`"
+      ],
+      "answer": 3,
+      "explanation": "Each non-base call (`n ≥ 5`) runs 10,000 `print` iterations, a constant, and calls itself **once** on `n / 2`. The chain `n, n/2, n/4, ...` drops below 5 (for example 16, 8, 4) after about `log₂ n` calls: `O(log n)`.",
+      "explanation_ar": "كل call مش base (`n ≥ 5`) بتعمل 10,000 iteration للـ `print`، وده ثابت، وبتعمل call لنفسها **مرة واحدة** على `n / 2`. السلسلة `n, n/2, n/4, ...` بتنزل تحت 5 (مثلًا 16 و8 و4) بعد حوالي `log₂ n` من الـ calls: `O(log n)`."
+    },
+    {
+      "id": "l8-ghz-quadratic",
+      "type": "output",
+      "topic": "Growth in practice",
+      "prompt": "A 1 GHz processor does `10⁹` cycles per second, and one operation takes 10 cycles. How many **seconds** does an `O(n²)` algorithm (taking exactly `n²` operations) need for `n = 10⁵`?",
+      "accept": [
+        "100",
+        "100 s",
+        "100 sec",
+        "100 seconds"
+      ],
+      "explanation": "The processor does `10⁹ / 10 = 10⁸` operations per second. `(10⁵)² = 10¹⁰` operations take `10¹⁰ / 10⁸ = 100` seconds. An algorithm doing exactly `n` operations would need only `10⁵ / 10⁸ = 10⁻³` seconds.",
+      "explanation_ar": "الـ processor بيعمل `10⁹ / 10 = 10⁸` من الـ operations في الثانية. والـ `(10⁵)² = 10¹⁰` من الـ operations بياخدوا `10¹⁰ / 10⁸ = 100` ثانية. أما algorithm بيعمل `n` من الـ operations بالظبط فكان هيحتاج `10⁵ / 10⁸ = 10⁻³` ثانية بس."
+    },
+    {
+      "id": "l8-scale-quadratic",
+      "type": "output",
+      "topic": "Growth in practice",
+      "prompt": "An algorithm's running time is `c · n²` seconds for some constant `c`. It takes 3 seconds on an input of size `10⁴`. How many **seconds** does it take on `10⁵`, on the same machine?",
+      "accept": [
+        "300",
+        "300 s",
+        "300 sec",
+        "300 seconds"
+      ],
+      "explanation": "The constant `c` cancels when you divide one time by the other: `Time₂ = Time₁ · (n₂/n₁)² = 3 · 10² = 300` seconds. If the time were `c · n`, it would be `3 · 10 = 30` seconds.",
+      "explanation_ar": "الثابت `c` بيتشال لما تقسم وقت على التاني: `Time₂ = Time₁ · (n₂/n₁)² = 3 · 10² = 300` ثانية. ولو الوقت كان `c · n`، كان هيبقى `3 · 10 = 30` ثانية."
+    },
+    {
+      "id": "l8-merge-speedup",
+      "type": "output",
+      "topic": "Growth in practice",
+      "prompt": "Ignoring constants, Merge sort (`n log n`) is faster than insertion sort (`n²`) by a factor of `n / log n`. Using `log₂ 1000 ≈ 10`, what is the speedup for `n = 1000`?",
+      "accept": [
+        "100",
+        "100x",
+        "100×",
+        "100 times"
+      ],
+      "explanation": "`n² / (n log n) = n / log n = 1000 / 10 = 100`. For `n = 10⁶` it is about `10⁶ / 20 = 50,000`: the gap grows with `n`.",
+      "explanation_ar": "`n² / (n log n) = n / log n = 1000 / 10 = 100`. ولما `n = 10⁶` بيبقى حوالي `10⁶ / 20 = 50,000`: الفرق بيكبر مع `n`."
+    },
+    {
+      "id": "l8-subset-sum",
+      "type": "mcq",
+      "topic": "Growth in practice",
+      "prompt": "Checking every subset of a set of `n` integers to see whether one sums to a target takes how many checks in the worst case?",
+      "options": [
+        "`n!`",
+        "`n`",
+        "`n²`",
+        "`2ⁿ`"
+      ],
+      "answer": 3,
+      "explanation": "Each element is either in or out of a subset, so there are `2ⁿ` subsets. For `S = {2, 3, 4, 8}` and `T = 11`, the answer is `{3, 8}`; for `T = 16` all 16 subsets fail.",
+      "explanation_ar": "كل element يا جوه الـ subset يا برا، فبيبقى فيه `2ⁿ` من الـ subsets. لما `S = {2, 3, 4, 8}` و`T = 11`، الإجابة `{3, 8}`، ولما `T = 16` كل الـ subsets الـ 16 بيفشلوا."
+    },
+    {
+      "id": "l8-fast-machine",
+      "type": "mcq",
+      "topic": "Growth in practice",
+      "prompt": "Linear search runs on a fast computer in `0.2n` seconds, and binary search on a slow computer in `1000 log₂ n` seconds. What happens as `n` grows?",
+      "options": [
+        "Binary search on the slow computer wins once `n` is large enough, because logarithmic growth beats linear growth",
+        "They take the same time for every `n`",
+        "Binary search always wins, even for `n = 10`",
+        "The fast computer always wins, because it is 5000 times more powerful"
+      ],
+      "answer": 0,
+      "explanation": "For `n = 10`, the fast machine takes 2 s and the slow one about an hour. For `n = 10⁹`, it is about 6.3 years against 8.3 hours. Constants decide small inputs; the growth rate decides large ones.",
+      "explanation_ar": "لما `n = 10`، الـ machine السريعة بتاخد 2 ثانية والبطيئة حوالي ساعة. ولما `n = 10⁹`، بيبقى حوالي 6.3 سنة قصاد 8.3 ساعة. الثوابت بتحسم الـ inputs الصغيرة، والـ growth rate بيحسم الكبيرة."
+    }
+  ]
+}

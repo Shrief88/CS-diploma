@@ -10,7 +10,7 @@ source: "Lecture 7 Bellman-Ford.pdf"
 > [!summary] One-line version
 > The **Bellman-Ford algorithm** solves the single-source shortest path problem even when some edge weights are **negative**. It **relaxes every edge `|V| − 1` times**, which is enough because a shortest path never needs more than `|V| − 1` edges, and then makes **one extra pass**: if any edge can still be relaxed, a **negative cycle** is reachable from the source. The usual running time is `O(V · E)`, where `V` is the number of vertices and `E` is the number of edges.
 
-Previous: [[Lecture 6 - Minimum Spanning Tree]] · Problem solving: [[Lecture 7 - Problem Solving]]
+Previous: [[Lecture 6 - Minimum Spanning Tree]] · Next: [[Lecture 8 - Complexity]] · Problem solving: [[Lecture 7 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides, with the practice sheet's two exercises and three discussion questions worked on [[Lecture 7 - Problem Solving]] as Q1 to Q5. Python code, a correctness argument, full pass-by-pass trace tables and the running time analysis are added; additions and slide fixes are marked in place. The slides write both `d[v]`/`parent[v]` and `dist[v]`/`prev[v]`; these notes write `dist[v]` and `parent[v]`.

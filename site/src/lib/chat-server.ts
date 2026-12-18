@@ -13,10 +13,32 @@
 
 // ---------------------------------------------------------------------------------------------------
 // Types
+import { COURSES } from './courses';
+
+const KNOWN_LECTURES: ReadonlyMap<string, ReadonlySet<number>> = new Map(
+  COURSES.map((c) => [c.code.toUpperCase(), new Set(c.lectures.map((l) => l.n))]),
+);
 
 /** The part of Cloudflare's Workers AI binding used here. */
 export interface AiBinding {
   run(model: string, inputs: Record<string, unknown>, options?: Record<string, unknown>): Promise<unknown>;
+}
+
+/** The part of Cloudflare's D1 binding used here. */
+export interface D1Result<T = Record<string, unknown>> {
+  results?: T[];
+}
+export interface D1BoundStatement {
+  run(): Promise<unknown>;
+  all?<T = Record<string, unknown>>(): Promise<D1Result<T>>;
+}
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1BoundStatement;
+  all?<T = Record<string, unknown>>(): Promise<D1Result<T>>;
+}
+export interface D1Binding {
+  prepare(query: string): D1PreparedStatement;
+  batch?<T = Record<string, unknown>>(statements: D1BoundStatement[]): Promise<D1Result<T>[]>;
 }
 
 /** Environment variables, secrets and bindings (Cloudflare Pages settings, or site/.dev.vars locally). */
@@ -27,6 +49,10 @@ export interface ChatEnv {
   GROQ_MODEL?: string;
   WORKERS_AI_MODEL?: string;
   AI?: AiBinding;
+  /** Optional D1 database binding for recording anonymous chat usage events. */
+  DB?: D1Binding;
+  /** Optional secret salt mixed into the daily anonymous visitor hash. */
+  ANALYTICS_SALT?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   /** 'true' makes Turnstile mandatory even without a secret (requests then fail closed). */
@@ -786,6 +812,95 @@ function clientStream(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Usage tracking (optional D1 binding)
+
+export interface ChatUsageEvent {
+  course: string;
+  lecture: number;
+  tab: 'notes' | 'problems' | 'faq';
+  activeHeading: string | null;
+  lang: 'en' | 'ar';
+  provider: 'gemini' | 'groq' | 'workers-ai' | 'none';
+  model: string | null;
+  status: 200 | 503;
+  visitorDayHash: string | null;
+}
+
+const INSERT_CHAT_EVENT_SQL =
+  'INSERT INTO chat_events (course, lecture, tab, active_heading, lang, provider, model, status, visitor_day_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+
+/**
+ * Computes a short, daily-rotating salted visitor hash (`SHA-256` truncated to 12 hex chars) so we can
+ * count approximate daily unique users without storing raw IPs or tracking across days. Returns `null`
+ * when `salt` is empty (prevents unsalted, easily reversible IP hashes).
+ */
+export async function visitorDayHash(
+  ip: string | null,
+  userAgent: string | null,
+  day: string,
+  salt = '',
+): Promise<string | null> {
+  const s = salt.trim();
+  if (!s || (!ip && !userAgent)) return null;
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return null;
+  const digest = await subtle.digest('SHA-256', encoder.encode(`${day}|${s}|${ip ?? ''}|${userAgent ?? ''}`));
+  return Array.from(new Uint8Array(digest).slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const logAnalyticsError = (e: unknown) =>
+  console.warn(
+    JSON.stringify({
+      event: 'chat_analytics_error',
+      error: (e instanceof Error ? e.message : String(e)).slice(0, 200),
+    }),
+  );
+
+/** Inserts one usage row into D1. Fail-open: errors are logged and never surface to the caller. */
+export async function recordChatEvent(db: D1Binding | undefined, event: ChatUsageEvent): Promise<void> {
+  if (!db || typeof db.prepare !== 'function') return;
+  try {
+    await db
+      .prepare(INSERT_CHAT_EVENT_SQL)
+      .bind(
+        event.course,
+        event.lecture,
+        event.tab,
+        event.activeHeading,
+        event.lang,
+        event.provider,
+        event.model,
+        event.status,
+        event.visitorDayHash,
+      )
+      .run();
+  } catch (e) {
+    logAnalyticsError(e);
+  }
+}
+
+function scheduleUsageRecord(
+  env: ChatEnv,
+  request: Request,
+  event: Omit<ChatUsageEvent, 'visitorDayHash'>,
+  opts: HandleOptions,
+): void {
+  if (!env.DB || typeof env.DB.prepare !== 'function') return;
+  // Only record known courses and lectures from courses.ts (prevents fake/off-site course pollution and normalizes case).
+  const normalizedCourse = event.course.toUpperCase();
+  if (!KNOWN_LECTURES.get(normalizedCourse)?.has(event.lecture)) return;
+
+  const ip = request.headers.get('CF-Connecting-IP');
+  const ua = request.headers.get('User-Agent');
+  const day = (opts.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const task = (async () => {
+    const hash = await visitorDayHash(ip, ua, day, env.ANALYTICS_SALT ?? '');
+    await recordChatEvent(env.DB, { ...event, course: normalizedCourse, visitorDayHash: hash });
+  })().catch(logAnalyticsError);
+  opts.waitUntil?.(task);
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Handlers
 
 /** Reads the request body up to `maxBytes` incrementally so chunked bodies cannot exhaust memory. */
@@ -835,6 +950,10 @@ export interface HandleOptions {
   /** Per-provider wait for a 200 and the first text (default 12 s). */
   timeoutMs?: number;
   idleTimeoutMs?: number;
+  /** Cloudflare Pages Function `waitUntil`, so D1 writes finish after the response returns. */
+  waitUntil?: (promise: Promise<unknown>) => void;
+  /** Clock override for tests (used for the daily visitor hash). */
+  now?: () => Date;
 }
 
 /** `POST /api/chat`: validates the request and streams the first provider that answers. */
@@ -898,6 +1017,21 @@ export async function handleChatRequest(request: Request, env: ChatEnv, opts: Ha
         ms: Date.now() - startedAt,
       }),
     );
+    scheduleUsageRecord(
+      env,
+      request,
+      {
+        course: meta.course,
+        lecture: meta.lecture,
+        tab: meta.tab,
+        activeHeading: payload.value.context.activeHeading ?? null,
+        lang: meta.lang,
+        provider: provider.name,
+        model: provider.model,
+        status: 200,
+      },
+      opts,
+    );
     return new Response(clientStream(provider, started, opts.idleTimeoutMs ?? LIMITS.idleTimeoutMs), {
       status: 200,
       headers: {
@@ -916,6 +1050,21 @@ export async function handleChatRequest(request: Request, env: ChatEnv, opts: Ha
       status: 503,
       ms: Date.now() - startedAt,
     }),
+  );
+  scheduleUsageRecord(
+    env,
+    request,
+    {
+      course: meta.course,
+      lecture: meta.lecture,
+      tab: meta.tab,
+      activeHeading: payload.value.context.activeHeading ?? null,
+      lang: meta.lang,
+      provider: 'none',
+      model: null,
+      status: 503,
+    },
+    opts,
   );
   return errorResponse(
     503,

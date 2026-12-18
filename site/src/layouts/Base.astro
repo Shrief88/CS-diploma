@@ -12,12 +12,15 @@ interface Props {
   lang?: Lang;
   /** This page's URL in each language it exists in, for hreflang links and the saved-language redirect. */
   alternates?: Partial<Record<Lang, string>>;
+  /** Hide unlisted/utility pages (such as /stats/) from search engines and drop Referer headers. */
+  noindex?: boolean;
 }
 const {
   title,
   description = 'CS Diploma study notes: lecture notes, quizzes and common questions for each course.',
   lang = 'en',
   alternates,
+  noindex = false,
 } = Astro.props;
 const alternateLinks = Object.entries(alternates ?? {}) as [Lang, string][];
 // Every Arabic page, so links can go straight to the reader's language (see the script at the end of <body>).
@@ -30,6 +33,12 @@ const arPaths = await arabicPaths();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && (
+      <>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="referrer" content="no-referrer" />
+      </>
+    )}
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {lang === 'ar' && (

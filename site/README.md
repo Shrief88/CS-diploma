@@ -44,21 +44,49 @@ Notes, Problem solving and Common questions pages have an "Ask AI" button (never
 
 ### Settings
 
-| Name                                             | Kind     | What it does                                                                                |
-| ------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`                                 | secret   | Google AI Studio key (free tier, no billing). Without it Gemini is skipped.                 |
-| `GROQ_API_KEY`                                   | secret   | Groq console key (free tier). Without it Groq is skipped.                                   |
-| `AI`                                             | binding  | Workers AI binding, added in Pages Dashboard (Settings → Bindings → Workers AI, name `AI`). |
-| `TURNSTILE_SITE_KEY`                             | variable | Turnstile widget's site key, returned by `GET /api/chat` so the drawer can load Turnstile.  |
-| `TURNSTILE_SECRET_KEY`                           | secret   | Turnstile secret. When set, every question needs a valid token.                             |
-| `REQUIRE_TURNSTILE`                              | variable | `true` makes a token mandatory even without a secret (requests fail closed).                |
-| `GEMINI_MODEL`, `GROQ_MODEL`, `WORKERS_AI_MODEL` | variable | Override a provider's model without a code change.                                          |
-| `ALLOWED_ORIGINS`                                | variable | Extra origins allowed to call the API, comma separated (the site's own origin always is).   |
-| `CHAT_DISABLED`                                  | variable | `true` turns the assistant off (`GET /api/chat` reports `enabled: false`).                  |
+| Name                                             | Kind     | What it does                                                                                                |
+| ------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`                                 | secret   | Google AI Studio key (free tier, no billing). Without it Gemini is skipped.                                 |
+| `GROQ_API_KEY`                                   | secret   | Groq console key (free tier). Without it Groq is skipped.                                                   |
+| `AI`                                             | binding  | Workers AI binding, added in Pages Dashboard (Settings → Bindings → Workers AI, name `AI`).                 |
+| `DB`                                             | binding  | Optional D1 database binding for pseudonymous usage tracking (`db/schema.sql`), Production only, name `DB`. |
+| `ANALYTICS_SALT`                                 | secret   | Secret salt for the daily `visitor_day_hash` written to D1 (Production; if unset, hash is `NULL`).          |
+| `CHAT_STATS_TOKEN`                               | secret   | High-entropy bearer token that enables `GET /api/chat-stats` (Production; unset returns 404).               |
+| `TURNSTILE_SITE_KEY`                             | variable | Turnstile widget's site key, returned by `GET /api/chat` so the drawer can load Turnstile.                  |
+| `TURNSTILE_SECRET_KEY`                           | secret   | Turnstile secret. When set, every question needs a valid token.                                             |
+| `REQUIRE_TURNSTILE`                              | variable | `true` makes a token mandatory even without a secret (requests fail closed).                                |
+| `GEMINI_MODEL`, `GROQ_MODEL`, `WORKERS_AI_MODEL` | variable | Override a provider's model without a code change.                                                          |
+| `ALLOWED_ORIGINS`                                | variable | Extra origins allowed to call the API, comma separated (the site's own origin always is).                   |
+| `CHAT_DISABLED`                                  | variable | `true` turns the assistant off (`GET /api/chat` reports `enabled: false`).                                  |
 
 All variables, secrets and the `AI` binding are managed directly in the Cloudflare Pages dashboard (**Settings → Variables and Secrets** and **Settings → Bindings**, for both Production and Preview) — there is no `wrangler.jsonc` locking dashboard edits, so models (`GEMINI_MODEL`, `GROQ_MODEL`, `WORKERS_AI_MODEL`) or `CHAT_DISABLED` can be changed in the dashboard without touching code.
 
-One-time setup in Cloudflare: create a Turnstile widget (Managed, for the Pages domain) for the two Turnstile keys, add the `AI` Workers AI binding in Settings → Bindings, and (if using a custom domain) optionally add a WAF rate-limiting rule (the free plan includes one), for example 15 requests per minute per IP on `/api/chat`.
+One-time setup in Cloudflare: create a Turnstile widget (Managed, for the Pages domain) for the two Turnstile keys, add the `AI` Workers AI binding in Settings → Bindings, and (if using a custom domain) optionally add a WAF rate-limiting rule (the free plan includes one), for example 15 requests per minute per IP on `/api/chat` (and a stricter rule on `/api/chat-stats` if enabled).
+
+### Usage tracking (optional D1, Production only)
+
+When a D1 database is bound as `DB`, every validated question for a known course/lecture records one metadata row in `chat_events` (`course`, `lecture`, `tab`, client-supplied `active_heading`, `lang`, `provider`, `model`, `status` when streaming starts or `503` when exhausted, and a daily-rotating salted `visitor_day_hash`) asynchronously via `waitUntil`, server-only, without storing question text or raw IPs (`visitor_day_hash` is stored as `NULL` unless `ANALYTICS_SALT` is set):
+
+```bash
+npx wrangler d1 create cs-diploma-chat
+npx wrangler d1 execute cs-diploma-chat --remote --file=db/schema.sql
+```
+
+Then in Cloudflare Pages (**Production only**, so preview deployments don't pollute stats):
+
+1. Add a **D1 database** binding named `DB` (**Settings → Bindings**) pointing to `cs-diploma-chat`.
+2. Add two secrets (**Settings → Variables and Secrets**):
+   - `ANALYTICS_SALT` — random salt for the daily `visitor_day_hash` (e.g. `openssl rand -hex 24`). Required for approximate daily user counts.
+   - `CHAT_STATS_TOKEN` — high-entropy bearer token to enable `GET /api/chat-stats` (e.g. `openssl rand -hex 32`).
+
+Read aggregated stats anytime from any device via the unlisted `/stats/` dashboard (prompts for `CHAT_STATS_TOKEN` and stores it only in your browser), or directly via `GET /api/chat-stats` (optional `?days=30` up to 365, and `?course=CS505`):
+
+```bash
+curl -H "Authorization: Bearer $CHAT_STATS_TOKEN" \
+  "https://<your-site>/api/chat-stats?days=14"
+```
+
+Or run ad-hoc SQL directly in the Cloudflare D1 Console / `npx wrangler d1 execute cs-diploma-chat --remote --command "..."`.
 
 ### Trying it locally
 

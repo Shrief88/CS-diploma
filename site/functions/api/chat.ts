@@ -5,10 +5,12 @@ import { handleChatConfig, handleChatRequest, type ChatEnv } from '../../src/lib
 interface PagesContext {
   request: Request;
   env: ChatEnv;
+  waitUntil(promise: Promise<unknown>): void;
 }
 
 /** Public settings for the chat drawer: whether it's on, and the Turnstile site key if there is one. */
 export const onRequestGet = ({ env }: PagesContext): Response => handleChatConfig(env);
 
 /** A question: answered as a stream of server-sent events, or a JSON error. */
-export const onRequestPost = ({ request, env }: PagesContext): Promise<Response> => handleChatRequest(request, env);
+export const onRequestPost = (ctx: PagesContext): Promise<Response> =>
+  handleChatRequest(ctx.request, ctx.env, { waitUntil: (p) => ctx.waitUntil(p) });

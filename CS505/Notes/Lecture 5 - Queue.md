@@ -10,7 +10,7 @@ source: "Lecture5 Queue.pdf"
 > [!summary] One-line version
 > A queue is a list where elements join at one end, the **rear** (**enqueue**), and leave from the other end, the **front** (**dequeue**), so the first element in is the first one out (**FIFO**). An array queue lets `front` and `rear` move forward and **wrap around with `% MaxSize`** (a circular array), so freed slots are reused; a linked queue keeps `front` at the first node and `rear` at the last. With only those operations you can reverse a queue (with a stack's help) and sort one without extra space.
 
-Previous: [[Lecture 4 - Stack]] · Problem solving: [[Lecture 5 - Problem Solving]]
+Previous: [[Lecture 4 - Stack]] · Next: [[Lecture 6 - Trees]] · Problem solving: [[Lecture 5 - Problem Solving]]
 
 > [!info] Where the material comes from
 > The sections follow the slides; this lecture has **no practice sheet questions**. Missing `Queuet` and `QueueL` method bodies, `std::queue` (section 7), and worked traces are filled in and marked where they appear; slide bugs and naming mismatches are fixed and noted in place. The slides write `NULL`; these notes write `nullptr`.

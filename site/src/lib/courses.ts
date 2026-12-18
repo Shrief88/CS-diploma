@@ -23,7 +23,7 @@ export const COURSES: readonly Course[] = [
   {
     code: 'CS505',
     title: 'Data Structures',
-    description: 'Data structures in C++: pointers, classes, linked lists, stacks and queues.',
+    description: 'Data structures in C++: pointers, classes, linked lists, stacks, queues and trees.',
     lang: 'cpp',
     lectures: [
       { n: 1, title: 'Pointers' },
@@ -31,6 +31,7 @@ export const COURSES: readonly Course[] = [
       { n: 3, title: 'Linked List' },
       { n: 4, title: 'Stack' },
       { n: 5, title: 'Queue' },
+      { n: 6, title: 'Trees' },
     ],
   },
   {

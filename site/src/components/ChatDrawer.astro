@@ -24,6 +24,7 @@ const t = ar
       hint: 'اسأل أي حاجة عن المحاضرة دي، أو ابدأ بسؤال من دول:',
       placeholder: 'اكتب سؤالك هنا…',
       chips: ['اشرح الجزء ده ببساطة', 'اديني مثال كود قصير', 'إيه الأخطاء الشائعة هنا؟', 'اسألني سؤال على الجزء ده'],
+      thinking: ['براجع المحاضرة…', 'بفكر في سؤالك…', 'بكتب الإجابة…', 'ثواني ويكون جاهز…'],
     }
   : {
       hint: 'Ask anything about this lecture, or start with one of these:',
@@ -33,6 +34,12 @@ const t = ar
         'Show me a short code example',
         'What are the common mistakes here?',
         'Quiz me on this section',
+      ],
+      thinking: [
+        'Checking the lecture notes…',
+        'Thinking through your question…',
+        'Drafting an answer…',
+        'Still working on it…',
       ],
     };
 const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
@@ -49,6 +56,7 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
   data-code-lang={String(lecture.course.lang)}
   data-lang={lang}
   data-tab={tab}
+  data-thinking={JSON.stringify(t.thinking)}
 >
   <button class="chat-fab" type="button" aria-haspopup="dialog" aria-controls="chat-dialog" aria-expanded="false">
     <svg
@@ -156,9 +164,7 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
           Stop
         </button>
       </form>
-      <p class="chat-privacy">
-        Uses free AI tiers — don't share personal info. Answers can be wrong: check them against the notes.
-      </p>
+      <p class="chat-privacy">Don't share personal information. Answers can be wrong: check them against the notes.</p>
     </div>
   </dialog>
 </div>
@@ -205,10 +211,17 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
     let last: {
       question: string;
       excerpts: Excerpt[];
-      bubble: HTMLElement;
-      answerBubble?: HTMLElement;
+      userTurn: HTMLElement;
+      answerTurn?: HTMLElement;
       code?: string;
     } | null = null;
+    const thinkingSteps: string[] = (() => {
+      try {
+        const parsed = JSON.parse(d.thinking ?? '[]');
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed.every((s) => typeof s === 'string')) return parsed;
+      } catch {}
+      return ['Checking the lecture notes…', 'Thinking through your question…', 'Drafting an answer…'];
+    })();
     let contextPromise: Promise<LectureChatContext | null> | null = null;
     let configPromise: Promise<Config> | null = null;
 
@@ -391,13 +404,62 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
 
     // ---- Messages ----
     const nearBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-    function bubble(role: Turn['role'], text: string) {
-      const el = document.createElement('div');
-      el.className = `chat-msg chat-msg-${role}`;
-      setText(el, role, text);
-      log.append(el);
+    function addTurn(role: Turn['role'], text: string) {
+      const turn = document.createElement('div');
+      turn.className = `chat-turn chat-turn-${role}`;
+      const label = document.createElement('div');
+      label.className = 'chat-role';
+      if (role === 'assistant') {
+        const dot = document.createElement('span');
+        dot.className = 'chat-role-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        label.append(dot, 'Assistant');
+      } else {
+        label.textContent = 'You';
+      }
+      const msg = document.createElement('div');
+      msg.className = `chat-msg chat-msg-${role}`;
+      if (text) setText(msg, role, text);
+      turn.append(label, msg);
+      log.append(turn);
       log.scrollTop = log.scrollHeight;
-      return el;
+      return { turn, msg };
+    }
+    function startThinking(msg: HTMLElement) {
+      let step = 0;
+      const dir = detectTextDir(thinkingSteps[0]);
+      msg.dir = dir;
+      if (dir === 'rtl') msg.lang = 'ar';
+      else msg.removeAttribute('lang');
+      msg.classList.add('chat-pending');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-thinking';
+      wrap.setAttribute('role', 'status');
+      const dots = document.createElement('span');
+      dots.className = 'chat-thinking-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      dots.innerHTML = '<span></span><span></span><span></span>';
+      const label = document.createElement('span');
+      label.className = 'chat-thinking-text';
+      label.textContent = thinkingSteps[0];
+      wrap.append(dots, label);
+      msg.replaceChildren(wrap);
+      log.scrollTop = log.scrollHeight;
+
+      const timer = window.setInterval(() => {
+        if (step < thinkingSteps.length - 1) {
+          step++;
+          label.textContent = thinkingSteps[step];
+        } else {
+          window.clearInterval(timer);
+        }
+      }, 1800);
+
+      return () => {
+        window.clearInterval(timer);
+        msg.classList.remove('chat-pending');
+      };
     }
     function setText(el: HTMLElement, role: Turn['role'], text: string) {
       const dir = detectTextDir(text);
@@ -445,15 +507,22 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
       setBusy(true);
       fallback.hidden = true;
       empty.hidden = true;
-      const userBubble = bubble('user', question);
+      const userTurn = addTurn('user', question);
       const section = currentSection();
       showReading();
-      let answer: HTMLElement | null = null;
+      const answerTurn = addTurn('assistant', '');
+      const answer = answerTurn.msg;
+      let stopThinking: (() => void) | null = startThinking(answer);
+      const finishThinking = () => {
+        if (!stopThinking) return;
+        stopThinking();
+        stopThinking = null;
+      };
+      log.setAttribute('aria-busy', 'true');
       let text = '';
       let frame = 0;
       const paint = () => {
         frame = 0;
-        if (!answer) return;
         const stick = nearBottom();
         setText(answer, 'assistant', text);
         if (stick) log.scrollTop = log.scrollHeight;
@@ -475,23 +544,25 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
           href: c.href,
           text: c.text,
         }));
-        last = { question, excerpts, bubble: userBubble };
+        last = { question, excerpts, userTurn: userTurn.turn, answerTurn: answerTurn.turn };
 
         const config = await loadConfig();
-        if (signal.aborted) return;
-        if (!config.enabled) return showFallback('unavailable');
+        if (signal.aborted) {
+          answerTurn.turn.remove();
+          return;
+        }
+        if (!config.enabled) {
+          answerTurn.turn.remove();
+          return showFallback('unavailable');
+        }
 
-        answer = bubble('assistant', '');
-        last.answerBubble = answer;
-        answer.classList.add('chat-pending');
-        log.setAttribute('aria-busy', 'true');
         const turnstileToken = config.turnstileSiteKey ? await getToken(config.turnstileSiteKey, signal) : undefined;
         if (signal.aborted) {
-          answer.remove();
+          answerTurn.turn.remove();
           return;
         }
         if (config.turnstileSiteKey && !turnstileToken) {
-          answer.remove();
+          answerTurn.turn.remove();
           return showFallback('turnstile_failed');
         }
         const res = await fetch('/api/chat', {
@@ -520,11 +591,10 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
           try {
             code = ((await res.json()) as { code?: string }).code ?? '';
           } catch {}
-          answer.remove();
+          answerTurn.turn.remove();
           const known = code === 'providers_exhausted' || code === 'turnstile_failed';
           return showFallback(known ? code : res.status === 404 || res.status === 405 ? 'unavailable' : 'error');
         }
-        answer.classList.remove('chat-pending');
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
@@ -534,7 +604,10 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
             const data = ev.data as { text?: unknown };
             if (ev.event === 'delta' && typeof data?.text === 'string') {
               text += data.text;
-              frame ||= requestAnimationFrame(paint);
+              if (text.trim()) {
+                finishThinking();
+                frame ||= requestAnimationFrame(paint);
+              }
             } else if (ev.event === 'error') failed = true;
           }
         };
@@ -551,25 +624,27 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
           consume(parsed.events);
         }
         if (frame) cancelAnimationFrame(frame);
-        paint();
+        finishThinking();
+        if (text.trim()) paint();
         if (!failed) remember();
-        if (!text.trim()) answer.remove();
+        if (!text.trim()) answerTurn.turn.remove();
         if (failed || !text.trim()) showFallback(text.trim() ? 'interrupted' : 'error');
       } catch {
         if (frame) cancelAnimationFrame(frame);
+        finishThinking();
         if (signal.aborted) {
           // Stopped: keep what arrived, so it can still be read and followed up on.
           if (text.trim() && mine === epoch) {
             text += '\n\n*(stopped)*';
             paint();
             remember();
-          } else answer?.remove();
+          } else answerTurn.turn.remove();
         } else {
-          answer?.remove();
+          answerTurn.turn.remove();
           showFallback('network');
         }
       } finally {
-        answer?.classList.remove('chat-pending');
+        finishThinking();
         if (controller?.signal === signal) {
           log.removeAttribute('aria-busy');
           controller = null;
@@ -598,9 +673,9 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
     stop.addEventListener('click', () => controller?.abort());
     $<HTMLButtonElement>('[data-retry]').addEventListener('click', () => {
       if (!last || controller) return;
-      const { question, bubble: b, answerBubble, code } = last;
-      b.remove();
-      answerBubble?.remove();
+      const { question, userTurn, answerTurn, code } = last;
+      userTurn.remove();
+      answerTurn?.remove();
       if (code === 'turnstile_failed') {
         token = null;
         widgetState = 'expired';
@@ -640,7 +715,7 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
       log.removeAttribute('aria-busy');
       history.length = 0;
       last = null;
-      log.querySelectorAll('.chat-msg').forEach((m) => m.remove());
+      log.querySelectorAll('.chat-turn').forEach((m) => m.remove());
       fallback.hidden = true;
       empty.hidden = false;
       input.focus();
@@ -802,7 +877,7 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
   }
   .chat-hint {
     margin: 0 0 10px;
@@ -825,48 +900,142 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
     opacity: 0.6;
     cursor: default;
   }
-  .chat-msg {
+  /* Message elements are created dynamically in <script>, so they don't carry Astro's scoping attribute.
+     Nesting under .chat-log :global(...) keeps them scoped to this drawer while matching live DOM nodes. */
+  .chat-log :global(.chat-turn) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .chat-log :global(.chat-turn-user) {
+    align-self: flex-end;
+    align-items: flex-end;
+    max-width: 85%;
+  }
+  .chat-log :global(.chat-turn-assistant) {
+    align-self: flex-start;
+    align-items: flex-start;
+    max-width: 96%;
+  }
+  .chat-log :global(.chat-role) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    user-select: none;
+  }
+  .chat-log :global(.chat-role-dot) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .chat-log :global(.chat-msg) {
     max-width: 100%;
+    min-width: 0;
     padding: 10px 14px;
-    border-radius: 12px;
+    border-radius: 14px;
     line-height: 1.55;
     overflow-wrap: anywhere;
   }
-  .chat-msg-user {
-    align-self: flex-end;
-    max-width: 88%;
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  .chat-log :global(.chat-msg-user) {
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-bottom-right-radius: 4px;
     white-space: pre-wrap;
   }
-  .chat-msg-assistant {
+  :global(:root[data-theme='dark']) .chat-log :global(.chat-msg-user) {
+    background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .chat-log :global(.chat-msg-assistant) {
     background: var(--surface);
+    color: var(--text);
     border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--shadow);
   }
-  .chat-msg-assistant.chat-pending::after {
-    content: '…';
+  .chat-log :global(.chat-msg-assistant.chat-pending) {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  }
+  .chat-log :global(.chat-thinking) {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     color: var(--muted);
-    animation: chat-blink 1s steps(2) infinite;
+    font-size: 0.88rem;
   }
-  @keyframes chat-blink {
-    50% {
-      opacity: 0.2;
+  .chat-log :global(.chat-thinking-dots) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .chat-log :global(.chat-thinking-dots span) {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: chat-dot 1.2s ease-in-out infinite;
+  }
+  .chat-log :global(.chat-thinking-dots span:nth-child(2)) {
+    animation-delay: 0.2s;
+  }
+  .chat-log :global(.chat-thinking-dots span:nth-child(3)) {
+    animation-delay: 0.4s;
+  }
+  .chat-log :global(.chat-thinking-text) {
+    animation: chat-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes chat-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-2.5px);
     }
   }
-  .chat-msg :global(p) {
+  @keyframes chat-pulse {
+    0%,
+    100% {
+      opacity: 0.65;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-log :global(.chat-thinking-dots span),
+    .chat-log :global(.chat-thinking-text) {
+      animation: none;
+    }
+  }
+  .chat-log :global(.chat-msg p) {
     margin: 0 0 8px;
   }
-  .chat-msg :global(:is(ul, ol)) {
+  .chat-log :global(.chat-msg :is(ul, ol)) {
     margin: 0 0 8px;
     padding-inline-start: 22px;
   }
-  .chat-msg :global(li) {
+  .chat-log :global(.chat-msg li) {
     margin: 2px 0;
   }
-  .chat-msg :global(> :last-child) {
+  .chat-log :global(.chat-msg > :last-child) {
     margin-bottom: 0;
   }
-  .chat-msg :global(pre) {
+  .chat-log :global(.chat-msg pre) {
     margin: 0 0 8px;
     padding: 10px 12px;
     background: var(--code-bg);
@@ -878,7 +1047,7 @@ const arAttrs = ar ? { lang: 'ar', dir: 'rtl' } : {};
     font-size: 0.85rem;
     line-height: 1.5;
   }
-  .chat-msg :global(pre code) {
+  .chat-log :global(.chat-msg pre code) {
     white-space: pre;
     overflow-wrap: normal;
   }

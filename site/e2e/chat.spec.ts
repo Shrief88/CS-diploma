@@ -334,3 +334,87 @@ test('Turnstile supplies a fresh token per turn and recovers after error-callbac
   expect(mock.posts).toHaveLength(2);
   expect(mock.posts[1].turnstileToken).toBe('tok-2');
 });
+
+test('shows thinking indicator while waiting, visually distinguishes user vs AI messages, and updates privacy footer', async ({
+  page,
+}) => {
+  let releaseReply!: () => void;
+  const replyReady = new Promise<void>((resolve) => {
+    releaseReply = resolve;
+  });
+  let releaseSecond!: () => void;
+  const secondReady = new Promise<void>((resolve) => {
+    releaseSecond = resolve;
+  });
+
+  const mock = await mockChat(page);
+  mock.replies = [
+    async (route) => {
+      await replyReady;
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: answer('Here is the answer.'),
+      });
+    },
+    async (route) => {
+      await secondReady;
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream; charset=utf-8',
+        body: answer('Never shown'),
+      });
+    },
+  ];
+
+  await page.goto(L);
+  await fab(page).click();
+  const d = drawer(page);
+
+  // Privacy footer no longer mentions free AI tiers, keeps personal information guidance.
+  const privacy = d.locator('.chat-privacy');
+  await expect(privacy).toContainText("Don't share personal information");
+  await expect(privacy).not.toContainText(/free AI/i);
+
+  // Send a question and verify the thinking indicator appears immediately while waiting.
+  const input = d.getByRole('textbox', { name: 'Your question' });
+  await input.fill('Hi');
+  await input.press('Enter');
+
+  const pendingMsg = d.locator('.chat-msg-assistant.chat-pending');
+  await expect(pendingMsg).toBeVisible();
+  await expect(pendingMsg.getByRole('status')).toContainText('Checking the lecture notes…');
+  await expect(d.getByRole('button', { name: 'Stop' })).toBeVisible();
+
+  // Release the reply and confirm the thinking state is replaced by the answer.
+  releaseReply();
+  const reply = d.locator('.chat-msg-assistant').first();
+  await expect(reply).toHaveText('Here is the answer.');
+  await expect(d.locator('.chat-msg-assistant.chat-pending')).toHaveCount(0);
+
+  // User and assistant messages are visually distinct (backgrounds, alignment, and role labels).
+  await expect(d.locator('.chat-turn-user .chat-role')).toHaveText('You');
+  await expect(d.locator('.chat-turn-assistant .chat-role')).toHaveText('Assistant');
+
+  const userMsg = d.locator('.chat-msg-user').first();
+  const styles = await Promise.all([
+    userMsg.evaluate((el) => getComputedStyle(el).backgroundColor),
+    reply.evaluate((el) => getComputedStyle(el).backgroundColor),
+  ]);
+  expect(styles[0]).not.toBe('rgba(0, 0, 0, 0)');
+  expect(styles[1]).not.toBe('rgba(0, 0, 0, 0)');
+  expect(styles[0]).not.toBe(styles[1]);
+
+  const userBox = (await userMsg.boundingBox())!;
+  const replyBox = (await reply.boundingBox())!;
+  expect(userBox.x).toBeGreaterThan(replyBox.x);
+
+  // Stopping while thinking removes the pending assistant turn cleanly.
+  await input.fill('Cancel me');
+  await input.press('Enter');
+  await expect(d.locator('.chat-msg-assistant.chat-pending')).toBeVisible();
+  await d.getByRole('button', { name: 'Stop' }).click();
+  releaseSecond();
+  await expect(d.locator('.chat-turn-assistant')).toHaveCount(1);
+  await expect(d.getByRole('button', { name: 'Send' })).toBeVisible();
+});

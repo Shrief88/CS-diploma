@@ -1,0 +1,127 @@
+{
+  "lecture": 6,
+  "items": [
+    {
+      "topic": "Memory ordering",
+      "q": "If reordering never changes a single thread's result, why is the hardware allowed to break multithreaded programs with it?",
+      "q_ar": "لو إعادة الترتيب عمرها ما بتغيّر نتيجة الـ thread الواحد، ليه الـ hardware مسموح له يبوّظ بيها البرامج اللي فيها كذا thread؟",
+      "a": "The guarantee processors and compilers give is only about the thread itself: it must see its own operations as if they ran in program order. They promise nothing about the order in which **other** threads see those operations, because that freedom is what lets them run faster (for example, by not waiting for every write to reach the other processors). When threads need an order between them, the program has to ask for it with a memory barrier or with atomic operations and locks that include one.",
+      "a_ar": "الضمان اللي الـ processors والـ compilers بيدّوه خاص بالـ thread نفسه بس: لازم يشوف الـ operations بتاعته كأنها اتنفذت بترتيب البرنامج. ومابيوعدوش بأي حاجة عن الترتيب اللي الـ threads **التانية** بتشوف بيه الـ operations دي، عشان الحرية دي هي اللي بتخليهم أسرع (مثلًا، إنهم مايستنوش كل كتابة توصل للـ processors التانيين). ولما الـ threads تحتاج ترتيب بينها، البرنامج لازم يطلبه بـ memory barrier، أو بـ atomic operations وlocks جواها barrier."
+    },
+    {
+      "topic": "Memory ordering",
+      "q": "Who does the reordering, the compiler or the processor?",
+      "q_ar": "مين اللي بيعيد الترتيب، الـ compiler ولا الـ processor؟",
+      "a": "Both, and a correct program has to stop both. The compiler may move independent loads and stores when it generates code, and the processor may execute them, or make them visible to other processors, in a different order. A hardware memory barrier stops the processor; C's `atomic_thread_fence()` and the C atomic operations stop the compiler too, which is why real C code uses them instead of a raw barrier instruction.",
+      "a_ar": "الاتنين، والبرنامج الصح لازم يوقف الاتنين. الـ compiler ممكن يحرّك الـ loads والـ stores المستقلة وهو بيطلّع الكود، والـ processor ممكن ينفذهم، أو يخليهم يبانوا للـ processors التانيين، بترتيب مختلف. الـ hardware memory barrier بيوقف الـ processor؛ أما `atomic_thread_fence()` والـ atomic operations بتوع C فبيوقفوا الـ compiler كمان، وعشان كده كود C الحقيقي بيستخدمهم بدل barrier instruction خام."
+    },
+    {
+      "topic": "Memory ordering",
+      "q": "Can't I just declare `flag` as `volatile` instead of using a barrier?",
+      "q_ar": "مش ينفع أعرّف `flag` على إنه `volatile` بدل ما أستخدم barrier؟",
+      "a": "Not in C. If one thread reads a plain or `volatile` `flag` while another writes it, that is a **data race**, which is undefined behavior: the C standard promises nothing about what the program does. `volatile` only stops the compiler from removing or caching accesses to that one variable (in a program without data races, each `while (!flag)` test really rereads it). It doesn't make the access atomic, doesn't order `flag` against other variables like `x`, and doesn't stop the processor from reordering. In the slides' pseudocode the result could be the old `x` (0); in C, the race means not even that is promised. Make `flag` an `atomic_bool`, and either use the default **sequentially consistent** atomic operations (all threads see them in one order that matches each thread's program order) or relaxed ones with fences, as in the note.",
+      "a_ar": "مش في C. لو thread بيقرا `flag` عادي أو `volatile` وthread تاني بيكتب فيه، ده **data race**، وده undefined behavior: الـ C standard مابيوعدش بأي حاجة عن اللي البرنامج هيعمله. الـ `volatile` بيمنع الـ compiler بس إنه يشيل الـ accesses للـ variable ده بالذات أو يعمل لها cache (في برنامج مفيهوش data races، كل test بتاع `while (!flag)` بيقرا القيمة تاني فعلًا). بس مابيخليش الـ access يبقى atomic، ومابيرتّبش `flag` بالنسبة لـ variables تانية زي `x`، ومابيمنعش الـ processor إنه يعيد الترتيب. في الـ pseudocode بتاع الـ slides النتيجة ممكن تبقى `x` القديم (يعني 0)؛ أما في C، فالـ race معناه إن حتى ده مش مضمون. خلي `flag` من نوع `atomic_bool`، واستخدم يا إما الـ atomic operations الـ default اللي هي **sequentially consistent** (كل الـ threads بتشوفهم بترتيب واحد ماشي مع الـ program order بتاع كل thread)، يا إما relaxed operations مع fences، زي الـ note.",
+      "code": "volatile bool flag = false;   /* not enough */\nint x = 0;\n\n/* Thread 2 */\nx = 100;\nflag = true;   /* nothing stops x = 100 from becoming visible after this */",
+      "codeLang": "c"
+    },
+    {
+      "topic": "Memory ordering",
+      "q": "Which real processors are strongly or weakly ordered?",
+      "q_ar": "أنهي processors حقيقية strongly ordered وأنهي weakly ordered؟",
+      "a": "Most real processors are somewhere in between. x86 is close to strongly ordered: it keeps stores in order with other stores, and loads in order with other loads, but it lets a later load overtake an earlier store to a different address. ARM and POWER are weakly ordered: they can reorder almost any independent loads and stores. That variety is why the slides say a portable program can't assume a write is immediately visible everywhere.",
+      "a_ar": "أغلب الـ processors الحقيقية في النص ما بين الاتنين. الـ x86 قريب من الـ strongly ordered: بيحافظ على ترتيب الـ stores مع بعضها، والـ loads مع بعضها، بس بيسمح لـ load جاي بعدين إنه يسبق store قبله على address مختلف. أما الـ ARM والـ POWER فهما weakly ordered: ممكن يعيدوا ترتيب أي loads وstores مستقلة تقريبًا. والتنوع ده هو السبب إن الـ slides بتقول إن البرنامج الـ portable مايقدرش يفترض إن الكتابة بتبان في كل حتة على طول."
+    },
+    {
+      "topic": "Memory ordering",
+      "q": "In the flag example, why does Thread 1 need a barrier when it only reads?",
+      "q_ar": "في مثال الـ flag، ليه الـ Thread 1 محتاج barrier وهو بيقرا بس؟",
+      "a": "Reads can be reordered too. Without a barrier, Thread 1 may load `x` before the loop has seen `flag` become true (for example, the processor fetches `x` early while it is still spinning). Then it holds the old 0 and prints it, even though Thread 2 wrote in the right order. The barrier after the loop makes sure `flag` is loaded before `x`.",
+      "a_ar": "القرايات كمان ممكن يتعاد ترتيبها. من غير barrier، الـ Thread 1 ممكن يعمل load لـ `x` قبل ما الـ loop تشوف `flag` بقى true (مثلًا، الـ processor بيجيب `x` بدري وهو لسه بيلف). وساعتها بيبقى معاه الـ 0 القديم ويطبعه، مع إن الـ Thread 2 كتب بالترتيب الصح. والـ barrier اللي بعد الـ loop بيضمن إن `flag` يتعمل له load قبل `x`.",
+      "code": "while (!flag)\n    ;\nmemory_barrier();   /* load of flag happens before load of x */\nprint x;",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Memory ordering",
+      "q": "Does a memory barrier give mutual exclusion?",
+      "q_ar": "هل الـ memory barrier بيدّي mutual exclusion؟",
+      "a": "No. A barrier only controls the **order** in which memory operations happen and become visible; it doesn't stop two processes from running their critical sections together. It is a building block: Peterson's solution plus barriers, or a lock built on the atomic instructions, gives mutual exclusion. That lock also needs ordering so the critical section's work stays inside it. C's atomic operations at their default ordering provide it in their roles: the read-modify-write that takes the lock keeps the critical section's accesses from moving above it, and the store that releases the lock keeps them from moving below it.",
+      "a_ar": "لأ. الـ barrier بيتحكم بس في **الترتيب** اللي الـ memory operations بتحصل وتبان بيه؛ مابيمنعش اتنين processes إنهم يشغّلوا الـ critical sections بتاعتهم مع بعض. هو حتة بتبني بيها: الـ Peterson's solution ومعاه barriers، أو lock مبني على الـ atomic instructions، هو اللي بيدّي mutual exclusion. والـ lock ده كمان محتاج ترتيب عشان شغل الـ critical section يفضل جواه. والـ atomic operations بتوع C بالـ ordering الـ default بتوفر ده في أدوارها: الـ read-modify-write اللي بياخد الـ lock بيمنع الـ accesses بتوع الـ critical section إنها تطلع فوقه، والـ store اللي بيسيب الـ lock بيمنعها إنها تنزل تحته."
+    },
+    {
+      "topic": "Hardware instructions",
+      "q": "Why can't I write `test_and_set()` as an ordinary C function from the slides' code?",
+      "q_ar": "ليه ماينفعش أكتب `test_and_set()` كـ function عادية في C من كود الـ slides؟",
+      "a": "Because the code is just a description. As an ordinary function, the read of `*target` and the write of `true` are separate steps, and another process can run between them: two processes can both read `false`, both write `true`, and both enter. That is the test-then-set gap from Lecture 5's Solution 3. The real instruction does the read and the write as one indivisible step, which only the hardware can provide. In C, use `atomic_flag_test_and_set()`.",
+      "a_ar": "عشان الكود ده وصف وبس. لو كانت function عادية، قراية `*target` وكتابة `true` بيبقوا خطوتين منفصلين، وprocess تانية ممكن تشتغل بينهم: اتنين processes ممكن الاتنين يقروا `false`، والاتنين يكتبوا `true`، والاتنين يدخلوا. ودي فجوة الـ test وبعدين الـ set بتاعة الـ Solution 3 في المحاضرة 5. الـ instruction الحقيقية بتعمل القراية والكتابة كخطوة واحدة ماتتقسمش، ودي حاجة الـ hardware بس اللي يقدر يوفرها. وفي C، استخدم `atomic_flag_test_and_set()`.",
+      "code": "boolean rv = *target;   /* P0 reads false ... P1 also reads false here */\n*target = true;\nreturn rv;              /* both return false: both enter */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Hardware instructions",
+      "q": "What is the difference between `test_and_set()` and `compare_and_swap()`?",
+      "q_ar": "إيه الفرق بين `test_and_set()` و`compare_and_swap()`؟",
+      "a": "`test_and_set()` always writes `true` and returns the old value. `compare_and_swap()` writes `new_value` only if the word still holds `expected`, and returns the old value either way. For a 0/1 lock they do the same job, but CAS can update any integer conditionally, such as \"add 1 if nobody changed it since I read it\", which is one common way atomic variables are implemented.",
+      "a_ar": "الـ `test_and_set()` دايمًا بتكتب `true` وبترجّع القيمة القديمة. أما `compare_and_swap()` فبتكتب `new_value` بس لو الـ word لسه شايل `expected`، وبترجّع القيمة القديمة في الحالتين. ولـ lock قيمته 0 أو 1 الاتنين بيعملوا نفس الشغل، بس الـ CAS تقدر تحدّث أي integer بشرط، زي \"زوّد 1 لو محدش غيّره من ساعة ما قريته\"، ودي طريقة من الطرق المنتشرة لعمل implementation للـ atomic variables."
+    },
+    {
+      "topic": "Hardware instructions",
+      "q": "The test bank calls `lock` a binary variable initialized to 0, but the `test_and_set()` slides use `boolean lock = false`. Which is it?",
+      "q_ar": "الـ test bank بيقول على `lock` إنه binary variable قيمته الأولى 0، بس الـ slides بتاعة `test_and_set()` بتستخدم `boolean lock = false`. أنهي فيهم الصح؟",
+      "a": "They are the same thing. In C, 0 is false and 1 is true, so a lock that starts at 0 is free for both `test_and_set()` (which treats it as false) and `compare_and_swap(&lock, 0, 1)` (which expects 0). The slides just use `boolean` for one and `int` for the other.",
+      "a_ar": "الاتنين نفس الحاجة. في C، الـ 0 معناه false والـ 1 معناه true، فالـ lock اللي بيبدأ بـ 0 بيبقى فاضي لـ `test_and_set()` (اللي بتعامله على إنه false) ولـ `compare_and_swap(&lock, 0, 1)` (اللي متوقعة 0) الاتنين. الـ slides بس بتستخدم `boolean` لواحدة و`int` للتانية."
+    },
+    {
+      "topic": "Hardware instructions",
+      "q": "If `while (test_and_set(&lock));` gives mutual exclusion, why doesn't it give bounded waiting?",
+      "q_ar": "لو `while (test_and_set(&lock));` بتدّي mutual exclusion، ليه مابتدّيش bounded waiting؟",
+      "a": "Because a released lock goes to whichever spinning process happens to call `test_and_set()` first. There is no queue and no turn, so the same process can lose that race every time while others keep entering. Mutual exclusion is about how many are inside at once; bounded waiting is about fairness over time, and nothing in this loop enforces any order.",
+      "a_ar": "عشان الـ lock لما يتساب بيروح لأي process من اللي بيلفوا تنادي `test_and_set()` الأول بالصدفة. مفيش queue ومفيش دور، فنفس الـ process ممكن تخسر السباق ده كل مرة والباقيين عمالين يدخلوا. الـ mutual exclusion بيتكلم عن كام واحد جوه في نفس اللحظة؛ أما الـ bounded waiting فبيتكلم عن العدل على مدار الوقت، ومفيش حاجة في الـ loop دي بتفرض أي ترتيب."
+    },
+    {
+      "topic": "Hardware instructions",
+      "q": "Is busy waiting always bad?",
+      "q_ar": "هل الـ busy waiting وحش دايمًا؟",
+      "a": "No. A spinlock wastes CPU while it waits, but on a multiprocessor, if the lock is held only for a very short time, spinning for a moment is cheaper than putting the process to sleep and waking it up again (both need a context switch). On a single CPU, spinning only wastes time: the holder can't release the lock until the spinner is preempted and the holder runs again. It gets worse if the spinner keeps the CPU from the holder, for example a higher-priority waiter under strict priority scheduling, or kernel code spinning with preemption off: then the holder never runs, and both are stuck for good. The next lecture's mutex locks and semaphores build on this trade-off.",
+      "a_ar": "لأ. الـ spinlock بيضيّع CPU وهو مستني، بس على الـ multiprocessor، لو الـ lock بيتمسك لوقت قصير جدًا، إنك تلف لحظة أرخص من إنك تنيّم الـ process وتصحّيها تاني (الاتنين محتاجين context switch). أما على CPU واحد، فاللف بيضيّع وقت وبس: اللي ماسك الـ lock مايقدرش يسيبه غير لما اللي بيلف يتعمله preempt والماسك يشتغل تاني. والموضوع بيبقى أوحش لو اللي بيلف مانع الماسك من الـ CPU، زي مثلًا process مستنية عندها priority أعلى تحت strict priority scheduling، أو kernel code بيلف والـ preemption مقفول: ساعتها الماسك عمره ما بيشتغل، والاتنين بيعلقوا للأبد. والـ mutex locks والـ semaphores بتوع المحاضرة الجاية مبنيين على الـ trade-off ده."
+    },
+    {
+      "topic": "Bounded waiting",
+      "q": "Why doesn't the leaving process set `lock = 0` when it hands the critical section to a waiting Pj?",
+      "q_ar": "ليه الـ process الخارجة مابتحطش `lock = 0` لما تسلّم الـ critical section لـ Pj مستنية؟",
+      "a": "If it did, another spinning process could call `compare_and_swap()`, find `lock == 0` and enter, while Pj also enters because `waiting[j]` became false: two processes inside. Keeping `lock` at 1 passes ownership straight from the leaving process to Pj, so the hand-off and the lock can't both be used.",
+      "a_ar": "لو عملت كده، process تانية بتلف ممكن تنادي `compare_and_swap()`، وتلاقي `lock == 0` وتدخل، وفي نفس الوقت Pj بتدخل هي كمان عشان `waiting[j]` بقى false: فيبقى فيه اتنين processes جوه. ولما `lock` يفضل 1، الملكية بتتنقل على طول من الـ process الخارجة لـ Pj، فمايبقاش ممكن حد يستخدم التسليم وحد تاني يستخدم الـ lock في نفس الوقت."
+    },
+    {
+      "topic": "Bounded waiting",
+      "q": "Why does Pi set `waiting[i] = false` after its entry loop, even when it got in through its own `compare_and_swap()`?",
+      "q_ar": "ليه Pi بتحط `waiting[i] = false` بعد الـ entry loop بتاعتها، حتى لو دخلت بالـ `compare_and_swap()` بتاعتها هي؟",
+      "a": "If Pi entered because `key` became 0, `waiting[i]` is still true, and leaving it that way can get the lock stuck. For example: Pi takes the lock with its `compare_and_swap()`, leaves `waiting[i]` true, finishes, and goes to its remainder section. Pk then takes the lock; on exit, its scan sees Pi's stale `waiting[i] == true`, mistakes it for a request, clears it and keeps `lock = 1`. Pi isn't trying to enter, so nobody takes the hand-off, and every process that tries to enter later spins forever. Clearing it says \"I'm no longer waiting\" before anyone scans.",
+      "a_ar": "لو Pi دخلت عشان `key` بقى 0، يبقى `waiting[i]` لسه true، ولو سابته كده الـ lock ممكن يعلق. مثلًا: Pi بتاخد الـ lock بالـ `compare_and_swap()` بتاعتها، وبتسيب `waiting[i]` بـ true، وبتخلص، وبتروح الـ remainder section بتاعها. بعدين Pk بتاخد الـ lock؛ ولما تخرج، الـ scan بتاعها بيلاقي `waiting[i]` بتاع Pi لسه true من المرة اللي فاتت، وبيفتكره طلب، فبيمسحه ويسيب `lock = 1`. والـ Pi مش بتحاول تدخل، فمحدش بياخد التسليم، وكل process تحاول تدخل بعد كده بتلف للأبد. ولما Pi تمسحه بنفسها، كأنها بتقول \"أنا مابقتش مستنية\" قبل ما أي حد يعمل scan."
+    },
+    {
+      "topic": "Bounded waiting",
+      "q": "Where does the bound of n - 1 come from?",
+      "q_ar": "الحد n - 1 ده جاي منين؟",
+      "a": "Count the entries by other processes after Pi sets `waiting[i] = true`. An exit scan already in progress at that moment may have read `waiting[i]` just before Pi set it, so it can hand off past Pi or free the lock: the first process to enter after Pi announces can be anyone. Every later leaving process Pk starts its scan after Pi announced, so it scans k+1, k+2, ... and stops at Pi or at a waiting process before Pi in that cyclic order, never past it. Each next process is closer to Pi than the one before, so they are all different, and there are only n - 1 other processes. That assumes processes in the critical section eventually leave and waiting processes keep running.",
+      "a_ar": "عدّ الدخلات اللي بتعملها processes تانية بعد ما Pi تحط `waiting[i] = true`. الـ exit scan اللي كان شغال أصلًا في اللحظة دي ممكن يكون قرا `waiting[i]` قبل ما Pi تحطه على طول، فممكن يسلّم لـ process بعد Pi أو يفضّي الـ lock: يعني أول process تدخل بعد ما Pi تعلن عن نفسها ممكن تبقى أي حد. أما كل Pk خارجة بعد كده فبتبدأ الـ scan بتاعها بعد ما Pi أعلنت، فبتعمل scan على k+1، وk+2، ... وبتقف عند Pi أو عند process مستنية قبل Pi في الترتيب الدايري ده، وعمرها ما بتعدّيها. وكل process جاية بتبقى أقرب لـ Pi من اللي قبلها، فكلهم مختلفين، ومفيش غير n - 1 processes تانية. وده بافتراض إن الـ processes اللي في الـ critical section بتخرج في الآخر، والـ processes المستنية بتفضل شغالة."
+    },
+    {
+      "topic": "Atomic variables",
+      "q": "Is `counter++` on an `atomic_int` the same as protecting it with a lock?",
+      "q_ar": "هل `counter++` على `atomic_int` زي إنك تحميه بـ lock؟",
+      "a": "For that one operation, yes: the increment can't lose updates, and you don't write any lock yourself. C promises only that it is atomic, not how: the compiler may use one atomic add instruction, a CAS retry loop (which can spin briefly under contention), or even a hidden lock on hardware that can't do it directly. And the atomicity covers only the single operation. Two separate atomic operations, such as checking `count > 0` and then removing an item, can still have another thread run between them, so a multi-step critical section still needs something that covers all its steps, such as a lock.",
+      "a_ar": "للـ operation الواحدة دي، آه: الـ increment مايقدرش يضيّع updates، ومش بتكتب أي lock بنفسك. والـ C standard بيوعد بس إنها atomic، مش إزاي: الـ compiler ممكن يستخدم atomic add instruction واحدة، أو CAS retry loop (اللي ممكن تلف شوية لما يبقى فيه زحمة عليها)، أو حتى lock مستخبي على hardware مايقدرش يعملها مباشرةً. والـ atomicity بتغطي الـ operation الواحدة بس. اتنين atomic operations منفصلين، زي إنك تعمل check على `count > 0` وبعدين تشيل item، لسه ممكن thread تاني يشتغل بينهم، فالـ critical section اللي فيه كذا خطوة لسه محتاج حاجة تغطي كل خطواته، زي الـ lock.",
+      "code": "atomic_int counter = 0;\ncounter++;   /* one atomic read-modify-write */",
+      "codeLang": "c"
+    },
+    {
+      "topic": "Atomic variables",
+      "q": "Why does `increment()` loop instead of calling `compare_and_swap()` once?",
+      "q_ar": "ليه `increment()` بتلف بدل ما تنادي `compare_and_swap()` مرة واحدة؟",
+      "a": "Because the CAS can fail. It writes `temp + 1` only if `*v` still equals the `temp` this thread read; if another thread changed `*v` in between, the CAS returns that new value, writes nothing, and the thread must read again and retry. Each failure means another thread's update succeeded, so the system as a whole always makes progress.",
+      "a_ar": "عشان الـ CAS ممكن تفشل. هي بتكتب `temp + 1` بس لو `*v` لسه بيساوي الـ `temp` اللي الـ thread ده قراه؛ ولو thread تاني غيّر `*v` في النص، الـ CAS بترجّع القيمة الجديدة دي، ومابتكتبش حاجة، والـ thread لازم يقرا تاني ويعيد المحاولة. وكل فشل معناه إن update بتاع thread تاني نجح، فالـ system ككل دايمًا بيعمل progress.",
+      "code": "do {\n    temp = *v;\n} while (temp != compare_and_swap(v, temp, temp + 1));",
+      "codeLang": "text"
+    }
+  ]
+}

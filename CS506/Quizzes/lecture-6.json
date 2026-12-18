@@ -1,0 +1,484 @@
+{
+  "lecture": 6,
+  "questions": [
+    {
+      "id": "l6-s5-peterson-modern",
+      "type": "mcq",
+      "topic": "Modern architecture",
+      "prompt": "Why is Peterson's solution not guaranteed to work correctly on modern computer architectures? (Practice sheet Q5)",
+      "options": [
+        "Processors or compilers may reorder independent instructions, breaking the algorithm's assumptions",
+        "It requires more than two processes",
+        "It uses shared variables inefficiently",
+        "It is designed only for single-core processors"
+      ],
+      "answer": 0,
+      "explanation": "Peterson's proof assumes each process's loads and stores happen in program order. To improve performance, processors and compilers may reorder operations with no dependencies between them, such as `flag[i] = true` and `turn = j`, and then both processes can enter. It is a two-process algorithm, so the \"more than two processes\" option is backwards, and nothing in it is specific to single-core processors.",
+      "explanation_ar": "الـ proof بتاع Peterson بيفترض إن الـ loads والـ stores بتوع كل process بتحصل بترتيب البرنامج. وعشان يحسّنوا الـ performance، الـ processors والـ compilers ممكن يعيدوا ترتيب الـ operations اللي مفيش dependencies بينها، زي `flag[i] = true` و`turn = j`، وساعتها الـ processes الاتنين ممكن يدخلوا. وهو algorithm لاتنين processes، فاختيار \"أكتر من اتنين processes\" عكس الحقيقة، ومفيش فيه أي حاجة خاصة بالـ single-core processors."
+    },
+    {
+      "id": "l6-s6-reorder-output",
+      "type": "mcq",
+      "topic": "Modern architecture",
+      "prompt": "Thread 1 and Thread 2 run the code below concurrently. Assume both threads run and Thread 1 eventually sees `flag` become true. If the processor may reorder instructions, what can Thread 1 print? (Practice sheet Q6)",
+      "code": "boolean flag = false;\nint x = 0;\n\n/* Thread 1 */\nwhile (!flag)\n    ;\nprint x;\n\n/* Thread 2 */\nx = 100;\nflag = true;",
+      "codeLang": "text",
+      "options": [
+        "Always 100",
+        "Always 0",
+        "Either 100 or 0",
+        "Nothing: the program never terminates"
+      ],
+      "answer": 2,
+      "explanation": "In program order, Thread 2 sets `x = 100` before `flag = true`, so Thread 1 prints 100. But `x` and `flag` are independent, so the two stores may be reordered; if Thread 1 sees `flag == true` before `x = 100` is visible, it prints 0. Since Thread 1 does see the flag, its loop ends, so both 100 and 0 are possible. (This is the slides' pseudocode. In real C, a plain `flag` read and written at the same time is a data race, which is undefined behavior.)",
+      "explanation_ar": "بترتيب البرنامج، الـ Thread 2 بيحط `x = 100` قبل `flag = true`، فالـ Thread 1 بيطبع 100. بس `x` و`flag` مستقلين، فالـ stores الاتنين ممكن يتعاد ترتيبهم؛ ولو الـ Thread 1 شاف `flag == true` قبل ما `x = 100` تبان، هيطبع 0. وبما إن الـ Thread 1 بيشوف الـ flag فعلًا، الـ loop بتاعته بتخلص، فالـ 100 والـ 0 الاتنين ممكنين. (ده الـ pseudocode بتاع الـ slides. في برنامج C حقيقي، الـ `flag` العادي اللي بيتقرا ويتكتب في نفس الوقت ده data race، وده undefined behavior.)"
+    },
+    {
+      "id": "l6-reorder-single-thread",
+      "type": "truefalse",
+      "topic": "Modern architecture",
+      "prompt": "Reordering of independent instructions is a problem even in a single-threaded program, because it can change that program's result.",
+      "answer": false,
+      "explanation": "The hardware and compiler reorder only operations that don't depend on each other, so a single thread always gets the same result. The problem appears with several threads, because another thread can observe the operations in the new order.",
+      "explanation_ar": "الـ hardware والـ compiler بيعيدوا ترتيب الـ operations اللي مش معتمدة على بعض بس، فالـ thread الواحد دايمًا بياخد نفس النتيجة. المشكلة بتظهر مع كذا thread، عشان thread تاني ممكن يشوف الـ operations بالترتيب الجديد."
+    },
+    {
+      "id": "l6-peterson-both-enter",
+      "type": "truefalse",
+      "topic": "Modern architecture",
+      "prompt": "In Peterson's solution, if both processes' `turn` write takes effect before their `flag` write, both processes can end up in their critical sections at the same time.",
+      "answer": true,
+      "explanation": "The slides' timeline: P0 writes `turn = 1`; P1 writes `turn = 0` and `flag[1] = true`, sees `flag[0] == false` and enters; then P0 writes `flag[0] = true`, sees `turn == 0` (not 1) and enters too. Mutual exclusion is broken.",
+      "explanation_ar": "الـ timeline بتاع الـ slides: P0 بتكتب `turn = 1`؛ وP1 بتكتب `turn = 0` و`flag[1] = true`، وبتشوف `flag[0] == false` فبتدخل؛ وبعدين P0 بتكتب `flag[0] = true`، وبتشوف `turn == 0` (مش 1) فبتدخل هي كمان. والـ mutual exclusion كده باظ."
+    },
+    {
+      "id": "l6-s8-strong-model",
+      "type": "mcq",
+      "topic": "Memory models",
+      "prompt": "A system where a write to memory by one processor is instantly visible to all other processors is described as having a: (Practice sheet Q8)",
+      "options": [
+        "Weak memory model",
+        "Virtual memory model",
+        "Segmented memory model",
+        "Strong (or strict) memory model"
+      ],
+      "answer": 3,
+      "explanation": "In a **strongly ordered** memory model, a memory modification by one processor is immediately visible to all other processors. In a weakly ordered model it may not be. Virtual and segmented memory are about address translation, not about when writes become visible.",
+      "explanation_ar": "في الـ memory model الـ **strongly ordered**، أي تعديل في الـ memory من processor بيبان على طول لكل الـ processors التانيين. أما في الـ weakly ordered model فممكن مايبانش. والـ virtual memory والـ segmented memory بيتكلموا عن الـ address translation، مش عن إمتى الكتابات تبان."
+    },
+    {
+      "id": "l6-weak-model-old-value",
+      "type": "truefalse",
+      "topic": "Memory models",
+      "prompt": "On a weakly ordered machine, processor 1 runs `x = 10;` (with `x` starting at 0) and processor 2 then runs `y = x;`. Processor 2 may still read 0 for a short time.",
+      "answer": true,
+      "explanation": "In a weakly ordered model, a write by one processor may not be immediately visible to the others, so processor 2 can briefly see the old value. On a strongly ordered machine it would see 10 at once.",
+      "explanation_ar": "في الـ weakly ordered model، الكتابة من processor ممكن ماتبانش للباقيين على طول، فالـ processor 2 ممكن يشوف القيمة القديمة لفترة قصيرة. ولو الـ machine كانت strongly ordered، كان هيشوف 10 على طول."
+    },
+    {
+      "id": "l6-s7-barrier-purpose",
+      "type": "mcq",
+      "topic": "Memory barriers",
+      "prompt": "In the slides' model, what is the primary purpose of a memory barrier (or memory fence) instruction? (Practice sheet Q7)",
+      "options": [
+        "To increase the CPU cache size",
+        "To prevent the reordering of memory operations across the barrier and ensure visibility of changes to all processors",
+        "To allocate a protected memory region for critical sections",
+        "To act as a software replacement for a mutex lock"
+      ],
+      "answer": 1,
+      "explanation": "In the slides' model, a memory barrier is a full barrier: it forces earlier memory changes to be propagated (made visible) to all other processors, and no load or store moves across it. It orders only its own thread's operations, so the reading thread needs its own barrier too, as in the slides' flag example. It doesn't allocate memory or change the cache, and it is not a lock: it orders memory operations but doesn't stop two processes from being in a critical section together.",
+      "explanation_ar": "في الـ model بتاع الـ slides، الـ memory barrier هو full barrier: بيجبر التغييرات اللي حصلت في الـ memory قبله إنها تتنشر (تبان) لكل الـ processors التانيين، ومفيش load أو store بيعدّيه. وهو بيرتّب الـ operations بتاعة الـ thread بتاعه بس، فالـ thread اللي بيقرا محتاج barrier بتاعه هو كمان، زي مثال الـ flag اللي في الـ slides. وهو مابيعملش allocation لـ memory ومابيغيّرش الـ cache، ومش lock: بيرتّب الـ memory operations بس مابيمنعش اتنين processes إنهم يبقوا في critical section مع بعض."
+    },
+    {
+      "id": "l6-barrier-rule",
+      "type": "mcq",
+      "topic": "Memory barriers",
+      "prompt": "According to the slides, when a memory barrier instruction is performed, what does the system ensure?",
+      "options": [
+        "The next instruction runs without being interrupted",
+        "All loads and stores before the barrier are completed before any load or store after it is performed",
+        "All loads and stores after the barrier run in program order",
+        "The processor's cache is cleared"
+      ],
+      "answer": 1,
+      "explanation": "That is the slides' definition of a (full) memory barrier, the model this course uses; real processors and C also have weaker, one-directional barriers. Operations on the same side of the barrier can still be reordered among themselves, but none moves across it, so stores before the barrier are visible to other processors before any later load or store happens. A barrier says nothing about interrupts.",
+      "explanation_ar": "ده التعريف بتاع الـ slides للـ memory barrier (الـ full)، وده الـ model اللي الكورس ده ماشي بيه؛ والـ processors الحقيقية وC فيهم كمان barriers أضعف بتشتغل في اتجاه واحد. الـ operations اللي في نفس الناحية من الـ barrier لسه ممكن يتعاد ترتيبها مع بعض، بس ولا واحدة فيهم بتعدّيه، فالـ stores اللي قبل الـ barrier بتبان للـ processors التانيين قبل أي load أو store بعد كده. والـ barrier مالوش أي علاقة بالـ interrupts."
+    },
+    {
+      "id": "l6-barrier-placement",
+      "type": "mcq",
+      "topic": "Memory barriers",
+      "prompt": "Using the flag example (Thread 1 spins on `while (!flag);` then prints `x`; Thread 2 runs `x = 100; flag = true;`), where should memory barriers go so that Thread 1 is guaranteed to print 100?",
+      "options": [
+        "Only in Thread 2, before `x = 100`",
+        "Only in Thread 1, before the `while` loop",
+        "In Thread 2 between `x = 100` and `flag = true`, and in Thread 1 between the loop and `print x`",
+        "In Thread 2 after `flag = true`, and in Thread 1 after `print x`"
+      ],
+      "answer": 2,
+      "explanation": "Thread 2's barrier makes the store to `x` complete before the store to `flag`. Thread 1's barrier makes the load of `flag` (in the loop) happen before the load of `x`. Each blocks one of the two reorderings that could print 0.",
+      "explanation_ar": "الـ barrier بتاع الـ Thread 2 بيخلي الـ store لـ `x` يخلص قبل الـ store لـ `flag`. والـ barrier بتاع الـ Thread 1 بيخلي الـ load بتاع `flag` (في الـ loop) يحصل قبل الـ load بتاع `x`. وكل واحد فيهم بيمنع حالة من حالتين إعادة الترتيب اللي ممكن يخلوه يطبع 0."
+    },
+    {
+      "id": "l6-barrier-writer-only",
+      "type": "truefalse",
+      "topic": "Memory barriers",
+      "prompt": "In the flag example, a memory barrier in Thread 2 alone (between `x = 100` and `flag = true`) is enough to guarantee that Thread 1 prints 100.",
+      "answer": false,
+      "explanation": "Thread 1's loads can be reordered too: it might load `x` (still 0) before it sees `flag` become true. The slides put a barrier in **both** threads: Thread 2's orders its stores, Thread 1's orders its loads.",
+      "explanation_ar": "الـ loads بتوع الـ Thread 1 ممكن يتعاد ترتيبهم هما كمان: ممكن يعمل load لـ `x` (اللي لسه 0) قبل ما يشوف `flag` بقى true. والـ slides بتحط barrier في الـ threads **الاتنين**: بتاع الـ Thread 2 بيرتّب الـ stores بتاعته، وبتاع الـ Thread 1 بيرتّب الـ loads بتاعته."
+    },
+    {
+      "id": "l6-barrier-c-output",
+      "type": "output",
+      "topic": "Memory barriers",
+      "prompt": "What does this C program print? (`atomic_thread_fence(memory_order_seq_cst)` is C11's counterpart of the slides' `memory_barrier()`.)",
+      "code": "#include <pthread.h>\n#include <stdatomic.h>\n#include <stdbool.h>\n#include <stdio.h>\n\nint x = 0;                  /* ordinary shared data */\natomic_bool flag = false;   /* the signal: an atomic, so reading it while it changes is allowed */\n\nvoid *thread1(void *arg) {\n    (void)arg;\n    while (!atomic_load_explicit(&flag, memory_order_relaxed))\n        ;                                         /* spin until flag is true */\n    atomic_thread_fence(memory_order_seq_cst);    /* memory_barrier() */\n    printf(\"%d\\n\", x);\n    return NULL;\n}\n\nvoid *thread2(void *arg) {\n    (void)arg;\n    x = 100;\n    atomic_thread_fence(memory_order_seq_cst);    /* memory_barrier() */\n    atomic_store_explicit(&flag, true, memory_order_relaxed);\n    return NULL;\n}\n\nint main(void) {\n    pthread_t t1, t2;\n    pthread_create(&t1, NULL, thread1, NULL);\n    pthread_create(&t2, NULL, thread2, NULL);\n    pthread_join(t1, NULL);\n    pthread_join(t2, NULL);\n    return 0;\n}",
+      "accept": [
+        "100"
+      ],
+      "explanation": "This is the slides' fixed flag example. The relaxed flag accesses are atomic but, on their own, make no guarantee about `x`. What connects the threads is Thread 1's load reading the `true` that Thread 2 stored: that pairs Thread 2's fence (before the store) with Thread 1's fence (after the load), so `x = 100` happens before Thread 1 reads `x`. Once Thread 1 sees `flag == true`, it prints 100, never 0.",
+      "explanation_ar": "ده مثال الـ flag بتاع الـ slides بعد التصليح. الـ accesses الـ relaxed على الـ flag بتبقى atomic، بس لوحدها مابتدّيش أي ضمان عن `x`. واللي بيربط الـ threads ببعض هو إن الـ load بتاع الـ Thread 1 بيقرا الـ `true` اللي الـ Thread 2 خزّنه: وده بيربط الـ fence بتاع الـ Thread 2 (قبل الـ store) بالـ fence بتاع الـ Thread 1 (بعد الـ load)، فـ `x = 100` بيحصل قبل ما الـ Thread 1 يقرا `x`. وأول ما الـ Thread 1 يشوف `flag == true`، بيطبع 100، وعمره ما يطبع 0."
+    },
+    {
+      "id": "l6-peterson-barrier-place",
+      "type": "mcq",
+      "topic": "Memory barriers",
+      "prompt": "The textbook fixes the reordering shown in the slides' Peterson timeline with one memory barrier in the entry section. Where does it go?",
+      "options": [
+        "Between `flag[i] = true` and `turn = j`",
+        "Before `flag[i] = true`",
+        "After the critical section, before `flag[i] = false`",
+        "Inside the `while` loop's body"
+      ],
+      "answer": 0,
+      "explanation": "The failure in the slides comes from `turn = j` taking effect before `flag[i] = true`. A barrier between the two writes keeps them in order, so the other process sees the flag before the turn changes. (Real hardware can also let the `while` loop's loads overtake those writes, so a fully correct version needs more barriers; the note explains where.)",
+      "explanation_ar": "الفشل اللي في الـ slides جاي من إن `turn = j` بيتنفذ فعليًا قبل `flag[i] = true`. والـ barrier اللي بين الكتابتين بيحافظ على ترتيبهم، فالـ process التانية بتشوف الـ flag قبل ما الـ turn يتغيّر. (الـ hardware الحقيقي كمان ممكن يخلي الـ loads بتوع الـ loop بتاعة الـ `while` تسبق الكتابتين دول، فالنسخة الصح تمامًا محتاجة barriers أكتر؛ والـ note بتشرح فين.)"
+    },
+    {
+      "id": "l6-s13-disable-interrupts",
+      "type": "mcq",
+      "topic": "Hardware support",
+      "prompt": "Disabling interrupts on a uniprocessor system can be used to implement mutual exclusion because: (Practice sheet Q13)",
+      "options": [
+        "It speeds up all other processes",
+        "It prevents the currently running process from being preempted",
+        "It enables simultaneous access to shared memory",
+        "It is highly efficient on multiprocessor systems"
+      ],
+      "answer": 1,
+      "explanation": "With interrupts off, the timer can't fire, so the running code executes without preemption and nothing interleaves with it on that CPU. On a multiprocessor it is too inefficient (and disabling one CPU's interrupts doesn't stop the others), so the last option is wrong.",
+      "explanation_ar": "والـ interrupts مقفولة، الـ timer مايقدرش يضرب، فالكود الشغال بيتنفذ من غير preemption ومفيش حاجة بتتداخل معاه على الـ CPU ده. أما على الـ multiprocessor فده مش efficient خالص (وقفل الـ interrupts على CPU واحد مابيوقفش الباقيين)، فالاختيار الأخير غلط."
+    },
+    {
+      "id": "l6-s1-hardware-support",
+      "type": "mcq",
+      "topic": "Hardware support",
+      "prompt": "Which of the following solutions needs hardware support for the critical-section problem? (Practice sheet Q1)",
+      "options": [
+        "Memory barriers",
+        "The `compare_and_swap` instruction",
+        "Atomic variables",
+        "All of the above"
+      ],
+      "answer": 3,
+      "explanation": "The textbook groups these three as its forms of hardware support for the critical-section problem. A memory barrier is a processor instruction, `compare_and_swap` is an atomic processor instruction, and atomic variables are usually implemented with atomic instructions such as `compare_and_swap` (the exact method is up to the system). Peterson's solution is the software-only one.",
+      "explanation_ar": "الكتاب بيجمع التلاتة دول على إنهم أشكال الـ hardware support للـ critical-section problem. الـ memory barrier هو processor instruction، والـ `compare_and_swap` هي atomic processor instruction، والـ atomic variables عادةً بيتعمل لها implementation بـ atomic instructions زي `compare_and_swap` (والطريقة بالظبط بتعتمد على الـ system). أما الـ Peterson's solution فهو الحل اللي software بس."
+    },
+    {
+      "id": "l6-s14-hw-false",
+      "type": "mcq",
+      "topic": "Hardware support",
+      "prompt": "Which of the following statements about atomic hardware instructions (like `test_and_set`) is FALSE? (Practice sheet Q14)",
+      "options": [
+        "They eliminate the need for any software synchronization algorithms",
+        "They are the building blocks for implementing higher-level synchronization tools like mutexes and semaphores",
+        "They can lead to busy waiting (a spinlock) if used directly",
+        "They read a memory word and write it (for `compare_and_swap`, only if it holds the expected value) as one uninterruptible step"
+      ],
+      "answer": 0,
+      "explanation": "Atomic instructions don't replace synchronization algorithms; they are what those algorithms are built from. The spin loop around `test_and_set()` and the bounded-waiting algorithm with `waiting[]` are software written on top of them. The other three statements are true. The retry loop spins when acquisition fails: a call that finds the lock taken (for `compare_and_swap`, a failed compare that writes nothing) leaves it held, and the loop just tries again. And the read and the conditional write happen in one indivisible step.",
+      "explanation_ar": "الـ atomic instructions مابتاخدش مكان الـ synchronization algorithms؛ دي الحاجة اللي الـ algorithms دي مبنية منها. الـ spin loop اللي حوالين `test_and_set()`، والـ bounded-waiting algorithm اللي فيه `waiting[]`، الاتنين software مكتوب فوقيهم. والتلات جمل التانية صح. الـ retry loop بتلف لما محاولة أخد الـ lock تفشل: الـ call اللي بتلاقي الـ lock متاخد (وفي حالة `compare_and_swap`، يعني compare فشل ومابيكتبش حاجة) بتسيبه متاخد، والـ loop بتحاول تاني وخلاص. والقراية والكتابة المشروطة بيحصلوا في خطوة واحدة ماتتقسمش."
+    },
+    {
+      "id": "l6-s9-tas-atomic",
+      "type": "mcq",
+      "topic": "test_and_set",
+      "prompt": "The `test_and_set(&lock)` hardware instruction is executed: (Practice sheet Q9)",
+      "options": [
+        "Only in kernel mode",
+        "In a non-atomic manner, allowing interruption",
+        "Atomically (as an indivisible unit)",
+        "Only when interrupts are disabled"
+      ],
+      "answer": 2,
+      "explanation": "Its whole point is atomicity: reading the old value and setting the word to true happen as one uninterruptible step. If two CPUs execute it at the same time, the hardware runs them one after the other. It needs neither kernel mode nor disabled interrupts.",
+      "explanation_ar": "الفكرة كلها في الـ atomicity: إنك تقرا القيمة القديمة وتحط الـ word بـ true بيحصلوا كخطوة واحدة محدش يقدر يقطعها. لو اتنين CPUs نفذوها في نفس الوقت، الـ hardware بيشغّلهم واحدة ورا التانية. ومش محتاجة kernel mode ولا interrupts مقفولة."
+    },
+    {
+      "id": "l6-s2-tas-not-true",
+      "type": "mcq",
+      "topic": "test_and_set",
+      "prompt": "Which of the following is not true about the `test_and_set` instruction? (Practice sheet Q2)",
+      "options": [
+        "It is a hardware instruction",
+        "It is executed atomically",
+        "It returns the original value of the passed parameter",
+        "It returns the new value of the passed parameter",
+        "It sets the new value of the passed parameter to true"
+      ],
+      "answer": 3,
+      "explanation": "`test_and_set()` saves the old value in `rv`, sets `*target = true`, and returns `rv`, the **original** value. If it returned the new value it would always return true, and no process could ever tell that the lock had been free.",
+      "explanation_ar": "الـ `test_and_set()` بتحفظ القيمة القديمة في `rv`، وبتحط `*target = true`، وبترجّع `rv`، اللي هي القيمة **الأصلية**. لو كانت بترجّع القيمة الجديدة كانت هترجّع true دايمًا، ومفيش process كانت هتعرف أبدًا إن الـ lock كان فاضي."
+    },
+    {
+      "id": "l6-tas-c-output",
+      "type": "output",
+      "topic": "test_and_set",
+      "prompt": "C11's `atomic_flag_test_and_set()` behaves like the slides' `test_and_set()`, and `atomic_flag_clear()` sets the flag back to false. What does this program print?",
+      "code": "#include <stdatomic.h>\n#include <stdio.h>\n\nint main(void) {\n    atomic_flag f = ATOMIC_FLAG_INIT;     /* clear: like false */\n    int a = atomic_flag_test_and_set(&f);\n    int b = atomic_flag_test_and_set(&f);\n    atomic_flag_clear(&f);\n    int c = atomic_flag_test_and_set(&f);\n    printf(\"%d %d %d\\n\", a, b, c);\n    return 0;\n}",
+      "accept": [
+        "0 1 0"
+      ],
+      "explanation": "The flag starts clear (false). The first call returns the old value false (0) and sets the flag. The second returns true (1), since the flag is already set. After `atomic_flag_clear()`, the third call finds it false again and returns 0.",
+      "explanation_ar": "الـ flag بيبدأ clear (يعني false). أول call بترجّع القيمة القديمة false (يعني 0) وبتحط الـ flag. التانية بترجّع true (يعني 1)، عشان الـ flag محطوط أصلًا. وبعد `atomic_flag_clear()`، التالتة بتلاقيه false تاني وبترجّع 0."
+    },
+    {
+      "id": "l6-s10-tas-lock-init",
+      "type": "mcq",
+      "topic": "test_and_set",
+      "prompt": "In the slides' solution using `test_and_set()` for mutual exclusion, what is the initial value of the shared boolean variable `lock`? (Practice sheet Q10)",
+      "options": [
+        "true",
+        "It doesn't matter: the first `test_and_set()` call sets it",
+        "The number of the first process to enter",
+        "false"
+      ],
+      "answer": 3,
+      "explanation": "`lock` must start **false** (free). The first process's `test_and_set(&lock)` then returns false, so it leaves the loop and enters, and the call sets `lock = true`, so later calls return true and spin. If `lock` started true, every call would return true and no process could ever enter.",
+      "explanation_ar": "لازم `lock` يبدأ **false** (فاضي). ساعتها الـ `test_and_set(&lock)` بتاعة أول process بترجّع false، فبتخرج من الـ loop وبتدخل، والـ call بتحط `lock = true`، فالـ calls اللي بعدها بترجّع true وبتلف. ولو `lock` بدأ true، كل call هترجّع true ومفيش process هتقدر تدخل أبدًا."
+    },
+    {
+      "id": "l6-tas-fails-bounded",
+      "type": "mcq",
+      "topic": "test_and_set",
+      "prompt": "Which critical-section requirement does the simple lock `while (test_and_set(&lock)); /* CS */ lock = false;` fail to meet?",
+      "options": [
+        "Bounded waiting",
+        "Mutual exclusion",
+        "Progress",
+        "None: it meets all three"
+      ],
+      "answer": 0,
+      "explanation": "Mutual exclusion holds (only the call that finds `lock == false` returns false) and so does progress (if the lock is free, the next caller gets it). But when the lock is released, whichever spinning process calls first wins, with no order, so one process can lose every time. There is no bound on its wait.",
+      "explanation_ar": "الـ mutual exclusion متحقق (الـ call الوحيدة اللي بترجّع false هي اللي بتلاقي `lock == false`)، والـ progress كمان (لو الـ lock فاضي، أول واحدة تنادي بتاخده). بس لما الـ lock يتساب، أي process من اللي بيلفوا تنادي الأول هي اللي بتكسب، من غير أي ترتيب، فـ process واحدة ممكن تخسر كل مرة. ومفيش حد لانتظارها."
+    },
+    {
+      "id": "l6-spinlock-busy",
+      "type": "truefalse",
+      "topic": "test_and_set",
+      "prompt": "A process spinning in `while (test_and_set(&lock));` gives up the CPU and uses no CPU time until the lock is released.",
+      "answer": false,
+      "explanation": "It **busy waits**: it keeps running the loop and calling `test_and_set()` on the CPU, doing no useful work. That is why such a lock is called a spinlock.",
+      "explanation_ar": "الـ process دي بتعمل **busy wait**: بتفضل تشغّل الـ loop وتنادي `test_and_set()` على الـ CPU من غير ما تعمل أي شغل مفيد. وعشان كده الـ lock اللي زي ده اسمه spinlock."
+    },
+    {
+      "id": "l6-s11-cas-sets",
+      "type": "mcq",
+      "topic": "compare_and_swap",
+      "prompt": "The `compare_and_swap(&value, expected, new_value)` instruction: (Practice sheet Q11)",
+      "options": [
+        "Always sets `*value` to `new_value`",
+        "Sets `*value` to `new_value` only if its current value equals `expected`",
+        "Returns `new_value` upon success",
+        "Is a software-based locking mechanism"
+      ],
+      "answer": 1,
+      "explanation": "The swap happens only under the condition `*value == expected`. In every case it returns the **original** value of `*value` (not `new_value`), and it is an atomic hardware instruction, not software.",
+      "explanation_ar": "الـ swap بيحصل بس تحت الـ condition ده: `*value == expected`. وفي كل الحالات بترجّع القيمة **الأصلية** لـ `*value` (مش `new_value`)، وهي atomic hardware instruction، مش software."
+    },
+    {
+      "id": "l6-s3-cas-not-true",
+      "type": "mcq",
+      "topic": "compare_and_swap",
+      "prompt": "Which of the following is not true about the `compare_and_swap` instruction? (Practice sheet Q3)",
+      "options": [
+        "It is a hardware instruction",
+        "It is executed atomically",
+        "It returns the original value of `*value`",
+        "It sets the new value of the passed parameter to true",
+        "It sets `*value` (the variable `value` points to) to `new_value`, but only if `*value == expected`"
+      ],
+      "answer": 3,
+      "explanation": "Setting the parameter to true is what `test_and_set()` does. `compare_and_swap()` writes `new_value`, which can be any integer, and only when `*value == expected`. The other statements describe it correctly.",
+      "explanation_ar": "إنك تحط الـ parameter بـ true ده شغل `test_and_set()`. أما `compare_and_swap()` فبتكتب `new_value`، اللي ممكن يبقى أي integer، وبس لما `*value == expected`. والجمل التانية بتوصفها صح."
+    },
+    {
+      "id": "l6-cas-return",
+      "type": "mcq",
+      "topic": "compare_and_swap",
+      "prompt": "`lock` is 1. A process calls `compare_and_swap(&lock, 0, 1)`. What does the call return, and what is `lock` afterward?",
+      "options": [
+        "Returns 0; `lock` is 1",
+        "Returns 1; `lock` is 0",
+        "Returns 0; `lock` is 0",
+        "Returns 1; `lock` is 1"
+      ],
+      "answer": 3,
+      "explanation": "`*value` (1) doesn't equal `expected` (0), so no swap happens and `lock` stays 1. The call returns the original value, 1. In the slides' entry loop, `!= 0` is true, so the process keeps spinning.",
+      "explanation_ar": "الـ `*value` (قيمته 1) مابيساويش `expected` (قيمته 0)، فمفيش swap بيحصل و`lock` بيفضل 1. والـ call بترجّع القيمة الأصلية، يعني 1. وفي الـ entry loop بتاعة الـ slides، الـ `!= 0` بيطلع true، فالـ process بتفضل تلف."
+    },
+    {
+      "id": "l6-cas-c-output",
+      "type": "output",
+      "topic": "compare_and_swap",
+      "prompt": "This program wraps C11's `atomic_compare_exchange_strong()` to behave like the slides' `compare_and_swap()`. What does it print?",
+      "code": "#include <stdatomic.h>\n#include <stdio.h>\n\nint compare_and_swap(atomic_int *value, int expected, int new_value) {\n    atomic_compare_exchange_strong(value, &expected, new_value);\n    return expected;   /* the original value of *value */\n}\n\nint main(void) {\n    atomic_int v = 5;\n    printf(\"%d \", compare_and_swap(&v, 5, 9));\n    printf(\"%d \", compare_and_swap(&v, 5, 7));\n    printf(\"%d\\n\", atomic_load(&v));\n    return 0;\n}",
+      "accept": [
+        "5 9 9"
+      ],
+      "explanation": "First call: `v` is 5, which equals `expected`, so `v` becomes 9 and the call returns the original 5. Second call: `v` is 9, not 5, so nothing changes and it returns 9. Finally `v` is still 9.",
+      "explanation_ar": "أول call: `v` قيمته 5، وده بيساوي `expected`، فـ `v` بيبقى 9 والـ call بترجّع القيمة الأصلية 5. تاني call: `v` قيمته 9 مش 5، فمفيش حاجة بتتغيّر وبترجّع 9. وفي الآخر `v` لسه 9."
+    },
+    {
+      "id": "l6-s4-entry-both",
+      "type": "mcq",
+      "topic": "compare_and_swap",
+      "prompt": "Assume the binary variable `lock` is initialized to 0, and the exit section sets it back to 0 (false). Which of the following entry loops provides mutual exclusion? (Practice sheet Q4)",
+      "options": [
+        "`while (compare_and_swap(&lock, 0, 1) != 0);`",
+        "`while (test_and_set(&lock));`",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "Both are the slides' entry sections. With `lock` at 0 (free, the same as false), `compare_and_swap(&lock, 0, 1)` returns 0 and takes the lock for exactly one caller, and `test_and_set(&lock)` returns false for exactly one caller and sets the lock. Every other caller spins until the exit section sets `lock` back to 0 (false). Neither loop alone gives bounded waiting, so neither fully solves the critical-section problem; that needs the `waiting[]` version.",
+      "explanation_ar": "الاتنين entry sections من الـ slides. ولما `lock` يكون 0 (فاضي، وده نفس false)، الـ `compare_and_swap(&lock, 0, 1)` بترجّع 0 وبتاخد الـ lock لـ caller واحد بالظبط، والـ `test_and_set(&lock)` بترجّع false لـ caller واحد بالظبط وبتحط الـ lock. وكل caller تاني بيلف لحد ما الـ exit section يرجّع `lock` لـ 0 (يعني false). ولا loop فيهم لوحدها بتدّي bounded waiting، فولا واحدة فيهم بتحل الـ critical-section problem بالكامل؛ ده محتاج النسخة اللي فيها `waiting[]`."
+    },
+    {
+      "id": "l6-s12-bounded-advantage",
+      "type": "mcq",
+      "topic": "Bounded waiting",
+      "prompt": "The main advantage of the bounded-waiting solution using `compare_and_swap` (with a `waiting[]` array) over the basic `test_and_set()` solution is that it: (Practice sheet Q12)",
+      "options": [
+        "Uses less memory",
+        "Is faster for a small number of processes",
+        "Prevents any process from waiting indefinitely to enter its critical section",
+        "Works without any hardware support"
+      ],
+      "answer": 2,
+      "explanation": "The basic spinlock gives mutual exclusion and progress, but a process can lose the race for the lock forever. The `waiting[]` version hands the lock to the next waiting process in cyclic order, so after Pi requests entry, at most n - 1 entries by other processes happen before Pi enters (assuming processes finish their exit sections and waiting processes keep running). It uses more memory (the array), and it still relies on the atomic `compare_and_swap()`.",
+      "explanation_ar": "الـ spinlock الأساسي بيدّي mutual exclusion وprogress، بس process ممكن تخسر السباق على الـ lock للأبد. أما النسخة اللي فيها `waiting[]` فبتسلّم الـ lock للـ process المستنية اللي بعدها بترتيب دايري، فبعد ما Pi تطلب الدخول، بيحصل بالكتير n - 1 دخلة من processes تانية قبل ما Pi تدخل (بافتراض إن الـ processes بتخلص الـ exit sections بتاعتها والـ processes المستنية بتفضل شغالة). وهي بتستخدم memory أكتر (الـ array)، ولسه معتمدة على الـ `compare_and_swap()` الـ atomic."
+    },
+    {
+      "id": "l6-bw-leave-loop",
+      "type": "mcq",
+      "topic": "Bounded waiting",
+      "prompt": "In the bounded-waiting algorithm below, when does process Pi leave its entry loop and enter its critical section?",
+      "code": "while (true) {\n    waiting[i] = true;\n    key = 1;\n    while (waiting[i] && key == 1)\n        key = compare_and_swap(&lock, 0, 1);\n    waiting[i] = false;\n        /* critical section */\n    j = (i + 1) % n;\n    while ((j != i) && !waiting[j])\n        j = (j + 1) % n;\n    if (j == i)\n        lock = 0;\n    else\n        waiting[j] = false;\n        /* remainder section */\n}",
+      "codeLang": "text",
+      "options": [
+        "Only when its `compare_and_swap()` returns 1",
+        "When `key` becomes 0 or `waiting[i]` becomes false",
+        "Only when another process sets `lock = 0`",
+        "After exactly n - 1 iterations of the loop"
+      ],
+      "answer": 1,
+      "explanation": "The loop runs while `waiting[i] && key == 1`. It ends when `key == 0` (Pi's own `compare_and_swap()` found the lock free and took it) or when `waiting[i] == false` (a leaving process handed the lock to Pi).",
+      "explanation_ar": "الـ loop بتلف طول ما `waiting[i] && key == 1`. وبتخلص لما `key == 0` (الـ `compare_and_swap()` بتاعة Pi نفسها لقت الـ lock فاضي وخدته) أو لما `waiting[i] == false` (process خارجة سلّمت الـ lock لـ Pi)."
+    },
+    {
+      "id": "l6-bw-handoff",
+      "type": "mcq",
+      "topic": "Bounded waiting",
+      "prompt": "Using the code from the previous question, a process leaving its critical section finds that Pj is waiting. What does it do?",
+      "options": [
+        "Sets `lock = 0` so Pj's next `compare_and_swap()` succeeds",
+        "Sets `waiting[j] = true`",
+        "Calls `compare_and_swap(&lock, 1, 0)`",
+        "Sets `waiting[j] = false` and leaves `lock` at 1"
+      ],
+      "answer": 3,
+      "explanation": "Setting `waiting[j] = false` ends Pj's entry loop, so Pj enters. `lock` stays 1, so ownership passes straight from the leaving process to Pj without the lock ever being free. That direct hand-off in cyclic order is what makes the waiting bounded.",
+      "explanation_ar": "لما تحط `waiting[j] = false`، الـ entry loop بتاعة Pj بتخلص، فـ Pj بتدخل. و`lock` بيفضل 1، فالملكية بتتنقل على طول من الـ process الخارجة لـ Pj من غير ما الـ lock يبقى فاضي ولا لحظة. والتسليم المباشر ده بترتيب دايري هو اللي بيخلي الانتظار bounded."
+    },
+    {
+      "id": "l6-bw-unlock-on-handoff",
+      "type": "truefalse",
+      "topic": "Bounded waiting",
+      "prompt": "In the bounded-waiting algorithm, suppose a leaving process that finds a waiting Pj sets both `waiting[j] = false` and `lock = 0`. Mutual exclusion still holds.",
+      "answer": false,
+      "explanation": "Pj enters because `waiting[j]` became false, and with `lock` at 0 another spinning process's `compare_and_swap()` can also succeed, so two processes are inside. That is why the real algorithm sets `lock = 0` only when its scan comes back to itself (`j == i`, no waiter found); a hand-off leaves `lock` at 1.",
+      "explanation_ar": "الـ Pj بتدخل عشان `waiting[j]` بقى false، ولو `lock` بـ 0، الـ `compare_and_swap()` بتاعة process تانية بتلف ممكن تنجح هي كمان، فيبقى فيه اتنين processes جوه. وعشان كده الـ algorithm الحقيقي بيحط `lock = 0` بس لما الـ scan بتاعه يرجع لنفسه (`j == i`، يعني مالقاش حد مستني)؛ أما التسليم فبيسيب `lock` بـ 1."
+    },
+    {
+      "id": "l6-bw-next",
+      "type": "mcq",
+      "topic": "Bounded waiting",
+      "prompt": "n = 5. P1 is leaving its critical section, and P0 and P3 are waiting. Which process enters next?",
+      "options": [
+        "P3",
+        "P0",
+        "P2",
+        "Whichever of P0 and P3 calls `compare_and_swap()` first"
+      ],
+      "answer": 0,
+      "explanation": "P1 scans from j = 2: `waiting[2]` is false, so j = 3, and `waiting[3]` is true. The scan stops and P1 sets `waiting[3] = false`, so P3 goes next. P0 comes later in the cyclic order 2, 3, 4, 0.",
+      "explanation_ar": "الـ P1 بتعمل scan من j = 2: `waiting[2]` بـ false، فـ j = 3، و`waiting[3]` بـ true. الـ scan بيقف والـ P1 بتحط `waiting[3] = false`، فـ P3 هي اللي بعدها. والـ P0 جاية بعد كده في الترتيب الدايري 2، و3، و4، و0."
+    },
+    {
+      "id": "l6-bw-bound",
+      "type": "mcq",
+      "topic": "Bounded waiting",
+      "prompt": "With n processes, once Pi has set `waiting[i] = true` in the bounded-waiting algorithm, at most how many times can other processes enter their critical sections before Pi does?",
+      "options": [
+        "1",
+        "n - 1",
+        "n",
+        "2n"
+      ],
+      "answer": 1,
+      "explanation": "Only an exit scan already in progress when Pi announces can miss Pi, so the first process to enter after that may be anyone. Every later leaving process Pk scans k+1, k+2, ... and stops at Pi or at a waiting process before Pi, never past it, so each next process is closer to Pi around the circle. The ones that enter are all different, and there are only n - 1 other processes. (This assumes processes in the critical section eventually leave and waiting processes keep running.)",
+      "explanation_ar": "الـ exit scan اللي كان شغال أصلًا لما Pi أعلنت عن نفسها هو الوحيد اللي ممكن يفوّت Pi، فأول process تدخل بعد كده ممكن تبقى أي حد. وكل Pk خارجة بعد كده بتعمل scan على k+1، وk+2، ... وبتقف عند Pi أو عند process مستنية قبل Pi، وعمرها ما بتعدّيها، فكل process جاية بتبقى أقرب لـ Pi في الدايرة. فاللي بيدخلوا كلهم مختلفين، ومفيش غير n - 1 processes تانية. (ده بافتراض إن الـ processes اللي في الـ critical section بتخرج في الآخر، والـ processes المستنية بتفضل شغالة.)"
+    },
+    {
+      "id": "l6-increment-retry",
+      "type": "mcq",
+      "topic": "Atomic variables",
+      "prompt": "`v` is 10, and threads A and B call the `increment()` below: A once, B twice. A reads `temp = 10`; then B runs both of its `increment()` calls; then A continues. What is `v` at the end?",
+      "code": "void increment(atomic_int *v) {\n    int temp;\n    do {\n        temp = *v;\n    } while (temp != compare_and_swap(v, temp, temp + 1));\n}",
+      "codeLang": "text",
+      "options": [
+        "11",
+        "13",
+        "12",
+        "A loops forever"
+      ],
+      "answer": 1,
+      "explanation": "B's first CAS finds 10 and writes 11; its second finds 11 and writes 12. A's CAS expects 10 but finds 12, so it writes nothing and returns 12; A loops, reads `temp = 12`, and its next CAS writes 13. All three increments count.",
+      "explanation_ar": "أول CAS بتاعة B بتلاقي 10 وبتكتب 11؛ والتانية بتلاقي 11 وبتكتب 12. والـ CAS بتاعة A متوقعة 10 بس بتلاقي 12، فمابتكتبش حاجة وبترجّع 12؛ فالـ A بيلف، ويقرا `temp = 12`، والـ CAS اللي بعدها بتكتب 13. والـ increments التلاتة كلهم اتحسبوا."
+    },
+    {
+      "id": "l6-atomic-c-output",
+      "type": "output",
+      "topic": "Atomic variables",
+      "prompt": "What does this program print?",
+      "code": "#include <pthread.h>\n#include <stdatomic.h>\n#include <stdio.h>\n\natomic_int counter = 0;\n\nvoid *worker(void *arg) {\n    (void)arg;\n    for (int k = 0; k < 1000; k++)\n        counter++;\n    return NULL;\n}\n\nint main(void) {\n    pthread_t a, b;\n    pthread_create(&a, NULL, worker, NULL);\n    pthread_create(&b, NULL, worker, NULL);\n    pthread_join(a, NULL);\n    pthread_join(b, NULL);\n    printf(\"%d\\n\", atomic_load(&counter));\n    return 0;\n}",
+      "accept": [
+        "2000"
+      ],
+      "explanation": "`counter` is an `atomic_int`, so each `counter++` is a single atomic read-modify-write. Two threads each add 1 a thousand times, and no update is lost, so the result is always 2000. With a plain `int`, the race from Lecture 5 could lose updates.",
+      "explanation_ar": "الـ `counter` من نوع `atomic_int`، فكل `counter++` هو atomic read-modify-write واحد. اتنين threads كل واحد فيهم بيزوّد 1 ألف مرة، ومفيش update بيضيع، فالنتيجة دايمًا 2000. ولو كان `int` عادي، الـ race بتاع المحاضرة 5 كان ممكن يضيّع updates."
+    },
+    {
+      "id": "l6-atomic-not-lock",
+      "type": "truefalse",
+      "topic": "Atomic variables",
+      "prompt": "Atomic variables remove the need for locks: making every shared variable atomic prevents all race conditions.",
+      "answer": false,
+      "explanation": "An atomic variable makes **one** operation on it atomic, not a sequence of steps. In the bounded buffer, an atomic `count` can't be corrupted, but two consumers that both see `count > 0` can still both try to take the same single item. A multi-step critical section still needs something that covers every step together, such as a lock.",
+      "explanation_ar": "الـ atomic variable بيخلي operation **واحدة** عليه atomic، مش سلسلة خطوات. في الـ bounded buffer، الـ `count` الـ atomic مايقدرش يتبوّظ، بس اتنين consumers شايفين الاتنين إن `count > 0` لسه ممكن يحاولوا ياخدوا نفس الـ item الوحيد. والـ critical section اللي فيه كذا خطوة لسه محتاج حاجة تغطي كل الخطوات مع بعض، زي الـ lock."
+    }
+  ]
+}

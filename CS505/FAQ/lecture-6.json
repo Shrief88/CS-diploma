@@ -1,0 +1,137 @@
+{
+  "lecture": 6,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "Why does a nonempty tree with n nodes always have n − 1 edges?",
+      "a": "Count each edge from the bottom: every node except the root has exactly one edge going up to its parent, and every edge is the upward edge of exactly one node. So there is one edge per non-root node, and there are n − 1 of those. A tree with 9 nodes has 8 edges, without drawing anything.",
+      "q_ar": "ليه أي tree مش فاضية فيها n من الـ nodes بيبقى فيها دايمًا n − 1 من الـ edges؟",
+      "a_ar": "عدّ كل edge من تحت: كل node ما عدا الـ root ليه edge واحد بالظبط طالع لفوق للـ parent بتاعه، وكل edge هو الـ edge اللي لفوق لـ node واحد بالظبط. يبقى فيه edge واحد لكل node مش root، وعدد الـ nodes دي n − 1. الـ tree اللي فيها 9 nodes فيها 8 edges، من غير ما ترسم حاجة."
+    },
+    {
+      "topic": "Basics",
+      "q": "Is the height counted in nodes or in edges?",
+      "a": "In this course, in levels: the root is level 1 and the height is the largest level number, so a single node has height 1 and the example tree `a` to `f` has height 3. Many books and websites count edges instead and get one less (a single node has height 0). The formulas change with the convention: with levels from 1, a tree of height h holds at most 2^h − 1 nodes.",
+      "q_ar": "الـ height بيتعدّ بالـ nodes ولا بالـ edges؟",
+      "a_ar": "في الكورس ده، بالـ levels: الـ root هو level 1 والـ height هو أكبر رقم level، فالـ node الواحد الـ height بتاعه 1، ومثال الـ tree من `a` لـ `f` الـ height بتاعه 3. كتب ومواقع كتير بتعدّ الـ edges بدل كده وبيطلع معاها أقل بواحد (الـ node الواحد الـ height بتاعه 0). والمعادلات بتتغير مع الـ convention: لو الـ levels بتبدأ من 1، الـ tree اللي الـ height بتاعها h بتشيل بالكتير 2^h − 1 من الـ nodes."
+    },
+    {
+      "topic": "Basics",
+      "q": "What is the difference between a leaf and an internal node?",
+      "a": "A leaf has no children; an internal node has at least one. A node with a single child, like `c` in the example tree, is internal. The root is internal too, unless it is the only node in the tree.",
+      "q_ar": "إيه الفرق بين الـ leaf والـ internal node؟",
+      "a_ar": "الـ leaf ملهاش children، والـ internal node ليه child واحد على الأقل. الـ node اللي ليه child واحد بس، زي `c` في مثال الـ tree، يبقى internal. والـ root كمان internal، إلا لو هو الـ node الوحيد في الـ tree."
+    },
+    {
+      "topic": "Basics",
+      "q": "Why does it matter whether a single child is on the left or the right?",
+      "a": "Because in a binary tree they are different positions, so the two trees are different. It shows up everywhere: the inorder traversal changes (child before or after its parent), a complete tree may have a missing right child but not a missing left one, and the array layout puts the two children at different indices. Always draw a single child clearly to one side.",
+      "q_ar": "ليه فارقة إن الـ child الوحيد يبقى على الشمال ولا على اليمين؟",
+      "a_ar": "عشان في الـ binary tree دول مكانين مختلفين، فالاتنين trees مختلفين. وده بيبان في كل حتة: الـ inorder traversal بيتغير (الـ child قبل الـ parent بتاعه ولا بعده)، والـ complete tree ممكن يكون ناقصها right child بس مينفعش يكون ناقصها left child، والـ array بتحط الاتنين children في indices مختلفة. دايمًا ارسم الـ child الوحيد على ناحية واضحة."
+    },
+    {
+      "topic": "Shapes and storage",
+      "q": "What is the difference between full, perfect, complete and balanced?",
+      "a": "**Full**: no node has exactly one child (each has 0 or 2). **Perfect**: full, and all leaves on the same level, so every level is filled. **Complete**: every level except the last is filled, and the last fills from the left with no gaps. **Balanced**: at every node, the left and right subtree heights differ by at most one. A perfect tree is all four at once. The example tree `a` to `f` is complete and balanced but not full, because `c` has one child.",
+      "q_ar": "إيه الفرق بين الـ full والـ perfect والـ complete والـ balanced؟",
+      "a_ar": "**Full**: مفيش node ليه child واحد بالظبط (كل واحد ليه 0 أو 2). **Perfect**: full، وكل الـ leaves على نفس الـ level، فكل level مليان. **Complete**: كل level ما عدا الأخير مليان، والأخير بيتملي من الشمال من غير فراغات. **Balanced**: عند كل node، الفرق بين الـ height بتاع الـ left subtree والـ height بتاع الـ right subtree واحد بالكتير. الـ perfect tree بتبقى الأربعة مع بعض. والـ tree بتاعة المثال من `a` لـ `f` هي complete وbalanced بس مش full، عشان `c` ليه child واحد."
+    },
+    {
+      "topic": "Shapes and storage",
+      "q": "Can a tree be full but not complete, or complete but not full?",
+      "a": "Both happen. The example tree `a` to `f` is complete but not full: `c` has only the left child `f`. A root whose left child is a leaf and whose right child has two children is full but not complete, because the last level's first two slots (under the left child) are empty while later ones are filled.",
+      "q_ar": "ينفع tree تبقى full ومش complete، أو complete ومش full؟",
+      "a_ar": "الاتنين بيحصلوا. الـ tree بتاعة المثال من `a` لـ `f` هي complete ومش full: الـ `c` ليه left child بس، اللي هو `f`. والـ tree اللي الـ left child بتاع الـ root بتاعها leaf والـ right child بتاعه تحته اتنين children تبقى full ومش complete، عشان أول مكانين في آخر level (اللي تحت الـ left child) فاضيين والأماكن اللي بعدهم مليانة."
+    },
+    {
+      "topic": "Shapes and storage",
+      "q": "Why does the array layout only suit complete trees?",
+      "a": "The index formulas, children at `2i + 1` and `2i + 2`, assume each node sits at its level-order position. A complete tree has no gaps, so its n nodes fill indices 0 to n − 1 exactly. Any other tree needs empty slots for the missing positions; a chain of h nodes that each have only a right child uses 2^h − 1 slots for h values.",
+      "q_ar": "ليه شكل الـ array بيناسب الـ complete trees بس؟",
+      "a_ar": "معادلات الـ index، اللي بتحط الـ children عند `2i + 1` و`2i + 2`، بتفترض إن كل node قاعد في مكانه حسب الـ level order. الـ complete tree مفيهاش فراغات، فالـ nodes بتوعها، وعددهم n، بيملوا الـ indices من 0 لحد n − 1 بالظبط. أي tree تانية محتاجة أماكن فاضية للأماكن الناقصة، والـ chain اللي فيها h من الـ nodes وكل واحد فيهم ليه right child بس بتستخدم 2^h − 1 من الأماكن عشان h قيم.",
+      "code": "index:  0  1  2  3  4  5\nvalue:  a  b  c  d  e  f\nchildren of i: 2i + 1, 2i + 2\nparent of i (i > 0): (i - 1) / 2   // integer division rounds down",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Shapes and storage",
+      "q": "Why does the slides' `new Node(1)` not compile with their struct?",
+      "a": "`new Node(1)` asks for a constructor that takes one `int`, and the slides' struct has none (the slide leaves a blank where it goes). Add one that also sets both children to `nullptr`, so every new node starts as a leaf. Without the `nullptr`s, `left` and `right` would hold garbage and a traversal would follow them.",
+      "q_ar": "ليه `new Node(1)` بتاعة الـ slides مش بتعمل compile مع الـ struct بتاعهم؟",
+      "a_ar": "الـ `new Node(1)` بتطلب constructor بياخد `int` واحد، والـ struct بتاع الـ slides مفيهوش (الـ slide سايبة مكانه فاضي). ضيف واحد يخلي كمان الاتنين children قيمتهم `nullptr`، عشان كل node جديد يبدأ leaf. من غير الـ `nullptr`، الـ `left` والـ `right` هيبقى فيهم garbage، والـ traversal هيمشي وراهم.",
+      "code": "struct Node {\n    int val;\n    Node* left;\n    Node* right;\n    Node(int v) : val(v), left(nullptr), right(nullptr) {}\n};"
+    },
+    {
+      "topic": "Traversals",
+      "q": "How do I remember preorder, inorder and postorder?",
+      "a": "The name says where the root goes, and left always comes before right. **Pre**order: root **before** its subtrees (root, left, right). **In**order: root **in** between (left, root, right). **Post**order: root **after** (left, right, root). In code, the three functions are the same except for where the `cout` line sits relative to the two recursive calls.",
+      "q_ar": "أفتكر الـ preorder والـ inorder والـ postorder إزاي؟",
+      "a_ar": "الاسم بيقولك الـ root بييجي فين، والـ left دايمًا قبل الـ right. **Pre**order: الـ root **قبل** الـ subtrees بتاعته (الـ root وبعدين الـ left وبعدين الـ right). **In**order: الـ root **في** النص (الـ left وبعدين الـ root وبعدين الـ right). **Post**order: الـ root **بعد** (الـ left وبعدين الـ right وبعدين الـ root). وفي الـ code، التلات functions زي بعض ما عدا مكان سطر الـ `cout` بالنسبة للاتنين recursive calls."
+    },
+    {
+      "topic": "Traversals",
+      "q": "How does the recursion know when to stop?",
+      "a": "Every traversal starts with `if (!root) return;`. A missing child is `nullptr`, so when a call reaches past a leaf, it returns immediately without printing. Each leaf therefore makes two calls that return at once, and the recursion unwinds back up to the parents.",
+      "q_ar": "الـ recursion بيعرف يقف إمتى؟",
+      "a_ar": "كل traversal بيبدأ بـ `if (!root) return;`. الـ child اللي مش موجود قيمته `nullptr`، فلما call توصل لبعد الـ leaf، بترجع على طول من غير ما تطبع حاجة. فكل leaf بتعمل اتنين calls بيرجعوا على طول، والـ recursion بيتفك ويرجع لفوق للـ parents.",
+      "code": "void preorder(Node* root) {\n    if (!root) return;      // empty subtree: nothing to do\n    cout << root->val << \" \";\n    preorder(root->left);\n    preorder(root->right);\n}"
+    },
+    {
+      "topic": "Traversals",
+      "q": "Why does freeing a tree have to use postorder?",
+      "a": "Deleting a node gives its memory back, after which reading `root->left` or `root->right` is undefined behavior. Postorder frees both subtrees first and deletes the node last, so no one reads a pointer from a deleted node. If you delete in preorder, you must copy both child pointers into local variables before the `delete`.",
+      "q_ar": "ليه مسح الـ tree لازم يستخدم الـ postorder؟",
+      "a_ar": "لما تمسح node الـ memory بتاعته بترجع، وبعد كده قراية `root->left` أو `root->right` تبقى undefined behavior. الـ postorder بيمسح الاتنين subtrees الأول وبيمسح الـ node في الآخر، فمحدش بيقرا pointer من node اتمسح. ولو بتمسح بالـ preorder، لازم تنسخ الاتنين child pointers في local variables قبل الـ `delete`.",
+      "code": "void freeTree(Node* root) {\n    if (!root) return;\n    freeTree(root->left);\n    freeTree(root->right);\n    delete root;            // last: its children are already gone\n}"
+    },
+    {
+      "topic": "Traversals",
+      "q": "Why does level order use a queue and not recursion?",
+      "a": "Level order goes across the tree, but the next node on a level is often on a different branch, which a recursive call can't jump to. A queue keeps the order for you: you push children as you visit their parent, and because a queue is first in, first out, every node of one level leaves before any node of the next.",
+      "q_ar": "ليه الـ level order بيستخدم queue مش recursion؟",
+      "a_ar": "الـ level order بيمشي بالعرض في الـ tree، بس الـ node اللي بعده على نفس الـ level غالبًا بيبقى في فرع تاني، والـ recursive call ما تقدرش تنط له. الـ queue بتحافظلك على الترتيب: بتعمل push للـ children وإنت بتزور الـ parent بتاعهم، وعشان الـ queue بتمشي بمبدأ اللي يدخل الأول يخرج الأول، كل nodes الـ level الواحد بتخرج قبل أي node من الـ level اللي بعده."
+    },
+    {
+      "topic": "Traversals",
+      "q": "In `levelOrder`, why save `q.size()` before the `for` loop?",
+      "a": "At the start of each pass the queue holds exactly one level. The loop pops nodes and pushes their children while it runs, so `q.size()` keeps changing. If the condition re-read it, a pass could run into the next level or stop before the current one ends: on the sample tree you would get `1 2 3`, then `4 5`, then `6`. Saving the size first means each pass pops exactly one level, then prints a newline.",
+      "q_ar": "في `levelOrder`، ليه بنحفظ `q.size()` قبل الـ `for` loop؟",
+      "a_ar": "في بداية كل لفة الـ queue بتبقى شايلة level واحد بالظبط. الـ loop بتعمل pop للـ nodes وpush للـ children بتوعهم وهي شغالة، فالـ `q.size()` بيفضل يتغير. لو الشرط بيقراه تاني، اللفة ممكن تكمّل في الـ level اللي بعده أو تقف قبل ما الـ level الحالي يخلص: على الـ sample tree هيطلعلك `1 2 3`، وبعدين `4 5`، وبعدين `6`. لما تحفظ الـ size الأول، كل لفة بتعمل pop لـ level واحد بالظبط، وبعدين بتطبع سطر جديد.",
+      "code": "int size = q.size();              // this level's count, saved once\nfor (int i = 0; i < size; i++) {  // not i < q.size()\n    Node* cur = q.front(); q.pop();\n    // print cur, push its children\n}"
+    },
+    {
+      "topic": "Traversals",
+      "q": "When is iterative inorder better than recursive inorder?",
+      "a": "They print the same thing and both take O(n) time. The difference is where the pending nodes are kept. Recursion keeps one call per level of the current path on the run-time stack, which is limited in size, so a very deep tree (a long chain) can overflow it. The iterative version keeps those nodes in a `std::stack`, whose storage comes from the heap and can grow much larger.",
+      "q_ar": "إمتى الـ inorder الـ iterative يبقى أحسن من الـ inorder الـ recursive؟",
+      "a_ar": "الاتنين بيطبعوا نفس الحاجة والاتنين بياخدوا O(n) وقت. الفرق في المكان اللي بيتحفظ فيه الـ nodes اللي لسه مستنية. الـ recursion بيحتفظ بـ call واحدة لكل level في الـ path الحالي على الـ run-time stack، ودي حجمها محدود، فالـ tree العميقة جدًا (chain طويلة) ممكن تعملها overflow. أما النسخة الـ iterative فبتحتفظ بالـ nodes دي في `std::stack`، والـ storage بتاعها جاي من الـ heap ويقدر يكبر أكتر بكتير."
+    },
+    {
+      "topic": "Traversals",
+      "q": "Which traversal should I use for what?",
+      "a": "**Inorder** reads a binary search tree in sorted order. **Preorder** copies or serializes a tree, because each parent is handled before its children (a serializer also writes a marker for each missing child, so the shape can be rebuilt). **Postorder** deletes a tree and evaluates expression trees, because a node is handled after its children. **Level order** visits the tree level by level, such as printing it row by row. All of them take O(n) time.",
+      "q_ar": "أستخدم أنهي traversal في إيه؟",
+      "a_ar": "الـ **inorder** بيقرا الـ binary search tree بالترتيب. والـ **preorder** بينسخ الـ tree أو بيعمل serialization ليها، عشان بتتعامل مع كل parent قبل الـ children بتوعه (والـ serializer كمان بيكتب علامة مكان كل child مش موجود، عشان الشكل يتبني تاني). والـ **postorder** بيمسح الـ tree وبيحسب قيمة الـ expression trees، عشان بتتعامل مع الـ node بعد الـ children بتوعه. والـ **level order** بيزور الـ tree كل level ورا التاني، زي إنك تطبعها صف ورا صف. وكلهم بياخدوا O(n) وقت."
+    },
+    {
+      "topic": "Rebuilding and expressions",
+      "q": "Why do I need two traversals to rebuild a tree?",
+      "a": "One traversal leaves the shape ambiguous. Preorder `1 2` fits `2` as the left child or the right child of `1`. Preorder tells you which node is the root (the first one), and inorder tells you which nodes are on its left and which on its right. Together they pin down every node's position, as long as no value repeats. Postorder plus inorder works the same way, with the root taken from the end of the postorder list.",
+      "q_ar": "ليه محتاج اتنين traversals عشان أبني الـ tree تاني؟",
+      "a_ar": "traversal واحد بيسيب الشكل مش واضح. الـ preorder اللي هو `1 2` ينفع يبقى فيه `2` هو الـ left child بتاع `1` أو الـ right child بتاعه. الـ preorder بيقولك أنهي node هو الـ root (أول واحد)، والـ inorder بيقولك أنهي nodes على شماله وأنهي على يمينه. مع بعض بيحددوا مكان كل node بالظبط، طول ما مفيش قيمة متكررة. والـ postorder مع الـ inorder بيشتغلوا بنفس الطريقة، بس الـ root بتاخده من آخر لستة الـ postorder."
+    },
+    {
+      "topic": "Rebuilding and expressions",
+      "q": "When rebuilding, how do I know how many preorder entries go to the left subtree?",
+      "a": "Count the nodes before the root in inorder; call that k. Those k nodes are the whole left subtree, and in preorder the left subtree comes right after the root, so the next k preorder entries are its preorder. The rest are the right subtree's. With preorder `F B A D C E G I H` and inorder `A B C D E F G H I`, five nodes come before `F`, so `B A D C E` go left and `G I H` go right.",
+      "q_ar": "وأنا ببني الـ tree، أعرف إزاي كام قيمة من الـ preorder بتروح للـ left subtree؟",
+      "a_ar": "عدّ الـ nodes اللي قبل الـ root في الـ inorder، وسمّي العدد ده k. الـ k nodes دول هما الـ left subtree كلها، وفي الـ preorder الـ left subtree بتيجي على طول بعد الـ root، فالـ k قيم اللي بعده في الـ preorder هما الـ preorder بتاعها. والباقي بتوع الـ right subtree. لو الـ preorder هو `F B A D C E G I H` والـ inorder هو `A B C D E F G H I`، فيه خمس nodes قبل `F`، فـ `B A D C E` بيروحوا شمال و`G I H` بيروحوا يمين."
+    },
+    {
+      "topic": "Rebuilding and expressions",
+      "q": "Why do prefix and postfix need no parentheses, but infix does?",
+      "a": "In prefix and postfix, each operator sits right next to its operands' group, so reading the symbols in order rebuilds exactly one tree. Infix puts the operator in the middle and loses the grouping: the tree for `(A − B) × C` prints inorder as `A − B × C`, which reads as `A − (B × C)`. To print infix correctly, wrap each operator's subtree in parentheses.",
+      "q_ar": "ليه الـ prefix والـ postfix مش محتاجين أقواس، والـ infix محتاج؟",
+      "a_ar": "في الـ prefix والـ postfix، كل operator بيبقى لازق في مجموعة الـ operands بتوعه، فلما تقرا الـ symbols بالترتيب بتبني tree واحدة بالظبط. أما الـ infix فبيحط الـ operator في النص وبيضيّع التجميع: الـ tree بتاعة `(A − B) × C` بتتطبع `A − B × C` لو مشيت عليها بالـ inorder، ودي بتتقري `A − (B × C)`. عشان تطبع infix صح، حط الـ subtree بتاعة كل operator بين أقواس."
+    }
+  ]
+}

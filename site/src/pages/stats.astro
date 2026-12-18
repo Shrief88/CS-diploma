@@ -1,0 +1,903 @@
+---
+// Unlisted, client-rendered dashboard for GET /api/chat-stats (functions/api/chat-stats.ts).
+// The static HTML contains zero usage data: every number comes from /api/chat-stats gated by
+// CHAT_STATS_TOKEN, stored only in this browser's sessionStorage or localStorage.
+import Base from '../layouts/Base.astro';
+import { COURSES } from '../lib/courses';
+
+const courseCodes = COURSES.map((c) => c.code);
+---
+
+<Base title="AI Usage Stats — CS Diploma" description="Private usage dashboard for the AI study assistant." noindex>
+  <section class="wrap stats-page" data-stats-page>
+    <header class="stats-header">
+      <div>
+        <h1>AI Usage Stats</h1>
+        <p class="muted stats-sub" data-status>
+          Anonymous server-side usage from Cloudflare D1.
+        </p>
+      </div>
+      <div class="stats-controls" data-controls hidden>
+        <label class="ctrl">
+          <span class="sr-only">Time window</span>
+          <select data-days aria-label="Time window">
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30" selected>
+              Last 30 days
+            </option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last 365 days</option>
+          </select>
+        </label>
+        <label class="ctrl">
+          <span class="sr-only">Course filter</span>
+          <select data-course aria-label="Course filter">
+            <option value="">All courses</option>
+            {courseCodes.map((code) => (
+              <option value={code}>{code}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" class="btn" data-refresh>
+          Refresh
+        </button>
+        <button type="button" class="btn btn-ghost" data-signout>
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <div class="auth-card" data-auth-panel>
+      <h2>Sign in</h2>
+      <p class="muted">
+        Enter your <code>CHAT_STATS_TOKEN</code> to load usage metrics. The token stays in this browser only and is sent
+        in the <code>Authorization</code> header.
+      </p>
+      <form class="auth-form" data-auth-form>
+        <label class="field">
+          <span>Stats token</span>
+          <input
+            type="password"
+            name="token"
+            autocomplete="current-password"
+            required
+            placeholder="Paste CHAT_STATS_TOKEN"
+            data-token-input
+          />
+        </label>
+        <label class="remember">
+          <input type="checkbox" data-remember />
+          <span>Remember on this device (saves in localStorage; leave unchecked on shared devices)</span>
+        </label>
+        <p class="auth-error" data-auth-error role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary" data-submit>
+          View stats
+        </button>
+      </form>
+    </div>
+
+    <div class="dash" data-dashboard hidden>
+      <p class="dash-error" data-dash-error role="alert" hidden></p>
+
+      <div class="kpi-grid" data-kpis>
+        <div class="card kpi">
+          <span class="kpi-label">Questions</span>
+          <strong class="kpi-val" data-kpi-requests>
+            —
+          </strong>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Answered (200)</span>
+          <strong class="kpi-val kpi-good" data-kpi-ok>
+            —
+          </strong>
+          <span class="kpi-note muted" data-kpi-rate></span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Exhausted (503)</span>
+          <strong class="kpi-val" data-kpi-503>
+            —
+          </strong>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Approx. user-days</span>
+          <strong class="kpi-val" data-kpi-users>
+            —
+          </strong>
+        </div>
+      </div>
+
+      <p class="card empty-state muted" data-empty hidden>
+        No chat requests recorded in this window yet.
+      </p>
+
+      <div class="dash-body" data-dash-body>
+        <section class="card panel">
+          <div class="panel-head">
+            <h2>Daily activity</h2>
+            <span class="muted panel-hint">Questions &amp; approx. users per UTC day</span>
+          </div>
+          <div class="daily-list" data-daily></div>
+        </section>
+
+        <div class="split-grid">
+          <section class="card panel">
+            <h2>By course</h2>
+            <div class="table-wrap" data-courses></div>
+          </section>
+
+          <section class="card panel">
+            <h2>By language</h2>
+            <div class="lang-bars" data-langs></div>
+          </section>
+        </div>
+
+        <section class="card panel">
+          <h2>By provider &amp; model</h2>
+          <div class="table-wrap" data-providers></div>
+        </section>
+
+        <div class="split-grid">
+          <section class="card panel">
+            <h2>Top lectures</h2>
+            <div class="table-wrap" data-lectures></div>
+          </section>
+
+          <section class="card panel">
+            <h2>Top sections</h2>
+            <div class="table-wrap" data-sections></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const TOKEN_KEY = 'cs_diploma_chat_stats_token';
+
+    interface StatsPayload {
+      windowDays: number;
+      since: string;
+      course: string | null;
+      totals: { requests: number; ok: number; exhausted503: number; approxUserDays: number };
+      byDay: { day: string; requests: number; ok: number; exhausted503: number; approxUsers: number }[];
+      byCourse: { course: string; requests: number; ok: number; exhausted503: number }[];
+      topLectures: { course: string; lecture: number; tab: string; requests: number }[];
+      topSections: { course: string; lecture: number; tab: string; activeHeading: string; requests: number }[];
+      byLang: { lang: string; requests: number }[];
+      byProvider: { provider: string; model: string | null; requests: number; ok: number; exhausted503: number }[];
+    }
+
+    const root = document.querySelector<HTMLElement>('[data-stats-page]');
+    if (root) {
+      const authPanel = root.querySelector<HTMLElement>('[data-auth-panel]')!;
+      const authForm = root.querySelector<HTMLFormElement>('[data-auth-form]')!;
+      const tokenInput = root.querySelector<HTMLInputElement>('[data-token-input]')!;
+      const rememberBox = root.querySelector<HTMLInputElement>('[data-remember]')!;
+      const authError = root.querySelector<HTMLElement>('[data-auth-error]')!;
+      const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+
+      const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+      const daysSelect = root.querySelector<HTMLSelectElement>('[data-days]')!;
+      const courseSelect = root.querySelector<HTMLSelectElement>('[data-course]')!;
+      const refreshBtn = root.querySelector<HTMLButtonElement>('[data-refresh]')!;
+      const signoutBtn = root.querySelector<HTMLButtonElement>('[data-signout]')!;
+
+      const statusEl = root.querySelector<HTMLElement>('[data-status]')!;
+      const dashboard = root.querySelector<HTMLElement>('[data-dashboard]')!;
+      const dashError = root.querySelector<HTMLElement>('[data-dash-error]')!;
+      const dashBody = root.querySelector<HTMLElement>('[data-dash-body]')!;
+      const emptyEl = root.querySelector<HTMLElement>('[data-empty]')!;
+
+      const kpiRequests = root.querySelector<HTMLElement>('[data-kpi-requests]')!;
+      const kpiOk = root.querySelector<HTMLElement>('[data-kpi-ok]')!;
+      const kpiRate = root.querySelector<HTMLElement>('[data-kpi-rate]')!;
+      const kpi503 = root.querySelector<HTMLElement>('[data-kpi-503]')!;
+      const kpiUsers = root.querySelector<HTMLElement>('[data-kpi-users]')!;
+
+      const dailyEl = root.querySelector<HTMLElement>('[data-daily]')!;
+      const coursesEl = root.querySelector<HTMLElement>('[data-courses]')!;
+      const langsEl = root.querySelector<HTMLElement>('[data-langs]')!;
+      const providersEl = root.querySelector<HTMLElement>('[data-providers]')!;
+      const lecturesEl = root.querySelector<HTMLElement>('[data-lectures]')!;
+      const sectionsEl = root.querySelector<HTMLElement>('[data-sections]')!;
+
+      const fmt = new Intl.NumberFormat('en-US');
+
+      const readSavedToken = (): string | null => {
+        try {
+          return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+        } catch {
+          return null;
+        }
+      };
+
+      const saveToken = (token: string, persist: boolean) => {
+        try {
+          if (persist) {
+            localStorage.setItem(TOKEN_KEY, token);
+            sessionStorage.removeItem(TOKEN_KEY);
+          } else {
+            sessionStorage.setItem(TOKEN_KEY, token);
+            localStorage.removeItem(TOKEN_KEY);
+          }
+        } catch {}
+      };
+
+      const clearToken = () => {
+        try {
+          sessionStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(TOKEN_KEY);
+        } catch {}
+      };
+
+      const el = <K extends keyof HTMLElementTagNameMap>(
+        tag: K,
+        cls?: string,
+        text?: string,
+      ): HTMLElementTagNameMap[K] => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+
+      const SAFE_COURSE_RE = /^[A-Za-z0-9_-]{1,20}$/;
+      const lectureHref = (course: string, lecture: number, tab: string): string | null => {
+        if (!SAFE_COURSE_RE.test(course) || !Number.isSafeInteger(lecture) || lecture <= 0) return null;
+        const base = `/${course.toLowerCase()}/lectures/${lecture}/`;
+        if (tab === 'problems') return `${base}problem-solving/`;
+        if (tab === 'faq') return `${base}faq/`;
+        return base;
+      };
+      const lectureRef = (course: string, lecture: number, tab: string, cls?: string): HTMLElement => {
+        const label = `${course} L${lecture}`;
+        const href = lectureHref(course, lecture, tab);
+        if (!href) return el('span', cls, label);
+        const link = el('a', cls, label);
+        link.href = href;
+        return link;
+      };
+
+      const renderTable = (
+        container: HTMLElement,
+        headers: { label: string; numeric?: boolean }[],
+        rows: (string | HTMLElement)[][],
+        emptyText: string,
+      ) => {
+        container.replaceChildren();
+        if (!rows.length) {
+          container.appendChild(el('p', 'muted empty-mini', emptyText));
+          return;
+        }
+        const table = el('table', 'stats-table');
+        const thead = el('thead');
+        const trHead = el('tr');
+        for (const h of headers) {
+          trHead.appendChild(el('th', h.numeric ? 'num' : undefined, h.label));
+        }
+        thead.appendChild(trHead);
+        table.appendChild(thead);
+
+        const tbody = el('tbody');
+        for (const row of rows) {
+          const tr = el('tr');
+          row.forEach((cell, i) => {
+            const td = el('td', headers[i]?.numeric ? 'num' : undefined);
+            if (typeof cell === 'string') td.textContent = cell;
+            else td.appendChild(cell);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        container.appendChild(table);
+      };
+
+      const renderDaily = (days: StatsPayload['byDay']) => {
+        dailyEl.replaceChildren();
+        if (!days.length) {
+          dailyEl.appendChild(el('p', 'muted empty-mini', 'No daily rows yet.'));
+          return;
+        }
+        const max = Math.max(...days.map((d) => d.requests), 1);
+        for (const d of days) {
+          const row = el('div', 'day-row');
+          row.appendChild(el('span', 'day-date', d.day));
+
+          const track = el('div', 'bar-track');
+          const fill = el('div', 'bar-fill');
+          fill.style.width = `${Math.max(2, Math.round((d.requests / max) * 100))}%`;
+          track.appendChild(fill);
+          row.appendChild(track);
+
+          const meta = el('span', 'day-meta');
+          meta.appendChild(el('strong', undefined, fmt.format(d.requests)));
+          if (d.exhausted503 > 0) {
+            meta.appendChild(el('span', 'badge badge-bad', `${fmt.format(d.exhausted503)} err`));
+          }
+          meta.appendChild(el('span', 'muted day-users', `${fmt.format(d.approxUsers)}u`));
+          row.appendChild(meta);
+          dailyEl.appendChild(row);
+        }
+      };
+
+      const renderLangs = (langs: StatsPayload['byLang'], total: number) => {
+        langsEl.replaceChildren();
+        if (!langs.length) {
+          langsEl.appendChild(el('p', 'muted empty-mini', 'No language data yet.'));
+          return;
+        }
+        const labels: Record<string, string> = { en: 'English', ar: 'Arabic (عربي)' };
+        for (const l of langs) {
+          const pct = total > 0 ? Math.round((l.requests / total) * 100) : 0;
+          const item = el('div', 'lang-item');
+          const head = el('div', 'lang-head');
+          head.appendChild(el('span', undefined, labels[l.lang] ?? l.lang));
+          head.appendChild(el('span', 'muted', `${fmt.format(l.requests)} (${pct}%)`));
+          item.appendChild(head);
+
+          const track = el('div', 'bar-track');
+          const fill = el('div', 'bar-fill');
+          fill.style.width = `${Math.max(2, pct)}%`;
+          track.appendChild(fill);
+          item.appendChild(track);
+          langsEl.appendChild(item);
+        }
+      };
+
+      const renderStats = (data: StatsPayload) => {
+        const { totals } = data;
+        const rate = totals.requests > 0 ? `${Math.round((totals.ok / totals.requests) * 100)}% success` : '';
+        kpiRequests.textContent = fmt.format(totals.requests);
+        kpiOk.textContent = fmt.format(totals.ok);
+        kpiRate.textContent = rate;
+        kpi503.textContent = fmt.format(totals.exhausted503);
+        kpi503.classList.toggle('kpi-bad', totals.exhausted503 > 0);
+        kpiUsers.textContent = fmt.format(totals.approxUserDays);
+
+        const sinceDay = data.since.slice(0, 10);
+        const scope = data.course ? ` · ${data.course}` : '';
+        statusEl.textContent = `Last ${data.windowDays} days (since ${sinceDay})${scope} · Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+        const hasData = totals.requests > 0;
+        emptyEl.hidden = hasData;
+        dashBody.hidden = !hasData;
+        if (!hasData) return;
+
+        renderDaily(data.byDay);
+
+        renderTable(
+          coursesEl,
+          [
+            { label: 'Course' },
+            { label: 'Asks', numeric: true },
+            { label: 'OK', numeric: true },
+            { label: '503', numeric: true },
+          ],
+          data.byCourse.map((c) => [c.course, fmt.format(c.requests), fmt.format(c.ok), fmt.format(c.exhausted503)]),
+          'No courses yet.',
+        );
+
+        renderLangs(data.byLang, totals.requests);
+
+        renderTable(
+          providersEl,
+          [
+            { label: 'Provider' },
+            { label: 'Model' },
+            { label: 'Asks', numeric: true },
+            { label: 'OK', numeric: true },
+            { label: '503', numeric: true },
+          ],
+          data.byProvider.map((p) => [
+            p.provider,
+            el('code', 'model-code', p.model ?? '—'),
+            fmt.format(p.requests),
+            fmt.format(p.ok),
+            fmt.format(p.exhausted503),
+          ]),
+          'No provider rows yet.',
+        );
+
+        renderTable(
+          lecturesEl,
+          [{ label: 'Lecture' }, { label: 'Tab' }, { label: 'Asks', numeric: true }],
+          data.topLectures.map((l) => [
+            lectureRef(l.course, l.lecture, l.tab),
+            el('span', 'badge', l.tab),
+            fmt.format(l.requests),
+          ]),
+          'No lectures yet.',
+        );
+
+        renderTable(
+          sectionsEl,
+          [{ label: 'Section' }, { label: 'Where' }, { label: 'Asks', numeric: true }],
+          data.topSections.map((s) => {
+            const heading = el('span', 'section-heading', s.activeHeading);
+            heading.dir = 'auto';
+            return [heading, lectureRef(s.course, s.lecture, s.tab, 'where-link'), fmt.format(s.requests)];
+          }),
+          'No section headings recorded yet.',
+        );
+      };
+
+      const showAuth = (message?: string) => {
+        authPanel.hidden = false;
+        controls.hidden = true;
+        dashboard.hidden = true;
+        statusEl.textContent = 'Anonymous server-side usage from Cloudflare D1.';
+        if (message) {
+          authError.textContent = message;
+          authError.hidden = false;
+        } else {
+          authError.hidden = true;
+        }
+      };
+
+      let activeToken: string | null = null;
+      let activeController: AbortController | null = null;
+
+      const loadStats = async (token: string, opts: { fromLogin?: boolean; persist?: boolean } = {}) => {
+        activeController?.abort();
+        const ctrl = new AbortController();
+        activeController = ctrl;
+
+        submitBtn.disabled = true;
+        refreshBtn.disabled = true;
+        authError.hidden = true;
+        dashError.hidden = true;
+
+        const params = new URLSearchParams({ days: daysSelect.value });
+        if (courseSelect.value) params.set('course', courseSelect.value);
+
+        try {
+          const res = await fetch(`/api/chat-stats?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: ctrl.signal,
+          });
+          if (activeController !== ctrl) return;
+          if (res.status === 401) {
+            activeToken = null;
+            clearToken();
+            showAuth('Invalid token. Check CHAT_STATS_TOKEN and try again.');
+            return;
+          }
+          if (res.status === 404) {
+            if (opts.fromLogin)
+              showAuth('Stats endpoint is not configured on this environment (CHAT_STATS_TOKEN unset).');
+            else {
+              dashError.textContent = 'Stats endpoint is not configured on this environment.';
+              dashError.hidden = false;
+            }
+            return;
+          }
+          if (!res.ok) {
+            let msg = `Request failed (${res.status}).`;
+            try {
+              const err = (await res.json()) as { error?: string };
+              if (err?.error) msg = err.error;
+            } catch {}
+            if (opts.fromLogin) showAuth(msg);
+            else {
+              dashError.textContent = msg;
+              dashError.hidden = false;
+            }
+            return;
+          }
+
+          const data = (await res.json()) as StatsPayload;
+          if (activeController !== ctrl) return;
+          activeToken = token;
+          if (opts.fromLogin) {
+            saveToken(token, !!opts.persist);
+            tokenInput.value = '';
+          }
+          authPanel.hidden = true;
+          controls.hidden = false;
+          dashboard.hidden = false;
+          renderStats(data);
+        } catch (err) {
+          if (ctrl.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
+          const msg = 'Could not reach /api/chat-stats. Check your connection and try again.';
+          if (opts.fromLogin) showAuth(msg);
+          else {
+            dashError.textContent = msg;
+            dashError.hidden = false;
+          }
+        } finally {
+          if (activeController === ctrl) {
+            activeController = null;
+            submitBtn.disabled = false;
+            refreshBtn.disabled = false;
+          }
+        }
+      };
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const token = tokenInput.value.trim();
+        if (!token) {
+          authError.textContent = 'Enter a token first.';
+          authError.hidden = false;
+          return;
+        }
+        void loadStats(token, { fromLogin: true, persist: rememberBox.checked });
+      });
+
+      daysSelect.addEventListener('change', () => {
+        if (activeToken) void loadStats(activeToken);
+      });
+      courseSelect.addEventListener('change', () => {
+        if (activeToken) void loadStats(activeToken);
+      });
+      refreshBtn.addEventListener('click', () => {
+        if (activeToken) void loadStats(activeToken);
+      });
+      signoutBtn.addEventListener('click', () => {
+        activeController?.abort();
+        activeController = null;
+        activeToken = null;
+        submitBtn.disabled = false;
+        refreshBtn.disabled = false;
+        clearToken();
+        tokenInput.value = '';
+        showAuth();
+        tokenInput.focus();
+      });
+
+      const saved = readSavedToken();
+      if (saved) {
+        void loadStats(saved);
+      }
+    }
+  </script>
+
+  <style>
+    .stats-page [hidden] {
+      display: none !important;
+    }
+    .stats-page {
+      padding-top: 28px;
+      padding-bottom: 48px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .stats-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stats-header h1 {
+      margin: 0;
+      font-size: 1.85rem;
+    }
+    .stats-sub {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+    }
+    .stats-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl select,
+    .btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .btn {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    :root[data-theme='dark'] .btn-primary {
+      color: #0e1422;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .auth-card,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .auth-card {
+      max-width: 460px;
+      padding: 24px;
+    }
+    .auth-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+    .auth-card p {
+      margin: 0 0 16px;
+      font-size: 0.92rem;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .field input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+    }
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auth-error,
+    .dash-error {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bad-soft);
+      color: var(--bad);
+      font-size: 0.9rem;
+    }
+    .dash-error {
+      margin-bottom: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-val {
+      font-size: 1.75rem;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-good {
+      color: var(--good);
+    }
+    .kpi-bad {
+      color: var(--bad);
+    }
+    .kpi-note {
+      font-size: 0.82rem;
+    }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      margin: 0;
+    }
+
+    .dash-body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .panel {
+      padding: 18px 20px;
+      min-width: 0;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 {
+      margin: 0;
+    }
+    .panel-hint {
+      font-size: 0.82rem;
+    }
+
+    .stats-page :global(.empty-mini) {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .stats-page :global(.daily-list) {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stats-page :global(.day-row) {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-page :global(.day-date) {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stats-page :global(.bar-track) {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .stats-page :global(.bar-fill) {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .stats-page :global(.day-meta) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .stats-page :global(.day-users) {
+      font-size: 0.8rem;
+    }
+
+    .stats-page :global(.lang-bars) {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stats-page :global(.lang-head) {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .stats-page :global(.table-wrap) {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .stats-page :global(.stats-table) {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .stats-page :global(.stats-table th),
+    .stats-page :global(.stats-table td) {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: middle;
+    }
+    .stats-page :global(.stats-table th) {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stats-page :global(.stats-table tr:last-child td) {
+      border-bottom: 0;
+    }
+    .stats-page :global(.stats-table .num) {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stats-page :global(.badge) {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .stats-page :global(.badge-bad) {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+    .stats-page :global(.model-code) {
+      font-size: 0.82rem;
+    }
+    .stats-page :global(.section-heading) {
+      display: block;
+      max-width: 34ch;
+      overflow-wrap: anywhere;
+    }
+    .stats-page :global(.where-link) {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-controls {
+        width: 100%;
+      }
+      .ctrl {
+        flex: 1 1 130px;
+      }
+      .ctrl select {
+        width: 100%;
+      }
+    }
+  </style>
+</Base>

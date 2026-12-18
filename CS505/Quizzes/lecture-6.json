@@ -1,0 +1,542 @@
+{
+  "lecture": 6,
+  "questions": [
+    {
+      "id": "l6-one-parent",
+      "type": "truefalse",
+      "topic": "Tree structure",
+      "prompt": "In a tree, every node except the root has exactly one parent.",
+      "answer": true,
+      "explanation": "Every node except the root has **exactly one** parent, and that rule is what gives each node exactly one path from the root. If a node had two parents, it would be reachable by two different routes and the structure would no longer be a tree.",
+      "explanation_ar": "كل node ما عدا الـ root ليه parent **واحد بالظبط**، والقاعدة دي هي اللي بتخلي كل node ليه path واحد بس من الـ root. لو node كان ليه اتنين parents، كنت هتقدر توصله من طريقين مختلفين، والـ structure ساعتها مش هيبقى tree."
+    },
+    {
+      "id": "l6-path-edges",
+      "type": "mcq",
+      "topic": "Tree structure",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), how many nodes and edges are on the path from `a` to `e`?",
+      "options": [
+        "2 nodes and 2 edges",
+        "3 nodes and 3 edges",
+        "3 nodes and 2 edges",
+        "2 nodes and 1 edge"
+      ],
+      "answer": 2,
+      "explanation": "The path is `a, b, e`: three nodes, joined by the two edges `a–b` and `b–e`. A path always has one edge fewer than it has nodes.",
+      "explanation_ar": "الـ path هو `a, b, e`: تلات nodes، متوصلين باتنين edges، `a–b` و`b–e`. الـ path دايمًا عدد الـ edges فيه أقل بواحد من عدد الـ nodes."
+    },
+    {
+      "id": "l6-parent-f",
+      "type": "mcq",
+      "topic": "Tree structure",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), which node is the parent of `f`?",
+      "options": [
+        "`a`",
+        "`b`",
+        "`e`",
+        "`c`"
+      ],
+      "answer": 3,
+      "explanation": "The single edge above `f` connects it to `c`, so `c` is its parent. `a` is an ancestor of `f` (the parent of its parent), not its parent.",
+      "explanation_ar": "الـ edge الوحيد اللي فوق `f` بيوصله بـ `c`، فـ `c` هو الـ parent بتاعه. أما `a` فهو ancestor لـ `f` (الـ parent بتاع الـ parent بتاعه)، مش الـ parent بتاعه."
+    },
+    {
+      "id": "l6-leaves",
+      "type": "mcq",
+      "topic": "Tree structure",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), which nodes are leaves?",
+      "options": [
+        "`d`, `e` and `f`",
+        "`a`, `b` and `c`",
+        "`b`, `c` and `f`",
+        "Only `f`"
+      ],
+      "answer": 0,
+      "explanation": "A leaf is a node with no children. `d`, `e` and `f` have none. `a`, `b` and `c` each have at least one child, so they are internal nodes. `c` has only one child, but one is enough to make it internal.",
+      "explanation_ar": "الـ leaf هي node ملوش children. و`d` و`e` و`f` ملهمش children. أما `a` و`b` و`c` فكل واحد فيهم ليه child واحد على الأقل، فهما internal nodes. الـ `c` ليه child واحد بس، بس واحد كفاية عشان يبقى internal."
+    },
+    {
+      "id": "l6-ancestors-e",
+      "type": "mcq",
+      "topic": "Tree structure",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), what are the ancestors of `e`?",
+      "options": [
+        "`b` only",
+        "`d` and `b`",
+        "`a`, `b` and `c`",
+        "`b` and `a`"
+      ],
+      "answer": 3,
+      "explanation": "The ancestors of a node are the nodes on the path from the root down to its parent. The path to `e` is `a, b, e`, so its ancestors are `b` and `a`. `d` is a sibling of `e`, and `c` is on a different branch.",
+      "explanation_ar": "الـ ancestors بتوع أي node هما الـ nodes اللي على الـ path من الـ root لحد الـ parent بتاعه. الـ path لـ `e` هو `a, b, e`، فالـ ancestors بتوعه هما `b` و`a`. الـ `d` ده sibling لـ `e`، و`c` في فرع تاني."
+    },
+    {
+      "id": "l6-subtree-includes-root",
+      "type": "truefalse",
+      "topic": "Tree structure",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), the subtree rooted at `b` contains `b`, `d` and `e`.",
+      "answer": true,
+      "explanation": "A subtree is a node **together with** all its descendants, so the subtree rooted at `b` is `b`, `d` and `e`. Leaving out `b` would leave two separate pieces with no root.",
+      "explanation_ar": "الـ subtree هي node **ومعاه** كل الـ descendants بتوعه، فالـ subtree اللي الـ root بتاعها `b` فيها `b` و`d` و`e`. لو شلت `b` هيفضل حتتين منفصلين ملهمش root."
+    },
+    {
+      "id": "l6-edges-nine",
+      "type": "mcq",
+      "topic": "Tree structure",
+      "prompt": "A tree has nine nodes. How many edges does it have?",
+      "options": [
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "answer": 1,
+      "explanation": "Every node except the root has exactly one edge going up to its parent, and every edge is the upward edge of exactly one node. Nine nodes have eight non-root nodes, so there are 8 edges. In general, a nonempty tree with n nodes has n − 1 edges.",
+      "explanation_ar": "كل node ما عدا الـ root ليه edge واحد بالظبط طالع لفوق للـ parent بتاعه، وكل edge هو الـ edge اللي لفوق لـ node واحد بالظبط. التسع nodes فيهم تمن nodes مش root، فيبقى فيه 8 edges. وبشكل عام، الـ tree اللي مش فاضية وعدد الـ nodes فيها n بيبقى فيها n − 1 من الـ edges."
+    },
+    {
+      "id": "l6-max-level-4",
+      "type": "mcq",
+      "topic": "Binary trees",
+      "prompt": "Counting the root as level 1, what is the maximum number of nodes a binary tree can have on level 4?",
+      "options": [
+        "4",
+        "7",
+        "8",
+        "15"
+      ],
+      "answer": 2,
+      "explanation": "Each node has at most two children, so each level holds at most twice the level above: 1, 2, 4, 8. Level L holds at most 2^(L − 1) nodes, and 2^(4 − 1) = 8. The answer 15 is the most nodes in a whole tree of height 4.",
+      "explanation_ar": "كل node ليه بالكتير اتنين children، فكل level بيشيل بالكتير ضعف اللي فوقه: 1، 2، 4، 8. الـ level رقم L بيشيل بالكتير 2^(L − 1) من الـ nodes، و2^(4 − 1) = 8. أما الإجابة 15 فهي أكبر عدد nodes في tree كاملة الـ height بتاعها 4."
+    },
+    {
+      "id": "l6-max-height-4",
+      "type": "mcq",
+      "topic": "Binary trees",
+      "prompt": "What is the maximum number of nodes a binary tree of height 4 can hold (root on level 1)?",
+      "options": [
+        "8",
+        "15",
+        "16",
+        "31"
+      ],
+      "answer": 1,
+      "explanation": "Add up the maximum of each level: 1 + 2 + 4 + 8 = 15, which is 2^4 − 1. A tree of height h holds at most 2^h − 1 nodes.",
+      "explanation_ar": "اجمع أكبر عدد في كل level: 1 + 2 + 4 + 8 = 15، وده 2^4 − 1. الـ tree اللي الـ height بتاعها h بتشيل بالكتير 2^h − 1 من الـ nodes."
+    },
+    {
+      "id": "l6-height-single",
+      "type": "truefalse",
+      "topic": "Binary trees",
+      "prompt": "Using the slides' convention, a binary tree that is only a root has height 1.",
+      "answer": true,
+      "explanation": "The slides count the root as level 1 and define the height as the largest level number, so a lone root has height 1. Some books count edges instead and would say 0; in this course, use the slides' convention.",
+      "explanation_ar": "الـ slides بتعدّ الـ root على إنه level 1 وبتعرّف الـ height على إنه أكبر رقم level، فالـ root اللي لوحده الـ height بتاعه 1. فيه كتب بتعدّ الـ edges بدل كده وهتقول 0، بس في الكورس ده استخدم الـ convention بتاع الـ slides."
+    },
+    {
+      "id": "l6-left-right-distinct",
+      "type": "truefalse",
+      "topic": "Binary trees",
+      "prompt": "A root whose only child is on its left and a root whose only child is on its right are two different binary trees.",
+      "answer": true,
+      "explanation": "In a binary tree, left and right are different positions. The two trees have the same nodes, but they are different binary trees: for example, their inorder traversals differ (child then root versus root then child).",
+      "explanation_ar": "في الـ binary tree، الـ left والـ right مكانين مختلفين. الاتنين trees فيهم نفس الـ nodes، بس هما binary trees مختلفة: مثلًا، الـ inorder traversal بتاعهم مختلف (الـ child وبعدين الـ root، قصاد الـ root وبعدين الـ child)."
+    },
+    {
+      "id": "l6-every-level-filled",
+      "type": "mcq",
+      "topic": "Tree shapes",
+      "prompt": "In which kind of binary tree must every level be completely filled?",
+      "options": [
+        "Full",
+        "Balanced",
+        "Complete",
+        "Perfect"
+      ],
+      "answer": 3,
+      "explanation": "A perfect tree is full and has all its leaves on the same level, so every level holds its maximum number of nodes. A complete tree may leave the right end of its last level empty, a full tree only forbids nodes with one child, and a balanced tree only limits height differences.",
+      "explanation_ar": "الـ perfect tree هي full وكل الـ leaves بتاعتها على نفس الـ level، فكل level فيها شايل أكبر عدد nodes ممكن. الـ complete tree ممكن تسيب الطرف اليمين من آخر level فاضي، والـ full tree كل اللي بتمنعه هو node ليه child واحد، والـ balanced tree بتحدد بس الفرق في الـ heights."
+    },
+    {
+      "id": "l6-full-unbalanced",
+      "type": "truefalse",
+      "topic": "Tree shapes",
+      "prompt": "Every full binary tree is height-balanced.",
+      "answer": false,
+      "explanation": "Full only means each node has zero or two children. Take a root whose left child is a leaf and whose right subtree is a perfect tree of height 3. Every node has zero or two children, so the tree is full, but at the root the subtree heights are 1 and 3, a difference of 2, so it is not balanced.",
+      "explanation_ar": "الـ full معناها بس إن كل node ليه صفر أو اتنين children. خد root الـ left child بتاعه leaf والـ right subtree بتاعته perfect tree الـ height بتاعها 3. كل node ليه صفر أو اتنين children، فالـ tree دي full، بس عند الـ root الـ heights بتاعة الـ subtrees هي 1 و3، والفرق 2، فهي مش balanced."
+    },
+    {
+      "id": "l6-example-shape",
+      "type": "mcq",
+      "topic": "Tree shapes",
+      "prompt": "Which description fits the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child)?",
+      "options": [
+        "Complete but not full",
+        "Full and complete",
+        "Perfect",
+        "Full but not complete"
+      ],
+      "answer": 0,
+      "explanation": "Levels 1 and 2 are full and level 3 is filled from the left (`d`, `e`, `f`) with no gap, so the tree is complete. It is not full, because `c` has exactly one child. It is not perfect either, because level 3 has 3 of its 4 slots.",
+      "explanation_ar": "الـ level 1 والـ level 2 مليانين، والـ level 3 متملي من الشمال (`d` و`e` و`f`) من غير فراغ، فالـ tree دي complete. هي مش full، عشان `c` ليه child واحد بالظبط. ومش perfect كمان، عشان الـ level 3 فيه 3 من 4 أماكن."
+    },
+    {
+      "id": "l6-complete-gap",
+      "type": "truefalse",
+      "topic": "Tree shapes",
+      "prompt": "Take the example tree (`a` with children `b` and `c`; `b` with children `d` and `e`), but make `f` the **right** child of `c` (so `c` has no left child). The tree is still complete.",
+      "answer": false,
+      "explanation": "A complete tree fills its last level from left to right with no gaps. With `f` on the right of `c`, the slot to its left (the left child of `c`) is empty, which is a gap. The tree is still balanced, but no longer complete.",
+      "explanation_ar": "الـ complete tree بتملا آخر level فيها من الشمال لليمين من غير فراغات. لو `f` على يمين `c`، المكان اللي على شماله (الـ left child بتاع `c`) هيبقى فاضي، وده فراغ. الـ tree لسه balanced، بس مبقتش complete."
+    },
+    {
+      "id": "l6-node-constructor",
+      "type": "mcq",
+      "topic": "Storing a tree",
+      "prompt": "The slides declare this struct and then write `new Node(1)`. What does the code need for that line to compile?",
+      "code": "struct Node {\n    int val;\n    Node* left;\n    Node* right;\n};",
+      "options": [
+        "Nothing, `new Node(1)` sets `val` automatically",
+        "A constructor that takes one `int` argument",
+        "A destructor that deletes `left` and `right`",
+        "Declaring `val` as `const int`"
+      ],
+      "answer": 1,
+      "explanation": "`new Node(1)` calls a constructor with one `int` argument. The struct has none, so the compiler rejects the line. Adding `Node(int v)` fixes that, and setting both children to `nullptr` makes every new node start as a leaf.",
+      "explanation_ar": "الـ `new Node(1)` بتنادي constructor بياخد argument واحد من نوع `int`. والـ struct مفيهوش constructor خالص، فالـ compiler بيرفض السطر. لما تضيف `Node(int v)` المشكلة بتتحل، ولما تخلي الاتنين children قيمتهم `nullptr` كل node جديد بيبدأ leaf."
+    },
+    {
+      "id": "l6-array-left-3",
+      "type": "mcq",
+      "topic": "Storing a tree",
+      "prompt": "In a zero-based array storing a complete binary tree, what is the left-child index of the node at index 3?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 2,
+      "explanation": "The left child position of index `i` is `2i + 1`, so `2 × 3 + 1 = 7`, and the right child position is `2i + 2 = 8`. A child is actually there only if that position is inside the stored nodes.",
+      "explanation_ar": "مكان الـ left child بتاع الـ index اللي رقمه `i` هو `2i + 1`، فبيبقى `2 × 3 + 1 = 7`، ومكان الـ right child هو `2i + 2 = 8`. الـ child بيبقى موجود فعلًا بس لو المكان ده جوه الـ nodes المتخزنة."
+    },
+    {
+      "id": "l6-array-parent-6",
+      "type": "mcq",
+      "topic": "Storing a tree",
+      "prompt": "In a zero-based array storing a complete binary tree, what is the parent index of the node at index 6?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "The parent of index `i > 0` is at `floor((i − 1) / 2)`. Here `(6 − 1) / 2 = 2.5`, which rounds down to `2`. Check it: index 2's children are `2 × 2 + 1 = 5` and `2 × 2 + 2 = 6`.",
+      "explanation_ar": "الـ parent بتاع الـ index رقم `i > 0` بيبقى عند `floor((i − 1) / 2)`. هنا `(6 − 1) / 2 = 2.5`، وبتتقرّب لتحت لـ `2`. اتأكد بنفسك: الـ children بتوع الـ index رقم 2 هما `2 × 2 + 1 = 5` و`2 × 2 + 2 = 6`."
+    },
+    {
+      "id": "l6-array-any-tree",
+      "type": "truefalse",
+      "topic": "Storing a tree",
+      "prompt": "The array layout (children at `2i + 1` and `2i + 2`) stores any binary tree without wasting slots.",
+      "answer": false,
+      "explanation": "The formulas assume every node sits at its level-order position, which only happens without gaps, in a complete tree. Any other tree needs empty slots for the missing positions; a chain of h nodes that each have only a right child needs 2^h − 1 slots.",
+      "explanation_ar": "المعادلات دي بتفترض إن كل node قاعد في مكانه حسب الـ level order، وده بيحصل بس لما مفيش فراغات، يعني في complete tree. أي tree تانية محتاجة أماكن فاضية للأماكن الناقصة، والـ chain اللي فيها h من الـ nodes وكل واحد فيهم ليه right child بس محتاجة 2^h − 1 من الأماكن."
+    },
+    {
+      "id": "l6-inorder-name",
+      "type": "mcq",
+      "topic": "Traversal",
+      "prompt": "In the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child), which traversal visits `d, b, e, a, f, c`?",
+      "options": [
+        "Preorder",
+        "Inorder",
+        "Postorder",
+        "Level order"
+      ],
+      "answer": 1,
+      "explanation": "Inorder visits the left subtree, then the root, then the right subtree. The root `a` sits in the middle, with `d, b, e` (the subtree of `b`) before it and `f, c` after it. Preorder would start with `a`, postorder would end with `a`, and level order would give `a, b, c, d, e, f`.",
+      "explanation_ar": "الـ inorder بيزور الـ left subtree، وبعدين الـ root، وبعدين الـ right subtree. الـ root اللي هو `a` قاعد في النص، وقبله `d, b, e` (الـ subtree بتاعة `b`) وبعده `f, c`. الـ preorder كان هيبدأ بـ `a`، والـ postorder كان هيخلص بـ `a`، والـ level order كان هيدي `a, b, c, d, e, f`."
+    },
+    {
+      "id": "l6-preorder-example",
+      "type": "output",
+      "topic": "Traversal",
+      "prompt": "Write the preorder traversal of the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child).",
+      "accept": [
+        "a b d e c f",
+        "a,b,d,e,c,f"
+      ],
+      "explanation": "Preorder is root, left, right. Visit `a`, then the left subtree (`b`, then `d`, then `e`), then the right subtree (`c`, then `f`).",
+      "explanation_ar": "الـ preorder هو الـ root وبعدين الـ left وبعدين الـ right. زور `a`، وبعدين الـ left subtree (`b`، وبعدين `d`، وبعدين `e`)، وبعدين الـ right subtree (`c`، وبعدين `f`)."
+    },
+    {
+      "id": "l6-postorder-example",
+      "type": "output",
+      "topic": "Traversal",
+      "prompt": "Write the postorder traversal of the example tree (`a` is the root with children `b` and `c`; `b` has children `d` and `e`; `f` is the left child of `c`, and `c` has no right child).",
+      "accept": [
+        "d e b f c a",
+        "d,e,b,f,c,a"
+      ],
+      "explanation": "Postorder is left, right, root. The subtree of `b` gives `d, e, b`, the subtree of `c` gives `f, c`, and the root `a` comes last.",
+      "explanation_ar": "الـ postorder هو الـ left وبعدين الـ right وبعدين الـ root. الـ subtree بتاعة `b` بتدي `d, e, b`، والـ subtree بتاعة `c` بتدي `f, c`، والـ root اللي هو `a` بييجي في الآخر."
+    },
+    {
+      "id": "l6-postorder-root-last",
+      "type": "truefalse",
+      "topic": "Traversal",
+      "prompt": "In a postorder traversal, the root of the whole tree is always the last node visited.",
+      "answer": true,
+      "explanation": "Postorder visits both subtrees before their root, and that holds at the top level too: everything below the root is finished before the root is visited. In preorder the root is always first.",
+      "explanation_ar": "الـ postorder بيزور الاتنين subtrees قبل الـ root بتاعهم، وده بيحصل كمان على أعلى level: كل حاجة تحت الـ root بتخلص قبل ما الـ root يتزار. أما في الـ preorder فالـ root دايمًا الأول."
+    },
+    {
+      "id": "l6-prefix",
+      "type": "mcq",
+      "topic": "Expression trees",
+      "prompt": "Which prefix expression represents `(A − (B × C)) + D`?",
+      "options": [
+        "`+ − A × B C D`",
+        "`A B C × − D +`",
+        "`+ × − A B C D`",
+        "`− A + × B C D`"
+      ],
+      "answer": 0,
+      "explanation": "In the expression tree, `+` is the root, its left subtree is `A − (B × C)` and its right subtree is `D`. Preorder visits `+` first, then the subtraction subtree (`− A × B C`), then `D`. `A B C × − D +` is the postfix form.",
+      "explanation_ar": "في الـ expression tree، الـ `+` هو الـ root، والـ left subtree بتاعته هي `A − (B × C)` والـ right subtree بتاعته هي `D`. الـ preorder بيزور `+` الأول، وبعدين الـ subtree بتاعة الطرح (`− A × B C`)، وبعدين `D`. أما `A B C × − D +` فده شكل الـ postfix."
+    },
+    {
+      "id": "l6-postfix",
+      "type": "output",
+      "topic": "Expression trees",
+      "prompt": "Write the postfix form of `(A − (B × C)) + D`, the postorder of its expression tree.",
+      "accept": [
+        "A B C × − D +",
+        "A B C * - D +",
+        "A B C x - D +",
+        "A B C × - D +",
+        "A B C * − D +",
+        "A B C x − D +"
+      ],
+      "explanation": "Postorder visits both subtrees before the operator. The `×` subtree gives `B C ×`, the `−` subtree gives `A B C × −`, and then `D` and the root `+` follow.",
+      "explanation_ar": "الـ postorder بيزور الاتنين subtrees قبل الـ operator. الـ subtree بتاعة `×` بتدي `B C ×`، والـ subtree بتاعة `−` بتدي `A B C × −`، وبعدين `D` وبعده الـ root اللي هو `+`."
+    },
+    {
+      "id": "l6-eval-order",
+      "type": "mcq",
+      "topic": "Expression trees",
+      "prompt": "Which traversal order matches how you evaluate an expression tree?",
+      "options": [
+        "Preorder",
+        "Inorder",
+        "Level order",
+        "Postorder"
+      ],
+      "answer": 3,
+      "explanation": "An operator needs the values of both operands before it can be applied, so each subtree is evaluated before its root: left, right, root, which is postorder.",
+      "explanation_ar": "الـ operator محتاج قيم الاتنين operands قبل ما يتطبق، فكل subtree بتتحسب قبل الـ root بتاعها: الـ left وبعدين الـ right وبعدين الـ root، وده الـ postorder."
+    },
+    {
+      "id": "l6-infix-parens",
+      "type": "truefalse",
+      "topic": "Expression trees",
+      "prompt": "Printing an expression tree inorder, without adding parentheses, always gives an expression with the same meaning.",
+      "answer": false,
+      "explanation": "Inorder loses the grouping. The tree for `(A − B) × C` prints as `A − B × C`, which the usual precedence rules read as `A − (B × C)`. To print correct infix, wrap each operator's subtree in parentheses. Prefix and postfix never need them.",
+      "explanation_ar": "الـ inorder بيضيّع التجميع. الـ tree بتاعة `(A − B) × C` بتتطبع `A − B × C`، وقواعد الـ precedence العادية بتقراها `A − (B × C)`. عشان تطبع infix صح، حط الـ subtree بتاعة كل operator بين أقواس. أما الـ prefix والـ postfix فعمرهم ما بيحتاجوها."
+    },
+    {
+      "id": "l6-rebuild-split",
+      "type": "mcq",
+      "topic": "Rebuilding a tree",
+      "prompt": "Preorder is `F B A D C E G I H` and inorder is `A B C D E F G H I`. How many nodes are in the left subtree of the root?",
+      "options": [
+        "1",
+        "3",
+        "5",
+        "8"
+      ],
+      "answer": 2,
+      "explanation": "Preorder's first entry, `F`, is the root. In inorder, the nodes before `F` (`A B C D E`) form the left subtree and those after it (`G H I`) the right subtree, so the left subtree has 5 nodes.",
+      "explanation_ar": "أول قيمة في الـ preorder، اللي هي `F`، هي الـ root. في الـ inorder، الـ nodes اللي قبل `F`، وهما `A B C D E`، بيكوّنوا الـ left subtree، واللي بعده، وهما `G H I`، بيكوّنوا الـ right subtree، فالـ left subtree فيها 5 nodes."
+    },
+    {
+      "id": "l6-rebuild-h-right",
+      "type": "truefalse",
+      "topic": "Rebuilding a tree",
+      "prompt": "In the tree rebuilt from preorder `F B A D C E G I H` and inorder `A B C D E F G H I`, `H` is the right child of `I`.",
+      "answer": false,
+      "explanation": "For the group under `G`, the remaining preorder is `I H`, so `I` is the subtree's root, and its inorder group is `H I`. `H` comes **before** `I` in inorder, so it is `I`'s **left** child.",
+      "explanation_ar": "في المجموعة اللي تحت `G`، الـ preorder اللي فاضل هو `I H`، فـ `I` هو الـ root بتاع الـ subtree دي، ومجموعة الـ inorder بتاعته هي `H I`. الـ `H` بييجي **قبل** `I` في الـ inorder، فهو الـ **left** child بتاع `I`."
+    },
+    {
+      "id": "l6-rebuild-postorder",
+      "type": "output",
+      "topic": "Rebuilding a tree",
+      "prompt": "Rebuild the tree from preorder `F B A D C E G I H` and inorder `A B C D E F G H I`, then write its postorder traversal.",
+      "accept": [
+        "A C E D B H I G F",
+        "A,C,E,D,B,H,I,G,F"
+      ],
+      "explanation": "The tree is `F` with left child `B` and right child `G`; `B` has children `A` and `D`; `D` has children `C` and `E`; `G` has only a right child `I`, whose left child is `H`. Postorder gives `A`, then `C E D`, then `B`, then `H I G`, and `F` last.",
+      "explanation_ar": "الـ tree هي `F` والـ left child بتاعه `B` والـ right child بتاعه `G`، والـ `B` تحته `A` و`D`، والـ `D` تحته `C` و`E`، والـ `G` ليه right child بس اللي هو `I`، والـ left child بتاع `I` هو `H`. الـ postorder بيدي `A`، وبعدين `C E D`، وبعدين `B`، وبعدين `H I G`، و`F` في الآخر."
+    },
+    {
+      "id": "l6-rebuild-small",
+      "type": "mcq",
+      "topic": "Rebuilding a tree",
+      "prompt": "Preorder is `1 2 3` and inorder is `2 1 3`. Which tree is it?",
+      "options": [
+        "`1` with left child `2` and right child `3`",
+        "`2` with left child `1` and right child `3`",
+        "`1` with right child `2`, whose right child is `3`",
+        "`1` with left child `3` and right child `2`"
+      ],
+      "answer": 0,
+      "explanation": "Preorder starts with `1`, so `1` is the root. In inorder, `2` comes before `1` (left subtree) and `3` after it (right subtree).",
+      "explanation_ar": "الـ preorder بيبدأ بـ `1`، فـ `1` هو الـ root. في الـ inorder، `2` بييجي قبل `1` (الـ left subtree) و`3` بعده (الـ right subtree)."
+    },
+    {
+      "id": "l6-preorder-alone",
+      "type": "truefalse",
+      "topic": "Rebuilding a tree",
+      "prompt": "The preorder traversal alone is enough to rebuild a binary tree.",
+      "answer": false,
+      "explanation": "Preorder `1 2` fits a tree where `2` is the left child of `1` and one where it is the right child. Inorder is what tells you which nodes go left and which go right, so you need both lists.",
+      "explanation_ar": "الـ preorder اللي هو `1 2` ينفع لـ tree فيها `2` هو الـ left child بتاع `1`، وينفع لواحدة فيها هو الـ right child. الـ inorder هو اللي بيقولك أنهي nodes تروح شمال وأنهي تروح يمين، فمحتاج اللستتين الاتنين."
+    },
+    {
+      "id": "l6-code-inorder",
+      "type": "output",
+      "topic": "Traversal code",
+      "prompt": "What does this print?",
+      "code": "struct Node {\n    int val;\n    Node* left;\n    Node* right;\n    Node(int v) : val(v), left(nullptr), right(nullptr) {}\n};\n\nvoid inorder(Node* root) {\n    if (!root) return;\n    inorder(root->left);\n    cout << root->val << \" \";\n    inorder(root->right);\n}\n\nvoid freeTree(Node* root) {\n    if (!root) return;\n    freeTree(root->left);\n    freeTree(root->right);\n    delete root;\n}\n\nNode* root = new Node(1);\nroot->left = new Node(2);\nroot->right = new Node(3);\nroot->left->left = new Node(4);\nroot->left->right = new Node(5);\nroot->right->right = new Node(6);\ninorder(root);\nfreeTree(root);",
+      "accept": [
+        "4 2 5 1 3 6",
+        "4,2,5,1,3,6"
+      ],
+      "explanation": "Inorder prints a node between its left and right subtrees. Under `2` that gives `4 2 5`, then the root `1`, then the subtree of `3`, which has no left child, so `3` then `6`.",
+      "explanation_ar": "الـ inorder بيطبع الـ node بين الـ left subtree والـ right subtree بتوعه. تحت `2` ده بيدي `4 2 5`، وبعدين الـ root اللي هو `1`، وبعدين الـ subtree بتاعة `3`، اللي ملهاش left child، فبيطبع `3` وبعدين `6`."
+    },
+    {
+      "id": "l6-code-postorder",
+      "type": "output",
+      "topic": "Traversal code",
+      "prompt": "What does this print?",
+      "code": "struct Node {\n    int val;\n    Node* left;\n    Node* right;\n    Node(int v) : val(v), left(nullptr), right(nullptr) {}\n};\n\nvoid postorder(Node* root) {\n    if (!root) return;\n    postorder(root->left);\n    postorder(root->right);\n    cout << root->val << \" \";\n}\n\nvoid freeTree(Node* root) {\n    if (!root) return;\n    freeTree(root->left);\n    freeTree(root->right);\n    delete root;\n}\n\nNode* root = new Node(10);\nroot->left = new Node(20);\nroot->right = new Node(30);\nroot->left->right = new Node(40);\npostorder(root);\nfreeTree(root);",
+      "accept": [
+        "40 20 30 10",
+        "40,20,30,10"
+      ],
+      "explanation": "Postorder finishes both subtrees before printing a node. `20` has only a right child, `40`, so its subtree prints `40 20`. Then the right subtree prints `30`, and the root `10` comes last.",
+      "explanation_ar": "الـ postorder بيخلّص الاتنين subtrees قبل ما يطبع الـ node. الـ `20` ليه right child بس، اللي هو `40`، فالـ subtree بتاعته بتطبع `40 20`. وبعدين الـ right subtree بتطبع `30`، والـ root اللي هو `10` بييجي في الآخر."
+    },
+    {
+      "id": "l6-freetree-postorder",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "Why does `freeTree` delete a node only after freeing both of its subtrees?",
+      "options": [
+        "It is faster than deleting the root first",
+        "Deleting the root first leaves the next lines reading a deleted node",
+        "`delete` refuses to delete a node that still has children",
+        "So the nodes are deleted in sorted order"
+      ],
+      "answer": 1,
+      "explanation": "After `delete root`, the node's memory is given back, so reading `root->left` is undefined behavior. Postorder frees the children first, so a node is deleted only once nobody needs its pointers anymore. `delete` itself does not check for children.",
+      "explanation_ar": "بعد `delete root`، الـ memory بتاعة الـ node بترجع، فقراية `root->left` تبقى undefined behavior. الـ postorder بيمسح الـ children الأول، فالـ node مش بيتمسح غير لما مبقاش حد محتاج الـ pointers بتاعته. والـ `delete` نفسه مش بيشيك إذا كان فيه children ولا لأ."
+    },
+    {
+      "id": "l6-code-levelorder",
+      "type": "output",
+      "topic": "Traversal code",
+      "prompt": "What does this print? (Whitespace and line breaks don't matter in your answer.)",
+      "code": "struct Node {\n    int val;\n    Node* left;\n    Node* right;\n    Node(int v) : val(v), left(nullptr), right(nullptr) {}\n};\n\nvoid levelOrder(Node* root) {\n    if (!root) return;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = q.size();\n        for (int i = 0; i < size; i++) {\n            Node* cur = q.front(); q.pop();\n            cout << cur->val << \" \";\n            if (cur->left) q.push(cur->left);\n            if (cur->right) q.push(cur->right);\n        }\n        cout << \"\\n\";\n    }\n}\n\nvoid freeTree(Node* root) {\n    if (!root) return;\n    freeTree(root->left);\n    freeTree(root->right);\n    delete root;\n}\n\nNode* root = new Node(7);\nroot->left = new Node(3);\nroot->right = new Node(9);\nroot->left->left = new Node(1);\nroot->right->left = new Node(8);\nroot->right->right = new Node(10);\nlevelOrder(root);\nfreeTree(root);",
+      "accept": [
+        "7 3 9 1 8 10",
+        "7,3,9,1,8,10"
+      ],
+      "explanation": "Level order prints level by level, left to right: `7`, then its children `3 9`, then the next level. `3` has only a left child `1`, and `9` has `8` and `10`, so the last line is `1 8 10`.",
+      "explanation_ar": "الـ level order بيطبع كل level ورا التاني، من الشمال لليمين: `7`، وبعدين الـ children بتوعه `3 9`، وبعدين الـ level اللي بعده. الـ `3` ليه left child بس اللي هو `1`، والـ `9` تحته `8` و`10`، فآخر سطر بيبقى `1 8 10`."
+    },
+    {
+      "id": "l6-levelorder-size",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "In `levelOrder`, why is `q.size()` saved in `size` before the `for` loop?",
+      "options": [
+        "So the loop pops only the current level's nodes",
+        "`q.size()` can't be called inside a loop",
+        "To stop the queue from overflowing",
+        "Because `q.pop()` doesn't change the size"
+      ],
+      "answer": 0,
+      "explanation": "At the start of each pass the queue holds exactly one level. The loop pops nodes and pushes their children while it runs, so `q.size()` keeps changing: re-reading it can carry a pass into the next level or stop it before the current level ends. Saving it first is what lets the function print exactly one level per line.",
+      "explanation_ar": "في بداية كل لفة الـ queue بتبقى شايلة level واحد بالظبط. الـ loop بتعمل pop للـ nodes وpush للـ children بتوعهم وهي شغالة، فالـ `q.size()` بيفضل يتغير: لو قريته تاني ممكن اللفة تكمّل في الـ level اللي بعده أو تقف قبل ما الـ level الحالي يخلص. لما تحفظه الأول، الـ function بتقدر تطبع level واحد بالظبط في كل سطر."
+    },
+    {
+      "id": "l6-iterative-why",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "Why would you use `inorderIterative` (with an explicit `std::stack`) instead of the recursive `inorder`?",
+      "options": [
+        "It prints the nodes in a different order",
+        "It visits fewer nodes",
+        "To avoid overflowing the run-time stack on a deep tree",
+        "It doesn't need the tree's `left` pointers"
+      ],
+      "answer": 2,
+      "explanation": "Both print the same order and visit every node once. The recursive version keeps one pending call per level of the current path on the run-time stack, which has a limited size. The iterative version keeps those nodes in a `std::stack`, whose storage comes from the heap and can grow much larger.",
+      "explanation_ar": "الاتنين بيطبعوا نفس الترتيب وبيزوروا كل node مرة واحدة. النسخة الـ recursive بتحتفظ بـ call واحدة مستنية لكل level في الـ path الحالي على الـ run-time stack، ودي حجمها محدود. أما النسخة الـ iterative فبتحتفظ بالـ nodes دي في `std::stack`، والـ storage بتاعها جاي من الـ heap ويقدر يكبر أكتر بكتير."
+    },
+    {
+      "id": "l6-iterative-first-pop",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "Running this function on the sample tree (`1` with children `2` and `3`, `2` with children `4` and `5`, `6` the right child of `3`), what does the stack hold, bottom to top, just before the first pop?",
+      "options": [
+        "`1`",
+        "`1, 2, 4`",
+        "`4, 2, 1`",
+        "`1, 2, 4, 5`"
+      ],
+      "answer": 1,
+      "explanation": "The inner loop starts at `1` and walks left, pushing every node it passes: `1`, then `2`, then `4`. `4` has no left child, so `cur` becomes `nullptr` and the loop stops. The top is `4`, which is popped and printed first.",
+      "explanation_ar": "الـ loop اللي جوه بتبدأ من `1` وبتمشي شمال، وبتعمل push لكل node بتعدي عليه: `1`، وبعدين `2`، وبعدين `4`. الـ `4` ملوش left child، فـ `cur` بيبقى `nullptr` والـ loop بتقف. الـ top هو `4`، وهو اللي بيتعمله pop وبيتطبع الأول.",
+      "code": "void inorderIterative(Node* root) {\n    stack<Node*> st;\n    Node* cur = root;\n    while (cur || !st.empty()) {\n        while (cur) {\n            st.push(cur);\n            cur = cur->left;\n        }\n        cur = st.top(); st.pop();\n        cout << cur->val << \" \";\n        cur = cur->right;\n    }\n}"
+    },
+    {
+      "id": "l6-bst-inorder",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "Which traversal reads a binary search tree in sorted order?",
+      "options": [
+        "Preorder",
+        "Postorder",
+        "Level order",
+        "Inorder"
+      ],
+      "answer": 3,
+      "explanation": "In a binary search tree, every value in a node's left subtree is smaller than the node and every value in its right subtree is larger. Inorder visits left, root, right, so it lists the values from smallest to largest.",
+      "explanation_ar": "في الـ binary search tree، كل قيمة في الـ left subtree بتاعة أي node أصغر من الـ node، وكل قيمة في الـ right subtree بتاعته أكبر. الـ inorder بيزور الـ left وبعدين الـ root وبعدين الـ right، فبيطلّع القيم من الأصغر للأكبر."
+    },
+    {
+      "id": "l6-traversal-cost",
+      "type": "mcq",
+      "topic": "Traversal code",
+      "prompt": "How long does a traversal of a binary tree with n nodes take?",
+      "options": [
+        "O(log n)",
+        "O(h), where h is the height",
+        "O(n²)",
+        "O(n)"
+      ],
+      "answer": 3,
+      "explanation": "Every traversal visits each node exactly once and does a constant amount of work per visit, so it takes O(n) time. The height only affects the extra memory: the recursion or stack holds up to h nodes.",
+      "explanation_ar": "كل traversal بيزور كل node مرة واحدة بالظبط وبيعمل شغل ثابت في كل زيارة، فبياخد O(n) وقت. الـ height بيأثر بس على الـ memory الزيادة: الـ recursion أو الـ stack بيشيلوا لحد h من الـ nodes."
+    }
+  ]
+}

@@ -4,14 +4,14 @@ course: "CS505"
 lecture: 5
 date: 2026-12-10
 source: "Lecture5 Queue.pdf"
-source_hash: 993f63dadb21
+source_hash: 91a61d626866
 ---
 # المحاضرة 5: الـ Queue
 
 > [!summary] الفكرة في سطر واحد
 > الـ queue دي list بتدخلها الـ elements من طرف اسمه **الـ rear** (عملية **enqueue**) وبتخرج من الطرف التاني اللي اسمه **الـ front** (عملية **dequeue**)، فاللي بيدخل الأول بيخرج الأول (**FIFO**). في الـ queue المبنية على array، بيتحرك `front` و`rear` لقدام **وبيلفوا باستخدام `% MaxSize`** (دي circular array)، فبنستخدم الأماكن اللي فضيت تاني. أما الـ linked queue فبتخلي `front` عند أول node و`rear` عند آخر واحد. بالعمليات دي بس تقدر تعكس queue (بمساعدة stack) وترتّب queue من غير مساحة إضافية.
 
-اللي قبلها: [[Lecture 4 - Stack]] · حل المسائل: [[Lecture 5 - Problem Solving]]
+اللي قبلها: [[Lecture 4 - Stack]] · اللي بعدها: [[Lecture 6 - Trees]] · حل المسائل: [[Lecture 5 - Problem Solving]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides، والمحاضرة دي **ملهاش أسئلة في الـ practice sheet**. كملنا الـ methods الناقصة في `Queuet` و`QueueL`، وضفنا شرح `std::queue` (القسم 7) وأمثلة trace محلولة، ووضّحنا كل إضافة في مكانها. صلحنا كمان أخطاء الـ slides والاختلافات في التسمية ونبهنا ليها في مكانها. الـ slides بتكتب `NULL` وإحنا هنا بنكتب `nullptr`.

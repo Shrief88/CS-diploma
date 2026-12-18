@@ -1,0 +1,155 @@
+{
+  "lecture": 9,
+  "items": [
+    {
+      "topic": "Basics",
+      "q": "What makes an algorithm \"divide and conquer\" rather than just recursive?",
+      "q_ar": "إيه اللي بيخلي الـ algorithm \"divide and conquer\" مش مجرد recursive وخلاص؟",
+      "a": "Divide and conquer splits a problem into **smaller instances of the same problem**, each a constant **fraction** of the original size (halves, thirds), solves them recursively, and combines their answers. There may be one subproblem (binary search) or several (merge sort). Plain recursion often shrinks the problem by one each time, like a loop written recursively (`T(n) = T(n − 1) + c`). Shrinking by a factor is what gives recursion trees of height `log n` and running times like `n log n`.",
+      "a_ar": "الـ divide and conquer بيقسم المسألة **لنسخ أصغر من نفس المسألة**، كل واحدة فيها **جزء** ثابت من الحجم الأصلي (نص، تلت)، وبيحلها recursively، وبيجمّع الإجابات بتاعتها. ممكن يبقى فيه subproblem واحدة (الـ binary search) أو كذا واحدة (الـ merge sort). أما الـ recursion العادي فغالبًا بيصغّر المسألة بواحد كل مرة، زي loop مكتوبة recursively (`T(n) = T(n − 1) + c`). التصغير بنسبة هو اللي بيدي recursion trees ارتفاعها `log n` وrunning times زي `n log n`."
+    },
+    {
+      "topic": "Basics",
+      "q": "Is binary search divide and conquer if it only makes one recursive call?",
+      "q_ar": "هل الـ binary search يعتبر divide and conquer وهو بيعمل recursive call واحدة بس؟",
+      "a": "Yes, in the broad sense: it divides the range in half, conquers one half recursively, and its combine step is empty (it just returns the answer from that half). It is the case `a = 1` of `T(n) = aT(n/b) + f(n)`: in the worst case, `T(n) = T(n/2) + O(1) = O(log n)`.",
+      "a_ar": "آه، بالمعنى الواسع: بيقسم الـ range نصين، ويحل نص واحد recursively، وخطوة الـ combine بتاعته فاضية (بيرجّع الإجابة اللي جاية من النص ده وخلاص). هو الحالة `a = 1` من `T(n) = aT(n/b) + f(n)`: في أسوأ حالة، `T(n) = T(n/2) + O(1) = O(log n)`."
+    },
+    {
+      "topic": "Merge sort",
+      "q": "Why does merge sort stop at one element instead of zero?",
+      "q_ar": "ليه الـ merge sort بيقف عند element واحد مش صفر؟",
+      "a": "A list of one element is already sorted, so there is nothing to do; that is the base case. Splitting a one-element list would produce an empty list and the same one-element list again, so the recursion would never end. The Python version checks `len(A) <= 1` so that an empty input list also stops at once.",
+      "a_ar": "الـ list اللي فيها element واحد مترتبة أصلًا، فمفيش حاجة تتعمل، وده الـ base case. لو قسمت list فيها element واحد، هيطلع list فاضية ونفس الـ list اللي فيها element واحد تاني، فالـ recursion عمره ما هيخلص. ونسخة الـ Python بتشيّك على `len(A) <= 1` عشان الـ input لو list فاضية كمان يقف على طول.",
+      "code": "def merge_sort(A):\n    if len(A) <= 1:      # 0 or 1 elements: already sorted\n        return A\n    ..."
+    },
+    {
+      "topic": "Merge sort",
+      "q": "Why does the merge use `<=` and not `<`?",
+      "q_ar": "ليه الـ merge بيستخدم `<=` مش `<`؟",
+      "a": "With `<=`, when the two front elements are equal the one from the **left** list is copied first. Equal elements then keep their original order, which makes merge sort **stable**. That matters when you sort records by one field (such as students by grade) and want ties to stay in their previous order. With `<`, the result is still sorted, just not stable.",
+      "a_ar": "بالـ `<=`، لما الاتنين elements اللي في الأول يبقوا متساويين، اللي من الـ list **الشمال** هو اللي بيتنسخ الأول. فالـ elements المتساوية بتفضل بترتيبها الأصلي، وده بيخلي الـ merge sort **stable**. ده بيفرق لما ترتب records بـ field واحد (زي الطلبة بالدرجة) وعايز المتساويين يفضلوا بترتيبهم اللي قبل كده. بالـ `<`، النتيجة برضه مترتبة، بس مش stable.",
+      "code": "if left[i] <= right[j]:   # tie: take from the left list first\n    result.append(left[i])\n    i += 1"
+    },
+    {
+      "topic": "Merge sort",
+      "q": "After the main loop of `merge`, why can both `extend` lines run without checking which list is empty?",
+      "q_ar": "بعد الـ main loop بتاعة `merge`، ليه السطرين بتوع `extend` ينفع يتنفذوا من غير ما نشيّك أنهي list فاضية؟",
+      "a": "The loop stops as soon as one list runs out, so at most one of `left[i:]` and `right[j:]` still has elements; the other slice is empty and extending with it does nothing. The leftovers are already sorted and are all at least as large as everything copied so far, so they go at the end unchanged.",
+      "a_ar": "الـ loop بتقف أول ما list من الاتنين تخلص، فواحدة بس بالكتير من `left[i:]` و`right[j:]` لسه فيها elements، والـ slice التاني فاضي والـ extend بيه مش بيعمل حاجة. واللي فاضل مترتب أصلًا وكله أكبر من أو بيساوي كل اللي اتنسخ لحد دلوقتي، فبيروح في الآخر زي ما هو.",
+      "code": "result.extend(left[i:])     # empty if left is exhausted\nresult.extend(right[j:])    # empty if right is exhausted"
+    },
+    {
+      "topic": "Merge sort",
+      "q": "If merge sort is `Θ(n log n)` and insertion sort is `O(n²)`, why would anyone use insertion sort?",
+      "q_ar": "لو الـ merge sort هو `Θ(n log n)` والـ insertion sort هو `O(n²)`، ليه حد يستخدم الـ insertion sort؟",
+      "a": "Insertion sort takes `Θ(n + I)` time, where `I` is the number of inversions (pairs out of order), so it is linear on sorted or nearly sorted data with `O(n)` inversions. It also sorts in place with `O(1)` extra memory and has very little overhead per step. Merge sort needs `Θ(n)` extra memory and does the full `n log n` work even on sorted input. For small or nearly sorted lists insertion sort is often faster in practice; for large unsorted ones merge sort wins by a wide margin.",
+      "a_ar": "الـ insertion sort بياخد وقت `Θ(n + I)`، والـ `I` هنا عدد الـ inversions (الـ pairs اللي مش في ترتيبها)، فهو linear على الـ data المترتبة أو المترتبة تقريبًا اللي فيها `O(n)` من الـ inversions. وكمان بيرتب in place بـ memory زيادة قدها `O(1)`، والـ overhead بتاعه في كل خطوة قليل جدًا. الـ merge sort محتاج memory زيادة `Θ(n)` وبيعمل شغل الـ `n log n` كله حتى على الـ input المترتب. في الـ lists الصغيرة أو المترتبة تقريبًا، الـ insertion sort غالبًا بيبقى أسرع في الواقع، وفي الكبيرة اللي مش مترتبة الـ merge sort بيكسب بفرق كبير."
+    },
+    {
+      "topic": "Recurrences",
+      "q": "Why is merge sort's recurrence `2T(n/2)` and not `T(n/2)`?",
+      "q_ar": "ليه الـ recurrence بتاع الـ merge sort هو `2T(n/2)` مش `T(n/2)`؟",
+      "a": "It makes **two** recursive calls, one on each half, and each costs `T(n/2)`. Binary search makes only one call (it throws one half away), so its recurrence has `T(n/2)` alone. The coefficient in front of `T` is the number of recursive calls.",
+      "a_ar": "عشان بيعمل **اتنين** recursive calls، واحدة على كل نص، وكل واحدة بتكلف `T(n/2)`. الـ binary search بيعمل call واحدة بس (بيرمي نص)، فالـ recurrence بتاعه فيه `T(n/2)` لوحده. الـ coefficient اللي قبل `T` هو عدد الـ recursive calls."
+    },
+    {
+      "topic": "Recurrences",
+      "q": "In `return n * boo(n / 2) + 4 * boo(n / 3)`, why don't `n` and `4` appear in the recurrence?",
+      "q_ar": "في `return n * boo(n / 2) + 4 * boo(n / 3)`، ليه `n` و`4` مش بيظهروا في الـ recurrence؟",
+      "a": "They multiply the **values** the two calls return, which costs one multiplication each, a constant. The recurrence counts **time**, and that line makes exactly one call on `n / 2` and one on `n / 3`: `T(n) = T(n/2) + T(n/3) + c`. A coefficient such as the `2` in `2T(n/2)` only appears when the same-size call is made several times.",
+      "a_ar": "هم بيضربوا في **القيم** اللي الاتنين calls بيرجّعوها، وده بيكلف ضربة واحدة لكل واحدة، يعني constant. الـ recurrence بيعِد **الوقت**، والسطر ده بيعمل بالظبط call واحدة على `n / 2` وواحدة على `n / 3`: `T(n) = T(n/2) + T(n/3) + c`. الـ coefficient زي الـ `2` اللي في `2T(n/2)` بيظهر بس لما نفس الـ call بنفس الحجم تتعمل كذا مرة.",
+      "code": "return n * boo(n / 2) + 4 * boo(n / 3);   // two calls: T(n/2) + T(n/3)",
+      "codeLang": "c"
+    },
+    {
+      "topic": "Recurrences",
+      "q": "Does a loop that runs 1000 times add a term that grows with `n`?",
+      "q_ar": "الـ loop اللي بتلف 1000 مرة بتزود term بيكبر مع `n`؟",
+      "a": "No, as long as its body takes constant time. The loop runs 1000 times whatever `n` is, so its cost is `Θ(1)`, folded into the constant `c`. A loop makes `f(n)` grow only if its number of iterations depends on `n` (such as merging `n` elements) or its body does work that grows with `n`.",
+      "a_ar": "لأ، طول ما جسمها بياخد وقت ثابت. الـ loop بتلف 1000 مرة مهما كان `n`، فتكلفتها `Θ(1)`، وبتدخل جوه الثابت `c`. الـ loop بتخلي `f(n)` يكبر بس لو عدد اللفات بتاعها معتمد على `n` (زي الـ merge لـ `n` من الـ elements) أو جسمها بيعمل شغل بيكبر مع `n`.",
+      "code": "for (int i = 0; i < 1000; i++) { ... }   // constant, not O(n)",
+      "codeLang": "c"
+    },
+    {
+      "topic": "Recurrences",
+      "q": "How do I read `a`, `b` and `d` off a recurrence for the master theorem?",
+      "q_ar": "إزاي أطلّع `a` و`b` و`d` من الـ recurrence عشان الـ master theorem؟",
+      "a": "Match it against `T(n) = a T(n/b) + O(nᵈ)`. `a` is the number in front of `T`, `b` is what `n` is divided by inside `T`, and `d` is the power of `n` in the extra work. `O(n)` means `d = 1`, `O(n²)` means `d = 2`, and `O(1)` means `d = 0` because `1 = n⁰`. Then compare `d` with `log_b a`.",
+      "a_ar": "قارنه بـ `T(n) = a T(n/b) + O(nᵈ)`. الـ `a` هو الرقم اللي قبل `T`، والـ `b` هو اللي `n` بيتقسم عليه جوه `T`، والـ `d` هو أُس `n` في الشغل الزيادة. الـ `O(n)` معناها `d = 1`، والـ `O(n²)` معناها `d = 2`، والـ `O(1)` معناها `d = 0` عشان `1 = n⁰`. وبعدين قارن `d` بـ `log_b a`."
+    },
+    {
+      "topic": "Recurrences",
+      "q": "How do I compute `log_b a` without a calculator?",
+      "q_ar": "إزاي أحسب `log_b a` من غير calculator؟",
+      "a": "Ask what power of `b` gives `a`. `log₂ 4 = 2` because `2² = 4`; `log₂ 8 = 3`; `log₂ 1 = 0` because `2⁰ = 1`. When `a` isn't a power of `b`, bound it: `log₂ 3` is between 1 and 2 (since `2 < 3 < 4`), about 1.585. For the master theorem you usually only need to know whether it is bigger than, equal to, or smaller than `d`.",
+      "a_ar": "اسأل نفسك `b` أُس كام يدي `a`. الـ `log₂ 4 = 2` عشان `2² = 4`، و`log₂ 8 = 3`، و`log₂ 1 = 0` عشان `2⁰ = 1`. ولما `a` ميبقاش أُس من أُسس `b`، حطله حدود: `log₂ 3` بين 1 و2 (عشان `2 < 3 < 4`)، حوالي 1.585. وفي الـ master theorem غالبًا كل اللي محتاجه إنك تعرف هو أكبر من `d` ولا بيساويه ولا أصغر منه."
+    },
+    {
+      "topic": "Recurrences",
+      "q": "When can't I use the master theorem?",
+      "q_ar": "إمتى مقدرش أستخدم الـ master theorem؟",
+      "a": "When the subproblems have different sizes (`T(n) = T(n/2) + T(n/3) + c`), or when the problem shrinks by subtraction rather than division (`T(n) = T(n − 1) + c`). If the extra work isn't a power of `n` (such as `O(n log n)` or `O(2ⁿ)`), the slides' version doesn't fit it exactly; you can still bound a term like `n log n` by a slightly larger power such as `O(n^1.5)` to get an upper bound, but it may not be tight. Otherwise, draw the recursion tree and add the work level by level.",
+      "a_ar": "لما الـ subproblems يبقى حجمها مختلف (`T(n) = T(n/2) + T(n/3) + c`)، أو لما المسألة تصغر بالطرح مش بالقسمة (`T(n) = T(n − 1) + c`). ولو الشغل الزيادة مش أُس من `n` (زي `O(n log n)` أو `O(2ⁿ)`)، النسخة بتاعة الـ slides مش بتنطبق عليه بالظبط، وبرضه تقدر تحط bound لـ term زي `n log n` بأُس أكبر شوية زي `O(n^1.5)` عشان تطلع upper bound، بس ممكن ميبقاش tight. غير كده، ارسم الـ recursion tree واجمع الشغل level ورا level."
+    },
+    {
+      "topic": "Recurrences",
+      "q": "Is it `log n`, `lg n` or `log₂ n`?",
+      "q_ar": "هي `log n` ولا `lg n` ولا `log₂ n`؟",
+      "a": "The slides use all three. `lg n` means `log₂ n`, which is what halving gives. Inside Big-O the base doesn't matter, because logs in different bases differ only by a constant factor (`log₂ n = log₁₀ n / log₁₀ 2`). So `O(n log n)` and `O(n lg n)` are the same class. The base does matter inside an exponent: `n^(log₂ 3)` and `n^(log₁₀ 3)` are very different.",
+      "a_ar": "الـ slides بتستخدم التلاتة. الـ `lg n` معناها `log₂ n`، وده اللي التقسيم نصين بيديه. جوه الـ Big-O الـ base مش فارق، عشان الـ logs اللي بـ bases مختلفة بتفرق عن بعض بـ constant factor بس (`log₂ n = log₁₀ n / log₁₀ 2`). فالـ `O(n log n)` والـ `O(n lg n)` نفس الـ class. بس الـ base بيفرق جوه الـ exponent: `n^(log₂ 3)` و`n^(log₁₀ 3)` مختلفين جدًا."
+    },
+    {
+      "topic": "Multiplication",
+      "q": "RecIntMult splits the problem in half like merge sort, so why isn't it `O(n log n)`?",
+      "q_ar": "الـ RecIntMult بيقسم المسألة نصين زي الـ merge sort، فليه مش `O(n log n)`؟",
+      "a": "Because it makes **four** recursive calls on halves, not two. Merge sort's `2T(n/2) + O(n)` has `log₂ 2 = 1 = d`, so every level does about the same work. RecIntMult's `4T(n/2) + O(n)` has `log₂ 4 = 2 > 1`, so the number of subproblems grows faster than their size shrinks and the `n²` one-digit problems at the bottom dominate: `O(n²)`, the same as school.",
+      "a_ar": "عشان بيعمل **أربع** recursive calls على أنصاص، مش اتنين. الـ `2T(n/2) + O(n)` بتاع الـ merge sort فيه `log₂ 2 = 1 = d`، فكل level بيعمل تقريبًا نفس الشغل. أما الـ `4T(n/2) + O(n)` بتاع الـ RecIntMult فيه `log₂ 4 = 2 > 1`، فعدد الـ subproblems بيكبر أسرع من ما حجمها بيصغر، والـ `n²` مسألة اللي من digit واحد اللي تحت خالص هي اللي بتكسب: `O(n²)`، زي طريقة المدرسة."
+    },
+    {
+      "topic": "Multiplication",
+      "q": "Why does Karatsuba's subtraction give `ad + bc`?",
+      "q_ar": "ليه الطرح بتاع الـ Karatsuba بيدي `ad + bc`؟",
+      "a": "Multiply out `(a + b)(c + d) = ac + ad + bc + bd`. The two terms `ac` and `bd` are products you compute anyway, so subtracting them leaves exactly `ad + bc`. You never learn `ad` or `bc` separately, but the formula `ac · 10ⁿ + (ad + bc) · 10^(n/2) + bd` (for an even width `n`) only needs their sum.",
+      "a_ar": "فك الضرب `(a + b)(c + d) = ac + ad + bc + bd`. الاتنين terms دول، `ac` و`bd`، حواصل ضرب انت بتحسبها كده كده، فلما تطرحهم بيفضل `ad + bc` بالظبط. عمرك ما بتعرف `ad` أو `bc` لوحدهم، بس المعادلة `ac · 10ⁿ + (ad + bc) · 10^(n/2) + bd` (لعرض `n` زوجي) محتاجة المجموع بتاعهم بس.",
+      "code": "ac = 56 * 12                  # 672\nbd = 78 * 34                  # 2652\npq = (56 + 78) * (12 + 34)    # 6164\nprint(pq - ac - bd)           # 2840 = 56*34 + 78*12"
+    },
+    {
+      "topic": "Multiplication",
+      "q": "Doesn't `a + b` have more digits than `a`, breaking the \"half the digits\" assumption?",
+      "q_ar": "مش `a + b` فيه digits أكتر من `a`، وده بيبوّظ فرضية \"نص الـ digits\"؟",
+      "a": "It can have one more digit (`56 + 78 = 134`), so the `(a + b)(c + d)` call can have `⌈n/2⌉ + 1` digits. That adds only a constant to the subproblem size: `T(n) ≤ 3T(⌈n/2⌉ + 1) + O(n)`. Treating `n ≤ 3` as constant work and substituting `m = n − 3` turns `⌈n/2⌉ + 1` into `⌊m/2⌋`, so the worst-case bound stays `O(n^(log₂ 3))` with numbers stored as digit arrays. The exact number of one-digit multiplications depends on the input and can be much smaller. Measuring the width at every call, as the note's version does, handles the odd sizes.",
+      "a_ar": "ممكن يبقى فيه digit زيادة (`56 + 78 = 134`)، فالـ call بتاعة `(a + b)(c + d)` ممكن يبقى فيها `⌈n/2⌉ + 1` من الـ digits. ده بيزود constant بس على حجم الـ subproblem: `T(n) ≤ 3T(⌈n/2⌉ + 1) + O(n)`. لو اعتبرت `n ≤ 3` شغل ثابت وعوّضت بـ `m = n − 3`، الـ `⌈n/2⌉ + 1` بيتحول لـ `⌊m/2⌋`، فالـ worst-case bound بيفضل `O(n^(log₂ 3))` لما الأرقام تبقى متخزنة كـ digit arrays. العدد بالظبط بتاع الضربات اللي من digit واحد بيعتمد على الـ input وممكن يبقى أقل بكتير. وقياس العرض في كل call، زي ما النسخة اللي في الـ note بتعمل، بيتعامل مع الأحجام الفردية."
+    },
+    {
+      "topic": "Multiplication",
+      "q": "Multiplying by `10ⁿ` is a multiplication too. Why isn't it counted?",
+      "q_ar": "الضرب في `10ⁿ` ده ضرب برضه. ليه مش بيتحسب؟",
+      "a": "When the number is stored as an array of digits, multiplying by a power of 10 just appends zeros (a shift), which takes `O(n)` time and no digit-by-digit multiplication. That cost goes into the `O(n)` extra work together with the additions and subtractions. (The Python code in the note uses `divmod` and `**` for readability; on CPython's binary integers those aren't true `O(n)` shifts.)",
+      "a_ar": "لما الرقم يبقى متخزن كـ array من الـ digits، الضرب في أُس من أُسس الـ 10 بيضيف أصفار بس (shift)، وده بياخد وقت `O(n)` ومن غير أي ضرب digit في digit. التكلفة دي بتدخل في الشغل الزيادة `O(n)` مع الجمع والطرح. (كود الـ Python اللي في الـ note بيستخدم `divmod` و`**` عشان يبقى سهل في القراية، وعلى الـ binary integers بتوع الـ CPython دول مش shifts حقيقية بـ `O(n)`.)"
+    },
+    {
+      "topic": "Sorting comparisons",
+      "q": "What is an inversion, and why does it matter for insertion sort?",
+      "q_ar": "يعني إيه inversion، وليه بتفرق مع الـ insertion sort؟",
+      "a": "An inversion is a pair of positions `i < j` with `A[i] > A[j]`: two elements in the wrong order. Each shift in insertion sort moves the key past one larger neighbor, removing exactly one inversion. That is why insertion sort's time is `Θ(n + I)` for `I` inversions: `0` inversions on sorted input (`Θ(n)`), `n(n − 1)/2` on a reversed list of distinct values (`Θ(n²)`).",
+      "a_ar": "الـ inversion هي pair من المواقع `i < j` فيها `A[i] > A[j]`: يعني اتنين elements في الترتيب الغلط. كل shift في الـ insertion sort بيحرّك الـ key ورا neighbor واحد أكبر منه، فبيشيل inversion واحدة بالظبط. عشان كده وقت الـ insertion sort هو `Θ(n + I)` لو فيه `I` من الـ inversions: صفر inversions على الـ input المترتب (`Θ(n)`)، و`n(n − 1)/2` على list معكوسة قيمها مختلفة (`Θ(n²)`)."
+    },
+    {
+      "topic": "Sorting comparisons",
+      "q": "Why is merge sort not in place?",
+      "q_ar": "ليه الـ merge sort مش in place؟",
+      "a": "Its merge step writes the merged output into a new list (`result`), so it needs `Θ(n)` extra memory for `n` elements. An in-place sort, like selection or insertion sort, only rearranges elements within the original list using `O(1)` extra memory.",
+      "a_ar": "خطوة الـ merge بتاعته بتكتب الـ output المترتب في list جديدة (`result`)، فمحتاج memory زيادة `Θ(n)` لـ `n` من الـ elements. الـ sort اللي in place، زي الـ selection أو الـ insertion sort، بيعيد ترتيب الـ elements جوه الـ list الأصلية بس، باستخدام memory زيادة قدها `O(1)`."
+    },
+    {
+      "topic": "Sorting comparisons",
+      "q": "How do I tell selection sort from insertion sort when given a partly sorted array?",
+      "q_ar": "إزاي أفرّق بين الـ selection sort والـ insertion sort لو إدوني array مترتبة حتة منها؟",
+      "a": "Use the sorted prefix as a clue. If it holds the **smallest** values of the whole array, that fits selection sort, which picks the overall minimum each step. If it is sorted but some smaller values still appear later, that fits insertion sort, which would have sorted only the first elements and left the rest in its original order. Several sorted blocks side by side, not merged with each other, fit merge sort. These are clues, not proof: merge sort right after its first block also leaves a sorted prefix and an untouched rest.",
+      "a_ar": "استخدم الـ prefix المترتب كدليل. لو فيه **أصغر** القيم في الـ array كلها، ده ماشي مع الـ selection sort، اللي بيختار الـ minimum بتاع الكل في كل خطوة. ولو مترتب بس فيه قيم أصغر لسه بتظهر بعدين، ده ماشي مع الـ insertion sort، اللي يكون رتب أول elements بس وساب الباقي بترتيبه الأصلي. ولو فيه كذا block مترتب جنب بعض، لسه ماتعملهمش merge مع بعض، ده ماشي مع الـ merge sort. دي أدلة مش إثبات: الـ merge sort بعد أول block بتاعه على طول كمان بيسيب prefix مترتب وباقي محدش لمسه.",
+      "code": "01 02 04 64 12 ...   selection: the 3 smallest values are in front\n12 25 51 64 77 ...   insertion: sorted, but 01 and 02 come later",
+      "codeLang": "text"
+    }
+  ]
+}

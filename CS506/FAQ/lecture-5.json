@@ -1,0 +1,146 @@
+{
+  "lecture": 5,
+  "items": [
+    {
+      "topic": "Race conditions",
+      "q": "If `counter++` is one line of C, how can it be interrupted in the middle?",
+      "q_ar": "لو `counter++` سطر واحد في C، إزاي ممكن يحصله interrupt في النص؟",
+      "a": "One line of C is not necessarily one machine instruction. For a plain shared integer, the slides model `counter++` as three: load `counter` into a register, add 1, and store the register back (the exact instructions depend on the compiler), and an interrupt can arrive between any two of them. If another process changes `counter` in that gap, the store at the end writes back a value computed from the old one, and the other update is lost. (C's atomic types, covered later, make `++` a single indivisible operation.)",
+      "a_ar": "السطر الواحد في C مش لازم يبقى machine instruction واحدة. لو الـ integer عادي ومشترك، الـ slides بتعتبر `counter++` تلات instructions: load لـ `counter` في register، وبعدين تزوّد 1، وبعدين store للـ register تاني (الـ instructions بالظبط بتعتمد على الـ compiler)، والـ interrupt ممكن ييجي بين أي اتنين فيهم. ولو process تانية غيّرت `counter` في الفجوة دي، الـ store اللي في الآخر بيكتب قيمة اتحسبت من القيمة القديمة، والـ update التاني بيضيع. (الـ atomic types بتوع C، اللي هتيجي بعدين، بتخلي `++` تبقى operation واحدة ماتتقسمش.)",
+      "code": "register1 = counter        /* load  */\nregister1 = register1 + 1  /* add   */\ncounter = register1        /* store */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Race conditions",
+      "q": "Each process has its own registers. Why doesn't that protect `counter`?",
+      "q_ar": "كل process ليها registers بتاعتها. ليه ده مابيحميش `counter`؟",
+      "a": "The registers are private, which is the problem: each process works on its own **copy** of the value. `counter` itself lives in shared memory. When both processes load 5 into their own registers and each stores its result, the second store simply overwrites the first, so one change disappears.",
+      "a_ar": "الـ registers خاصة، ودي بالظبط المشكلة: كل process بتشتغل على **نسخة** خاصة بيها من القيمة. أما `counter` نفسه فعايش في الـ shared memory. لما الـ processes الاتنين يعملوا load لـ 5 في الـ registers بتاعتهم وكل واحدة تخزن النتيجة بتاعتها، الـ store التاني ببساطة بيكتب فوق الأول، فتغيير واحد بيختفي."
+    },
+    {
+      "topic": "Race conditions",
+      "q": "Does a race need two CPUs?",
+      "q_ar": "هو الـ race محتاج اتنين CPUs؟",
+      "a": "No. On a single CPU the processes take turns, but the scheduler can switch between them halfway through `counter++`, and that interleaving is enough to lose an update. Several CPUs make races more likely, because the steps can also overlap in real time, but one CPU with preemption is already enough.",
+      "a_ar": "لأ. على CPU واحد الـ processes بتاخد أدوار، بس الـ scheduler يقدر يبدّل بينهم في نص `counter++`، والتداخل ده كفاية إنه يضيّع update. وجود كذا CPU بيخلي الـ races أكتر احتمالًا، عشان الخطوات ممكن كمان تتداخل في نفس الوقت فعلًا، بس CPU واحد مع preemption كفاية أصلًا."
+    },
+    {
+      "topic": "Race conditions",
+      "q": "The race demo printed a different number every run. Is my compiler broken?",
+      "q_ar": "الـ race demo طبع رقم مختلف في كل run. هو الـ compiler بتاعي بايظ؟",
+      "a": "No. Which value you get depends on exactly when the two threads were switched or overlapped, so it can change from run to run (and a run can even print 0). In C, two threads writing the same plain `int` without synchronization is a **data race**, which is undefined behavior, so the compiler is also allowed to transform the loop in ways that change the result. The program is wrong, not the compiler.",
+      "a_ar": "لأ. القيمة اللي بتطلعلك بتعتمد على إمتى بالظبط الـ threads الاتنين اتبدّلوا أو اتداخلوا، فممكن تتغيّر من run للتانية (وممكن run تطبع 0 كمان). وفي C، لما اتنين threads يكتبوا في نفس الـ `int` العادي من غير synchronization، ده **data race**، وده undefined behavior، فالـ compiler مسموح له كمان يغيّر الـ loop بطرق بتغيّر النتيجة. البرنامج هو اللي غلط، مش الـ compiler.",
+      "code": "int counter = 0;          /* shared, unprotected */\n/* thread A */ counter++;\n/* thread B */ counter--;  /* data race */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Race conditions",
+      "q": "Is a race condition the same as a deadlock?",
+      "q_ar": "هو الـ race condition هو نفسه الـ deadlock؟",
+      "a": "No. In a race, processes run on and produce a **wrong result** because their steps interleaved badly. In a deadlock, processes stop making progress because each waits for something only another waiting process can do (they may still be spinning in a loop, burning CPU). Solution 3 in the slides has a race (both enter) and Solution 2 has a deadlock (both wait forever).",
+      "a_ar": "لأ. في الـ race، الـ processes بتكمّل شغلها وبتطلّع **نتيجة غلط** عشان خطواتها اتداخلت بشكل وحش. أما في الـ deadlock، الـ processes بتبطّل تتقدم عشان كل واحدة مستنية حاجة ماتقدرش تعملها غير process تانية مستنية هي كمان (وممكن يكونوا لسه بيلفوا في loop وبيحرقوا CPU). الـ Solution 3 اللي في الـ slides فيه race (الاتنين بيدخلوا)، والـ Solution 2 فيه deadlock (الاتنين بيستنوا للأبد)."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "What exactly goes in the critical section, and what doesn't?",
+      "q_ar": "إيه بالظبط اللي يتحط في الـ critical section، وإيه اللي مايتحطش؟",
+      "a": "The code that reads or writes the shared data. In the isolated `counter` example that is `counter++` in the producer and `counter--` in the consumer, and in the kernel it is reading and advancing `next_available_pid`. For the full bounded buffer, a correct protocol must coordinate the **successful** availability check, the slot access and the `counter` update, because the slides' code changes `counter` before touching the slot. When the check fails, the waiting side must not hold anything that stops the other side from running, or a producer spinning on a full buffer would block the consumer that could empty it. Producing the next item, and processing an item after taking it out, can stay outside. Everything you put inside makes the other processes wait longer.",
+      "a_ar": "الكود اللي بيقرا الـ shared data أو بيكتب فيها. في مثال `counter` المعزول، ده `counter++` في الـ producer و`counter--` في الـ consumer، وفي الـ kernel هو قراية `next_available_pid` وتزويده. وفي الـ bounded buffer كامل، أي protocol صح لازم ينسّق الـ availability check لما **ينجح**، والـ access للـ slot، والـ update بتاع `counter`، عشان الكود بتاع الـ slides بيغيّر `counter` قبل ما يلمس الـ slot. ولما الـ check يفشل، الناحية المستنية ماينفعش تمسك أي حاجة بتمنع الناحية التانية إنها تشتغل، وإلا producer بيلف على buffer مليان هيعطّل الـ consumer اللي كان ممكن يفضّيه. إنتاج الـ item اللي جاي، والشغل على الـ item بعد ما تطلّعه، ينفع يفضلوا برا. وكل حاجة بتحطها جوه بتخلي الـ processes التانية تستنى أطول."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "What's the difference between progress and bounded waiting?",
+      "q_ar": "إيه الفرق بين الـ progress والـ bounded waiting؟",
+      "a": "Progress is about the critical section **as a whole**: if it is free and someone wants it, somebody must get in, and a process sitting in its remainder section can't hold things up. Bounded waiting is about **each individual** process: once it asks, only a limited number of other entries may happen before it gets in. A protocol can have progress and still starve one unlucky process that keeps losing the race to get in.",
+      "a_ar": "الـ progress موضوعه الـ critical section **ككل**: لو فاضي وفيه حد عايزه، لازم حد يدخل، والـ process اللي قاعدة في الـ remainder section بتاعها ماتقدرش تعطّل الدنيا. أما الـ bounded waiting فموضوعه **كل process لوحدها**: أول ما تطلب، عدد محدود بس من الدخلات التانية ممكن يحصل قبل ما تدخل. والـ protocol ممكن يبقى فيه progress ومع ذلك process سيئة الحظ تعمل starve، عشان بتخسر سباق الدخول كل مرة."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "Why isn't mutual exclusion enough on its own?",
+      "q_ar": "ليه الـ mutual exclusion لوحده مش كفاية؟",
+      "a": "Because a protocol that never lets anyone in has perfect mutual exclusion. The slides' Solutions 1 and 2 both keep processes out of each other's way, yet Solution 1 can leave the critical section empty while a process waits for a partner that never comes, and Solution 2 can lock both processes out forever. That is why progress and bounded waiting are separate requirements.",
+      "a_ar": "عشان الـ protocol اللي عمره ما بيدخّل حد عنده mutual exclusion مثالي. الـ Solutions 1 و2 بتوع الـ slides الاتنين بيبعدوا الـ processes عن طريق بعض، بس الـ Solution 1 ممكن يسيب الـ critical section فاضي وprocess مستنية partner عمره ما هييجي، والـ Solution 2 ممكن يقفل الباب على الـ processes الاتنين للأبد. وعشان كده الـ progress والـ bounded waiting requirements منفصلة."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "The test bank says bounded waiting implies progress. Isn't strict alternation a counterexample?",
+      "q_ar": "الـ test bank بيقول إن الـ bounded waiting بيستلزم الـ progress. هو الـ strict alternation مش مثال عكسي؟",
+      "a": "Read literally, yes: strict alternation lets the other process enter at most once while you wait, which meets the bound, yet it fails progress. The test bank reads bounded waiting as \"every request is eventually granted after a limited number of other entries\", and under that reading a free critical section can't be left empty forever, so progress follows. For the test bank's questions, use the chain bounded waiting, then progress, then no deadlock. Its claim that progress implies mutual exclusion is a different matter: the slides' Solution 3 has progress but not mutual exclusion.",
+      "a_ar": "لو قريته بالحرف، آه: الـ strict alternation بيسمح للـ process التانية تدخل مرة واحدة بالكتير وإنت مستني، وده بيحقق الحد، ومع ذلك بيفشل في الـ progress. الـ test bank بيقرا الـ bounded waiting على إنه \"كل طلب بيتوافق عليه في الآخر بعد عدد محدود من دخلات الباقيين\"، وتحت القراية دي الـ critical section الفاضي مايقدرش يفضل فاضي للأبد، فالـ progress بييجي معاه. وفي أسئلة الـ test bank، استخدم السلسلة: الـ bounded waiting، بعدين الـ progress، بعدين مفيش deadlock. أما كلامه إن الـ progress بيستلزم الـ mutual exclusion فده موضوع تاني: الـ Solution 3 بتاع الـ slides فيه progress ومفيهوش mutual exclusion."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "Why not just disable interrupts? It's simple.",
+      "q_ar": "ليه مانقفلش الـ interrupts وخلاص؟ دي حاجة بسيطة.",
+      "a": "It only works on one CPU: a process on a second CPU isn't affected by your CPU's interrupts. While interrupts are off, nothing else is scheduled on that CPU and device interrupts wait, so a long critical section delays everything. It also doesn't decide who goes next (so a process can starve), and it can't be given to user programs, since one buggy program could switch interrupts off forever.",
+      "a_ar": "ده بيشتغل على CPU واحد بس: الـ process اللي على CPU تاني مابتتأثرش بالـ interrupts بتاعة الـ CPU بتاعك. وطول ما الـ interrupts مقفولة، مفيش حاجة تانية بتتعمل لها schedule على الـ CPU ده، والـ device interrupts بتستنى، فالـ critical section الطويل بيأخّر كل حاجة. وكمان مابيقررش مين يدخل بعد كده (فـ process ممكن تعمل starve)، وماينفعش يتدي لبرامج الـ user، عشان برنامج واحد فيه bug ممكن يقفل الـ interrupts للأبد."
+    },
+    {
+      "topic": "Critical sections",
+      "q": "What does a nonpreemptive kernel have to do with critical sections?",
+      "q_ar": "الـ nonpreemptive kernel إيه علاقته بالـ critical sections؟",
+      "a": "A nonpreemptive kernel never preempts a process while it runs in kernel mode; it switches only when the process exits the kernel, blocks or yields. So on one CPU only one process is ever active inside the kernel, and the kernel's own data is essentially free of races. A preemptive kernel can switch in the middle of kernel code, so it must protect its data, but it may be more responsive and is better for real-time work.",
+      "a_ar": "الـ nonpreemptive kernel عمره ما بيعمل preempt لـ process وهي شغالة في الـ kernel mode؛ بيبدّل بس لما الـ process تخرج من الـ kernel، أو تعمل block، أو تعمل yield. فعلى CPU واحد، process واحدة بس بتبقى active جوه الـ kernel في أي وقت، والـ data بتاعة الـ kernel نفسه تقريبًا مفيهاش races. أما الـ preemptive kernel فيقدر يبدّل في نص الـ kernel code، فلازم يحمي الـ data بتاعته، بس ممكن يبقى responsive أكتر وأحسن لشغل الـ real-time."
+    },
+    {
+      "topic": "Software solutions",
+      "q": "In Solution 2, why is setting my flag before checking the other's flag a problem? It sounds safe.",
+      "q_ar": "في الـ Solution 2، ليه إني أرفع الـ flag بتاعي قبل ما أعمل check على الـ flag بتاع التانية يبقى مشكلة؟ شكله آمن.",
+      "a": "It is safe for mutual exclusion, but it can deadlock. If both processes set their flags before either checks, each sees the other's flag `true` and waits for it to drop, which never happens. Solution 3 swaps the order to avoid that, and then both can pass the check before either sets its flag, which breaks mutual exclusion instead.",
+      "a_ar": "هو آمن بالنسبة للـ mutual exclusion، بس ممكن يعمل deadlock. لو الـ processes الاتنين رفعوا الـ flags بتاعتهم قبل ما أي واحدة تعمل check، كل واحدة بتلاقي الـ flag بتاع التانية `true` وبتستناه ينزل، وده عمره ما بيحصل. الـ Solution 3 بيبدّل الترتيب عشان يتجنب ده، وساعتها الاتنين ممكن يعدّوا الـ check قبل ما أي واحدة ترفع الـ flag بتاعها، وده بيكسر الـ mutual exclusion بدل كده.",
+      "code": "/* Pi */ flag[i] = true;      /* Pj */ flag[j] = true;\n/* Pi */ while (flag[j]);     /* Pj */ while (flag[i]);   /* both spin forever */",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Software solutions",
+      "q": "In Peterson's solution, why does each process set `turn` to the **other** process?",
+      "q_ar": "في الـ Peterson's solution، ليه كل process بتحط `turn` على الـ process **التانية**؟",
+      "a": "It is a polite tie-breaker. If both processes want in at the same time, both write `turn`, and only the last write survives. The process that wrote last has handed the turn to the other one, so it waits and the other enters. If each process set `turn` to itself instead, a process arriving while the other is already inside would write `turn = i`, find `turn == j` false, and walk straight in: both would be in their critical sections, breaking mutual exclusion.",
+      "a_ar": "ده tie-breaker بالذوق. لو الـ processes الاتنين عايزين يدخلوا في نفس الوقت، الاتنين بيكتبوا في `turn`، وآخر كتابة بس هي اللي بتفضل. الـ process اللي كتبت الآخر تكون اتنازلت عن الدور للتانية، فبتستنى والتانية بتدخل. ولو كل process كانت بتحط `turn` على نفسها، الـ process اللي توصل والتانية جوه أصلًا هتكتب `turn = i`، وتلاقي `turn == j` بـ false، وتدخل على طول: والاتنين هيبقوا جوه الـ critical sections بتاعتهم، وده بيكسر الـ mutual exclusion."
+    },
+    {
+      "topic": "Software solutions",
+      "q": "Why does Peterson's solution need both `flag` and `turn`?",
+      "q_ar": "ليه الـ Peterson's solution محتاج `flag` و`turn` الاتنين؟",
+      "a": "`turn` alone is Solution 1: strict alternation, which fails progress when the other process doesn't want to enter. `flag` alone is Solution 2: it can deadlock when both raise their flags together. Peterson's solution waits only when the other process wants in (`flag[j]`) **and** it is the other's turn (`turn == j`), so a lone process enters at once and a tie is always broken.",
+      "a_ar": "الـ `turn` لوحده هو الـ Solution 1: يعني strict alternation، وده بيفشل في الـ progress لما الـ process التانية ماتبقاش عايزة تدخل. والـ `flag` لوحده هو الـ Solution 2: وده ممكن يعمل deadlock لما الاتنين يرفعوا الـ flags بتاعتهم مع بعض. الـ Peterson's solution بيستنى بس لما الـ process التانية تكون عايزة تدخل (`flag[j]`) **و**يكون الدور دورها (`turn == j`)، فالـ process اللي لوحدها بتدخل على طول، والتعادل دايمًا بيتفك.",
+      "code": "flag[i] = true;\nturn = j;\nwhile (flag[j] && turn == j);",
+      "codeLang": "text"
+    },
+    {
+      "topic": "Software solutions",
+      "q": "Does Peterson's solution still busy wait?",
+      "q_ar": "هو الـ Peterson's solution لسه بيعمل busy waiting؟",
+      "a": "Yes. A waiting process spins in `while (flag[j] && turn == j);`, using the CPU while it checks the same condition over and over. That is acceptable for a short critical section, but it wastes CPU time otherwise. Later lectures show tools where a waiting process can sleep instead.",
+      "a_ar": "آه. الـ process المستنية بتلف في `while (flag[j] && turn == j);`، وبتستخدم الـ CPU وهي بتعمل check على نفس الـ condition تاني وتالت. وده مقبول لو الـ critical section قصير، بس غير كده بيضيّع وقت CPU. والمحاضرات الجاية بتوري أدوات الـ process المستنية فيها تقدر تنام بدل كده."
+    },
+    {
+      "topic": "Software solutions",
+      "q": "Can Peterson's solution be used for three processes?",
+      "q_ar": "ينفع الـ Peterson's solution يتستخدم لتلات processes؟",
+      "a": "Not as written. `flag[2]` has one entry per process and `turn = j` means \"the other one\", which only makes sense with exactly two processes. There are generalizations for more processes, but they are different algorithms; the slides' version, and the test bank's questions, are about two.",
+      "a_ar": "مش بالشكل اللي هو مكتوب بيه. الـ `flag[2]` فيه entry واحد لكل process، و`turn = j` معناها \"التانية\"، وده ليه معنى بس مع اتنين processes بالظبط. فيه تعميمات لـ processes أكتر، بس دي algorithms مختلفة؛ والنسخة بتاعة الـ slides، وأسئلة الـ test bank، كلها عن اتنين."
+    },
+    {
+      "topic": "Modern hardware",
+      "q": "If Peterson's solution is correct, how can it fail on a real computer?",
+      "q_ar": "لو الـ Peterson's solution صح، إزاي ممكن يفشل على كمبيوتر حقيقي؟",
+      "a": "Its proof assumes that each process's loads and stores happen in the order written. Modern compilers and processors reorder independent memory accesses to run faster. `flag[i] = true` and `turn = j` write different variables, so they can be swapped, and with the swap both processes can be inside their critical sections at the same time.",
+      "a_ar": "الـ proof بتاعه بيفترض إن الـ loads والـ stores بتاعة كل process بتحصل بالترتيب اللي اتكتبت بيه. الـ compilers والـ processors الحديثة بتعيد ترتيب الـ memory accesses المستقلة عشان تشتغل أسرع. والـ `flag[i] = true` والـ `turn = j` بيكتبوا في variables مختلفة، فممكن يتبدّلوا، ومع التبديل ده الـ processes الاتنين ممكن يبقوا جوه الـ critical sections بتاعتهم في نفس الوقت."
+    },
+    {
+      "topic": "Modern hardware",
+      "q": "Why is reordering allowed at all if it breaks programs?",
+      "q_ar": "ليه إعادة الترتيب مسموحة أصلًا لو بتبوّظ البرامج؟",
+      "a": "Because it never changes the result of a **single** thread: the hardware and compiler only reorder accesses that don't depend on each other within that thread. The problem appears only when another thread watches those variables. Programs that share data between threads have to say where order matters, using the tools from the next lecture.",
+      "a_ar": "عشان عمرها ما بتغيّر النتيجة بتاعة **thread واحد**: الـ hardware والـ compiler بيعيدوا ترتيب الـ accesses اللي مش معتمدة على بعض جوه الـ thread ده بس. المشكلة بتظهر بس لما thread تاني يكون بيراقب الـ variables دي. والبرامج اللي بتشارك data بين threads لازم تقول فين الترتيب مهم، باستخدام الأدوات اللي في المحاضرة الجاية."
+    },
+    {
+      "topic": "Modern hardware",
+      "q": "What is a memory barrier, in one sentence?",
+      "q_ar": "إيه هو الـ memory barrier، في جملة واحدة؟",
+      "a": "It is an instruction that limits how the hardware may reorder memory operations around it; different kinds of barrier enforce different orderings. The slides conclude that Peterson's solution needs memory barriers to work on modern hardware, without showing where they go. Lecture 6 covers barriers in detail. In C, a working version would use atomic variables with strong enough ordering rather than plain variables plus barriers.",
+      "a_ar": "هو instruction بتحدد إزاي الـ hardware ممكن يعيد ترتيب الـ memory operations حواليها؛ وأنواع الـ barrier المختلفة بتفرض ترتيبات مختلفة. الـ slides بتوصل إن الـ Peterson's solution محتاج memory barriers عشان يشتغل على الـ hardware الحديث، من غير ما توري هيتحطوا فين. والمحاضرة 6 بتشرح الـ barriers بالتفصيل. وفي C، النسخة اللي تشتغل هتستخدم atomic variables بـ ordering قوي كفاية، بدل variables عادية ومعاها barriers."
+    }
+  ]
+}

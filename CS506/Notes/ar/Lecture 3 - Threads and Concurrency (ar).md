@@ -4,14 +4,14 @@ course: "CS506"
 lecture: 3
 date: 2026-12-15
 source: "Lecture 3 Threads and Concurrency.pdf"
-source_hash: 416b5d782cbb
+source_hash: 485fb667a273
 ---
 # المحاضرة 3: الـ Threads والـ Concurrency
 
 > [!summary] الفكرة في سطر واحد
 > الـ **thread** هو flow of execution واحد جوه الـ process. الـ threads بيشاركوا في الـ code، والـ data، والـ open files بتوع الـ process، وكل واحد فيهم ليه registers وprogram counter وstack بتوعه. على logical CPU واحد، الـ threads ممكن ياخدوا أدوار (**concurrency**). ومع كذا logical CPU، ممكن يتنفذوا في نفس الوقت (**parallelism**). والـ mapping من الـ user threads للـ **kernel threads** بيأثر على أنهي threads تقدر تكمّل شغل لما واحد فيهم يعمل block.
 
-اللي قبلها: [[Lecture 2 - Processes]]
+اللي قبلها: [[Lecture 2 - Processes]] · اللي بعدها: [[Lecture 4 - CPU Scheduling]]
 
 > [!info] المحتوى ده جاي منين
 > الأقسام ماشية ورا الـ slides (Chapter 4 في الكتاب)، والـ quiz بيغطي أسئلة الـ practice sheet من 1 لـ 33. الأمثلة اللي في الـ slides مكتوبة بـ C++، واتكتبت هنا تاني بـ C باستخدام POSIX threads (Pthreads)، وكل screenshot من الـ simulator متوصف بالكلام أو في جدول. الإضافات بتغطي الـ calls بتاعة Pthreads والـ error handling، والـ logical CPUs، والـ implementations بتاعة الـ thread libraries، والـ CPU affinity، وكل إضافة متوضحة في مكانها، ومعاها تصحيحات الـ slides.

@@ -23,7 +23,7 @@ export const COURSES: readonly Course[] = [
   {
     code: 'CS505',
     title: 'Data Structures',
-    description: 'Data structures in C++: pointers, classes, linked lists, stacks and queues.',
+    description: 'Data structures in C++: pointers, classes, linked lists, stacks, queues and trees.',
     lang: 'cpp',
     lectures: [
       { n: 1, title: 'Pointers' },
@@ -31,6 +31,7 @@ export const COURSES: readonly Course[] = [
       { n: 3, title: 'Linked List' },
       { n: 4, title: 'Stack' },
       { n: 5, title: 'Queue' },
+      { n: 6, title: 'Trees' },
     ],
   },
   {
@@ -42,6 +43,9 @@ export const COURSES: readonly Course[] = [
       { n: 1, title: 'Introduction' },
       { n: 2, title: 'Processes' },
       { n: 3, title: 'Threads and Concurrency' },
+      { n: 4, title: 'CPU Scheduling' },
+      { n: 5, title: 'Synchronization Tools Part 1' },
+      { n: 6, title: 'Synchronization Tools Part 2' },
     ],
   },
   {
@@ -57,6 +61,8 @@ export const COURSES: readonly Course[] = [
       { n: 5, title: 'Dijkstra' },
       { n: 6, title: 'Minimum Spanning Tree' },
       { n: 7, title: 'Bellman-Ford' },
+      { n: 8, title: 'Complexity' },
+      { n: 9, title: 'Divide and Conquer' },
     ],
   },
 ];

@@ -1,0 +1,613 @@
+{
+  "lecture": 9,
+  "questions": [
+    {
+      "id": "l9-merge-sort-idea",
+      "type": "mcq",
+      "topic": "Merge sort",
+      "prompt": "Which two facts make merge sort work?",
+      "options": [
+        "The minimum of a list can be found in one pass, and swapping two elements is `O(1)`",
+        "Every list has a median, and partitioning around it splits the list evenly",
+        "A sorted list has no inversions, and each shift removes one inversion",
+        "A list of one element is already sorted, and two sorted lists can be merged into one sorted list in a single pass"
+      ],
+      "answer": 3,
+      "explanation": "Merge sort cuts the list in half until the pieces have one element (sorted by definition), then rebuilds longer sorted lists by merging. Finding minimums is selection sort's idea, and removing inversions one shift at a time is insertion sort's.",
+      "explanation_ar": "الـ merge sort بيقطع الـ list نصين لحد ما كل حتة يبقى فيها element واحد (مترتبة من التعريف)، وبعدين بيبني lists مترتبة أطول تاني عن طريق الـ merge. إنك تدوّر على الـ minimums دي فكرة الـ selection sort، وإنك تشيل الـ inversions واحدة واحدة بـ shift دي فكرة الـ insertion sort."
+    },
+    {
+      "id": "l9-merge-sort-split",
+      "type": "mcq",
+      "topic": "Merge sort",
+      "prompt": "The slides' merge sort sorts `A[1 .. ⌈n/2⌉]` and `A[⌈n/2⌉ + 1 .. n]`. For `n = 7`, how many elements go into the left half?",
+      "options": [
+        "3",
+        "4",
+        "3 or 4, chosen at random",
+        "7"
+      ],
+      "answer": 1,
+      "explanation": "`⌈7/2⌉ = ⌈3.5⌉ = 4`, so the left half is `A[1 .. 4]` and the right half is `A[5 .. 7]` (3 elements). When `n` is odd, the left half gets the extra element.",
+      "explanation_ar": "`⌈7/2⌉ = ⌈3.5⌉ = 4`، فالنص الشمال هو `A[1 .. 4]` والنص اليمين هو `A[5 .. 7]` (3 elements). لما `n` يبقى فردي، النص الشمال بياخد الـ element الزيادة."
+    },
+    {
+      "id": "l9-merge-output",
+      "type": "output",
+      "topic": "Merge sort",
+      "prompt": "What does this code print?",
+      "code": "def merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    result.extend(left[i:])\n    result.extend(right[j:])\n    return result\n\nprint(merge([1, 4, 9], [2, 3, 10, 12]))",
+      "accept": [
+        "[1, 2, 3, 4, 9, 10, 12]",
+        "1,2,3,4,9,10,12",
+        "1 2 3 4 9 10 12"
+      ],
+      "explanation": "The merge compares the two fronts and copies the smaller each time: 1, 2, 3, 4, 9. Then `left` is exhausted, so `extend(right[j:])` copies the remaining `10, 12` without any comparisons.",
+      "explanation_ar": "الـ merge بيقارن الاتنين اللي في الأول وبينسخ الأصغر كل مرة: 1، 2، 3، 4، 9. بعد كده `left` بتخلص، فالـ `extend(right[j:])` بتنسخ الباقي `10, 12` من غير أي مقارنات."
+    },
+    {
+      "id": "l9-merge-comparisons",
+      "type": "mcq",
+      "topic": "Merge sort",
+      "prompt": "How many comparisons does merging `[1, 2, 3]` with `[4, 5, 6]` make (comparing the two front elements each time, and copying the rest once one list is empty)?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "explanation": "1 vs 4, 2 vs 4, 3 vs 4: the left list is then exhausted and 4, 5, 6 are copied without comparisons. When every element of one list is smaller than every element of the other, the merge makes exactly as many comparisons as the list holding the smaller values has elements. The worst case for 6 elements would be `6 − 1 = 5`.",
+      "explanation_ar": "1 مع 4، و2 مع 4، و3 مع 4: كده الـ list الشمال خلصت، و4 و5 و6 بيتنسخوا من غير مقارنات. لما كل element في list يبقى أصغر من كل element في التانية، الـ merge بيعمل عدد مقارنات بالظبط قد عدد الـ elements اللي في الـ list اللي فيها القيم الأصغر. أسوأ حالة لـ 6 elements كانت هتبقى `6 − 1 = 5`."
+    },
+    {
+      "id": "l9-merge-linear",
+      "type": "truefalse",
+      "topic": "Merge sort",
+      "prompt": "Merging two sorted lists with `n` elements in total takes `Θ(n)` time.",
+      "answer": true,
+      "explanation": "Each comparison outputs one element and the leftovers are copied once, so the merge touches every element a constant number of times: at most `n − 1` comparisons and `n` copies.",
+      "explanation_ar": "كل مقارنة بتطلّع element واحد، واللي بيفضل بيتنسخ مرة واحدة، فالـ merge بيلمس كل element عدد ثابت من المرات: `n − 1` مقارنة بالكتير و`n` نسخة."
+    },
+    {
+      "id": "l9-merge-sort-calls",
+      "type": "output",
+      "topic": "Merge sort",
+      "prompt": "How many times is `merge_sort` called in total (including the first call)?",
+      "code": "calls = 0\n\ndef merge_sort(A):\n    global calls\n    calls += 1\n    if len(A) <= 1:\n        return A\n    mid = (len(A) + 1) // 2\n    left = merge_sort(A[:mid])\n    right = merge_sort(A[mid:])\n    return sorted(left + right)   # stands in for merge\n\nmerge_sort([5, 3, 8, 1])\nprint(calls)",
+      "accept": [
+        "7"
+      ],
+      "explanation": "The call on `[5, 3, 8, 1]` makes two calls on `[5, 3]` and `[8, 1]`, and each of those makes two calls on single elements. That is `1 + 2 + 4 = 7` calls. In general, a nonempty list of `n` elements gives `2n − 1` calls: `n` leaves and `n − 1` calls that split.",
+      "explanation_ar": "الـ call على `[5, 3, 8, 1]` بتعمل اتنين calls على `[5, 3]` و`[8, 1]`، وكل واحدة منهم بتعمل اتنين calls على elements لوحدها. ده `1 + 2 + 4 = 7` من الـ calls. وبشكل عام، الـ list اللي مش فاضية وفيها `n` من الـ elements بتدي `2n − 1` من الـ calls: منهم `n` من الـ leaves و`n − 1` من الـ calls اللي بتقسم."
+    },
+    {
+      "id": "l9-merge-recurrence",
+      "type": "mcq",
+      "topic": "Recurrences",
+      "prompt": "Which recurrence describes merge sort's running time for `n > 1`?",
+      "options": [
+        "`T(n) = T(n/2) + Θ(1)`",
+        "`T(n) = 2T(n/2) + Θ(1)`",
+        "`T(n) = 2T(n/2) + Θ(n)`",
+        "`T(n) = T(n − 1) + Θ(n)`"
+      ],
+      "answer": 2,
+      "explanation": "Merge sort makes two recursive calls on halves (`2T(n/2)`) and then merges `n` elements (`Θ(n)`). `T(n/2) + Θ(1)` is binary search in the worst case, and `T(n − 1) + Θ(n)` describes selection sort (and insertion sort in the worst case), which place one element per pass.",
+      "explanation_ar": "الـ merge sort بيعمل اتنين recursive calls على النصين (`2T(n/2)`)، وبعدين بيعمل merge لـ `n` من الـ elements (`Θ(n)`). الـ `T(n/2) + Θ(1)` ده الـ binary search في أسوأ حالة، والـ `T(n − 1) + Θ(n)` بيوصف الـ selection sort (والـ insertion sort في أسوأ حالة)، ودول بيحطوا element واحد في كل pass."
+    },
+    {
+      "id": "l9-tree-level-cost",
+      "type": "mcq",
+      "topic": "Recursion tree",
+      "prompt": "In the recursion tree for `T(n) = 2T(n/2) + cn`, with `n` a power of 2, how much work is done on each level above the leaves?",
+      "options": [
+        "`cn/2ᵏ` on level `k`",
+        "`cn` on every level",
+        "`c · 2ᵏ` on level `k`",
+        "`cn²` on every level"
+      ],
+      "answer": 1,
+      "explanation": "Level `k` has `2ᵏ` calls, each on size `n/2ᵏ` doing `cn/2ᵏ` work. Multiplying gives `2ᵏ · cn/2ᵏ = cn`: twice as many calls, each half the size.",
+      "explanation_ar": "الـ level رقم `k` فيه `2ᵏ` من الـ calls، كل واحدة على حجم `n/2ᵏ` وبتعمل شغل `cn/2ᵏ`. لما تضربهم يطلع `2ᵏ · cn/2ᵏ = cn`: الـ calls ضعف العدد، وكل واحدة حجمها النص."
+    },
+    {
+      "id": "l9-tree-height",
+      "type": "mcq",
+      "topic": "Recursion tree",
+      "prompt": "In the recursion tree for `T(n) = 2T(n/2) + cn`, with `n` a power of 2, how many levels are there above the leaves, and how many leaves?",
+      "options": [
+        "`n` levels and `lg n` leaves",
+        "`lg n` levels and `lg n` leaves",
+        "`n/2` levels and `n` leaves",
+        "`lg n` levels and `n` leaves"
+      ],
+      "answer": 3,
+      "explanation": "Halving `n` reaches 1 after `lg n = log₂ n` halvings, so the height is `lg n`. The bottom level has `2^(lg n) = n` calls of size 1. The total is `cn · lg n + Θ(n) = Θ(n lg n)`. For other `n`, the height is `⌈log₂ n⌉`.",
+      "explanation_ar": "لو فضلت تقسم `n` على 2 هيوصل 1 بعد `lg n = log₂ n` مرة، فالارتفاع هو `lg n`. والـ level اللي تحت خالص فيه `2^(lg n) = n` من الـ calls حجمها 1. المجموع هو `cn · lg n + Θ(n) = Θ(n lg n)`. ولأي `n` تاني، الارتفاع بيبقى `⌈log₂ n⌉`."
+    },
+    {
+      "id": "l9-merge-sort-every-input",
+      "type": "truefalse",
+      "topic": "Recursion tree",
+      "prompt": "Merge sort takes `Θ(n log n)` time even when the input is already sorted.",
+      "answer": true,
+      "explanation": "Merge sort splits and merges the same way whatever the values are, so the recursion tree always has `lg n` levels of `Θ(n)` work. A sorted input only makes each merge use fewer comparisons; every element is still copied at every level.",
+      "explanation_ar": "الـ merge sort بيقسم ويعمل merge بنفس الطريقة مهما كانت القيم، فالـ recursion tree دايمًا فيها `lg n` من الـ levels كل واحد بشغل `Θ(n)`. الـ input المترتب بيخلي كل merge يستخدم مقارنات أقل بس، وكل element برضه بيتنسخ في كل level."
+    },
+    {
+      "id": "l9-dc-steps",
+      "type": "mcq",
+      "topic": "Divide and conquer",
+      "prompt": "What are the three steps of divide and conquer, in order?",
+      "options": [
+        "Sort, search, merge",
+        "Divide, combine, conquer",
+        "Divide, conquer, combine",
+        "Select, swap, repeat"
+      ],
+      "answer": 2,
+      "explanation": "Divide the problem into smaller instances of the same problem, conquer them by solving recursively (or directly when small enough), then combine their solutions into the solution of the original problem.",
+      "explanation_ar": "قسّم المسألة لنسخ أصغر من نفس المسألة (divide)، وحلها recursively (أو على طول لما تبقى صغيرة كفاية) (conquer)، وبعدين جمّع الحلول بتاعتها في حل المسألة الأصلية (combine)."
+    },
+    {
+      "id": "l9-dc-base-case",
+      "type": "mcq",
+      "topic": "Divide and conquer",
+      "prompt": "When the subproblems become small enough that the algorithm stops recursing and solves them directly, the recursion is said to...",
+      "options": [
+        "Overflow",
+        "Enter the recursive case",
+        "Combine",
+        "Bottom out at the base case"
+      ],
+      "answer": 3,
+      "explanation": "The slides say the recursion \"bottoms out\" when it reaches the base case. While subproblems are still large enough to solve recursively, the algorithm is in the recursive case. For merge sort, the base case is a list of length 1.",
+      "explanation_ar": "الـ slides بتقول إن الـ recursion بيوصل للقاع (\"bottoms out\") لما يوصل للـ base case. وطول ما الـ subproblems لسه كبيرة كفاية إنك تحلها recursively، الـ algorithm بيبقى في الـ recursive case. في الـ merge sort، الـ base case هو list طولها 1."
+    },
+    {
+      "id": "l9-dc-merge-combine",
+      "type": "truefalse",
+      "topic": "Divide and conquer",
+      "prompt": "In merge sort, merging two sorted lists counts as part of the **combine** step, even though merging is a different problem from sorting.",
+      "answer": true,
+      "explanation": "The slides say that subproblems which are not smaller copies of the original problem are solved as part of the combine step. Merging is exactly that: it is not sorting, but it is how merge sort combines the two sorted halves.",
+      "explanation_ar": "الـ slides بتقول إن الـ subproblems اللي مش نسخ أصغر من المسألة الأصلية بتتحل كجزء من خطوة الـ combine. والـ merge هو ده بالظبط: هو مش sort، بس هو الطريقة اللي الـ merge sort بيجمّع بيها النصين المترتبين."
+    },
+    {
+      "id": "l9-recurrence-parts",
+      "type": "mcq",
+      "topic": "Recurrences",
+      "prompt": "In `T(n) = a T(n/b) + f(n)`, what does `f(n)` stand for?",
+      "options": [
+        "The time of the base case",
+        "The time for the divide and combine steps together, everything a call does besides its recursive calls",
+        "The number of recursive calls",
+        "The size of each subproblem"
+      ],
+      "answer": 1,
+      "explanation": "`a` is the number of subproblems, `n/b` the size of each one, and `f(n)` the non-recursive work of one call: splitting the input and combining the answers. For merge sort, `f(n)` is the `Θ(n)` merge.",
+      "explanation_ar": "الـ `a` هو عدد الـ subproblems، والـ `n/b` هو حجم كل واحدة، والـ `f(n)` هو الشغل اللي مش recursive بتاع الـ call الواحدة: تقسيم الـ input وتجميع الإجابات. في الـ merge sort، الـ `f(n)` هو الـ merge اللي بياخد `Θ(n)`."
+    },
+    {
+      "id": "l9-recurrence-binary-search",
+      "type": "mcq",
+      "topic": "Recurrences",
+      "prompt": "A recursive function checks the middle of a sorted range in constant time, then makes **one** recursive call on half of the range. What is its worst-case recurrence?",
+      "options": [
+        "`T(n) = 2T(n/2) + c`",
+        "`T(n) = T(n − 1) + c`",
+        "`T(n) = T(n/2) + cn`",
+        "`T(n) = T(n/2) + c`"
+      ],
+      "answer": 3,
+      "explanation": "One call on size `n/2` gives one `T(n/2)` term, and the constant work outside the call gives `+ c`. This is recursive binary search, and the master theorem solves it to `O(log n)`.",
+      "explanation_ar": "الـ call الواحدة على حجم `n/2` بتدي term واحد هو `T(n/2)`، والشغل الثابت برا الـ call بيدي `+ c`. ده الـ binary search الـ recursive، والـ master theorem بيحله لـ `O(log n)`."
+    },
+    {
+      "id": "l9-master-case",
+      "type": "mcq",
+      "topic": "Master theorem",
+      "prompt": "In the master theorem for `T(n) = aT(n/b) + O(nᵈ)`, which general upper bound does the case `d = log_b a` give?",
+      "options": [
+        "`O(nᵈ)`",
+        "`O(nᵈ log n)`",
+        "`O(n^(log_b a))`",
+        "`O(log n)`"
+      ],
+      "answer": 1,
+      "explanation": "When `d = log_b a`, every level of the recursion tree does at most about `nᵈ` work and there are about `log n` levels, so the bound is `O(nᵈ log n)`. Merge sort (`a = 2`, `b = 2`, `d = 1`) is this case: `O(n log n)`. (For `d = 0` this reads `O(log n)`, but the general form is `O(nᵈ log n)`.)",
+      "explanation_ar": "لما `d = log_b a`، كل level في الـ recursion tree بيعمل حوالي `nᵈ` شغل بالكتير وفيه حوالي `log n` من الـ levels، فالـ bound هو `O(nᵈ log n)`. الـ merge sort (`a = 2`، و`b = 2`، و`d = 1`) هو الحالة دي: `O(n log n)`. (لما `d = 0` ده بيبقى `O(log n)`، بس الشكل العام هو `O(nᵈ log n)`.)"
+    },
+    {
+      "id": "l9-master-ex1",
+      "type": "mcq",
+      "topic": "Master theorem",
+      "prompt": "What is the tightest bound the master theorem gives for `T(n) = 4T(n/2) + O(n)`?",
+      "options": [
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`",
+        "`O(n⁴)`"
+      ],
+      "answer": 2,
+      "explanation": "`a = 4`, `b = 2`, `d = 1`, and `log₂ 4 = 2`. Since `d = 1 < 2`, the leaves dominate: `O(n^(log₂ 4)) = O(n²)`. This is the recurrence of the four-multiplication RecIntMult.",
+      "explanation_ar": "`a = 4`، و`b = 2`، و`d = 1`، و`log₂ 4 = 2`. وبما إن `d = 1 < 2`، الـ leaves هي اللي بتكسب: `O(n^(log₂ 4)) = O(n²)`. ده الـ recurrence بتاع الـ RecIntMult اللي بيعمل أربع ضربات."
+    },
+    {
+      "id": "l9-master-ex3",
+      "type": "mcq",
+      "topic": "Master theorem",
+      "prompt": "What is the tightest bound the master theorem gives for `T(n) = T(n/2) + O(1)`?",
+      "options": [
+        "`O(1)`",
+        "`O(log n)`",
+        "`O(n)`",
+        "`O(n log n)`"
+      ],
+      "answer": 1,
+      "explanation": "`a = 1`, `b = 2`, and `O(1) = O(n⁰)`, so `d = 0`. `log₂ 1 = 0 = d`, which gives `O(n⁰ log n) = O(log n)`. This is binary search.",
+      "explanation_ar": "`a = 1`، و`b = 2`، و`O(1) = O(n⁰)`، فـ `d = 0`. و`log₂ 1 = 0 = d`، وده بيدي `O(n⁰ log n) = O(log n)`. ده الـ binary search."
+    },
+    {
+      "id": "l9-master-ex4",
+      "type": "mcq",
+      "topic": "Master theorem",
+      "prompt": "What is the tightest bound the master theorem gives for `T(n) = 2T(n/2) + O(n²)`?",
+      "options": [
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`",
+        "`O(n² log n)`"
+      ],
+      "answer": 2,
+      "explanation": "`a = 2`, `b = 2`, `d = 2`, and `log₂ 2 = 1`. Since `d = 2 > 1`, the root's term dominates the upper-bound calculation: `O(nᵈ) = O(n²)`. `O(n² log n)` is also an upper bound, but a looser one.",
+      "explanation_ar": "`a = 2`، و`b = 2`، و`d = 2`، و`log₂ 2 = 1`. وبما إن `d = 2 > 1`، الـ term بتاع الـ root هو اللي بيكسب في حسبة الـ upper bound: `O(nᵈ) = O(n²)`. الـ `O(n² log n)` كمان upper bound، بس أوسع."
+    },
+    {
+      "id": "l9-master-new",
+      "type": "mcq",
+      "topic": "Master theorem",
+      "prompt": "What is the tightest bound the master theorem gives for `T(n) = 8T(n/2) + O(n²)`?",
+      "options": [
+        "`O(n²)`",
+        "`O(n² log n)`",
+        "`O(n³)`",
+        "`O(n⁸)`"
+      ],
+      "answer": 2,
+      "explanation": "`a = 8`, `b = 2`, `d = 2`, and `log₂ 8 = 3`. Since `d = 2 < 3`, the `n^(log₂ 8) = n³` leaves dominate: `O(n³)`.",
+      "explanation_ar": "`a = 8`، و`b = 2`، و`d = 2`، و`log₂ 8 = 3`. وبما إن `d = 2 < 3`، الـ leaves اللي عددها `n^(log₂ 8) = n³` هي اللي بتكسب: `O(n³)`."
+    },
+    {
+      "id": "l9-master-a-range",
+      "type": "truefalse",
+      "topic": "Master theorem",
+      "prompt": "In the master theorem, where `a` is the number of recursive calls, `a` can be any number greater than 0, such as `a = 0.5`.",
+      "answer": false,
+      "explanation": "`a` counts recursive calls, so it is a whole number of at least 1. One slide writes `a > 0`, but the slide before it states the correct condition, `a ≥ 1`.",
+      "explanation_ar": "الـ `a` بيعِد الـ recursive calls، فهو رقم صحيح أقل حاجة 1. فيه slide كاتبة `a > 0`، بس الـ slide اللي قبلها بتقول الشرط الصح، `a ≥ 1`."
+    },
+    {
+      "id": "l9-s4-boo-recurrence",
+      "type": "mcq",
+      "topic": "Recurrences",
+      "prompt": "Which base case and recurrence describe the running time of `boo(n)`? (Practice sheet Q4)",
+      "code": "int boo(int n) {\n    if (n < 2)\n        return n + 5;\n    else {\n        for (int i = 0; i < 1000; i++) {\n            print i\n        }\n        return n * boo(n / 2) + 4 * boo(n / 3);\n    }\n}",
+      "codeLang": "c",
+      "options": [
+        "`T(n) = c₁` for `n < 2`; `T(n) = n T(n/2) + 4T(n/3) + 1000` for `n ≥ 2`",
+        "`T(n) = c₁` for `n < 2`; `T(n) = T(n/2) + T(n/3) + c₂` for `n ≥ 2`",
+        "`T(n) = c₁` for `n < 2`; `T(n) = 2T(n/2) + c₂n` for `n ≥ 2`",
+        "`T(n) = c₁` for `n < 2`; `T(n) = T(n/2) + T(n/3) + 1000n` for `n ≥ 2`"
+      ],
+      "answer": 1,
+      "explanation": "For `n < 2` the function returns at once: a constant `c₁`. Otherwise it makes exactly two calls, on `n / 2` and `n / 3`, and does constant work besides them: the loop always runs 1000 times whatever `n` is, plus a couple of multiplications and an addition. The `n *` and `4 *` multiply the returned values; they are not extra calls.",
+      "explanation_ar": "لما `n < 2` الـ function بترجع على طول: ثابت `c₁`. غير كده بتعمل اتنين calls بالظبط، على `n / 2` و`n / 3`، وبتعمل شغل ثابت غيرهم: الـ loop دايمًا بتلف 1000 مرة مهما كان `n`، ومعاها ضربتين وجمعة. الـ `n *` والـ `4 *` بيضربوا في القيم اللي راجعة، ومش calls زيادة."
+    },
+    {
+      "id": "l9-s4-boo-master",
+      "type": "truefalse",
+      "topic": "Recurrences",
+      "prompt": "The master theorem from the slides can solve the recurrence for `boo(n)` from the previous question directly. (Practice sheet Q4)",
+      "answer": false,
+      "explanation": "The master theorem needs every subproblem to have the same size `n/b`. `boo` makes one call on `n/2` and one on `n/3`, so `T(n) = T(n/2) + T(n/3) + c₂` doesn't fit the form `aT(n/b) + O(nᵈ)`. The sheet doesn't ask you to solve it.",
+      "explanation_ar": "الـ master theorem محتاج كل الـ subproblems يبقى ليها نفس الحجم `n/b`. الـ `boo` بتعمل call على `n/2` وواحدة على `n/3`، فالـ `T(n) = T(n/2) + T(n/3) + c₂` مش ماشي على الشكل `aT(n/b) + O(nᵈ)`. والـ sheet مش طالب منك تحله."
+    },
+    {
+      "id": "l9-grade-school",
+      "type": "mcq",
+      "topic": "Integer multiplication",
+      "prompt": "About how does the work of the grade-school multiplication method grow with the number of digits `n`?",
+      "options": [
+        "`O(n)`",
+        "`O(n log n)`",
+        "`O(n²)`",
+        "`O(2ⁿ)`"
+      ],
+      "answer": 2,
+      "explanation": "Each of the `n` partial products takes `n` one-digit multiplications and up to `n` carry additions, about `2n²` operations, and adding the partial products costs about as much again. The slides total it as at most `4n²`, which is `O(n²)`.",
+      "explanation_ar": "كل partial product من الـ `n` بياخد `n` ضربة لـ digit واحد ولحد `n` جمعة للـ carries، يعني حوالي `2n²` من الـ operations، وجمع الـ partial products بيكلف حوالي نفس الكمية تاني. الـ slides بتجمّعها على إنها `4n²` بالكتير، وده `O(n²)`."
+    },
+    {
+      "id": "l9-split-output",
+      "type": "output",
+      "topic": "Integer multiplication",
+      "prompt": "What does this code print?",
+      "code": "x = 5678\na, b = divmod(x, 10 ** 2)\nprint(a, b)",
+      "accept": [
+        "56 78",
+        "56,78",
+        "(56, 78)"
+      ],
+      "explanation": "`divmod(x, 100)` returns the quotient and remainder of dividing by `10²`: `5678 // 100 = 56` and `5678 % 100 = 78`. That is the split `5678 = 56 · 10² + 78`, so `a = 56` and `b = 78`.",
+      "explanation_ar": "الـ `divmod(x, 100)` بترجّع خارج القسمة والباقي لما تقسم على `10²`: `5678 // 100 = 56` و`5678 % 100 = 78`. دي التقسيمة `5678 = 56 · 10² + 78`، فـ `a = 56` و`b = 78`."
+    },
+    {
+      "id": "l9-recintmult-formula",
+      "type": "mcq",
+      "topic": "Integer multiplication",
+      "prompt": "With `x = a · 10^(n/2) + b` and `y = c · 10^(n/2) + d`, which formula gives `x · y`?",
+      "options": [
+        "`ac · 10ⁿ + (ad + bc) · 10^(n/2) + bd`",
+        "`ac · 10^(n/2) + (ad + bc) · 10ⁿ + bd`",
+        "`(a + b)(c + d) · 10ⁿ`",
+        "`ac · 10ⁿ + bd`"
+      ],
+      "answer": 0,
+      "explanation": "Multiplying out gives `ac · 10ⁿ` (the two high parts), `ad · 10^(n/2) + bc · 10^(n/2)` (one high part times one low part) and `bd` (the two low parts). Dropping the middle term loses the cross products.",
+      "explanation_ar": "لما تفك الضرب بيطلع `ac · 10ⁿ` (الجزئين العاليين)، و`ad · 10^(n/2) + bc · 10^(n/2)` (جزء عالي في جزء واطي)، و`bd` (الجزئين الواطيين). لو شلت الـ term اللي في النص هتضيّع الـ cross products."
+    },
+    {
+      "id": "l9-recintmult-not-faster",
+      "type": "truefalse",
+      "topic": "Integer multiplication",
+      "prompt": "RecIntMult, which splits each number in half and makes four recursive multiplications `ac`, `ad`, `bc`, `bd`, is asymptotically faster than the grade-school method.",
+      "answer": false,
+      "explanation": "It still multiplies every digit of `x` by every digit of `y`: the bottom of its recursion has `4^(log₂ n) = n²` one-digit problems. Its recurrence `4T(n/2) + O(n)` solves to `O(n²)`, the same as school.",
+      "explanation_ar": "هو لسه بيضرب كل digit في `x` في كل digit في `y`: قاع الـ recursion بتاعه فيه `4^(log₂ n) = n²` مسألة من digit واحد. والـ recurrence بتاعه `4T(n/2) + O(n)` بيتحل لـ `O(n²)`، زي طريقة المدرسة بالظبط."
+    },
+    {
+      "id": "l9-one-digit-count",
+      "type": "mcq",
+      "topic": "Integer multiplication",
+      "prompt": "How many one-digit multiplications does RecIntMult make for two `n`-digit numbers, with `n` a power of 2?",
+      "options": [
+        "`n`",
+        "`n log₂ n`",
+        "`n²`",
+        "`4n`"
+      ],
+      "answer": 2,
+      "explanation": "Level `t` of the recursion has `4ᵗ` problems with `n/2ᵗ` digits. The size reaches 1 at `t = log₂ n`, where there are `4^(log₂ n) = (2^(log₂ n))² = n²` problems.",
+      "explanation_ar": "الـ level رقم `t` في الـ recursion فيه `4ᵗ` مسألة كل واحدة فيها `n/2ᵗ` من الـ digits. الحجم بيوصل 1 عند `t = log₂ n`، وهناك فيه `4^(log₂ n) = (2^(log₂ n))² = n²` مسألة."
+    },
+    {
+      "id": "l9-karatsuba-three",
+      "type": "mcq",
+      "topic": "Karatsuba",
+      "prompt": "Which three products does Karatsuba compute recursively?",
+      "options": [
+        "`ac`, `ad`, `bc`",
+        "`ac`, `bd`, `(a + b)(c + d)`",
+        "`ad`, `bc`, `(a + b)(c + d)`",
+        "`ac`, `bd`, `ad + bc`"
+      ],
+      "answer": 1,
+      "explanation": "The formula needs `ac`, `bd` and the sum `ad + bc`. Since `(a + b)(c + d) = ac + ad + bc + bd`, subtracting `ac` and `bd` leaves `ad + bc`, so the third product replaces two separate multiplications.",
+      "explanation_ar": "المعادلة محتاجة `ac` و`bd` ومجموع `ad + bc`. وبما إن `(a + b)(c + d) = ac + ad + bc + bd`، لما تطرح `ac` و`bd` بيفضل `ad + bc`، فالضربة التالتة بتاخد مكان ضربتين منفصلين."
+    },
+    {
+      "id": "l9-karatsuba-example",
+      "type": "mcq",
+      "topic": "Karatsuba",
+      "prompt": "For `x = 5678` and `y = 1234` (`a = 56`, `b = 78`, `c = 12`, `d = 34`), Karatsuba finds `ac = 672`, `bd = 2652` and `(a + b)(c + d) = 6164`. What is `ad + bc`?",
+      "options": [
+        "2840",
+        "3492",
+        "6164",
+        "9488"
+      ],
+      "answer": 0,
+      "explanation": "`ad + bc = 6164 − 672 − 2652 = 2840`. Check: `56 · 34 + 78 · 12 = 1904 + 936 = 2840`. The product is then `672 · 10⁴ + 2840 · 10² + 2652 = 7006652`.",
+      "explanation_ar": "`ad + bc = 6164 − 672 − 2652 = 2840`. للتأكد: `56 · 34 + 78 · 12 = 1904 + 936 = 2840`. وبعدين حاصل الضرب بيبقى `672 · 10⁴ + 2840 · 10² + 2652 = 7006652`."
+    },
+    {
+      "id": "l9-karatsuba-output",
+      "type": "output",
+      "topic": "Karatsuba",
+      "prompt": "What does this code print?",
+      "code": "def karatsuba(x, y):\n    if x < 10 or y < 10:\n        return x * y\n    n = max(len(str(x)), len(str(y)))\n    half = n // 2\n    a, b = divmod(x, 10 ** half)\n    c, d = divmod(y, 10 ** half)\n    ac = karatsuba(a, c)\n    bd = karatsuba(b, d)\n    pq = karatsuba(a + b, c + d)\n    return ac * 10 ** (2 * half) + (pq - ac - bd) * 10 ** half + bd\n\nprint(karatsuba(12, 34))",
+      "accept": [
+        "408"
+      ],
+      "explanation": "`a = 1`, `b = 2`, `c = 3`, `d = 4`. `ac = 3`, `bd = 8`, `(a + b)(c + d) = 3 · 7 = 21`, so `ad + bc = 21 − 3 − 8 = 10`. The result is `3 · 100 + 10 · 10 + 8 = 408`, which is `12 × 34`.",
+      "explanation_ar": "`a = 1`، و`b = 2`، و`c = 3`، و`d = 4`. و`ac = 3`، و`bd = 8`، و`(a + b)(c + d) = 3 · 7 = 21`، فـ `ad + bc = 21 − 3 − 8 = 10`. النتيجة هي `3 · 100 + 10 · 10 + 8 = 408`، وده `12 × 34`."
+    },
+    {
+      "id": "l9-karatsuba-time",
+      "type": "mcq",
+      "topic": "Karatsuba",
+      "prompt": "With numbers stored as arrays of digits, what is the tightest worst-case bound on Karatsuba's running time for two `n`-digit numbers?",
+      "options": [
+        "`O(n²)`",
+        "`O(n log n)`",
+        "`O(n^(log₃ 2))`",
+        "`O(n^(log₂ 3))`, about `O(n^1.585)`"
+      ],
+      "answer": 3,
+      "explanation": "Each call makes 3 recursive calls on about half-size numbers and does `O(n)` work, so in the idealized model `T(n) = 3T(n/2) + O(n)`. With `a = 3`, `b = 2`, `d = 1 < log₂ 3 ≈ 1.585`, the master theorem gives `O(n^(log₂ 3))`; the extra digit `a + b` can have only adds a constant to the size and doesn't change the exponent. `O(n²)` is also an upper bound, but a looser one. The slides round the exponent to 1.6.",
+      "explanation_ar": "كل call بتعمل 3 recursive calls على أرقام حجمها حوالي النص، وبتعمل شغل `O(n)`، ففي الـ model المثالي `T(n) = 3T(n/2) + O(n)`. ومع `a = 3`، و`b = 2`، و`d = 1 < log₂ 3 ≈ 1.585`، الـ master theorem بيدي `O(n^(log₂ 3))`، والـ digit الزيادة اللي ممكن يبقى في `a + b` بيزود constant بس على الحجم ومش بيغيّر الـ exponent. الـ `O(n²)` كمان upper bound، بس أوسع. والـ slides بتقرّب الـ exponent لـ 1.6."
+    },
+    {
+      "id": "l9-karatsuba-why",
+      "type": "truefalse",
+      "topic": "Karatsuba",
+      "prompt": "Karatsuba is faster than RecIntMult because it splits the numbers into smaller pieces than RecIntMult does.",
+      "answer": false,
+      "explanation": "Both split each number into two halves. Karatsuba is faster because it makes **three** recursive multiplications instead of four, which lowers `log_b a` from `log₂ 4 = 2` to `log₂ 3 ≈ 1.585`.",
+      "explanation_ar": "الاتنين بيقسموا كل رقم لنصين. الـ Karatsuba أسرع عشان بيعمل **تلات** ضربات recursive بدل أربعة، وده بيقلل `log_b a` من `log₂ 4 = 2` لـ `log₂ 3 ≈ 1.585`."
+    },
+    {
+      "id": "l9-s1-sorted",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "If the input is already sorted, what are the tightest worst-case bounds for insertion sort and merge sort? (Practice sheet Q1)",
+      "options": [
+        "Insertion `O(n²)`, merge `O(n log n)`",
+        "Both `O(n)`",
+        "Insertion `O(n log n)`, merge `O(n)`",
+        "Insertion `O(n)`, merge `O(n log n)`"
+      ],
+      "answer": 3,
+      "explanation": "On sorted input, each key in insertion sort is compared once with its left neighbor, which is not larger, so the inner loop body never runs: `O(n)`. Merge sort always splits and merges the same way, so it stays `O(n log n)`.",
+      "explanation_ar": "على الـ input المترتب، كل key في الـ insertion sort بيتقارن مرة واحدة بالـ neighbor اللي على شماله، واللي مش أكبر منه، فجسم الـ inner loop عمره ما بيتنفذ: `O(n)`. الـ merge sort دايمًا بيقسم ويعمل merge بنفس الطريقة، فبيفضل `O(n log n)`."
+    },
+    {
+      "id": "l9-s1-reversed",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "If the input is sorted in reverse (distinct values), what are the tightest worst-case bounds for insertion sort and merge sort? (Practice sheet Q1)",
+      "options": [
+        "Insertion `O(n)`, merge `O(n log n)`",
+        "Insertion `O(n²)`, merge `O(n log n)`",
+        "Insertion `O(n²)`, merge `O(n²)`",
+        "Both `O(n log n)`"
+      ],
+      "answer": 1,
+      "explanation": "With distinct values, each key is smaller than everything before it, so insertion sort shifts it past the whole sorted part: `n(n − 1)/2` shifts, `O(n²)`. Merge sort's time doesn't depend on the order of the input: `O(n log n)`.",
+      "explanation_ar": "لو القيم مختلفة، كل key بيبقى أصغر من كل اللي قبله، فالـ insertion sort بيزقه ورا الجزء المترتب كله: `n(n − 1)/2` من الـ shifts، يعني `O(n²)`. ووقت الـ merge sort مش معتمد على ترتيب الـ input: `O(n log n)`."
+    },
+    {
+      "id": "l9-s1-equal",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "On a list of `n` copies of the same number, insertion sort (with the test `A[j] > key`) runs in `O(n)` time. (Practice sheet Q1)",
+      "answer": true,
+      "explanation": "Equal is not greater, so `A[j] > key` fails at once: each key makes one comparison and stays where it is. That is `n − 1` comparisons, `O(n)`. Merge sort still takes `O(n log n)` on this input.",
+      "explanation_ar": "المساوي مش أكبر، فالـ `A[j] > key` بيفشل على طول: كل key بيعمل مقارنة واحدة ويفضل مكانه. ده `n − 1` مقارنة، يعني `O(n)`. والـ merge sort برضه بياخد `O(n log n)` على الـ input ده."
+    },
+    {
+      "id": "l9-s2-in-place",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "Which of these sorts are in place? (Practice sheet Q2)",
+      "options": [
+        "Merge sort only",
+        "All three: selection, insertion and merge sort",
+        "Selection sort and insertion sort",
+        "Insertion sort only"
+      ],
+      "answer": 2,
+      "explanation": "Selection and insertion sort rearrange the list using only `O(1)` extra memory. Merge sort's merge writes into a separate output list, which needs `Θ(n)` extra memory, so it is not in place.",
+      "explanation_ar": "الـ selection والـ insertion sort بيرتبوا الـ list باستخدام memory زيادة قدها `O(1)` بس. أما الـ merge بتاع الـ merge sort فبيكتب في output list منفصلة، ودي محتاجة memory زيادة `Θ(n)`، فهو مش in place."
+    },
+    {
+      "id": "l9-s2-snapshot-selection",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "An array is shown partway through one of selection, insertion or merge sort. Which sort's pattern does it show, as in the sheet's answer key? (Practice sheet Q2)",
+      "code": "01 02 04 64 12 08 35 09 51 07 77 33 44 19 25 85 98 13 27 56",
+      "codeLang": "text",
+      "options": [
+        "Selection sort",
+        "Insertion sort",
+        "Merge sort",
+        "None of them"
+      ],
+      "answer": 0,
+      "explanation": "The first three elements, `01 02 04`, are the three smallest values in the whole array, in order, and the rest is unsorted. Only selection sort fills the front with the overall minimums one by one.",
+      "explanation_ar": "أول تلات elements، `01 02 04`، هم أصغر تلات قيم في الـ array كلها، وبالترتيب، والباقي مش مترتب. الـ selection sort بس هو اللي بيملا الأول بالـ minimums بتوع الكل واحد واحد."
+    },
+    {
+      "id": "l9-s2-snapshot-merge",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "This array is shown partway through one of selection, insertion or merge sort. Which sort's pattern does it show, as in the sheet's answer key? (Practice sheet Q2)",
+      "code": "12 25 51 64 77 01 07 08 09 35 04 19 33 44 02 85 98 13 27 56",
+      "codeLang": "text",
+      "options": [
+        "Selection sort",
+        "Insertion sort",
+        "Merge sort",
+        "None of them"
+      ],
+      "answer": 2,
+      "explanation": "The 20 elements split into quarters of five: `12 25 51 64 77` and `01 07 08 09 35` are each sorted but not merged with each other, and the rest is not sorted yet. Separate sorted blocks are merge sort's pattern.",
+      "explanation_ar": "الـ 20 element بيتقسموا لأرباع كل واحد خمسة: `12 25 51 64 77` و`01 07 08 09 35` كل واحد فيهم مترتب بس ماتعملهمش merge مع بعض، والباقي لسه مش مترتب. الـ blocks المترتبة المنفصلة دي هي نمط الـ merge sort."
+    },
+    {
+      "id": "l9-s2-snapshot-insertion",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "This array is shown partway through one of selection, insertion or merge sort. Which sort's pattern does it show, as in the sheet's answer key? (Practice sheet Q2)",
+      "code": "12 25 51 64 77 08 35 09 01 07 04 33 44 19 02 85 98 13 27 56",
+      "codeLang": "text",
+      "options": [
+        "Selection sort",
+        "Insertion sort",
+        "Merge sort",
+        "None of them"
+      ],
+      "answer": 1,
+      "explanation": "The first five elements, `12 25 51 64 77`, are sorted but are not the smallest values (01 and 02 come later), and the rest is in its original order. That fits what insertion sort leaves after inserting the first five elements, which is the sheet's answer. It is a clue, not proof: merge sort right after finishing its first block of five would leave the same picture.",
+      "explanation_ar": "أول خمس elements، `12 25 51 64 77`، مترتبين بس مش هم أصغر القيم (01 و02 جايين بعدين)، والباقي بترتيبه الأصلي. ده ماشي مع اللي الـ insertion sort بيسيبه بعد ما يعمل insert لأول خمس elements، ودي إجابة الـ sheet. بس ده دليل مش إثبات: الـ merge sort بعد ما يخلص أول block فيه خمسة على طول هيسيب نفس الشكل."
+    },
+    {
+      "id": "l9-s3-selection",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "An organ-pipe array holds `1, 2, ..., n` followed by `n, ..., 2, 1` (length `2n`). As `n` grows, what is the leading term of the number of comparisons selection sort makes on it? (Practice sheet Q3)",
+      "code": "1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1",
+      "codeLang": "text",
+      "options": [
+        "`n²/2`",
+        "`n²`",
+        "`2n²`",
+        "`n log₂ n`"
+      ],
+      "answer": 2,
+      "explanation": "Selection sort makes `m(m − 1)/2` comparisons on any array of length `m`. With `m = 2n`, that is `2n(2n − 1)/2 = 2n² − n`, about `2n²`.",
+      "explanation_ar": "الـ selection sort بيعمل `m(m − 1)/2` مقارنة على أي array طولها `m`. ولما `m = 2n`، ده بيبقى `2n(2n − 1)/2 = 2n² − n`، يعني حوالي `2n²`."
+    },
+    {
+      "id": "l9-s3-insertion",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "On the same organ-pipe array, what is the leading term of the number of comparisons insertion sort makes? (Practice sheet Q3)",
+      "options": [
+        "`n`",
+        "`n²`",
+        "`2n²`",
+        "`n log₂ n`"
+      ],
+      "answer": 1,
+      "explanation": "Insertion sort's comparisons are the inversions plus about one stopping comparison per key. A value `i` in the right half is inverted with `n − i` larger values in the left half and the same number in the right half, so there are `0 + 2 + 4 + ... + 2(n − 1) = n(n − 1)` inversions. Adding `2n − 1` stopping comparisons gives `n² + n − 1`, about `n²`.",
+      "explanation_ar": "مقارنات الـ insertion sort هي الـ inversions زائد حوالي مقارنة توقيف واحدة لكل key. القيمة `i` اللي في النص اليمين معكوسة مع `n − i` قيمة أكبر منها في النص الشمال ونفس العدد في النص اليمين، فبيبقى فيه `0 + 2 + 4 + ... + 2(n − 1) = n(n − 1)` من الـ inversions. ولما تزود `2n − 1` مقارنة توقيف يطلع `n² + n − 1`، يعني حوالي `n²`."
+    },
+    {
+      "id": "l9-s3-merge",
+      "type": "mcq",
+      "topic": "Comparing sorts",
+      "prompt": "On the same organ-pipe array, with `n` a power of 2, what is the leading term of the number of comparisons merge sort makes? (Practice sheet Q3)",
+      "options": [
+        "`n log₂ n`",
+        "`2n log₂ n`",
+        "`n²`",
+        "`2n − 1`"
+      ],
+      "answer": 0,
+      "explanation": "Sorted and reversed halves only produce merges where one list is entirely smaller, so each merge stops after the list with the smaller values runs out, half its elements: `½ n log₂ n` for the sorted left half and the same for the reversed right half. The final merge interleaves `1..n` with `1..n` and costs `2n − 1`. The total, `n log₂ n + 2n − 1`, has leading term `n log₂ n`.",
+      "explanation_ar": "النصين المترتب والمعكوس مش بيطلّعوا غير merges فيها list أصغر كلها من التانية، فكل merge بيقف بعد ما الـ list اللي فيها القيم الأصغر تخلص، يعني نص الـ elements بتاعته: `½ n log₂ n` للنص الشمال المترتب ونفس العدد للنص اليمين المعكوس. وآخر merge بيداخل `1..n` مع `1..n` في بعض وبيكلف `2n − 1`. المجموع هو `n log₂ n + 2n − 1`، والـ leading term بتاعه هو `n log₂ n`."
+    },
+    {
+      "id": "l9-inversions-zero",
+      "type": "truefalse",
+      "topic": "Comparing sorts",
+      "prompt": "A sorted list has no inversions, and a reversed list of `m` distinct values has `m(m − 1)/2` inversions.",
+      "answer": true,
+      "explanation": "An inversion is a pair of positions `i < j` with `A[i] > A[j]`. In a sorted list no pair is out of order; in a reversed list of distinct values every one of the `m(m − 1)/2` pairs is. Insertion sort's work grows with the number of inversions.",
+      "explanation_ar": "الـ inversion هي pair من المواقع `i < j` فيها `A[i] > A[j]`. في الـ list المترتبة مفيش ولا pair مش في ترتيبه، وفي الـ list المعكوسة اللي قيمها مختلفة كل الـ pairs اللي عددها `m(m − 1)/2` مش في ترتيبها. وشغل الـ insertion sort بيكبر مع عدد الـ inversions."
+    }
+  ]
+}

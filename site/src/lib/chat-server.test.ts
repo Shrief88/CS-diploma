@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildTutorMessages,
   createThinkFilter,
+  DEFAULT_MODELS,
   geminiText,
   handleChatConfig,
   handleChatRequest,
@@ -13,8 +14,10 @@ import {
   validateChatPayload,
   validateOrigin,
   verifyTurnstile,
+  visitorDayHash,
   type AiBinding,
   type ChatEnv,
+  type D1Binding,
 } from './chat-server';
 import { parseSseChunk } from './chat-client';
 
@@ -491,5 +494,180 @@ describe('handleChatRequest', () => {
     const events = await readEvents(res);
     expect(textOf(events)).toBe('Partial');
     expect(events.at(-1)?.event).toBe('error');
+  });
+});
+
+function mockDb(onRun?: () => Promise<unknown>) {
+  const rows: { sql: string; values: unknown[] }[] = [];
+  const db: D1Binding = {
+    prepare(sql: string) {
+      return {
+        bind(...values: unknown[]) {
+          return {
+            async run() {
+              if (onRun) await onRun();
+              rows.push({ sql, values });
+              return { success: true };
+            },
+          };
+        },
+      };
+    },
+  };
+  return { db, rows };
+}
+
+describe('usage tracking (D1)', () => {
+  it('computes a daily-rotating 12-hex-char visitor hash and returns null without salt or headers', async () => {
+    expect(await visitorDayHash(null, null, '2026-12-18', 'salt')).toBeNull();
+    expect(await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-18')).toBeNull();
+    expect(await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-18', '   ')).toBeNull();
+    const h1 = await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-18', 'salt');
+    const h2 = await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-18', 'salt');
+    const nextDay = await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-19', 'salt');
+    const otherSalt = await visitorDayHash('1.2.3.4', 'Mozilla/5.0', '2026-12-18', 'other');
+
+    expect(h1).toMatch(/^[0-9a-f]{12}$/);
+    expect(h1).toBe(h2);
+    expect(h1).not.toBe(nextDay);
+    expect(h1).not.toBe(otherSalt);
+  });
+
+  it('records a 200 event via waitUntil without blocking the response', async () => {
+    const { fetch } = mockFetch({ 'api.groq.com': () => sse([openai('Answer')]) });
+    const { db, rows } = mockDb();
+    const pending: Promise<unknown>[] = [];
+    const now = () => new Date('2026-12-18T12:00:00Z');
+
+    const res = await handleChatRequest(
+      chatRequest(payload(), { headers: { 'CF-Connecting-IP': '1.2.3.4', 'User-Agent': 'TestUA' } }),
+      { GROQ_API_KEY: 'q', DB: db, ANALYTICS_SALT: 's' },
+      { fetch, waitUntil: (p) => pending.push(p), now },
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+
+    const expectedHash = await visitorDayHash('1.2.3.4', 'TestUA', '2026-12-18', 's');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].sql).toContain('INSERT INTO chat_events');
+    expect(rows[0].values).toEqual([
+      'CS505',
+      1,
+      'notes',
+      '1. Values, objects and addresses',
+      'en',
+      'groq',
+      DEFAULT_MODELS.groq,
+      200,
+      expectedHash,
+    ]);
+  });
+
+  it('records a 503 event with provider none and model null when all providers fail', async () => {
+    const { fetch } = mockFetch({ 'api.groq.com': () => new Response('down', { status: 503 }) });
+    const { db, rows } = mockDb();
+    const pending: Promise<unknown>[] = [];
+
+    const res = await handleChatRequest(
+      chatRequest(payload()),
+      { GROQ_API_KEY: 'q', DB: db },
+      { fetch, waitUntil: (p) => pending.push(p) },
+    );
+    expect(res.status).toBe(503);
+    await Promise.all(pending);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].values).toEqual([
+      'CS505',
+      1,
+      'notes',
+      '1. Values, objects and addresses',
+      'en',
+      'none',
+      null,
+      503,
+      null,
+    ]);
+  });
+
+  it('does not record rejected requests (bad origin, invalid payload, disabled)', async () => {
+    const { fetch } = mockFetch({});
+    const { db, rows } = mockDb();
+    const pending: Promise<unknown>[] = [];
+    const waitUntil = (p: Promise<unknown>) => pending.push(p);
+
+    await handleChatRequest(
+      chatRequest(payload(), { origin: 'https://evil.example' }),
+      { DB: db },
+      { fetch, waitUntil },
+    );
+    await handleChatRequest(chatRequest('{bad'), { DB: db }, { fetch, waitUntil });
+    await handleChatRequest(chatRequest(payload()), { CHAT_DISABLED: 'true', DB: db }, { fetch, waitUntil });
+    await Promise.all(pending);
+
+    expect(pending).toHaveLength(0);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('fails open when D1 throws so the chat stream still succeeds', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { fetch } = mockFetch({ 'api.groq.com': () => sse([openai('Still works')]) });
+    const { db } = mockDb(async () => {
+      throw new Error('D1 unavailable');
+    });
+    const pending: Promise<unknown>[] = [];
+
+    const res = await handleChatRequest(
+      chatRequest(payload()),
+      { GROQ_API_KEY: 'q', DB: db },
+      { fetch, waitUntil: (p) => pending.push(p) },
+    );
+    expect(res.status).toBe(200);
+    expect(textOf(await readEvents(res))).toBe('Still works');
+    await expect(Promise.all(pending)).resolves.toBeDefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('chat_analytics_error'));
+    warn.mockRestore();
+  });
+
+  it('skips D1 recording for unknown courses or lectures and normalizes valid course case', async () => {
+    const { fetch } = mockFetch({ 'api.groq.com': () => sse([openai('Answer')]) });
+    const { db, rows } = mockDb();
+    const pending: Promise<unknown>[] = [];
+    const waitUntil = (p: Promise<unknown>) => pending.push(p);
+
+    // Fake / off-site course and out-of-range lecture should still answer but not pollute D1.
+    const fakeCourseRes = await handleChatRequest(
+      chatRequest(payload({ context: { ...payload().context, course: '/evil.example' } })),
+      { GROQ_API_KEY: 'q', DB: db, ANALYTICS_SALT: 's' },
+      { fetch, waitUntil },
+    );
+    expect(fakeCourseRes.status).toBe(200);
+    await fakeCourseRes.text();
+
+    const fakeLectureRes = await handleChatRequest(
+      chatRequest(payload({ context: { ...payload().context, lecture: 999 } })),
+      { GROQ_API_KEY: 'q', DB: db, ANALYTICS_SALT: 's' },
+      { fetch, waitUntil },
+    );
+    expect(fakeLectureRes.status).toBe(200);
+    await fakeLectureRes.text();
+
+    // Lowercase known course is normalized to uppercase; missing ANALYTICS_SALT writes null hash.
+    const lowerRes = await handleChatRequest(
+      chatRequest(payload({ context: { ...payload().context, course: 'cs505' } }), {
+        headers: { 'CF-Connecting-IP': '1.2.3.4', 'User-Agent': 'TestUA' },
+      }),
+      { GROQ_API_KEY: 'q', DB: db },
+      { fetch, waitUntil },
+    );
+    expect(lowerRes.status).toBe(200);
+    await lowerRes.text();
+
+    await Promise.all(pending);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].values[0]).toBe('CS505');
+    expect(rows[0].values[8]).toBeNull();
   });
 });

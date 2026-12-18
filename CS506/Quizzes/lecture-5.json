@@ -1,0 +1,629 @@
+{
+  "lecture": 5,
+  "questions": [
+    {
+      "id": "l5-interrupt-anywhere",
+      "type": "truefalse",
+      "topic": "Race condition",
+      "prompt": "A process can be preempted only between two C statements, so it can never be stopped in the middle of `counter++` on a plain shared integer.",
+      "answer": false,
+      "explanation": "An interrupt can arrive between any two **machine instructions**, and the slides model `counter++` as three of them (load, add, store). The process can be stopped after the load and before the store, which is exactly what makes the race possible.",
+      "explanation_ar": "الـ interrupt ممكن ييجي بين أي اتنين **machine instructions**، والـ slides بتعتبر `counter++` تلاتة منهم (load، وadd، وstore). فالـ process ممكن تقف بعد الـ load وقبل الـ store، وده بالظبط اللي بيخلي الـ race ممكن."
+    },
+    {
+      "id": "l5-s1-count-atomic",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "Assume `count` is a variable name. Which of the following operations is atomic? (Practice sheet Q1)",
+      "options": [
+        "`count++`",
+        "`count--`",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 3,
+      "explanation": "On a plain shared integer, the slides model each as a load into a register, an add or subtract, and a store back. A context switch can fall between those steps, so neither is atomic, and an increment and a decrement that overlap can lose one of the updates.",
+      "explanation_ar": "على integer عادي مشترك، الـ slides بتعتبر كل واحدة فيهم load في register، وبعدين add أو subtract، وبعدين store تاني. والـ context switch ممكن ييجي بين الخطوات دي، فولا واحدة فيهم atomic، والـ increment والـ decrement لو اتداخلوا ممكن يضيّعوا update من الاتنين."
+    },
+    {
+      "id": "l5-s2-race-true",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "Which of the following is true for a race condition? (Practice sheet Q2)",
+      "options": [
+        "It occurs where several processes access and manipulate the same data concurrently",
+        "When it occurs, the outcome of the execution depends on the particular order in which the access takes place",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "The definition has two parts: several processes access and change the **same data** concurrently, and the **result depends on the order** of those accesses. Both statements are true.",
+      "explanation_ar": "التعريف ليه جزئين: كذا process بيوصلوا لـ **نفس الـ data** ويغيّروها concurrently، و**النتيجة بتعتمد على ترتيب** الـ accesses دي. فالجملتين الاتنين صح."
+    },
+    {
+      "id": "l5-s15-race-definition",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "Which description best explains what a race condition is? (Practice sheet Q15)",
+      "options": [
+        "Two processes compete for the CPU and the faster one finishes first",
+        "Several processes access and manipulate the same data concurrently, and the outcome depends on the order in which the accesses take place",
+        "A process waits forever for a resource held by another process",
+        "The scheduler picks the process with the shortest burst first"
+      ],
+      "answer": 1,
+      "explanation": "A race is about **shared data** and **order dependence**: the final value depends on how the processes' steps interleave. Waiting forever for another process is a deadlock, and CPU competition by itself is just scheduling.",
+      "explanation_ar": "الـ race موضوعه **الـ shared data** و**الاعتماد على الترتيب**: القيمة النهائية بتعتمد على إزاي خطوات الـ processes بتتداخل. أما إنك تستنى process تانية للأبد فده deadlock، والتنافس على الـ CPU لوحده ده مجرد scheduling."
+    },
+    {
+      "id": "l5-s19-corrupt",
+      "type": "truefalse",
+      "topic": "Race condition",
+      "prompt": "Race conditions can result in corrupted values of shared data. (Practice sheet Q19)",
+      "answer": true,
+      "explanation": "In the bounded-buffer race, one produce and one consume should leave `counter` unchanged, but a lost update leaves it one higher or one lower, so it no longer matches the number of items in the buffer.",
+      "explanation_ar": "في الـ race بتاع الـ bounded buffer، produce واحد وconsume واحد المفروض يسيبوا `counter` زي ما هو، بس الـ lost update بيسيبه زيادة واحد أو ناقص واحد، فماعادش مطابق لعدد الـ items اللي في الـ buffer."
+    },
+    {
+      "id": "l5-race-trace-swap",
+      "type": "output",
+      "topic": "Race condition",
+      "prompt": "Given the three-step breakdown of `counter++` (producer) and `counter--` (consumer) below, start with `counter = 5` and run S0, S1, S2, S3, S5, S4 (the consumer stores before the producer). What is the final value of `counter`?",
+      "code": "S0: producer  register1 = counter\nS1: producer  register1 = register1 + 1\nS2: consumer  register2 = counter\nS3: consumer  register2 = register2 - 1\nS4: producer  counter = register1\nS5: consumer  counter = register2",
+      "codeLang": "text",
+      "accept": [
+        "6"
+      ],
+      "explanation": "Both processes load 5. The consumer stores 4 (S5), then the producer stores its 6 (S4), overwriting the 4. The last store wins, so `counter` is 6 instead of the correct 5.",
+      "explanation_ar": "الـ processes الاتنين بيعملوا load لـ 5. الـ consumer بيخزن 4 (S5)، وبعدين الـ producer بيخزن الـ 6 بتاعته (S4)، فبيكتب فوق الـ 4. آخر store هو اللي بيكسب، فـ `counter` بيبقى 6 بدل الـ 5 الصح."
+    },
+    {
+      "id": "l5-simulator-trace",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "In the simulator, `count = 2`. The consumer loads `count`, then the producer loads, increments and stores `count`, and finally the consumer decrements its loaded value and stores it. What is `count` at the end?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "The consumer loaded 2 before the producer stored 3. Its decrement gives 1, and storing 1 overwrites the producer's 3. One produce and one consume should give 2, but the consumer's stale copy wins.",
+      "explanation_ar": "الـ consumer عمل load لـ 2 قبل ما الـ producer يخزن 3. الـ decrement بتاعه بيدي 1، وتخزين الـ 1 بيكتب فوق الـ 3 بتاعة الـ producer. produce واحد وconsume واحد المفروض يدّوا 2، بس النسخة القديمة اللي مع الـ consumer هي اللي بتكسب."
+    },
+    {
+      "id": "l5-simulator-sequential",
+      "type": "truefalse",
+      "topic": "Race condition",
+      "prompt": "In the bounded-buffer example starting with `count = 0`, when the producer produces two items one after the other and the consumer does nothing, `count` correctly goes from 0 to 2.",
+      "answer": true,
+      "explanation": "A race needs **overlapping** updates. Each increment finishes its load, add and store before the next one starts, so no update is lost. The slides show this run first, before the interleaved one that goes wrong.",
+      "explanation_ar": "الـ race محتاج updates **متداخلة**. كل increment بيخلص الـ load والـ add والـ store بتوعه قبل ما اللي بعده يبدأ، فمفيش update بيضيع. والـ slides بتعرض الـ run دي الأول، قبل الـ run المتداخلة اللي بتبوظ."
+    },
+    {
+      "id": "l5-s28-producer-consumer-race",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "In the producer-consumer problem, a race condition can occur when: (Practice sheet Q28)",
+      "options": [
+        "The producer is faster than the consumer",
+        "Both processes update the shared count variable without proper synchronization",
+        "The buffer is full",
+        "The buffer is empty"
+      ],
+      "answer": 1,
+      "explanation": "A full or empty buffer and different speeds only make one side wait in its `while` loop; they aren't races by themselves. The race comes from `counter++` and `counter--` interleaving their load-change-store steps on the same variable. (A full solution must also coordinate the successful availability check, the slot access and the count update, since the slides change `counter` before touching the slot, while leaving the other side free to run when the check fails.)",
+      "explanation_ar": "الـ buffer المليان أو الفاضي، واختلاف السرعات، كل ده بيخلي ناحية واحدة تستنى في الـ `while` loop بتاعتها وخلاص؛ ودول مش races في حد ذاتهم. الـ race جاي من إن `counter++` و`counter--` بيخلطوا خطوات الـ load والتغيير والـ store بتاعتهم على نفس الـ variable. (الحل الكامل لازم كمان ينسّق الـ availability check لما ينجح، والـ access للـ slot، والـ update بتاع الـ count، عشان الـ slides بتغيّر `counter` قبل ما تلمس الـ slot، وفي نفس الوقت يسيب الناحية التانية حرة تشتغل لما الـ check يفشل.)"
+    },
+    {
+      "id": "l5-s30-count-prone",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "In the bounded buffer problem, which shared variable is particularly prone to race conditions? (Practice sheet Q30)",
+      "options": [
+        "The buffer array itself",
+        "The `in` and `out` indices",
+        "The `count` variable",
+        "The buffer size constant"
+      ],
+      "answer": 2,
+      "explanation": "`count` is the only variable that **both** processes modify (the producer increments it, the consumer decrements it). `in` is changed only by the producer, `out` only by the consumer, and `BUFFER_SIZE` never changes.",
+      "explanation_ar": "الـ `count` هو الـ variable الوحيد اللي الـ processes **الاتنين** بيغيّروا فيه (الـ producer بيعمله increment، والـ consumer بيعمله decrement). أما `in` فالـ producer بس هو اللي بيغيّره، و`out` الـ consumer بس، و`BUFFER_SIZE` عمره ما بيتغيّر."
+    },
+    {
+      "id": "l5-pid-race",
+      "type": "mcq",
+      "topic": "Race condition",
+      "prompt": "Processes P0 and P1 call `fork()` at the same time, and the kernel's `next_available_pid` is 2615. Without any protection on that variable, what can go wrong?",
+      "options": [
+        "Both `fork()` calls fail and return -1",
+        "The same pid 2615 is assigned to two different child processes",
+        "P1's child gets pid 2614",
+        "The kernel deadlocks"
+      ],
+      "answer": 1,
+      "explanation": "Both requests can read 2615 before either one advances the variable, so both children get pid 2615. Kernel data is shared by every process that makes system calls, so the kernel needs critical-section protection too.",
+      "explanation_ar": "الطلبين الاتنين ممكن يقروا 2615 قبل ما أي واحد فيهم يزوّد الـ variable، فالـ children الاتنين بياخدوا pid رقمه 2615. والـ kernel data مشتركة بين كل process بتعمل system calls، فالـ kernel محتاج حماية الـ critical section هو كمان."
+    },
+    {
+      "id": "l5-s3-cooperating",
+      "type": "mcq",
+      "topic": "Critical-section problem",
+      "prompt": "Which of the following actions should be performed among cooperating processes? (Practice sheet Q3)",
+      "options": [
+        "Process synchronization",
+        "Coordination",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "Cooperating processes share data, so they need synchronization to keep it consistent, and they must coordinate the order they run in (a consumer waits for the producer, for example). Both are required.",
+      "explanation_ar": "الـ cooperating processes بتشارك في data، فمحتاجة synchronization عشان الـ data تفضل consistent، ولازم تنسّق الترتيب اللي بتشتغل بيه (مثلًا الـ consumer بيستنى الـ producer). فالاتنين مطلوبين."
+    },
+    {
+      "id": "l5-s4-critical-section",
+      "type": "mcq",
+      "topic": "Critical-section problem",
+      "prompt": "In ________, the process may be changing common variables, updating a table, writing a file, and so on. (Practice sheet Q4)",
+      "options": [
+        "entry section",
+        "critical section",
+        "exit section",
+        "remainder section"
+      ],
+      "answer": 1,
+      "explanation": "The critical section is the code that touches shared data, and changing common variables, updating a table or writing a file are the slides' own examples of it.",
+      "explanation_ar": "الـ critical section هو الكود اللي بيلمس الـ shared data، وتغيير الـ variables المشتركة، وتحديث جدول، والكتابة في ملف، دي الأمثلة اللي الـ slides نفسها بتديها عليه."
+    },
+    {
+      "id": "l5-s5-entry-section",
+      "type": "mcq",
+      "topic": "Critical-section problem",
+      "prompt": "In ________, the process requests permission to access and modify variables shared with others. (Practice sheet Q5)",
+      "options": [
+        "exit section",
+        "remainder section",
+        "critical section",
+        "entry section"
+      ],
+      "answer": 3,
+      "explanation": "The entry section comes right before the critical section and decides whether the process may go in. The exit section comes right after it and announces that the process has left.",
+      "explanation_ar": "الـ entry section بييجي قبل الـ critical section على طول، وبيقرر إذا كانت الـ process تقدر تدخل ولا لأ. أما الـ exit section فبييجي بعده على طول، وبيعلن إن الـ process خرجت."
+    },
+    {
+      "id": "l5-cs-structure",
+      "type": "mcq",
+      "topic": "Critical-section problem",
+      "prompt": "What is the order of the parts in the general structure of a process Pi in the critical-section problem?",
+      "options": [
+        "critical section, entry section, exit section, remainder section",
+        "entry section, critical section, exit section, remainder section",
+        "entry section, remainder section, critical section, exit section",
+        "remainder section, exit section, critical section, entry section"
+      ],
+      "answer": 1,
+      "explanation": "Inside `while (true)`, the process asks permission (entry section), uses the shared data (critical section), announces that it left (exit section), and then does its other work (remainder section).",
+      "explanation_ar": "جوه `while (true)`، الـ process بتطلب إذن (الـ entry section)، وبتستخدم الـ shared data (الـ critical section)، وبتعلن إنها خرجت (الـ exit section)، وبعدين بتعمل باقي شغلها (الـ remainder section)."
+    },
+    {
+      "id": "l5-s16-cs-problem",
+      "type": "mcq",
+      "topic": "Critical-section problem",
+      "prompt": "What is the critical-section problem? (Practice sheet Q16)",
+      "options": [
+        "Finding the longest critical section in a program so it can be removed",
+        "Designing a protocol that processes follow so that when one process is executing in its critical section, no other process is executing in its own",
+        "Scheduling the process with the shortest critical section first",
+        "Making every instruction in a program atomic"
+      ],
+      "answer": 1,
+      "explanation": "A critical section is where shared data is accessed and a race could happen. The problem is to design the entry and exit protocol so processes can share that data cooperatively, one at a time in the critical section.",
+      "explanation_ar": "الـ critical section هو المكان اللي فيه الـ shared data بيتوصل لها وممكن يحصل race. والمشكلة هي إنك تصمم الـ protocol بتاع الدخول والخروج عشان الـ processes تقدر تشارك الـ data دي بالتعاون، واحدة بس في المرة جوه الـ critical section."
+    },
+    {
+      "id": "l5-s6-mutual-exclusion",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Which of the critical-section problem's requirements ensures only one process is active in its critical section at a time? (Practice sheet Q6)",
+      "options": [
+        "mutual exclusion",
+        "progress",
+        "bounded waiting",
+        "none of the above"
+      ],
+      "answer": 0,
+      "explanation": "Mutual exclusion: if Pi is executing in its critical section, no other process can be executing in its critical section.",
+      "explanation_ar": "الـ Mutual exclusion: لو Pi بتنفذ الـ critical section بتاعها، مفيش أي process تانية ينفع تكون بتنفذ الـ critical section بتاعها."
+    },
+    {
+      "id": "l5-s7-progress",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Which of the critical-section problem's requirements ensures programs will cooperatively determine what process will next enter its critical section? (Practice sheet Q7)",
+      "options": [
+        "mutual exclusion",
+        "bounded waiting",
+        "progress",
+        "none of the above"
+      ],
+      "answer": 2,
+      "explanation": "Progress: when the critical section is free and some processes want in, the processes not in their remainder sections decide who enters next, and that decision can't be postponed indefinitely.",
+      "explanation_ar": "الـ Progress: لما الـ critical section يبقى فاضي وفيه processes عايزة تدخل، الـ processes اللي مش في الـ remainder sections بتاعتها هي اللي بتقرر مين يدخل بعد كده، والقرار ده ماينفعش يتأجل لأجل غير مسمى."
+    },
+    {
+      "id": "l5-s8-bounded-waiting",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Which of the critical-section problem's requirements limits how many times other processes can enter their critical sections after a process has asked to enter and before it gets in? (Practice sheet Q8)",
+      "options": [
+        "mutual exclusion",
+        "progress",
+        "none of the above",
+        "bounded waiting"
+      ],
+      "answer": 3,
+      "explanation": "Bounded waiting puts a limit on the number of other entries that can happen while a process waits. The test bank words this as limiting the time a program waits, but strictly the bound is on a count of entries, not on elapsed time, and on its own it doesn't promise the process ever gets in.",
+      "explanation_ar": "الـ bounded waiting بيحط حد أقصى لعدد الدخلات التانية اللي ممكن تحصل والـ process مستنية. الـ test bank بيصيغه على إنه بيحدد الوقت اللي البرنامج بيستناه، بس بالظبط الحد ده على عدد دخلات، مش على الوقت اللي عدّى، ولوحده مابيوعدش إن الـ process هتدخل أصلًا."
+    },
+    {
+      "id": "l5-s17-three-conditions",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Which three conditions must a solution to the critical-section problem satisfy? (Practice sheet Q17)",
+      "options": [
+        "Mutual exclusion, progress and bounded waiting",
+        "Mutual exclusion, atomicity and fairness",
+        "Progress, priority and preemption",
+        "Busy waiting, progress and bounded waiting"
+      ],
+      "answer": 0,
+      "explanation": "The three requirements are mutual exclusion (one at a time), progress (a free critical section is handed out without indefinite delay) and bounded waiting (a limit on how often others can go first).",
+      "explanation_ar": "التلات requirements هما الـ mutual exclusion (واحدة في المرة)، والـ progress (الـ critical section الفاضي بيتدي لحد من غير تأجيل لأجل غير مسمى)، والـ bounded waiting (حد أقصى لعدد المرات اللي الباقيين ممكن يدخلوا فيها قبلك)."
+    },
+    {
+      "id": "l5-s24-not-requirement",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Which of the following is NOT a requirement for a solution to the critical-section problem? (Practice sheet Q24)",
+      "options": [
+        "Mutual Exclusion",
+        "Progress",
+        "Bounded Waiting",
+        "Starvation Freedom"
+      ],
+      "answer": 3,
+      "explanation": "The three formal requirements are mutual exclusion, progress and bounded waiting. Freedom from starvation follows from bounded waiting, but it isn't listed as a separate requirement.",
+      "explanation_ar": "التلات requirements الرسمية هما الـ mutual exclusion، والـ progress، والـ bounded waiting. والتحرر من الـ starvation نتيجة للـ bounded waiting، بس مش مذكور كـ requirement منفصل."
+    },
+    {
+      "id": "l5-s9-implication",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Read bounded waiting as the test bank does: every request is eventually granted after a limited number of other entries. Which of the following is true regarding the requirements for the solutions to the critical-section problem? (Practice sheet Q9)",
+      "options": [
+        "Mutual exclusion implies progress",
+        "Progress implies bounded waiting",
+        "Bounded waiting implies progress",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "This is the test bank's answer, and it relies on reading bounded waiting as \"every request is eventually granted after a limited number of other entries\": then a free critical section can't be left empty forever, so progress holds. Mutual exclusion doesn't imply progress (Solution 1), and progress doesn't stop one process from being passed over forever. Taken word for word, strict alternation meets the bound but fails progress, so remember the key's reading.",
+      "explanation_ar": "دي إجابة الـ test bank، ومعتمدة على إنك تقرا الـ bounded waiting على إنه \"كل طلب بيتوافق عليه في الآخر بعد عدد محدود من دخلات الباقيين\": ساعتها الـ critical section الفاضي مايقدرش يفضل فاضي للأبد، فالـ progress بيتحقق. الـ mutual exclusion مابيستلزمش الـ progress (الـ Solution 1)، والـ progress مابيمنعش إن process يتعدّى عليها للأبد. ولو أخدت التعريف بالحرف، الـ strict alternation بيحقق الحد بس بيفشل في الـ progress، فافتكر قراية الـ key."
+    },
+    {
+      "id": "l5-s10-chain",
+      "type": "mcq",
+      "topic": "Requirements",
+      "prompt": "Read bounded waiting as the test bank does: every request is eventually granted after a limited number of other entries. Which of the following is true for the solutions to critical-section problems? (Practice sheet Q10)",
+      "options": [
+        "No deadlock implies progress, and progress implies bounded waiting",
+        "Bounded waiting implies progress, and progress implies no deadlock",
+        "Progress implies no deadlock, and no deadlock implies bounded waiting",
+        "Bounded waiting implies no deadlock, and no deadlock implies progress"
+      ],
+      "answer": 1,
+      "explanation": "Under that reading, the chain runs from strongest to weakest: bounded waiting, then progress, then no deadlock. Progress rules out an entry deadlock where the contenders block each other so that none can ever enter. The other options use a weaker property to imply a stronger one: no deadlock doesn't stop a process from being passed over forever, and in strict alternation there is no mutual dependency, yet a process can wait forever for a free critical section because its peer stays in its remainder section.",
+      "explanation_ar": "تحت القراية دي، السلسلة ماشية من الأقوى للأضعف: الـ bounded waiting، بعدين الـ progress، بعدين مفيش deadlock. الـ progress بيمنع الـ entry deadlock اللي فيه المتنافسين بيعطّلوا بعض لدرجة إن ولا واحد يقدر يدخل أبدًا. والاختيارات التانية بتستخدم property أضعف عشان تستلزم property أقوى: إن مفيش deadlock مابيمنعش process إنه يتعدّى عليها للأبد، وفي الـ strict alternation مفيش اعتماد متبادل، ومع ذلك process ممكن تستنى critical section فاضي للأبد عشان الـ process التانية فاضلة في الـ remainder section بتاعها."
+    },
+    {
+      "id": "l5-s20-chain-me",
+      "type": "truefalse",
+      "topic": "Requirements",
+      "prompt": "Bounded waiting implies progress, and progress implies mutual exclusion. (Practice sheet Q20)",
+      "answer": false,
+      "explanation": "The test bank's key says **True**, but the second half is false. In the slides' Solution 3 (check `flag[j]`, then set `flag[i]`), a process waits only while the other's flag is up, and a raised flag's owner has already passed its check and can continue without waiting, so a waiting process always gets in eventually: progress holds. Yet both processes can pass the check before either sets its flag, so it fails mutual exclusion. The first half holds only under the test bank's reading of bounded waiting (every request is eventually granted); the chain is then bounded waiting, progress, no deadlock, and none of them implies mutual exclusion.",
+      "explanation_ar": "الـ key بتاع الـ test bank بيقول **True**، بس النص التاني غلط. في الـ Solution 3 بتاع الـ slides (اعمل check على `flag[j]`، وبعدين حط `flag[i]`)، الـ process بتستنى بس طول ما الـ flag بتاع التانية مرفوع، وصاحبة الـ flag المرفوع تكون عدّت الـ check بتاعها خلاص وتقدر تكمّل من غير ما تستنى، فالـ process المستنية دايمًا بتدخل في الآخر: يعني الـ progress متحقق. ومع ذلك الـ processes الاتنين ممكن يعدّوا الـ check قبل ما أي واحدة ترفع الـ flag بتاعها، فبيفشل في الـ mutual exclusion. والنص الأول صح بس تحت قراية الـ test bank للـ bounded waiting (كل طلب بيتوافق عليه في الآخر)؛ والسلسلة ساعتها هي الـ bounded waiting، بعدين الـ progress، بعدين مفيش deadlock، ومفيش حاجة فيهم بتستلزم الـ mutual exclusion."
+    },
+    {
+      "id": "l5-s25-disable-interrupts",
+      "type": "mcq",
+      "topic": "Interrupts and kernels",
+      "prompt": "On a single CPU, a process disables interrupts and then runs a critical section that doesn't block or wait for anything, but takes an hour. What is the main drawback of this solution to the critical-section problem? (Practice sheet Q25)",
+      "options": [
+        "It can lead to deadlock",
+        "It makes `counter++` take more machine instructions",
+        "A long critical section can hang the system, because nothing else can run while interrupts are off",
+        "It works only when there are more than two processes"
+      ],
+      "answer": 2,
+      "explanation": "With interrupts off, the timer can't preempt the running process and device interrupts stay pending, so for the whole hour nothing else is scheduled on that CPU and device handling is delayed. Its other weaknesses: it doesn't work across several CPUs, and user programs can't be trusted with it.",
+      "explanation_ar": "والـ interrupts مقفولة، الـ timer مايقدرش يعمل preempt للـ process الشغالة، والـ device interrupts بتفضل pending، فطول الساعة مفيش حاجة تانية بتتعمل لها schedule على الـ CPU ده، والتعامل مع الـ devices بيتأخر. ونقط الضعف التانية بتاعته: مابيشتغلش على كذا CPU، وبرامج الـ user ماينفعش تتأمّن عليه."
+    },
+    {
+      "id": "l5-interrupts-multicpu",
+      "type": "truefalse",
+      "topic": "Interrupts and kernels",
+      "prompt": "Disabling interrupts guarantees mutual exclusion on a machine with two CPUs.",
+      "answer": false,
+      "explanation": "Disabling interrupts affects only the CPU that does it. A process running on the other CPU can still enter its critical section at the same moment, so mutual exclusion fails.",
+      "explanation_ar": "قفل الـ interrupts بيأثر بس على الـ CPU اللي عمله. الـ process الشغالة على الـ CPU التاني لسه تقدر تدخل الـ critical section بتاعها في نفس اللحظة، فالـ mutual exclusion بيفشل."
+    },
+    {
+      "id": "l5-s18-kernel-approaches",
+      "type": "mcq",
+      "topic": "Interrupts and kernels",
+      "prompt": "What are the two general approaches to handling critical sections in operating systems? (Practice sheet Q18)",
+      "options": [
+        "User mode and kernel mode",
+        "Preemptive kernels and nonpreemptive kernels",
+        "Busy waiting and sleeping",
+        "Single-threaded and multithreaded kernels"
+      ],
+      "answer": 1,
+      "explanation": "A preemptive kernel lets a process be preempted while in kernel mode, so kernel data needs protection. A nonpreemptive kernel lets a kernel-mode process run until it leaves the kernel, blocks or yields, so on one CPU it is essentially free of races on kernel data.",
+      "explanation_ar": "الـ preemptive kernel بيسمح إن الـ process يتعملها preempt وهي في الـ kernel mode، فالـ kernel data محتاجة حماية. والـ nonpreemptive kernel بيسيب الـ process اللي في الـ kernel mode شغالة لحد ما تخرج من الـ kernel، أو تعمل block، أو تعمل yield، فعلى CPU واحد هو تقريبًا مفيهوش races على الـ kernel data."
+    },
+    {
+      "id": "l5-s21-preemptive-realtime",
+      "type": "truefalse",
+      "topic": "Interrupts and kernels",
+      "prompt": "The preemptive kernel is more suitable for real-time programming than the non-preemptive kernel. (Practice sheet Q21)",
+      "answer": true,
+      "explanation": "A real-time process must run when it needs to. A preemptive kernel can interrupt another process even in kernel mode to run it; a nonpreemptive kernel must wait until that process exits the kernel, blocks or yields.",
+      "explanation_ar": "الـ real-time process لازم تشتغل لما تحتاج. الـ preemptive kernel يقدر يقاطع process تانية حتى وهي في الـ kernel mode عشان يشغّلها؛ أما الـ nonpreemptive kernel فلازم يستنى لحد ما الـ process دي تخرج من الـ kernel، أو تعمل block، أو تعمل yield."
+    },
+    {
+      "id": "l5-s22-preemptive-responsive",
+      "type": "truefalse",
+      "topic": "Interrupts and kernels",
+      "prompt": "The preemptive kernel may be more responsive than the non-preemptive kernel. (Practice sheet Q22)",
+      "answer": true,
+      "explanation": "A long kernel-mode operation can be preempted, which can reduce how long other processes wait; a nonpreemptive kernel switches only when the process exits the kernel, blocks or yields. The price is protecting kernel data against races.",
+      "explanation_ar": "الـ operation الطويلة في الـ kernel mode ممكن يتعملها preempt، وده ممكن يقلل وقت انتظار الـ processes التانية؛ أما الـ nonpreemptive kernel فمابيبدّلش غير لما الـ process تخرج من الـ kernel، أو تعمل block، أو تعمل yield. والتمن هو إنك تحمي الـ kernel data من الـ races."
+    },
+    {
+      "id": "l5-sol1-progress",
+      "type": "mcq",
+      "topic": "Software attempts",
+      "prompt": "Solution 1 uses `int turn = i;` and the entry `while (turn != i);`, with exit `turn = j;`. Why does it fail progress?",
+      "code": "int turn = i;\ndo {\n    while (turn != i);\n        /* critical section */\n    turn = j;\n        /* remainder section */\n} while (1);",
+      "codeLang": "text",
+      "options": [
+        "Both processes can be in the critical section at once",
+        "It forces strict alternation: if Pj stays in its remainder section, Pi can't enter again even though the critical section is free",
+        "It deadlocks when both processes set `turn` at the same time",
+        "It uses busy waiting"
+      ],
+      "answer": 1,
+      "explanation": "After Pi exits, `turn` is j. If Pi wants in again while Pj is busy in its remainder section, Pi spins on `turn != i` until Pj enters and leaves, which may never happen. A process in its remainder section is blocking another, which progress forbids. Mutual exclusion does hold, since `turn` has one value at a time.",
+      "explanation_ar": "بعد ما Pi تخرج، `turn` بيبقى j. ولو Pi عايزة تدخل تاني وPj مشغولة في الـ remainder section بتاعها، Pi بتلف على `turn != i` لحد ما Pj تدخل وتخرج، وده ممكن عمره ما يحصل. يعني process في الـ remainder section بتاعها بتعطّل process تانية، وده الـ progress بيمنعه. أما الـ mutual exclusion فمتحقق، عشان `turn` ليه قيمة واحدة في المرة."
+    },
+    {
+      "id": "l5-sol2-deadlock",
+      "type": "mcq",
+      "topic": "Software attempts",
+      "prompt": "In Solution 2, each process runs `flag[i] = true; while (flag[j]);` before its critical section. Which interleaving breaks it?",
+      "code": "bool flag[2];   /* both false */\ndo {\n    flag[i] = true;\n    while (flag[j]);\n        /* critical section */\n    flag[i] = false;\n        /* remainder section */\n} while (1);",
+      "codeLang": "text",
+      "options": [
+        "Pi checks `flag[j]`, is preempted, then Pj checks `flag[i]`",
+        "Both set their flags to `true` before either checks, so both spin forever",
+        "Pj never wants to enter",
+        "Pi exits and sets `flag[i] = false`"
+      ],
+      "answer": 1,
+      "explanation": "With both flags `true`, each waits for the other's flag to drop, and neither ever will: a deadlock. The critical section is free and both want it, so progress fails. Mutual exclusion still holds.",
+      "explanation_ar": "والـ flags الاتنين `true`، كل واحدة بتستنى الـ flag بتاع التانية ينزل، وولا واحد هينزل أبدًا: ده deadlock. الـ critical section فاضي والاتنين عايزينه، فالـ progress بيفشل. أما الـ mutual exclusion فلسه متحقق."
+    },
+    {
+      "id": "l5-sol3-me",
+      "type": "mcq",
+      "topic": "Software attempts",
+      "prompt": "Solution 3 swaps the entry lines to `while (flag[j]); flag[i] = true;`. Pi sees `flag[j]` false and is preempted before setting `flag[i]`; Pj then sees `flag[i]` false, sets `flag[j]` and enters. Pi resumes while Pj is still inside. Which safety requirement does this interleaving break?",
+      "options": [
+        "Progress",
+        "Bounded waiting",
+        "Mutual exclusion",
+        "None: it is a correct solution"
+      ],
+      "answer": 2,
+      "explanation": "When Pi resumes, it sets `flag[i]` and enters too, so both are inside: mutual exclusion, the safety requirement, fails. Checking and then setting in two separate steps leaves a gap. Progress and bounded waiting are about getting in, not about two processes being inside at once.",
+      "explanation_ar": "لما Pi تكمّل، بتحط `flag[i]` وبتدخل هي كمان، فالاتنين بيبقوا جوه: الـ mutual exclusion، اللي هو الـ safety requirement، بيفشل. إنك تعمل check وبعدين set في خطوتين منفصلين بيسيب فجوة. والـ progress والـ bounded waiting موضوعهم الدخول، مش إن اتنين processes يبقوا جوه في نفس الوقت."
+    },
+    {
+      "id": "l5-s14-software",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "Which of the following is a software-based solution to the critical-section problem? (Practice sheet Q14)",
+      "options": [
+        "`compare_and_swap`",
+        "`test_and_set`",
+        "Peterson's solution",
+        "All of the above"
+      ],
+      "answer": 2,
+      "explanation": "Peterson's solution uses only ordinary loads and stores of shared variables. `test_and_set` and `compare_and_swap` are hardware instructions that read and write in one indivisible step (Lecture 6).",
+      "explanation_ar": "الـ Peterson's solution بيستخدم بس loads وstores عادية لـ shared variables. أما `test_and_set` و`compare_and_swap` فهما hardware instructions بتعمل read وwrite في خطوة واحدة ماتتقسمش (المحاضرة 6)."
+    },
+    {
+      "id": "l5-s12-shared-vars",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "Which of the following variables are shared between the processes in Peterson's solution? (Practice sheet Q12)",
+      "options": [
+        "`int turn`",
+        "`boolean flag[2]`",
+        "Both of the above",
+        "None of the above"
+      ],
+      "answer": 2,
+      "explanation": "Both processes read and write `turn`, which breaks the tie when both want in. Each process writes its own `flag` entry and reads the other's, so the whole `flag` array is shared too.",
+      "explanation_ar": "الـ processes الاتنين بيقروا ويكتبوا في `turn`، اللي بيفك التعادل لما الاتنين يبقوا عايزين يدخلوا. وكل process بتكتب في الـ entry بتاعها في `flag` وبتقرا بتاع التانية، فالـ array اللي اسمها `flag` كلها مشتركة هي كمان."
+    },
+    {
+      "id": "l5-s29-flag-purpose",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "What is the purpose of the `flag` array in Peterson's solution? (Practice sheet Q29)",
+      "options": [
+        "To indicate which process has priority",
+        "To indicate which process wants to enter its critical section",
+        "To count the number of times each process entered its critical section",
+        "To store temporary data"
+      ],
+      "answer": 1,
+      "explanation": "`flag[i] = true` means Pi is ready to enter: it is set in the entry section and cleared in the exit section. Breaking ties is the job of `turn`.",
+      "explanation_ar": "الـ `flag[i] = true` معناها إن Pi جاهزة تدخل: بيتحط في الـ entry section وبينزل في الـ exit section. أما فك التعادل فده شغل `turn`."
+    },
+    {
+      "id": "l5-s26-turn-purpose",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "In Peterson's solution for two processes, what is the purpose of the `turn` variable? (Practice sheet Q26)",
+      "options": [
+        "To indicate which process is currently in its critical section",
+        "To indicate which process should enter the critical section next if both want to enter",
+        "To prevent any process from entering its critical section",
+        "To allow both processes to enter simultaneously"
+      ],
+      "answer": 1,
+      "explanation": "`turn` matters only when both flags are `true`. Each process sets `turn` to the other, so the last one to write it waits. It doesn't record who is inside: a lone process enters even when `turn` points at the other one, because the other's flag is `false`.",
+      "explanation_ar": "الـ `turn` مالوش لازمة غير لما الـ flags الاتنين يبقوا `true`. كل process بتحط `turn` على التانية، فآخر واحدة تكتب فيه هي اللي بتستنى. وهو مابيسجّلش مين جوه: الـ process اللي لوحدها بتدخل حتى لو `turn` بيشاور على التانية، عشان الـ flag بتاع التانية بـ `false`."
+    },
+    {
+      "id": "l5-s13-enter-condition",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "Which of the following indicates that Pi can enter the critical section in Peterson's solution? (Practice sheet Q13)",
+      "options": [
+        "`flag[j] == true and turn == j`",
+        "`flag[j] == true or turn == i`",
+        "`flag[j] == false or turn == j`",
+        "`flag[j] == false or turn == i`"
+      ],
+      "answer": 3,
+      "explanation": "Pi waits in `while (flag[j] && turn == j);`, so it gets out when that is false: `flag[j] == false` or `turn != j`, and with two processes `turn != j` means `turn == i`. The first option is the condition for **waiting**.",
+      "explanation_ar": "الـ Pi بتستنى في `while (flag[j] && turn == j);`، فبتخرج لما ده يبقى false: يعني `flag[j] == false` أو `turn != j`، ومع اتنين processes، `turn != j` معناها `turn == i`. وأول اختيار هو الـ condition بتاع **الانتظار**."
+    },
+    {
+      "id": "l5-peterson-who-first",
+      "type": "output",
+      "topic": "Peterson's solution",
+      "prompt": "P0 and P1 run Peterson's solution and both start with their flags `false`. The steps happen in the order below. Which process enters its critical section first? Answer P0 or P1.",
+      "code": "P0: flag[0] = true;\nP1: flag[1] = true;\nP0: turn = 1;\nP1: turn = 0;\nP0: while (flag[1] && turn == 1);\nP1: while (flag[0] && turn == 0);",
+      "codeLang": "text",
+      "accept": [
+        "P0",
+        "0"
+      ],
+      "explanation": "Both flags are `true`, and P1 wrote `turn` last, setting it to 0. P0's condition `flag[1] && turn == 1` is false, so P0 enters; P1's condition `flag[0] && turn == 0` is true, so P1 waits. The process that writes `turn` last gives way.",
+      "explanation_ar": "الـ flags الاتنين `true`، والـ P1 هي اللي كتبت `turn` الآخر، وخلته 0. الـ condition بتاع P0 اللي هو `flag[1] && turn == 1` بـ false، فـ P0 بتدخل؛ والـ condition بتاع P1 اللي هو `flag[0] && turn == 0` بـ true، فـ P1 بتستنى. الـ process اللي بتكتب `turn` الآخر هي اللي بتفسح الطريق."
+    },
+    {
+      "id": "l5-peterson-bound",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "In Peterson's solution, P0 has written both `flag[0] = true` and `turn = 1` and is spinning in its `while` loop while P1 is in its critical section. P1 exits and immediately wants to enter again. How many more times can P1 enter before P0 gets in?",
+      "options": [
+        "Zero more times after the current one",
+        "As many times as it likes",
+        "Two more times",
+        "It depends on the scheduler"
+      ],
+      "answer": 0,
+      "explanation": "Zero: P1 is already inside, and that current visit doesn't count as a new entry. When P1 exits, `flag[1]` drops; if P1 tries again right away, its entry section writes `turn = 0` before it checks, which makes P0's condition `turn == 1` false and keeps P1's own condition true. So P0 enters before P1 can get in again: the bound is 1 visit, the one already in progress.",
+      "explanation_ar": "صفر: الـ P1 جوه أصلًا، والزيارة الحالية دي مابتتحسبش دخلة جديدة. لما P1 تخرج، `flag[1]` بينزل؛ ولو P1 حاولت تاني على طول، الـ entry section بتاعها بيكتب `turn = 0` قبل ما تعمل check، وده بيخلي الـ condition بتاع P0 اللي هو `turn == 1` بـ false، وبيخلي الـ condition بتاع P1 نفسها true. فـ P0 بتدخل قبل ما P1 تقدر تدخل تاني: الحد هو زيارة واحدة، اللي شغالة أصلًا."
+    },
+    {
+      "id": "l5-s11-peterson-not-true",
+      "type": "mcq",
+      "topic": "Peterson's solution",
+      "prompt": "Which of the following is NOT true for Peterson's solution? (Practice sheet Q11)",
+      "options": [
+        "Mutual exclusion is preserved",
+        "The progress requirement is satisfied",
+        "The bounded-waiting requirement is met",
+        "Peterson's solution works for synchronization among more than two processes"
+      ],
+      "answer": 3,
+      "explanation": "Peterson's solution is a two-process solution: `flag[2]` has one entry per process and `turn = j` means \"the other one\". It does meet all three requirements for those two processes.",
+      "explanation_ar": "الـ Peterson's solution هو two-process solution: الـ `flag[2]` فيه entry واحد لكل process، و`turn = j` معناها \"التانية\". وهو فعلًا بيحقق التلات requirements للـ processes الاتنين دول."
+    },
+    {
+      "id": "l5-s23-peterson-modern",
+      "type": "truefalse",
+      "topic": "Modern architecture",
+      "prompt": "Peterson's solution works on modern computer architectures. (Practice sheet Q23)",
+      "answer": false,
+      "explanation": "Modern processors and compilers may reorder independent loads and stores such as `flag[i] = true` and `turn = j`. With those swapped, both processes can be in their critical sections at once. The slides conclude that it must use memory barriers to work there. In C, the plain-variable version is unsafe anyway: a working version needs atomic accesses with strong enough ordering.",
+      "explanation_ar": "الـ processors والـ compilers الحديثة ممكن يعيدوا ترتيب الـ loads والـ stores المستقلة زي `flag[i] = true` و`turn = j`. ولو اتبدّلوا، الـ processes الاتنين ممكن يبقوا جوه الـ critical sections بتاعتهم في نفس الوقت. والخلاصة بتاعة الـ slides إنه لازم يستخدم memory barriers عشان يشتغل هناك. وفي C، النسخة اللي بالـ variables العادية مش آمنة أصلًا: النسخة اللي تشتغل محتاجة atomic accesses بـ ordering قوي كفاية."
+    },
+    {
+      "id": "l5-s27-peterson-modern-problem",
+      "type": "mcq",
+      "topic": "Modern architecture",
+      "prompt": "What is the key problem with Peterson's solution on modern computer architectures? (Practice sheet Q27)",
+      "options": [
+        "It uses too many variables",
+        "It requires busy waiting",
+        "Compilers and processors may reorder instructions, breaking the algorithm's correctness",
+        "It only works for two processes"
+      ],
+      "answer": 2,
+      "explanation": "Reordering breaks the assumption that each process's writes happen in program order, and that assumption is what the correctness proof relies on. Busy waiting and the two-process limit are true of Peterson's solution on any machine; they aren't why it breaks on modern hardware.",
+      "explanation_ar": "إعادة الترتيب بتكسر الافتراض إن الكتابات بتاعة كل process بتحصل بترتيب البرنامج، والافتراض ده هو اللي الـ proof بتاع الصحة معتمد عليه. أما الـ busy waiting وحد الاتنين processes فدول حقايق عن الـ Peterson's solution على أي machine؛ ومش هما السبب إنه بيبوظ على الـ hardware الحديث."
+    },
+    {
+      "id": "l5-s31-print-zero",
+      "type": "mcq",
+      "topic": "Modern architecture",
+      "prompt": "Why might this program print 0 instead of 100? (Practice sheet Q31)",
+      "code": "boolean flag = false;\nint x = 0;\n\n/* Thread 1 */\nwhile (!flag)\n    ;\nprint x;\n\n/* Thread 2 */\nx = 100;\nflag = true;",
+      "codeLang": "text",
+      "options": [
+        "Because the variable `x` is not initialized",
+        "Because Thread 2 might execute `flag = true` before `x = 100` due to reordering",
+        "Because Thread 1 might skip the print statement",
+        "Because of a compiler error"
+      ],
+      "answer": 1,
+      "explanation": "`x` and `flag` are independent, so their stores may be reordered. If Thread 1 sees `flag == true` before `x = 100` has happened, it leaves the loop and prints 0. `x` is initialized to 0, so the first option is wrong.",
+      "explanation_ar": "الـ `x` والـ `flag` مستقلين، فالـ stores بتوعهم ممكن يتعاد ترتيبها. ولو Thread 1 شاف `flag == true` قبل ما `x = 100` يحصل، بيخرج من الـ loop ويطبع 0. والـ `x` متعمله initialize بـ 0، فأول اختيار غلط."
+    },
+    {
+      "id": "l5-reorder-single-thread",
+      "type": "truefalse",
+      "topic": "Modern architecture",
+      "prompt": "Reordering independent loads and stores can change the result of a single-threaded program.",
+      "answer": false,
+      "explanation": "Processors and compilers only reorder accesses that have no dependencies, so a single thread always sees the same result. The problem appears with several threads, because another thread can observe the writes in the new order.",
+      "explanation_ar": "الـ processors والـ compilers بيعيدوا ترتيب الـ accesses اللي مفيش بينها dependencies بس، فالـ thread الواحد دايمًا بيشوف نفس النتيجة. المشكلة بتظهر مع كذا thread، عشان thread تاني يقدر يشوف الكتابات بالترتيب الجديد."
+    },
+    {
+      "id": "l5-peterson-reorder-trace",
+      "type": "mcq",
+      "topic": "Modern architecture",
+      "prompt": "In Peterson's solution, both processes' entry writes are reordered so that `turn` is written before `flag`. P0 writes `turn = 1`; then P1 writes `turn = 0` and `flag[1] = true`, checks its condition and enters; then, while P1 is still inside, P0 writes `flag[0] = true` and checks its condition. What happens?",
+      "options": [
+        "P0 waits until P1 exits",
+        "Both processes are in their critical sections at the same time",
+        "Neither process can enter: deadlock",
+        "P1 is forced out of its critical section"
+      ],
+      "answer": 1,
+      "explanation": "When P1 checked, `flag[0]` was still false, so it entered. P0 then checks `flag[1] && turn == 1`: `turn` is 0, so the condition is false and P0 enters too. Mutual exclusion is broken, which is the slides' timeline.",
+      "explanation_ar": "لما P1 عملت check، `flag[0]` كان لسه false، فدخلت. بعدين P0 بتعمل check على `flag[1] && turn == 1`: و`turn` بـ 0، فالـ condition بـ false وP0 بتدخل هي كمان. الـ mutual exclusion اتكسر، وده الـ timeline اللي في الـ slides."
+    }
+  ]
+}

@@ -1,0 +1,757 @@
+{
+  "lecture": 4,
+  "questions": [
+    {
+      "id": "l4-s28-main-goal",
+      "type": "mcq",
+      "topic": "Burst cycle",
+      "prompt": "What is the main goal of CPU scheduling? (Practice sheet Q28)",
+      "options": [
+        "To minimize memory usage",
+        "To increase the number of processes in the system",
+        "To prevent any process from using I/O",
+        "To maximize CPU utilization and system performance"
+      ],
+      "answer": 3,
+      "explanation": "The scheduler decides which ready process uses the CPU so the CPU never sits idle while some process could run, and so throughput and the waiting, turnaround and response times improve. Memory use and the number of processes aren't what the CPU scheduler controls.",
+      "explanation_ar": "الـ scheduler بيقرر أنهي process من اللي ready تستخدم الـ CPU، عشان الـ CPU عمره ما يقعد فاضي وفيه process تقدر تشتغل، وعشان الـ throughput والـ waiting والـ turnaround والـ response times يتحسنوا. أما استخدام الـ memory وعدد الـ processes فمش حاجات الـ CPU scheduler بيتحكم فيها."
+    },
+    {
+      "id": "l4-s20-burst-cycle",
+      "type": "truefalse",
+      "topic": "Burst cycle",
+      "prompt": "A process's execution alternates between CPU bursts and I/O bursts, and its last burst is a CPU burst that ends with a request to terminate. (Practice sheet Q20)",
+      "answer": true,
+      "explanation": "This is the **CPU–I/O burst cycle**: compute, wait for I/O, compute again, and so on. While one process is in an I/O burst, the scheduler can give the CPU to another, which is why multiprogramming raises CPU utilization.",
+      "explanation_ar": "دي هي الـ **CPU–I/O burst cycle**: احسب، استنى I/O، احسب تاني، وهكذا. وواحدة من الـ processes في I/O burst، الـ scheduler يقدر يدّي الـ CPU لواحدة تانية، وعشان كده الـ multiprogramming بيعلّي الـ CPU utilization."
+    },
+    {
+      "id": "l4-s11-burst-patterns",
+      "type": "mcq",
+      "topic": "Burst cycle",
+      "prompt": "An I/O-bound program typically has many short ______ and a CPU-bound program might have a few long ______. (Practice sheet Q11)",
+      "options": [
+        "I/O burst, CPU burst",
+        "I/O burst, I/O burst",
+        "CPU burst, CPU burst",
+        "CPU burst, I/O burst"
+      ],
+      "answer": 2,
+      "explanation": "Both blanks are **CPU bursts**. An I/O-bound program computes only briefly between I/O requests (many short CPU bursts); a CPU-bound program computes for long stretches (a few long CPU bursts).",
+      "explanation_ar": "الفراغين الاتنين **CPU bursts**. البرنامج الـ I/O-bound بيحسب لفترة قصيرة بس بين كل I/O request والتاني (CPU bursts كتير قصيرة)؛ أما البرنامج الـ CPU-bound فبيحسب لفترات طويلة (CPU bursts قليلة طويلة)."
+    },
+    {
+      "id": "l4-s1-ready-queue",
+      "type": "mcq",
+      "topic": "CPU scheduler",
+      "prompt": "The ready queue can be implemented as a ______. (Practice sheet Q1)",
+      "options": [
+        "FIFO queue",
+        "priority queue",
+        "tree",
+        "unordered linked list",
+        "all of the above"
+      ],
+      "answer": 4,
+      "explanation": "Despite the name, the ready queue's structure depends on the algorithm: FIFO for FCFS and RR, a priority queue or tree for priority scheduling and SJF, or an unordered list that the scheduler scans. All four are possible.",
+      "explanation_ar": "رغم الاسم، الـ structure بتاع الـ ready queue بيعتمد على الـ algorithm: FIFO للـ FCFS والـ RR، أو priority queue أو tree للـ priority scheduling والـ SJF، أو list مش مترتبة الـ scheduler بيلف عليها. والأربعة ممكنين."
+    },
+    {
+      "id": "l4-simulator-priority",
+      "type": "mcq",
+      "topic": "CPU scheduler",
+      "prompt": "In the slides' decision simulator, a **larger** `pr` number is a higher priority. P1 (pr=10) is running and the ready queue holds P2 (pr=9), P3 (pr=7), P4 (pr=7) and P5 (pr=1). P1 moves to the waiting state. Which process is loaded next?",
+      "options": [
+        "P5",
+        "P3",
+        "P1 stays on the CPU",
+        "P2"
+      ],
+      "answer": 3,
+      "explanation": "P1 can't use the CPU while it waits, so the scheduler **must** pick a new process, and in this simulator the highest priority is the largest number: P2 (pr=9). The priority scheduling slides later use the opposite convention (smallest number is highest).",
+      "explanation_ar": "الـ P1 ماتقدرش تستخدم الـ CPU وهي مستنية، فالـ scheduler **لازم** يختار process جديدة، وفي الـ simulator ده أعلى priority هي الرقم الأكبر: يعني P2 (pr=9). والـ slides بتاعة الـ priority scheduling بعد كده بتستخدم الـ convention العكسي (أصغر رقم هو الأعلى)."
+    },
+    {
+      "id": "l4-s33-choice-transition",
+      "type": "mcq",
+      "topic": "CPU scheduler",
+      "prompt": "Under a preemptive scheduler, which transitions give the scheduler a real choice about switching processes? (Practice sheet Q33)",
+      "options": [
+        "Running → waiting",
+        "Running → ready only",
+        "Process terminates",
+        "Running → ready and waiting → ready"
+      ],
+      "answer": 3,
+      "explanation": "The slides say cases 2 (running → ready) and 3 (waiting → ready) give a choice: the running process could keep going, so the scheduler may or may not switch. In cases 1 (running → waiting) and 4 (terminates) the CPU is free and a new process must be picked. The sheet's key lists only running → ready, but waiting → ready allows a choice too.",
+      "explanation_ar": "الـ slides بتقول إن الحالة 2 (running → ready) والحالة 3 (waiting → ready) فيهم اختيار: الـ process الشغالة كان ممكن تكمّل، فالـ scheduler ممكن يبدّل أو مايبدّلش. أما في الحالة 1 (running → waiting) والحالة 4 (terminates) فالـ CPU فاضي ولازم تتختار process جديدة. والـ key بتاع الـ sheet بيذكر running → ready بس، لكن waiting → ready فيها اختيار هي كمان."
+    },
+    {
+      "id": "l4-s2-cooperative",
+      "type": "mcq",
+      "topic": "Preemption",
+      "prompt": "In the slides' four-case model, under which of these circumstances can **cooperative** scheduling take place? (Practice sheet Q2)",
+      "options": [
+        "When a process switches from the running state to the waiting state",
+        "When a process switches from the running state to the ready state",
+        "When a process switches from the waiting state to the ready state",
+        "None of the above"
+      ],
+      "answer": 0,
+      "explanation": "Cooperative means **nonpreemptive**: the scheduler acts only when the running process gives up the CPU itself, by blocking (running → waiting) or terminating. Running → ready and waiting → ready involve taking the CPU from a process that could still run, which is preemption.",
+      "explanation_ar": "الـ cooperative معناه **nonpreemptive**: الـ scheduler بيتدخل بس لما الـ process الشغالة تسيب الـ CPU بنفسها، يا إما بإنها تعمل block (يعني running → waiting) يا إما بإنها تنتهي. أما running → ready وwaiting → ready ففيهم إنك تاخد الـ CPU من process لسه تقدر تشتغل، وده هو الـ preemption."
+    },
+    {
+      "id": "l4-s3-preemptive",
+      "type": "mcq",
+      "topic": "Preemption",
+      "prompt": "Which of these events can **trigger preemption** of the running process? (Practice sheet Q3)",
+      "options": [
+        "When a process switches from the running state to the waiting state",
+        "When a process switches from the waiting state to the ready state",
+        "When a process terminates",
+        "None of the above"
+      ],
+      "answer": 1,
+      "explanation": "When a process returns from waiting to ready, the scheduler may preempt the running process in its favor (for example, if it has a higher priority). A preemptive scheduler also schedules when a process blocks or terminates, but then the CPU is free anyway and nobody is preempted.",
+      "explanation_ar": "لما process ترجع من waiting لـ ready، الـ scheduler ممكن يعمل preempt للـ process الشغالة عشان خاطرها (مثلًا لو الـ priority بتاعتها أعلى). والـ scheduler الـ preemptive برضه بيعمل scheduling لما process تعمل block أو تنتهي، بس ساعتها الـ CPU بيبقى فاضي كده كده ومحدش بيتعمله preempt."
+    },
+    {
+      "id": "l4-preemption-race",
+      "type": "truefalse",
+      "topic": "Preemption",
+      "prompt": "Preemptive scheduling can leave shared data in an inconsistent state if a process is preempted in the middle of updating it and another process then reads the data.",
+      "answer": true,
+      "explanation": "This is a **race condition**. The second process sees a half-finished update. Chapter 6 (the synchronization lectures) shows how to prevent it; nonpreemptive scheduling avoids this particular interleaving but gives up responsiveness.",
+      "explanation_ar": "ده اسمه **race condition**. الـ process التانية بتشوف update لسه مخلصش. وChapter 6 (محاضرات الـ synchronization) بيوري إزاي تمنعه؛ والـ nonpreemptive scheduling بيتجنب الـ interleaving ده بالذات، بس على حساب الـ responsiveness."
+    },
+    {
+      "id": "l4-s4-dispatcher-not",
+      "type": "mcq",
+      "topic": "Dispatcher",
+      "prompt": "Which of the following does **not** belong to the function of a dispatcher? (Practice sheet Q4)",
+      "options": [
+        "Switching context from one process to another",
+        "Switching to user mode",
+        "Jumping to the proper location in the user program to resume that program",
+        "Selecting a process among the available ones in the ready queue"
+      ],
+      "answer": 3,
+      "explanation": "Selecting the process is the **CPU scheduler's** job. The dispatcher only carries out the choice: context switch, switch to user mode, jump to the saved program counter.",
+      "explanation_ar": "اختيار الـ process ده شغل الـ **CPU scheduler**. الـ dispatcher بس بينفّذ الاختيار: الـ context switch، والتحويل لـ user mode، والنط للـ program counter المحفوظ."
+    },
+    {
+      "id": "l4-s5-dispatch-latency",
+      "type": "mcq",
+      "topic": "Dispatcher",
+      "prompt": "P0 and P1 are the processes before and after a context switch, and PCB0 and PCB1 are their PCBs. Which time is included in the dispatch latency? (Practice sheet Q5)",
+      "options": [
+        "P0 executing",
+        "Saving state into PCB0 and restoring state from PCB1",
+        "P1 executing",
+        "All of the above"
+      ],
+      "answer": 1,
+      "explanation": "Dispatch latency runs from stopping one process until the next starts running. The slide's figure shows that interval as saving P0's state and restoring P1's. While P0 or P1 executes, the CPU does useful work, so that time isn't latency.",
+      "explanation_ar": "الـ dispatch latency بتبدأ من لحظة ما process بتقف لحد ما اللي بعدها تبدأ تشتغل. والشكل اللي في الـ slide بيوري الفترة دي على إنها حفظ الـ state بتاعة P0 واسترجاع الـ state بتاعة P1. وطول ما P0 أو P1 بتتنفذ، الـ CPU بيعمل شغل مفيد، فالوقت ده مش latency."
+    },
+    {
+      "id": "l4-s21-dispatcher-role",
+      "type": "truefalse",
+      "topic": "Dispatcher",
+      "prompt": "The dispatcher is the module that decides which ready process should run next. (Practice sheet Q21)",
+      "answer": false,
+      "explanation": "The **scheduler** decides; the **dispatcher** gives the CPU to the process the scheduler chose, by switching context, switching to user mode and jumping to the right place in the program. It runs at every switch, so it must be fast.",
+      "explanation_ar": "الـ **scheduler** هو اللي بيقرر؛ والـ **dispatcher** بيدّي الـ CPU للـ process اللي الـ scheduler اختارها، عن طريق إنه يبدّل الـ context، ويحوّل لـ user mode، وينط للمكان الصح في البرنامج. وبيشتغل مع كل switch، فلازم يبقى سريع."
+    },
+    {
+      "id": "l4-s6-interactive",
+      "type": "mcq",
+      "topic": "Scheduling criteria",
+      "prompt": "Which of the following criteria is more important for an interactive system? (Practice sheet Q6)",
+      "options": [
+        "CPU utilization",
+        "Turnaround time",
+        "Throughput",
+        "Response time"
+      ],
+      "answer": 3,
+      "explanation": "A user at a keyboard notices how quickly the system first reacts to a request: the **response time**. CPU utilization and throughput describe total work done, and turnaround time measures the elapsed time until a job completes; these matter more for batch systems.",
+      "explanation_ar": "الـ user القاعد على الـ keyboard بياخد باله الـ system بيرد على الـ request أول مرة بسرعة قد إيه: وده الـ **response time**. أما الـ CPU utilization والـ throughput فبيوصفوا الشغل الكلي اللي خلص، والـ turnaround time بيقيس الوقت اللي بيعدي لحد ما الـ job يخلص؛ ودول بيهموا أكتر في الـ batch systems."
+    },
+    {
+      "id": "l4-s7-particular-process",
+      "type": "mcq",
+      "topic": "Scheduling criteria",
+      "prompt": "Which of the following criteria is more important from the point of view of a particular process? (Practice sheet Q7)",
+      "options": [
+        "Turnaround time",
+        "CPU utilization",
+        "Response time",
+        "Throughput"
+      ],
+      "answer": 0,
+      "explanation": "One process cares how long until its job is done, from arrival to completion: its **turnaround time**. CPU utilization and throughput are system-wide measures.",
+      "explanation_ar": "الـ process الواحدة بيهمها قد إيه لحد ما شغلها يخلص، من وصولها لحد ما تخلص: يعني الـ **turnaround time** بتاعها. أما الـ CPU utilization والـ throughput فمقاييس على مستوى الـ system كله."
+    },
+    {
+      "id": "l4-s8-variance",
+      "type": "mcq",
+      "topic": "Scheduling criteria",
+      "prompt": "For interactive systems, it is more important to minimize ______. (Practice sheet Q8)",
+      "options": [
+        "the average response time",
+        "the average turnaround time",
+        "the variance in response time",
+        "the waiting time"
+      ],
+      "answer": 2,
+      "explanation": "The textbook argues that a **predictable** response time feels better to a user than one that is fast on average but sometimes stalls, so for interactive systems it is more important to minimize the **variance** in response time.",
+      "explanation_ar": "الكتاب بيقول إن الـ response time **المتوقع** إحساسه أحسن للـ user من واحد سريع في المتوسط بس ساعات بيهنج، فالأهم في الـ interactive systems إنك تصغّر الـ **variance** في الـ response time."
+    },
+    {
+      "id": "l4-s22-response-turnaround",
+      "type": "mcq",
+      "topic": "Scheduling criteria",
+      "prompt": "A process arrives at time 2, first gets the CPU at time 5 and completes at time 20. What are its response time and turnaround time? (Practice sheet Q22)",
+      "options": [
+        "Response 5, turnaround 20",
+        "Response 3, turnaround 15",
+        "Response 18, turnaround 3",
+        "Response 3, turnaround 18"
+      ],
+      "answer": 3,
+      "explanation": "Response time = first run - arrival = 5 - 2 = **3**. Turnaround time = completion - arrival = 20 - 2 = **18**. Response time stops at the first response; turnaround runs until the process completes.",
+      "explanation_ar": "الـ Response time = أول run - arrival = 5 - 2 = **3**. والـ Turnaround time = completion - arrival = 20 - 2 = **18**. الـ response time بيقف عند أول response؛ أما الـ turnaround فبيكمّل لحد ما الـ process تخلص."
+    },
+    {
+      "id": "l4-s34-throughput",
+      "type": "mcq",
+      "topic": "Scheduling criteria",
+      "prompt": "What does throughput measure in scheduling? (Practice sheet Q34)",
+      "options": [
+        "The average time a process spends in the system",
+        "The number of processes completed per unit time",
+        "The time a process waits before its first response",
+        "The percentage of time the CPU is busy"
+      ],
+      "answer": 1,
+      "explanation": "Throughput counts **completed processes per time unit**. The other options are the average turnaround time, the response time and the CPU utilization.",
+      "explanation_ar": "الـ throughput بيعدّ **الـ processes اللي خلصت في وحدة الوقت**. والاختيارات التانية هي الـ average turnaround time، والـ response time، والـ CPU utilization."
+    },
+    {
+      "id": "l4-fcfs-c-output",
+      "type": "output",
+      "topic": "Scheduling criteria",
+      "prompt": "This program applies the waiting-time formulas to three processes served in FCFS order. What does it print?",
+      "accept": [
+        "0 4 6 3.33",
+        "0,4,6,3.33"
+      ],
+      "explanation": "P1 arrives at 0 and runs 0 to 5: waiting 0. P2 arrived at 1 and runs 5 to 8: turnaround 7, waiting 7 - 3 = 4. P3 arrived at 2 and runs 8 to 16: turnaround 14, waiting 14 - 8 = 6. The average is 10 / 3 = 3.33.",
+      "explanation_ar": "الـ P1 بتوصل عند 0 وبتشتغل من 0 لـ 5: يعني الـ waiting بـ 0. والـ P2 وصلت عند 1 وبتشتغل من 5 لـ 8: الـ turnaround بـ 7، والـ waiting = 7 - 3 = 4. والـ P3 وصلت عند 2 وبتشتغل من 8 لـ 16: الـ turnaround بـ 14، والـ waiting = 14 - 8 = 6. والمتوسط 10 / 3 = 3.33.",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int arrival[] = {0, 1, 2};\n    int burst[]   = {5, 3, 8};\n    int n = 3, clock = 0, total_wait = 0;\n\n    for (int i = 0; i < n; i++) {\n        int start = clock > arrival[i] ? clock : arrival[i];\n        int finish = start + burst[i];\n        int wait = (finish - arrival[i]) - burst[i];\n        printf(\"%d \", wait);\n        total_wait += wait;\n        clock = finish;\n    }\n    printf(\"%.2f\\n\", (double)total_wait / n);\n    return 0;\n}"
+    },
+    {
+      "id": "l4-fcfs-avg-wait",
+      "type": "output",
+      "topic": "FCFS",
+      "prompt": "Under FCFS, P1 (burst 24), P2 (burst 3) and P3 (burst 3) arrive at time 0 in that order. What is the average waiting time?",
+      "accept": [
+        "17",
+        "17.0",
+        "17.00"
+      ],
+      "explanation": "The chart is P1 0 to 24, P2 24 to 27, P3 27 to 30. Waiting times are 0, 24 and 27, so the average is 51 / 3 = **17**. In the order P2, P3, P1 it would drop to 3.",
+      "explanation_ar": "الـ chart هو: الـ P1 من 0 لـ 24، والـ P2 من 24 لـ 27، والـ P3 من 27 لـ 30. الـ waiting times هي 0، و24، و27، فالمتوسط 51 / 3 = **17**. ولو الترتيب P2، وP3، وP1 كان هينزل لـ 3."
+    },
+    {
+      "id": "l4-s9-convoy",
+      "type": "mcq",
+      "topic": "FCFS",
+      "prompt": "Which of the following scheduling algorithms may suffer from the convoy effect? (Practice sheet Q9)",
+      "options": [
+        "SJF",
+        "RR",
+        "Multilevel queue",
+        "FCFS"
+      ],
+      "answer": 3,
+      "explanation": "In **FCFS**, short processes that arrive behind a long one wait for its entire burst, like cars behind a slow truck. SJF runs short jobs first, and RR cuts the long job off after one quantum.",
+      "explanation_ar": "في الـ **FCFS**، الـ processes القصيرة اللي بتوصل ورا process طويلة بتستنى الـ burst بتاعها كله، زي العربيات اللي ورا تريلا بطيئة. الـ SJF بيشغّل الـ jobs القصيرة الأول، والـ RR بيوقف الـ job الطويل بعد quantum واحد."
+    },
+    {
+      "id": "l4-s12-convoy-name",
+      "type": "mcq",
+      "topic": "FCFS",
+      "prompt": "The ______ occurs in first-come-first-served scheduling when a process with a long CPU burst occupies the CPU. (Practice sheet Q12)",
+      "options": [
+        "dispatch latency",
+        "convoy effect",
+        "waiting time",
+        "system-contention scope"
+      ],
+      "answer": 1,
+      "explanation": "That is the **convoy effect**: everyone queues behind the long burst, so the average waiting time grows and I/O devices sit idle while the I/O-bound processes wait.",
+      "explanation_ar": "ده الـ **convoy effect**: الكل بيقف في الطابور ورا الـ burst الطويل، فالـ average waiting time بيزيد والـ I/O devices بتقعد فاضية والـ processes اللي I/O-bound مستنية."
+    },
+    {
+      "id": "l4-s10-must-nonpreemptive",
+      "type": "mcq",
+      "topic": "FCFS",
+      "prompt": "Which of the following scheduling algorithms must be nonpreemptive? (Practice sheet Q10)",
+      "options": [
+        "SJF",
+        "RR",
+        "FCFS",
+        "priority algorithms"
+      ],
+      "answer": 2,
+      "explanation": "**FCFS** never takes the CPU from a running process. SJF and priority scheduling exist in both forms (SRTF is preemptive SJF), and RR is always preemptive because of its timer.",
+      "explanation_ar": "الـ **FCFS** عمره ما بياخد الـ CPU من process شغالة. أما الـ SJF والـ priority scheduling فموجودين بالشكلين (والـ SRTF هو الـ SJF الـ preemptive)، والـ RR دايمًا preemptive بسبب الـ timer بتاعه."
+    },
+    {
+      "id": "l4-sjf-avg-wait",
+      "type": "output",
+      "topic": "SJF and SRTF",
+      "prompt": "Under SJF, P1 (burst 6), P2 (burst 8), P3 (burst 7) and P4 (burst 3) all arrive at time 0. What is the average waiting time?",
+      "accept": [
+        "7",
+        "7.0",
+        "7.00"
+      ],
+      "explanation": "Shortest first: P4 0 to 3, P1 3 to 9, P3 9 to 16, P2 16 to 24. Waiting times are P1 = 3, P2 = 16, P3 = 9, P4 = 0, so the average is 28 / 4 = **7**.",
+      "explanation_ar": "الأقصر الأول: الـ P4 من 0 لـ 3، والـ P1 من 3 لـ 9، والـ P3 من 9 لـ 16، والـ P2 من 16 لـ 24. الـ waiting times هي: الـ P1 = 3، والـ P2 = 16، والـ P3 = 9، والـ P4 = 0، فالمتوسط 28 / 4 = **7**."
+    },
+    {
+      "id": "l4-s13-min-waiting",
+      "type": "mcq",
+      "topic": "SJF and SRTF",
+      "prompt": "Which of the following scheduling algorithms gives the minimum average waiting time for a given set of processes that are all available at the same time? (Practice sheet Q13)",
+      "options": [
+        "SJF",
+        "FCFS",
+        "RR",
+        "Multilevel queue"
+      ],
+      "answer": 0,
+      "explanation": "When all processes are available together, **SJF** is optimal for average waiting time: each burst adds its length to the wait of everyone behind it, so the short ones should go first. With staggered arrivals, its preemptive version SRTF can do better.",
+      "explanation_ar": "لما كل الـ processes تبقى موجودة مع بعض، الـ **SJF** هو الـ optimal في الـ average waiting time: كل burst بيضيف طوله على الـ wait بتاع كل اللي وراه، فالقصيرين لازم يمشوا الأول. ولو الـ arrivals متفرقة، النسخة الـ preemptive بتاعته، الـ SRTF، ممكن تعمل أحسن منه."
+    },
+    {
+      "id": "l4-s14-srtf-of",
+      "type": "mcq",
+      "topic": "SJF and SRTF",
+      "prompt": "Shortest-remaining-time-first scheduling is the preemptive version of ______. (Practice sheet Q14)",
+      "options": [
+        "SJF",
+        "FCFS",
+        "RR",
+        "Multilevel queue"
+      ],
+      "answer": 0,
+      "explanation": "SRTF keeps SJF's rule (shortest first) but re-decides whenever a process arrives, preempting the running process if the newcomer needs less than its **remaining** time.",
+      "explanation_ar": "الـ SRTF بيحافظ على قاعدة الـ SJF (الأقصر الأول) بس بياخد القرار من الأول كل ما process توصل، وبيعمل preempt للـ process الشغالة لو الجديدة محتاجة أقل من الوقت **الباقي** ليها."
+    },
+    {
+      "id": "l4-srtf-avg",
+      "type": "output",
+      "topic": "SJF and SRTF",
+      "prompt": "Under SRTF, P1 (arrival 0, burst 8), P2 (arrival 1, burst 4), P3 (arrival 2, burst 9) and P4 (arrival 3, burst 5) arrive. What is the average waiting time?",
+      "accept": [
+        "6.5",
+        "6.50"
+      ],
+      "explanation": "The chart is P1 0 to 1, P2 1 to 5, P4 5 to 10, P1 10 to 17, P3 17 to 26. Waiting = turnaround - burst: P1 = 17 - 8 = 9, P2 = 4 - 4 = 0, P3 = 24 - 9 = 15, P4 = 7 - 5 = 2. The average is 26 / 4 = **6.5**.",
+      "explanation_ar": "الـ chart هو: الـ P1 من 0 لـ 1، والـ P2 من 1 لـ 5، والـ P4 من 5 لـ 10، والـ P1 من 10 لـ 17، والـ P3 من 17 لـ 26. والـ Waiting = turnaround - burst: الـ P1 = 17 - 8 = 9، والـ P2 = 4 - 4 = 0، والـ P3 = 24 - 9 = 15، والـ P4 = 7 - 5 = 2. والمتوسط 26 / 4 = **6.5**."
+    },
+    {
+      "id": "l4-srtf-vs-sjf",
+      "type": "mcq",
+      "topic": "SJF and SRTF",
+      "prompt": "For the same four processes (P1 arrival 0 burst 8, P2 1/4, P3 2/9, P4 3/5), what average waiting time does **nonpreemptive** SJF give?",
+      "options": [
+        "6.5",
+        "7",
+        "7.75",
+        "10.25"
+      ],
+      "answer": 2,
+      "explanation": "At time 0 only P1 is there, so it runs 0 to 8. Then P2 (8 to 12), P4 (12 to 17), P3 (17 to 26). Waiting times: 0, 7, 9 and 15, so the average is 31 / 4 = **7.75**, worse than SRTF's 6.5 because P2 couldn't preempt P1.",
+      "explanation_ar": "عند الوقت 0 مفيش غير P1، فبتشتغل من 0 لـ 8. وبعدين P2 (من 8 لـ 12)، وP4 (من 12 لـ 17)، وP3 (من 17 لـ 26). الـ Waiting times هي 0، و7، و9، و15، فالمتوسط 31 / 4 = **7.75**، أوحش من الـ 6.5 بتاعة الـ SRTF عشان P2 ماقدرتش تعمل preempt لـ P1."
+    },
+    {
+      "id": "l4-s35-srtf-decisions",
+      "type": "mcq",
+      "topic": "SJF and SRTF",
+      "prompt": "In the SRTF algorithm, scheduling decisions are made when: (Practice sheet Q35)",
+      "options": [
+        "A process arrives in the ready queue",
+        "A process finishes its CPU burst",
+        "Both of the above",
+        "Only when the time quantum expires"
+      ],
+      "answer": 2,
+      "explanation": "On every **arrival**, SRTF compares the newcomer with the running process's remaining time. On every **completion**, the CPU is free and SRTF picks the shortest remaining time. SRTF has no time quantum.",
+      "explanation_ar": "مع كل **arrival**، الـ SRTF بيقارن الجديدة بالوقت الباقي للـ process الشغالة. ومع كل **completion**، الـ CPU بيبقى فاضي والـ SRTF بيختار أقل remaining time. والـ SRTF مافيهوش time quantum."
+    },
+    {
+      "id": "l4-srtf-remaining",
+      "type": "truefalse",
+      "topic": "SJF and SRTF",
+      "prompt": "In SRTF, a newly arrived process preempts the running process if its burst is shorter than the running process's **original** burst time.",
+      "answer": false,
+      "explanation": "SRTF compares with the **remaining** time. In the slides' example, P2 (original burst 4) has run from 1 to 3 and has 2 left. A newcomer with burst 3 at that moment would be shorter than P2's original 4 but longer than its remaining 2, so P2 keeps the CPU.",
+      "explanation_ar": "الـ SRTF بيقارن بالوقت **الباقي**. في مثال الـ slides، الـ P2 (الـ burst الأصلي بتاعها 4) اشتغلت من 1 لـ 3 وفاضل لها 2. فلو process جديدة الـ burst بتاعها 3 وصلت في اللحظة دي، هتبقى أقصر من الـ 4 الأصلية بتاعة P2، بس أطول من الـ 2 الباقيين، فالـ P2 بتفضل ماسكة الـ CPU."
+    },
+    {
+      "id": "l4-s29-quantum-expires",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "In Round Robin scheduling, what happens when a process's time quantum expires? (Practice sheet Q29)",
+      "options": [
+        "It is preempted and placed at the end of the ready queue",
+        "It is terminated",
+        "It is moved to the waiting queue",
+        "Its priority is increased"
+      ],
+      "answer": 0,
+      "explanation": "The process can still run, so it goes back to **ready**, not waiting. The timer interrupt preempts it and it joins the **tail** of the ready queue for its next turn.",
+      "explanation_ar": "الـ process لسه تقدر تشتغل، فبترجع **ready**، مش waiting. الـ timer interrupt بيعملها preempt وبتدخل عند الـ **tail** بتاع الـ ready queue تستنى الدور الجاي بتاعها."
+    },
+    {
+      "id": "l4-s30-time-sharing",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "Which scheduling algorithm is particularly suitable for time-sharing systems? (Practice sheet Q30)",
+      "options": [
+        "FCFS",
+        "SJF",
+        "Multilevel Queue",
+        "Round Robin"
+      ],
+      "answer": 3,
+      "explanation": "**Round Robin** was designed for time-sharing: every process gets a short turn in rotation, so each user sees the system respond within a bounded time.",
+      "explanation_ar": "الـ **Round Robin** معمول عشان الـ time-sharing: كل process بتاخد دور قصير بالتناوب، فكل user بيشوف الـ system بيرد في خلال وقت محدود."
+    },
+    {
+      "id": "l4-rr-max-wait",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "Under RR with q = 20 ms, five processes are runnable in all (one running, four in the ready queue). Ignoring dispatch overhead, at most how long does a process wait for its next turn?",
+      "options": [
+        "20 ms",
+        "100 ms",
+        "It can wait forever",
+        "80 ms"
+      ],
+      "answer": 3,
+      "explanation": "With n runnable processes, no process waits more than **(n - 1)q** for its next turn: in the worst case each of the other 4 processes uses a full 20 ms quantum first, so 4 × 20 = **80 ms**.",
+      "explanation_ar": "لو فيه n من الـ processes اللي runnable، مفيش process بتستنى أكتر من **(n - 1)q** للدور الجاي بتاعها: في أوحش حالة كل واحدة من الـ 4 processes التانيين بتستخدم quantum كامل بـ 20 ms الأول، يعني 4 × 20 = **80 ms**."
+    },
+    {
+      "id": "l4-rr-p1-wait",
+      "type": "output",
+      "topic": "Round Robin",
+      "prompt": "Under RR with q = 4, P1 (burst 24), P2 (burst 3) and P3 (burst 3) arrive at time 0 in that order. What is P1's waiting time?",
+      "accept": [
+        "6"
+      ],
+      "explanation": "The chart is P1 0 to 4, P2 4 to 7, P3 7 to 10, then P1 alone from 10 to 30. P1 waited from 4 to 10, so its waiting time is 30 - 24 = **6**.",
+      "explanation_ar": "الـ chart هو: الـ P1 من 0 لـ 4، والـ P2 من 4 لـ 7، والـ P3 من 7 لـ 10، وبعدين P1 لوحدها من 10 لـ 30. الـ P1 استنت من 4 لـ 10، فالـ waiting time بتاعها 30 - 24 = **6**."
+    },
+    {
+      "id": "l4-s15-response-time",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "The test bank says one of these algorithms gives the minimum average response time, because time slicing bounds how long every process waits for its first CPU turn. Which one? (Practice sheet Q15)",
+      "options": [
+        "SJF",
+        "FCFS",
+        "RR",
+        "Multilevel queue"
+      ],
+      "answer": 2,
+      "explanation": "In **RR** no process holds the CPU for more than one quantum, so every process first runs within (n - 1)q of joining. That bound is why the test bank picks RR. It isn't a minimum on every input: for bursts 24, 3, 3, SJF's average first-run delay is 3 while RR with q = 4 gives 11/3.",
+      "explanation_ar": "في الـ **RR** مفيش process بتمسك الـ CPU أكتر من quantum واحد، فكل process بتشتغل أول مرة في خلال (n - 1)q من دخولها. والحد ده هو السبب إن الـ test bank بيختار الـ RR. بس ده مش أقل حاجة مع كل input: لو الـ bursts هي 24، و3، و3، متوسط التأخير لحد أول run مع الـ SJF بيبقى 3، أما الـ RR بـ q = 4 فبيدّي 11/3."
+    },
+    {
+      "id": "l4-s17-large-quantum",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "If the time quantum gets too large, RR scheduling degenerates to ______. (Practice sheet Q17)",
+      "options": [
+        "FCFS",
+        "SJF",
+        "Shortest-remaining-time-first",
+        "Multilevel queue"
+      ],
+      "answer": 0,
+      "explanation": "With a quantum longer than every burst, nobody is ever preempted: each process runs its whole burst in queue order, which is exactly **FCFS**.",
+      "explanation_ar": "لو الـ quantum أطول من كل الـ bursts، محدش بيتعمله preempt أبدًا: كل process بتشغّل الـ burst بتاعها كله بترتيب الـ queue، وده هو الـ **FCFS** بالظبط."
+    },
+    {
+      "id": "l4-s26-rr-fcfs",
+      "type": "truefalse",
+      "topic": "Round Robin",
+      "prompt": "Round-robin (RR) scheduling degenerates to first-come-first-served (FCFS) scheduling if the time quantum is too long. (Practice sheet Q26)",
+      "answer": true,
+      "explanation": "True: if no process ever uses up its quantum, RR never preempts anyone and serves the queue in arrival order, like FCFS.",
+      "explanation_ar": "صح: لو مفيش process بتخلّص الـ quantum بتاعها أبدًا، الـ RR عمره ما بيعمل preempt لحد، وبيخدم الـ queue بترتيب الوصول، زي الـ FCFS."
+    },
+    {
+      "id": "l4-s25-quantum-small",
+      "type": "truefalse",
+      "topic": "Round Robin",
+      "prompt": "In RR scheduling, the time quantum should be small with respect to the context-switch time. (Practice sheet Q25)",
+      "answer": false,
+      "explanation": "The quantum must be **large** compared with the context-switch time, otherwise much of the CPU time goes to switching. In practice q is 10 to 100 ms and a switch takes under 10 µs.",
+      "explanation_ar": "الـ quantum لازم يبقى **كبير** مقارنة بوقت الـ context switch، وإلا جزء كبير من وقت الـ CPU هيروح في التبديل. وفي الواقع الـ q بيبقى من 10 لـ 100 ms والـ switch بياخد أقل من 10 µs."
+    },
+    {
+      "id": "l4-s31-small-quantum",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "What is a significant disadvantage of a very small time quantum in Round Robin? (Practice sheet Q31)",
+      "options": [
+        "Increased starvation",
+        "High context switch overhead",
+        "Poor CPU utilization",
+        "Inability to handle long processes"
+      ],
+      "answer": 1,
+      "explanation": "When other processes are ready, every quantum expiration ends with a context switch, so a tiny quantum means many switches for the same work. RR can't starve a process, so starvation isn't the problem.",
+      "explanation_ar": "لما يبقى فيه processes تانية ready، كل انتهاء للـ quantum بيخلص بـ context switch، فالـ quantum الصغير أوي معناه switches كتير لنفس الشغل. والـ RR مايقدرش يعمل starvation لأي process، فالـ starvation مش هو المشكلة."
+    },
+    {
+      "id": "l4-s24-quantum-effect",
+      "type": "mcq",
+      "topic": "Round Robin",
+      "prompt": "As RR's time quantum becomes extremely small, what does RR approach? (Practice sheet Q24)",
+      "options": [
+        "FCFS",
+        "Processor sharing, where each of n processes seems to have its own processor at 1/n speed",
+        "SJF",
+        "Priority scheduling"
+      ],
+      "answer": 1,
+      "explanation": "With tiny turns, the processes appear to run simultaneously, each at 1/n of the real speed: **processor sharing**. The price is a context switch at almost every quantum expiration. At the other extreme, a huge quantum turns RR into FCFS.",
+      "explanation_ar": "مع الأدوار الصغيرة أوي، الـ processes بتبان كأنها شغالة في نفس الوقت، كل واحدة بـ 1/n من السرعة الحقيقية: وده الـ **processor sharing**. والتمن هو context switch تقريبًا مع كل انتهاء للـ quantum. وفي الطرف التاني، الـ quantum الضخم بيحوّل الـ RR لـ FCFS."
+    },
+    {
+      "id": "l4-context-switches",
+      "type": "output",
+      "topic": "Round Robin",
+      "prompt": "The slides' figure counts a context switch each time the quantum expires before a burst is done. A process needs 10 time units of CPU. Under RR with q = 3, how many does that rule count?",
+      "accept": [
+        "3"
+      ],
+      "explanation": "The process runs 3 + 3 + 3 + 1, so the quantum expires at 3, 6 and 9 before the burst is done: `ceil(10 / 3) - 1 = 3`. The slides' figure gives 0 for q = 12, 1 for q = 6 and 9 for q = 1. (If the process were alone, the OS would just resume it; with others ready, each expiration is a real switch.)",
+      "explanation_ar": "الـ process بتشتغل 3 + 3 + 3 + 1، فالـ quantum بيخلص عند 3، و6، و9 قبل ما الـ burst يخلص: يعني `ceil(10 / 3) - 1 = 3`. والشكل اللي في الـ slides بيدّي 0 مع q = 12، و1 مع q = 6، و9 مع q = 1. (لو الـ process كانت لوحدها، الـ OS كان هيكمّلها وخلاص؛ أما لو فيه processes تانية ready، فكل انتهاء بيبقى switch حقيقي.)"
+    },
+    {
+      "id": "l4-s16-priority-problem",
+      "type": "mcq",
+      "topic": "Priority scheduling",
+      "prompt": "A significant problem with priority scheduling algorithms is ______. (Practice sheet Q16)",
+      "options": [
+        "complexity",
+        "starvation",
+        "determining the length of the next CPU burst",
+        "determining the length of the time quantum"
+      ],
+      "answer": 1,
+      "explanation": "A low-priority process may **never run** if higher-priority processes keep arriving. Predicting the next burst is SJF's problem, and choosing the quantum is RR's.",
+      "explanation_ar": "الـ process اللي الـ priority بتاعتها واطية ممكن **عمرها ما تشتغل** لو الـ processes اللي الـ priority بتاعتها أعلى فضلت توصل. أما توقع الـ burst الجاي فدي مشكلة الـ SJF، واختيار الـ quantum مشكلة الـ RR."
+    },
+    {
+      "id": "l4-s18-aging",
+      "type": "mcq",
+      "topic": "Priority scheduling",
+      "prompt": "Which of the following can be a solution to the problem of indefinite blockage of low-priority processes? (Practice sheet Q18)",
+      "options": [
+        "Aging",
+        "Starvation",
+        "Multilevel queue",
+        "All of the above"
+      ],
+      "answer": 0,
+      "explanation": "Indefinite blockage **is** starvation, so starvation can't be its solution. **Aging** raises the priority of a process the longer it waits, until it eventually runs.",
+      "explanation_ar": "الـ indefinite blockage **هو** الـ starvation نفسه، فالـ starvation مايقدرش يبقى الحل بتاعه. والـ **Aging** بيعلّي الـ priority بتاعة الـ process كل ما تستنى أكتر، لحد ما في الآخر تشتغل."
+    },
+    {
+      "id": "l4-s23-aging",
+      "type": "truefalse",
+      "topic": "Priority scheduling",
+      "prompt": "Aging prevents starvation by gradually increasing the priority of processes that have waited a long time. (Practice sheet Q23)",
+      "answer": true,
+      "explanation": "A starving process is ready but never chosen. Aging keeps raising its scheduling priority (with smallest-number-is-highest, by lowering its priority number), so after waiting long enough it reaches the top and gets the CPU.",
+      "explanation_ar": "الـ process اللي عندها starvation بتبقى ready بس عمرها ما بتتختار. والـ aging بيفضل يعلّي الـ scheduling priority بتاعتها (ومع الـ convention اللي فيه أصغر رقم هو الأعلى، ده بيحصل بإنك تقلل الـ priority number بتاعها)، فبعد ما تستنى كفاية بتوصل للقمة وبتاخد الـ CPU."
+    },
+    {
+      "id": "l4-priority-np-avg",
+      "type": "output",
+      "topic": "Priority scheduling",
+      "prompt": "Nonpreemptive priority scheduling (smallest number = highest priority), all arriving at time 0: P1 (burst 10, priority 3), P2 (1, 1), P3 (2, 4), P4 (1, 5), P5 (5, 2). What is the average waiting time?",
+      "accept": [
+        "8.2",
+        "8.20"
+      ],
+      "explanation": "Order by priority: P2 0 to 1, P5 1 to 6, P1 6 to 16, P3 16 to 18, P4 18 to 19. Waiting times: P1 = 6, P2 = 0, P3 = 16, P4 = 18, P5 = 1, so the average is 41 / 5 = **8.2**.",
+      "explanation_ar": "رتّب حسب الـ priority: الـ P2 من 0 لـ 1، والـ P5 من 1 لـ 6، والـ P1 من 6 لـ 16، والـ P3 من 16 لـ 18، والـ P4 من 18 لـ 19. الـ Waiting times هي: الـ P1 = 6، والـ P2 = 0، والـ P3 = 16، والـ P4 = 18، والـ P5 = 1، فالمتوسط 41 / 5 = **8.2**."
+    },
+    {
+      "id": "l4-priority-p-avg",
+      "type": "output",
+      "topic": "Priority scheduling",
+      "prompt": "Preemptive priority scheduling (smallest number = highest priority): P1 (burst 10, priority 3, arrival 0), P2 (1, 1, 2), P3 (2, 4, 3), P4 (1, 5, 5), P5 (5, 2, 7). What is the average waiting time?",
+      "accept": [
+        "6.4",
+        "6.40"
+      ],
+      "explanation": "The chart is P1 0 to 2, P2 2 to 3, P1 3 to 7, P5 7 to 12, P1 12 to 16, P3 16 to 18, P4 18 to 19. Waiting = completion - arrival - burst: P1 = 6, P2 = 0, P3 = 13, P4 = 13, P5 = 0. The average is 32 / 5 = **6.4** (the slides leave it as ??).",
+      "explanation_ar": "الـ chart هو: الـ P1 من 0 لـ 2، والـ P2 من 2 لـ 3، والـ P1 من 3 لـ 7، والـ P5 من 7 لـ 12، والـ P1 من 12 لـ 16، والـ P3 من 16 لـ 18، والـ P4 من 18 لـ 19. والـ Waiting = completion - arrival - burst: الـ P1 = 6، والـ P2 = 0، والـ P3 = 13، والـ P4 = 13، والـ P5 = 0. والمتوسط 32 / 5 = **6.4** (الـ slides سايباه كـ ??)."
+    },
+    {
+      "id": "l4-s37-same-priority",
+      "type": "mcq",
+      "topic": "Priority scheduling",
+      "prompt": "If all processes have the same priority and arrive at the same time, which algorithm will give the same result as FCFS? Assume ties are broken in FCFS order. (Practice sheet Q37)",
+      "options": [
+        "SJF",
+        "Round Robin (with any quantum)",
+        "Priority Scheduling",
+        "Multilevel Queue"
+      ],
+      "answer": 2,
+      "explanation": "With equal priorities, priority scheduling falls back to **FCFS order** for ties, so it produces FCFS's schedule. SJF reorders by burst length (24, 3, 3 would run the 3s first), and RR with a small quantum interleaves the processes. The sheet's key says SJF, but that holds only if the bursts happen to be in arrival order.",
+      "explanation_ar": "لما الـ priorities تبقى متساوية، الـ priority scheduling بيرجع لـ **ترتيب الـ FCFS** في التعادل، فبيطلّع نفس الـ schedule بتاع الـ FCFS. أما الـ SJF فبيرتّب على حسب طول الـ burst (الـ 24، و3، و3 هيشغّل فيهم الـ 3 الأول)، والـ RR بـ quantum صغير بيداخل الـ processes في بعض. والـ key بتاع الـ sheet بيقول SJF، بس ده بيصح بس لو الـ bursts بالصدفة بترتيب الوصول."
+    },
+    {
+      "id": "l4-priority-rr",
+      "type": "mcq",
+      "topic": "Priority scheduling",
+      "prompt": "Priority scheduling with RR (q = 2, smallest number = highest priority), all arriving at time 0: P1 (burst 4, priority 3), P2 (5, 2), P3 (8, 2), P4 (7, 1), P5 (3, 3). When does P3 finish?",
+      "options": [
+        "15",
+        "20",
+        "16",
+        "27"
+      ],
+      "answer": 1,
+      "explanation": "P4 (priority 1) runs 0 to 7. P2 and P3 (priority 2) alternate: P2 7 to 9, P3 9 to 11, P2 11 to 13, P3 13 to 15, P2 15 to 16 (done). P3 is then alone at priority 2 and runs 16 to **20**. Only then do P1 and P5 run.",
+      "explanation_ar": "الـ P4 (الـ priority بتاعتها 1) بتشتغل من 0 لـ 7. والـ P2 والـ P3 (الـ priority بتاعتهم 2) بيتبادلوا: الـ P2 من 7 لـ 9، والـ P3 من 9 لـ 11، والـ P2 من 11 لـ 13، والـ P3 من 13 لـ 15، والـ P2 من 15 لـ 16 (وبتخلص). وبعدها P3 بتبقى لوحدها في الـ priority اللي قيمتها 2 وبتشتغل من 16 لـ **20**. وبعد كده بس P1 وP5 بيشتغلوا."
+    },
+    {
+      "id": "l4-s32-mlq-assign",
+      "type": "mcq",
+      "topic": "Multilevel queues",
+      "prompt": "In a multilevel queue scheduling system, how are processes typically assigned to queues? (Practice sheet Q32)",
+      "options": [
+        "Randomly",
+        "Based on their CPU burst time",
+        "Based on process type (e.g., interactive vs batch)",
+        "Based on process size"
+      ],
+      "answer": 2,
+      "explanation": "Each process is **permanently** assigned to a queue by its type, for example interactive processes to the foreground queue (RR) and batch processes to the background queue (FCFS). Moving processes by their CPU usage is what a multilevel **feedback** queue does.",
+      "explanation_ar": "كل process بتتحط **بشكل دائم** في queue على حسب نوعها، مثلًا الـ interactive processes في الـ foreground queue (بالـ RR) والـ batch processes في الـ background queue (بالـ FCFS). أما نقل الـ processes على حسب استخدامها للـ CPU فده اللي الـ multilevel **feedback** queue بتعمله."
+    },
+    {
+      "id": "l4-s19-highest-priority",
+      "type": "mcq",
+      "topic": "Multilevel queues",
+      "prompt": "Which of the following processes usually have the highest priority? (Practice sheet Q19)",
+      "options": [
+        "real-time processes",
+        "system processes",
+        "interactive processes",
+        "batch processes"
+      ],
+      "answer": 0,
+      "explanation": "In the textbook's multilevel queue the order, from highest to lowest, is real-time, system, interactive, batch. Real-time processes have deadlines to meet, so they come first.",
+      "explanation_ar": "في الـ multilevel queue اللي في الكتاب، الترتيب من الأعلى للأوطى هو: الـ real-time، والـ system، والـ interactive، والـ batch. الـ real-time processes عندها deadlines لازم تلحقها، فبتيجي الأول."
+    },
+    {
+      "id": "l4-mlq-fixed-starvation",
+      "type": "truefalse",
+      "topic": "Multilevel queues",
+      "prompt": "In a multilevel queue with fixed priority between the queues, a background process can starve.",
+      "answer": true,
+      "explanation": "Fixed priority serves the background queue only when the foreground queue is empty, so a steady stream of foreground work can keep background processes from ever running. Giving each queue a time slice (80% foreground, 20% background) avoids that.",
+      "explanation_ar": "الـ fixed priority بتخدم الـ background queue بس لما الـ foreground queue تبقى فاضية، فسيل مستمر من شغل الـ foreground ممكن يمنع الـ background processes إنها تشتغل أبدًا. ولو اديت كل queue نسبة من الوقت (80% للـ foreground، و20% للـ background) هتتجنب ده."
+    },
+    {
+      "id": "l4-s36-mlfq-advantage",
+      "type": "mcq",
+      "topic": "Multilevel queues",
+      "prompt": "What is a key advantage of multilevel feedback queue scheduling over a simple multilevel queue? (Practice sheet Q36)",
+      "options": [
+        "It uses fewer queues",
+        "Processes can move between queues based on their behavior",
+        "It is non-preemptive",
+        "It does not require a time quantum"
+      ],
+      "answer": 1,
+      "explanation": "A feedback queue moves a process that uses a lot of CPU time to a lower queue, so the system adapts to each process's behavior. In a simple multilevel queue a process never leaves the queue it was assigned to.",
+      "explanation_ar": "الـ feedback queue بتنقل الـ process اللي بتستخدم وقت CPU كتير لـ queue أوطى، فالـ system بيتأقلم مع تصرف كل process. أما في الـ multilevel queue البسيطة، فالـ process عمرها ما بتسيب الـ queue اللي اتحطت فيها."
+    },
+    {
+      "id": "l4-s27-mlfq-complex",
+      "type": "truefalse",
+      "topic": "Multilevel queues",
+      "prompt": "The most complex scheduling algorithm is the multilevel feedback-queue algorithm. (Practice sheet Q27)",
+      "answer": true,
+      "explanation": "It is the most general algorithm, and also the most complex: you must choose the number of queues, each queue's algorithm, and the rules for moving processes up and down and for picking a new process's first queue.",
+      "explanation_ar": "هو أعم algorithm، وكمان أعقدهم: لازم تختار عدد الـ queues، والـ algorithm بتاع كل queue، والقواعد اللي بتطلّع وتنزّل بيها الـ processes، والقاعدة اللي بتختار بيها أول queue للـ process الجديدة."
+    },
+    {
+      "id": "l4-mlfq-p2-complete",
+      "type": "output",
+      "topic": "Multilevel queues",
+      "prompt": "Single core, three queues: Q0 RR q = 8, Q1 RR q = 16, Q2 FCFS, fixed priority. P1 (arrival 0, burst 7), P2 (1, 60), P3 (2, 20), P4 (3, 40). At what time does P2 complete?",
+      "accept": [
+        "111"
+      ],
+      "explanation": "Q0: P1 0 to 7 (done), P2 7 to 15, P3 15 to 23, P4 23 to 31. Q1: P2 31 to 47 (36 left), P3 47 to 59 (done), P4 59 to 75 (16 left). Q2: P2 runs its 36 from 75 to **111**, then P4 111 to 127.",
+      "explanation_ar": "في Q0: الـ P1 من 0 لـ 7 (خلصت)، والـ P2 من 7 لـ 15، والـ P3 من 15 لـ 23، والـ P4 من 23 لـ 31. وفي Q1: الـ P2 من 31 لـ 47 (فاضل 36)، والـ P3 من 47 لـ 59 (خلصت)، والـ P4 من 59 لـ 75 (فاضل 16). وفي Q2: الـ P2 بتشغّل الـ 36 بتوعها من 75 لـ **111**، وبعدين P4 من 111 لـ 127."
+    },
+    {
+      "id": "l4-mlfq-p4-wait",
+      "type": "output",
+      "topic": "Multilevel queues",
+      "prompt": "Single core, three queues (Q0 RR q = 8, Q1 RR q = 16, Q2 FCFS, fixed priority) with P1 (arrival 0, burst 7), P2 (1, 60), P3 (2, 20), P4 (3, 40). What is P4's waiting time?",
+      "accept": [
+        "84"
+      ],
+      "explanation": "P4 completes at 127, so its turnaround is 127 - 3 = 124 and its waiting time is 124 - 40 = **84**. Counted gap by gap: 3 to 23 (20), 31 to 59 (28) and 75 to 111 (36).",
+      "explanation_ar": "الـ P4 بتخلص عند 127، فالـ turnaround بتاعها 127 - 3 = 124، والـ waiting time بتاعها 124 - 40 = **84**. ولو عدّيت فترة فترة: من 3 لـ 23 (20)، ومن 31 لـ 59 (28)، ومن 75 لـ 111 (36)."
+    },
+    {
+      "id": "l4-mlfq-multicore",
+      "type": "mcq",
+      "topic": "Multilevel queues",
+      "prompt": "In the slides' multicore version of the three-queue example (Q0 RR q = 8, Q1 RR q = 16, Q2 FCFS; P1 0/7, P2 1/60, P3 2/20, P4 3/40, written as arrival/burst), each queue level has its own core. When does P3 complete?",
+      "options": [
+        "43",
+        "23",
+        "59",
+        "83"
+      ],
+      "answer": 0,
+      "explanation": "P3 runs on the Q0 core 15 to 23 and moves to Q1 with 12 left, but the Q1 core is busy with P2 until 31. P3 then runs 31 to **43**. On a single core it finished at 59.",
+      "explanation_ar": "الـ P3 بتشتغل على الـ core بتاع Q0 من 15 لـ 23 وبتتنقل لـ Q1 وفاضل لها 12، بس الـ core بتاع Q1 مشغول بـ P2 لحد 31. فالـ P3 بتشتغل من 31 لـ **43**. وعلى core واحد كانت بتخلص عند 59."
+    },
+    {
+      "id": "l4-mlfq-exercise",
+      "type": "output",
+      "topic": "Multilevel queues",
+      "prompt": "The slides' exercise on a single core with three queues (Q0 RR q = 8, Q1 RR q = 16, Q2 FCFS, fixed priority): P1 (arrival 0, burst 20), P2 (1, 60), P3 (2, 5), P4 (2, 40). At what time does P1 complete?",
+      "accept": [
+        "41"
+      ],
+      "explanation": "Q0: P1 0 to 8 (12 left), P2 8 to 16, P3 16 to 21 (done), P4 21 to 29. Q1 starts with P1, which needs only 12 of its 16: it finishes at **41**.",
+      "explanation_ar": "في Q0: الـ P1 من 0 لـ 8 (فاضل 12)، والـ P2 من 8 لـ 16، والـ P3 من 16 لـ 21 (خلصت)، والـ P4 من 21 لـ 29. والـ Q1 بتبدأ بـ P1، اللي محتاجة 12 بس من الـ 16 بتوعها: فبتخلص عند **41**."
+    }
+  ]
+}
